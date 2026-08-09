@@ -29,7 +29,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 
 /**
- * Linux libc {@code renameat2(RENAME_NOREPLACE)} transition boundary for MAGNONCE.
+ * Linux libc {@code renameat2(RENAME_NOREPLACE)} transition boundary for Nonce Authority v1.
  *
  * <p>Selection fails closed when Linux, libc, the symbol, or strict native path encoding is
  * unavailable. External governed deployment attestation remains mandatory; successful loading
@@ -123,7 +123,8 @@ public final class LinuxRenameat2NonceTransitionDurability
         } catch (LastErrorException nativeFailure) {
             throw mappedFailure(source, target, nativeFailure.getErrorCode());
         } catch (LinkageError | RuntimeException unavailable) {
-            throw new IOException("MAGNONCE native transition boundary failed", unavailable);
+            throw new IOException(
+                    "Nonce Authority native transition boundary failed", unavailable);
         }
         if (result != 0) {
             throw mappedFailure(source, target, errno);
@@ -162,7 +163,8 @@ public final class LinuxRenameat2NonceTransitionDurability
     private Path exactAbsolutePath(Path supplied) throws IOException {
         Path path = Objects.requireNonNull(supplied, "path");
         if (!path.isAbsolute() || !path.equals(path.normalize())) {
-            throw new IOException("MAGNONCE native path must be exact, absolute, and normalized");
+            throw new IOException(
+                    "Nonce Authority native path must be exact, absolute, and normalized");
         }
         return path;
     }
@@ -170,7 +172,7 @@ public final class LinuxRenameat2NonceTransitionDurability
     private byte[] encodeStrictly(Path path) throws IOException {
         String value = path.toString();
         if (value.indexOf('\0') >= 0) {
-            throw new IOException("MAGNONCE native path encoding is invalid");
+            throw new IOException("Nonce Authority native path encoding is invalid");
         }
         try {
             ByteBuffer encoded = nativeCharset.newEncoder()
@@ -185,13 +187,15 @@ public final class LinuxRenameat2NonceTransitionDurability
                     .decode(ByteBuffer.wrap(content))
                     .toString();
             if (!decoded.equals(value)) {
-                throw new IOException("MAGNONCE native path encoding is not round-trippable");
+                throw new IOException(
+                        "Nonce Authority native path encoding is not round-trippable");
             }
             byte[] terminated = new byte[content.length + 1];
             System.arraycopy(content, 0, terminated, 0, content.length);
             return terminated;
         } catch (CharacterCodingException invalidEncoding) {
-            throw new IOException("MAGNONCE native path encoding is invalid", invalidEncoding);
+            throw new IOException(
+                    "Nonce Authority native path encoding is invalid", invalidEncoding);
         }
     }
 
@@ -199,7 +203,7 @@ public final class LinuxRenameat2NonceTransitionDurability
         return switch (errno) {
             case ENOENT -> new NoSuchFileException(source.toString());
             case EEXIST -> new FileAlreadyExistsException(target.toString());
-            default -> new IOException("MAGNONCE native transition boundary failed");
+            default -> new IOException("Nonce Authority native transition boundary failed");
         };
     }
 

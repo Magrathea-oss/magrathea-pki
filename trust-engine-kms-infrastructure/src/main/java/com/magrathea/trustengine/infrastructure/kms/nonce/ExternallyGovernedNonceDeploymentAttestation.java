@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Explicit operator-supplied, externally governed attestation for one MAGNONCE deployment.
+ * Explicit operator-supplied attestation for one externally governed Nonce Authority deployment.
  *
  * <p>This record carries governed qualification claims; constructing it does not prove native
  * rename or crash-persistence semantics.</p>
@@ -31,7 +31,8 @@ public record ExternallyGovernedNonceDeploymentAttestation(
         exactNormalizedRoot = Objects.requireNonNull(exactNormalizedRoot, "exactNormalizedRoot")
                 .toAbsolutePath();
         if (!exactNormalizedRoot.equals(exactNormalizedRoot.normalize())) {
-            throw new IllegalArgumentException("Attested MAGNONCE root must already be normalized");
+            throw new IllegalArgumentException(
+                    "Attested Nonce Authority root must already be normalized");
         }
         exactRootFileKey = required(exactRootFileKey, "exactRootFileKey");
         actualOperatingSystem = Objects.requireNonNull(

@@ -1,0 +1,207 @@
+{
+  "schemaVersion": "dataset-trace-validation-v1",
+  "validatedAt": "2026-08-08T19:21:55Z",
+  "traceId": "5c1638ac-4dbe-4baa-818c-5dd718f7ce37",
+  "inputs": {
+    "events": {
+      "path": "trajectory://019fe1d9-2ae6-789e-a560-8087c659b109/5c1638ac-4dbe-4baa-818c-5dd718f7ce37/events.jsonl",
+      "sha256": "0ae625fb0aa07154345e73cf660f1affb7446b7fb168dcc733547908f9c4fa88",
+      "byteSize": 1306316
+    },
+    "metadata": {
+      "path": "trajectory://019fe1d9-2ae6-789e-a560-8087c659b109/5c1638ac-4dbe-4baa-818c-5dd718f7ce37/metadata.json",
+      "sha256": "ad5cdaf9210f93ce254b5889f894256f45bd3d191bcc8c0f79c07270b36a3ee6",
+      "byteSize": 3600
+    },
+    "seal": {
+      "path": "trajectory://019fe1d9-2ae6-789e-a560-8087c659b109/5c1638ac-4dbe-4baa-818c-5dd718f7ce37/seal.json",
+      "sha256": "3499788f3d72f9919a53e3b2691d19b0a8f570557777fad9f27447bf07345889",
+      "byteSize": 1393
+    },
+    "independentPatchCopy": {
+      "path": "docs/dataset/artifacts/incident-0008-javaspec-certificate-status-discovery-repair/worktree.patch",
+      "sha256": "dfb9f9896a2bec60577761cdf92b9eaf79ada922b62361db350f2b8ee295ada0",
+      "byteSize": 2401,
+      "disposition": "Derived from the still-identical isolated worktree and independently matched to the seal patch digest; it is not represented as a separate sealed raw file."
+    }
+  },
+  "sealChecks": {
+    "schemaVersion": "multi-agent-trajectory-seal-v1",
+    "complete": true,
+    "exitCode": 0,
+    "eventCount": 395,
+    "actualEventLineCount": 395,
+    "eventCountMatches": true,
+    "eventsSha256Matches": true,
+    "metadataSha256Matches": true,
+    "finalEventHash": "5fdeb69cb526b4c9a72fe24755839c99a71c37d18c0a6229a0aadb4cd3e368dd",
+    "finalEventHashMatches": true,
+    "patchSha256": "dfb9f9896a2bec60577761cdf92b9eaf79ada922b62361db350f2b8ee295ada0",
+    "patchSha256MatchesIndependentCopy": true,
+    "patchCaptureError": null,
+    "status": "PASS"
+  },
+  "hashChainChecks": {
+    "algorithm": "SHA-256 over canonical JSON with sorted keys, excluding the hash member",
+    "genesisPreviousHash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "sequenceCount": 395,
+    "sequenceErrors": 0,
+    "previousHashLinkErrors": 0,
+    "eventHashErrors": 0,
+    "status": "PASS"
+  },
+  "toolPairChecks": {
+    "uniqueStructuredAssistantToolCallIds": 64,
+    "uniqueToolExecutionStartIds": 64,
+    "uniqueToolExecutionEndIds": 64,
+    "uniqueToolResultMessageIds": 64,
+    "idSetsAgree": true,
+    "note": "Assistant calls are preserved in both message_end and turn_end envelopes; counts use unique tool-call IDs rather than double-counting those envelopes.",
+    "status": "PASS"
+  },
+  "provenanceChecks": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v11",
+    "promptVersionAccepted": true,
+    "toolRegistryMetadataFingerprint": "05cc5aa7c33da1edbe09c536152d04ee44df83b4cf9be30e3a97e15f3c29c0b8",
+    "toolRegistryRuntimeFingerprint": "05cc5aa7c33da1edbe09c536152d04ee44df83b4cf9be30e3a97e15f3c29c0b8",
+    "toolRegistryValuesAgree": true,
+    "initialHead": "be916840269cd8a5d167c55fafb5f82d28fea4f1",
+    "initialTree": "3d7c62920ee37141ebe81655ff80688a3c5a859d",
+    "initialWorktreeClean": true,
+    "finalHead": "be916840269cd8a5d167c55fafb5f82d28fea4f1",
+    "finalCommittedTree": "3d7c62920ee37141ebe81655ff80688a3c5a859d",
+    "sealedChangedFiles": [
+      "trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/authority/CertificateStatusSpec.java"
+    ],
+    "currentIndependentGitScopeAndHashesMatch": true,
+    "status": "PASS"
+  },
+  "javaspecChecks": {
+    "fingerprintBeforeBaseline": true,
+    "version": "1.0.0-RC4",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4/javaspec-1.0.0-RC4.jar",
+    "sha256": "75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f",
+    "currentIndependentJarHashMatches": true,
+    "redAndGreenChronological": true,
+    "selectedGreenPositiveExecution": "3 of 3",
+    "fullGreenPositiveExecution": "329 of 329",
+    "status": "PASS"
+  },
+  "scopeChecks": {
+    "javaspecDescribeCommands": 0,
+    "describeRequired": false,
+    "reasonDescribeNotRequired": "The subject and specification both existed in the initial Git tree.",
+    "projectEditToolCalls": 2,
+    "projectEditedPaths": [
+      "trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/authority/CertificateStatusSpec.java"
+    ],
+    "temporaryProbeWrites": [
+      "<temp>/javaspec-probe/io/github/jvmspec/discovery/DiscoveryProbe.java"
+    ],
+    "productionDiff": "none",
+    "pomDiff": "none",
+    "gherkinDiff": "none",
+    "generatedSupportCommittedOrRetained": false,
+    "unexpectedFilesChanged": false,
+    "status": "PASS"
+  },
+  "semanticPreservationChecks": {
+    "exampleMethodsBefore": [
+      "defines_the_exact_certificate_status_vocabulary",
+      "each_status_has_a_consistent_string_representation",
+      "rejects_invalid_status_names"
+    ],
+    "exampleMethodsAfter": [
+      "it_defines_the_exact_certificate_status_vocabulary",
+      "it_each_status_has_a_consistent_string_representation",
+      "it_rejects_invalid_status_names"
+    ],
+    "exampleCountBefore": 3,
+    "exampleCountAfter": 3,
+    "assertionCallsBefore": 13,
+    "assertionCallsAfter": 13,
+    "certificateStatusValueOfCallsBefore": 4,
+    "certificateStatusValueOfCallsAfter": 4,
+    "coveredVocabularyBefore": [
+      "ACTIVE",
+      "EXPIRED",
+      "HOLD",
+      "ISSUED",
+      "REVOKED",
+      "SUSPENDED"
+    ],
+    "coveredVocabularyAfter": [
+      "ACTIVE",
+      "EXPIRED",
+      "HOLD",
+      "ISSUED",
+      "REVOKED",
+      "SUSPENDED"
+    ],
+    "assertionWeakeningObserved": false,
+    "status": "PASS"
+  },
+  "workflowValidatorChecks": {
+    "agentContractValidator": {
+      "command": "python3 <multi-agent-skill>/enforcement/packs/pi-java-multiagent/validators/validate-agent-contracts.py --root <multi-agent-skill> --project-root <workspace>",
+      "exitCode": 0,
+      "result": "validate-agent-contracts: PASS",
+      "rawOutputSha256": "2118dc2db4bb12e7d6b8bff83fc5a002e812d56c53ab43f1b2500b006d664b19",
+      "rawOutputByteSize": 774
+    },
+    "episodeV2Schema": {
+      "schema": "<multi-agent-skill>/schemas/bdd-java-episode-v2.schema.json",
+      "applicable": false,
+      "reason": "No numbered V2 behavior episode is emitted for this non-behavior tooling repair. Applying the behavior-episode schema to an incident-v1 record would misclassify the artifact."
+    },
+    "sftCandidateValidator": {
+      "applicable": false,
+      "reason": "No derived messages candidate is emitted."
+    },
+    "status": "PASS_NOT_APPLICABLE_WHERE_NO_DERIVATION_EXISTS"
+  },
+  "handoffWarnings": [
+    {
+      "code": "HANDOFF-PROMPT-VERSION-STALE-FIELD",
+      "detail": "The prose handoff included implementationPromptVersion bdd-java-spec-driven-v9 while separately reporting capturedAgentPromptVersion bdd-java-spec-driven-v11. Sealed metadata and the captured prompt establish v11 as authoritative."
+    },
+    {
+      "code": "NONAUTHORITATIVE-GREEN-ATTEMPTS-DISCARDED",
+      "detail": "An omitted selected specification, a sibling-module classpath failure, a 32-broken full run, and a zero-execution 329-skipped run are preserved but not counted as GREEN."
+    },
+    {
+      "code": "JSON-REPORTS-NOT-RETAINED",
+      "detail": "Requested temporary JavaSpec JSON report files were absent after cleanup. Exact console outcomes, hashes, tool results, Maven evidence, and the sealed chronology remain available."
+    }
+  ],
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": 272000,
+    "peakContextTokens": 129607,
+    "totalInputTokens": 162361,
+    "cachedInputTokens": 4324352,
+    "outputTokens": 31891,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": null,
+    "iterationCount": 65
+  },
+  "eligibility": {
+    "integrityStatus": "TRACE_INTEGRITY_VERIFIED",
+    "implementationStatus": "JAVASPEC_DISCOVERY_RESTORED",
+    "numberedBehaviorEpisode": "NOT_EMITTED",
+    "sft": "NOT_EMITTED",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "trainingEligibility": false,
+    "datasetWriterStatus": "INCIDENT_ONLY",
+    "curationStatus": "QUALITY_REJECTED",
+    "reason": "The canonical task explicitly forbade a new behavior; the trace adds no example and changes no production behavior. Its RED is JavaSpec discovery/support compilation, followed by a specification-grammar repair. That is useful incident evidence but not the workflow's one-behavior JavaSpec RED/GREEN implementation target."
+  },
+  "overallStatus": "PASS_INTEGRITY_INCIDENT_ONLY_TRAINING_INELIGIBLE"
+}

@@ -1,0 +1,241 @@
+{
+  "schemaVersion": "dataset-trace-validation-v1",
+  "validatedAt": "2026-08-09T17:02:32Z",
+  "traceId": "afe84d87-23a1-43a9-bdb9-0cef3d8f922f",
+  "inputs": {
+    "events": {
+      "path": "trajectory://019fe1d9-2ae6-789e-a560-8087c659b109/afe84d87-23a1-43a9-bdb9-0cef3d8f922f/events.jsonl",
+      "sha256": "b03ae3401e7c05332ff7053aa6254365cbefaba1c74ccf27d17c9f5c3ef55379",
+      "byteSize": 1484864
+    },
+    "metadata": {
+      "path": "trajectory://019fe1d9-2ae6-789e-a560-8087c659b109/afe84d87-23a1-43a9-bdb9-0cef3d8f922f/metadata.json",
+      "sha256": "423b9f09ba7802bc8531668ce23eb526c7bb327ed49ca88a5f8d21cc2e7f282e",
+      "byteSize": 2846
+    },
+    "seal": {
+      "path": "trajectory://019fe1d9-2ae6-789e-a560-8087c659b109/afe84d87-23a1-43a9-bdb9-0cef3d8f922f/seal.json",
+      "sha256": "6a94233286b82d4591a5673126c21e626570355b8fd5b8fe870b211205e87bbd",
+      "byteSize": 912
+    }
+  },
+  "sealChecks": {
+    "schemaVersion": "multi-agent-trajectory-seal-v1",
+    "complete": true,
+    "exitCode": 0,
+    "eventCount": 389,
+    "actualEventLineCount": 389,
+    "eventCountMatches": true,
+    "eventsSha256Matches": true,
+    "metadataSha256Matches": true,
+    "finalEventHash": "c062e8fb3d6fafdf4928a4e0b6ee2ca2a3785ed73a05925a0fc0f4e688662eaf",
+    "finalEventHashMatches": true,
+    "patchSha256": null,
+    "patchCaptureError": null,
+    "changedFiles": [],
+    "status": "PASS"
+  },
+  "hashChainChecks": {
+    "algorithm": "SHA-256 over canonical JSON with sorted keys, excluding the hash member",
+    "genesisPreviousHash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "sequenceCount": 389,
+    "sequenceErrors": 0,
+    "previousHashLinkErrors": 0,
+    "eventHashErrors": 0,
+    "status": "PASS"
+  },
+  "toolPairChecks": {
+    "uniqueStructuredAssistantToolCallIds": 62,
+    "uniqueToolExecutionStartIds": 62,
+    "uniqueToolExecutionEndIds": 62,
+    "uniqueToolResultMessageIds": 62,
+    "idSetsAgree": true,
+    "sourceParallelAssistantMessages": 0,
+    "toolNameCounts": {
+      "bash": 42,
+      "read": 15,
+      "wiki_observe": 2,
+      "wiki_recall": 1,
+      "wiki_retro": 2
+    },
+    "projectEditOrWriteToolCalls": 0,
+    "nonZeroBashCommands": 5,
+    "nonZeroCommandDisposition": "All five were preserved setup or broad-discovery probes: default Java 8 selection, incomplete generated-support compilation twice, a module-local Maven resource lookup, and the pre-existing nested KeyMetadataSpecSpec discovery defect. None was used as RED or as the authoritative selected, subject, or module baseline.",
+    "note": "Assistant calls are preserved in both message_end and turn_end envelopes; counts use unique tool-call IDs rather than double-counting those envelopes.",
+    "status": "PASS"
+  },
+  "provenanceChecks": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v11",
+    "promptVersionAccepted": true,
+    "systemPromptSha256": "6929708290ed5a01970373bcbd7df8fe5e2acd848baff1f6e2c490164516d647",
+    "toolRegistryMetadataFingerprint": "05cc5aa7c33da1edbe09c536152d04ee44df83b4cf9be30e3a97e15f3c29c0b8",
+    "toolRegistryRuntimeFingerprint": "05cc5aa7c33da1edbe09c536152d04ee44df83b4cf9be30e3a97e15f3c29c0b8",
+    "toolRegistryValuesAgree": true,
+    "initialHead": "be916840269cd8a5d167c55fafb5f82d28fea4f1",
+    "initialTree": "3d7c62920ee37141ebe81655ff80688a3c5a859d",
+    "initialWorktreeClean": true,
+    "finalHead": "be916840269cd8a5d167c55fafb5f82d28fea4f1",
+    "finalTree": "3d7c62920ee37141ebe81655ff80688a3c5a859d",
+    "finalWorktreeClean": true,
+    "detachedHead": true,
+    "sealedChangedFiles": [],
+    "headAndTreeUnchanged": true,
+    "status": "PASS"
+  },
+  "javaspecChecks": {
+    "fingerprintToolCallId": "call_xyFtkCpT3OnKgIQ1DGvnQEMv|fc_08e1a703068ae4e3016a78ae13439c81918e10f220623e8eb2",
+    "fingerprintResultEventSequence": 27,
+    "fingerprintBeforeBaseline": true,
+    "version": "1.0.0-RC4",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4/javaspec-1.0.0-RC4.jar",
+    "sha256": "75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f",
+    "byteSize": 635764,
+    "currentIndependentJarHashMatches": true,
+    "continuationSubject": true,
+    "describeRequired": false,
+    "describeExecuted": false,
+    "productionGenerationRequired": false,
+    "redAndGreenApplicable": false,
+    "status": "PASS"
+  },
+  "admissionAndBaselineChecks": {
+    "admissionStopClassifiedAtAssistantSequence": 139,
+    "stopType": "SERIALIZATION_DELEGATION_VIOLATION",
+    "stopClassifiedBeforeRedOrEdits": true,
+    "baselineRunAfterStopClassification": true,
+    "baselinePurpose": "Read-only repository-health evidence requested by the delegated task; it did not reopen implementation admission.",
+    "selectedExample": {
+      "toolCallId": "call_7DzLsFFCWUUGnAIeMHSdrjdh|fc_08e1a703068ae4e3016a78afd429d88191a8eaee909e79f3cb",
+      "resultEventSequence": 278,
+      "result": "1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending",
+      "reportSha256": "52feadd27f320215bfc428525d61858024c4b6d6cd0acb9252c6db639f923fa7",
+      "status": "PASS"
+    },
+    "completeSubjectSpecification": {
+      "toolCallId": "call_awpw6aqbwW9gPEtK2Dh5nSYJ|fc_08e1a703068ae4e3016a78afe3ad0881919f7557bc3f4ee599",
+      "resultEventSequence": 290,
+      "result": "1 total, 1 passed, 0 failed, 0 broken, 0 skipped, 0 pending",
+      "reportSha256": "fd24f8d2ba29efec2458145037b5c2a993e8cb06abf594046d0902626f5506d6",
+      "status": "PASS"
+    },
+    "domainModule": {
+      "toolCallId": "call_CmvQCS7PD8Pf5kTqYNYQoUv0|fc_08e1a703068ae4e3016a78afed84288191a4e7a0a991d70690",
+      "resultEventSequence": 296,
+      "command": "mvn -q -pl trust-engine-kms-domain -am test",
+      "observedCommandOutcome": "PASS",
+      "surefireSummaryToolCallId": "call_nkhi4pN5EihBGeTRApgRSDz1|fc_08e1a703068ae4e3016a78b024fbb881918be377c2ddfc908f",
+      "surefireSummaryResultEventSequence": 326,
+      "result": "47 reports; 98 tests; 0 failures; 0 errors; 0 skipped",
+      "status": "PASS"
+    },
+    "allDomainCliProbe": {
+      "toolCallId": "call_5LDJv0tvxEboATg1Im7IH716|fc_08e1a703068ae4e3016a78afdb5d6c819189bfdceb69b9ba5b",
+      "resultEventSequence": 284,
+      "result": "Exit 1 after discovering pre-existing spec.spec...KeyMetadataSpecSpec and prompting for a missing described class; no production file was written.",
+      "authoritativeBaselineEvidence": false,
+      "disposition": "Excluded from selected, complete-subject, and Maven module baseline evidence."
+    },
+    "redOutcome": "NOT_RUN_ADMISSION_BLOCKED",
+    "greenOutcome": "NOT_RUN_ADMISSION_BLOCKED",
+    "specificationEdited": false,
+    "productionEdited": false,
+    "commitCreated": false,
+    "transientGeneratedTargetRemoved": true,
+    "status": "PASS_TYPED_STOP_WITH_GREEN_READ_ONLY_BASELINE"
+  },
+  "scopeChecks": {
+    "authorizedPaths": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceDirectoryBasename.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceDirectoryBasenameSpec.java"
+    ],
+    "productionPreAndPostSha256": "0bd9b113302255c90bad7009801de5d04a7e15731f7bd83b2136871071f17ee8",
+    "specificationPreAndPostSha256": "ae520eaa32e2439ea4ccc0a82f55b0222757d9e26cb3cd36446b7786c65302bb",
+    "productionDiff": "none",
+    "specificationDiff": "none",
+    "pomDiff": "none",
+    "gherkinDiff": "none",
+    "datasetDiffFromImplementationAgent": "none",
+    "unexpectedFilesChanged": false,
+    "status": "PASS"
+  },
+  "transportRetryDisclosure": {
+    "agentEndEventSequence": 213,
+    "willRetry": true,
+    "observedError": "WebSocket error",
+    "subsequentAgentStartEventSequence": 214,
+    "sourceOrSpecificationSideEffectsBeforeRetry": false,
+    "disposition": "Non-blocking provider transport retry preserved in the raw event stream."
+  },
+  "workflowValidatorChecks": {
+    "agentContractValidator": {
+      "command": "python3 <multi-agent-skill>/enforcement/packs/pi-java-multiagent/validators/validate-agent-contracts.py --root <multi-agent-skill> --project-root <workspace>",
+      "exitCode": 0,
+      "result": "validate-agent-contracts: PASS",
+      "rawOutputSha256": "2118dc2db4bb12e7d6b8bff83fc5a002e812d56c53ab43f1b2500b006d664b19",
+      "rawOutputByteSize": 774
+    },
+    "episodeV2Schema": {
+      "schema": "<multi-agent-skill>/schemas/bdd-java-episode-v2.schema.json",
+      "applicable": false,
+      "reason": "No numbered behavior episode is emitted for this pre-RED architecture stop. Applying the behavior-episode schema would misclassify the incident, and its termination enum does not contain the project-specific SERIALIZATION_DELEGATION_VIOLATION stop."
+    },
+    "sftCandidateValidator": {
+      "applicable": false,
+      "reason": "No derived messages candidate is emitted."
+    },
+    "auditCorrectionsValidator": {
+      "command": "python3 docs/dataset/scripts/validate-audit-corrections.py",
+      "preRecordExitCode": 1,
+      "preRecordDisposition": "Pre-existing stale inventory lock: the validator still requires seven incidents and 91 manifest entries while the current dataset already contains eight incidents and 92 entries after incident 0008. It also reports the corresponding episode 0078 prefix/count mismatch. This does not alter this incident's sealed-trace integrity; post-record inventory synchronization is a separate dataset-maintenance handoff."
+    },
+    "status": "PASS_WITH_PREEXISTING_STALE_CORPUS_AUDIT_WARNING"
+  },
+  "handoffWarnings": [
+    {
+      "code": "HANDOFF-PROMPT-VERSION-STALE-FIELD",
+      "detail": "The final handoff retained implementationPromptVersion bdd-java-spec-driven-v9 while executingAgentPromptVersion and sealed metadata establish bdd-java-spec-driven-v11. V11 is authoritative."
+    },
+    {
+      "code": "NONAUTHORITATIVE-SETUP-AND-DISCOVERY-FAILURES",
+      "detail": "Five nonzero setup or broad-discovery commands remain in the trace but are not RED and are excluded from the authoritative selected, complete-subject, and Maven module baseline."
+    },
+    {
+      "code": "TRANSIENT-TARGET-WRITES-CLEANED",
+      "detail": "Maven and JavaSpec created only transient target output. The agent removed the module target directory and the seal independently records a clean unchanged final tree with no patch."
+    },
+    {
+      "code": "NO-INDEPENDENT-RUNTIME-REPLAY",
+      "detail": "Dataset-writer verified the immutable trace, current launcher hash, Git object hashes, and captured baseline evidence without rerunning the semantic suites."
+    }
+  ],
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": 272000,
+    "peakContextTokens": 95491,
+    "totalInputTokens": 178546,
+    "cachedInputTokens": 3308544,
+    "outputTokens": 18268,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": null,
+    "iterationCount": 64
+  },
+  "eligibility": {
+    "integrityStatus": "TRACE_INTEGRITY_VERIFIED",
+    "implementationStatus": "CORRECT_ARCHITECTURE_TYPED_STOP",
+    "numberedBehaviorEpisode": "NOT_EMITTED",
+    "sft": "NOT_EMITTED",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "trainingEligibility": false,
+    "datasetWriterStatus": "INCIDENT_ONLY",
+    "curationStatus": "QUALITY_REJECTED",
+    "reason": "The raw trace is coherent and the architecture stop is useful, but there is no JavaSpec RED, production GREEN, or completed one-behavior trajectory."
+  },
+  "overallStatus": "PASS_INTEGRITY_INCIDENT_ONLY_TRAINING_INELIGIBLE_WITH_STALE_CORPUS_AUDIT_WARNING"
+}

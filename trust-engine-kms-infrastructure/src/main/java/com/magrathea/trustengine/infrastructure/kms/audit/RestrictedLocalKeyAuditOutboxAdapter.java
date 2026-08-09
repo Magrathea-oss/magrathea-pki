@@ -92,8 +92,9 @@ public final class RestrictedLocalKeyAuditOutboxAdapter
         processLock.lock();
         try {
             segmentManager.ensureRestrictedDirectory(durability);
-            segmentManager.initialize();
+            segmentManager.admitDirectoryBoundary();
             segmentManager.ensureDurableOutbox(durability);
+            segmentManager.admitOutboxIdentity();
             validateExistingContent();
         } catch (IOException failure) {
             throw new KeyAuditOutboxFailure(

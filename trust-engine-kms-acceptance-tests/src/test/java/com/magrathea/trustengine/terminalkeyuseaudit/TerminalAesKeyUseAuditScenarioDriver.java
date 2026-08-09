@@ -123,7 +123,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
     private CaseKind selectedCase;
     private Path root;
     private PlainFileKeyStoreAdapter custody;
-    private RestrictedLocalNonceAuthorityAdapter authority;
+    private RestrictedLocalNonceAuthorityAdapter nonceAuthority;
     private RecoveredSecretCustodyContext custodyContext;
     private RestrictedLocalKeyAuditOutboxAdapter audit;
     private RestrictedLocalPolicyDenialAuditOutboxAdapter policyDenials;
@@ -136,7 +136,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
     private byte[] providerOwnedPlaintext;
     private Throwable initialFailure;
     private byte[] legacyPrefix;
-    private String authorityNameBefore;
+    private String nonceAuthorityNameBefore;
     private List<FileSnapshot> nonAuditStateBefore;
     private int authorizationCalls;
     private int custodyReads;
@@ -243,7 +243,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
             }
             case SUCCESSFUL_DECRYPT -> {
                 assertEquals(0, reservations);
-                assertEquals(authorityNameBefore, currentAuthorityName());
+                assertEquals(nonceAuthorityNameBefore, currentNonceAuthorityName());
                 assertNonAuditStateUnchanged();
             }
             case ENCRYPT_AUDIT_FAILURE -> {
@@ -410,24 +410,24 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
         RecoveredCustodiedKey recovered = custody.recoverCommitted(HANDLE);
         custodyContext = recovered.secretCustodyContext().orElseThrow();
 
-        Path nonceRoot = Files.createDirectory(
-                root.resolve("magnonce"),
+        Path nonceAuthorityRoot = Files.createDirectory(
+                root.resolve("nonce-authority-v1"),
                 PosixFilePermissions.asFileAttribute(
                         PosixFilePermissions.fromString("rwx------")));
         LinuxRenameat2NonceTransitionDurability rename =
                 new LinuxRenameat2NonceTransitionDurability();
         NonceStorageQualification qualification =
                 NonceStorageQualification.fromExternalGovernedAttestation(
-                        attestation(nonceRoot, rename), rename);
-        authority = new RestrictedLocalNonceAuthorityAdapter(
-                nonceRoot,
+                        nonceAuthorityAttestation(nonceAuthorityRoot, rename), rename);
+        nonceAuthority = new RestrictedLocalNonceAuthorityAdapter(
+                nonceAuthorityRoot,
                 new KmsOsAccountIdentity(owner),
                 rename,
                 qualification,
                 UUID::randomUUID,
                 16);
-        authority.initialize(HANDLE, custodyContext);
-        authorityNameBefore = currentAuthorityName();
+        nonceAuthority.initialize(HANDLE, custodyContext);
+        nonceAuthorityNameBefore = currentNonceAuthorityName();
 
         initializeVersionedAuditOutbox();
         policyDenials = new RestrictedLocalPolicyDenialAuditOutboxAdapter(
@@ -549,7 +549,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
                                 observedAdmission, prohibitedLegacyEntry),
                         Clock.fixed(AUDITED_AT, ZoneOffset.UTC));
 
-        NonceAuthorityPort observedAuthority = observingAuthority();
+        NonceAuthorityPort observedNonceAuthority = observingNonceAuthority();
         AesGcmEncryptionPort realEncryption =
                 new RestrictedLocalJcaAesGcmEncryptionAdapter(custody);
         AesGcmEncryptionPort observedEncryption =
@@ -576,7 +576,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
 
         encrypt = new EncryptContentUseCase(
                 admission,
-                observedAuthority,
+                observedNonceAuthority,
                 observedEncryption,
                 audit,
                 keyHandle -> {
@@ -593,18 +593,18 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
                 });
     }
 
-    private NonceAuthorityPort observingAuthority() {
+    private NonceAuthorityPort observingNonceAuthority() {
         return new NonceAuthorityPort() {
             @Override
             public void initialize(
                     KeyHandle keyHandle, RecoveredSecretCustodyContext context) {
-                authority.initialize(keyHandle, context);
+                nonceAuthority.initialize(keyHandle, context);
             }
 
             @Override
             public Reservation reserve(
                     KeyHandle keyHandle, RecoveredSecretCustodyContext context) {
-                Reservation reservation = authority.reserve(keyHandle, context);
+                Reservation reservation = nonceAuthority.reserve(keyHandle, context);
                 reservations++;
                 order.add("nonce-reservation-durable");
                 return reservation;
@@ -613,19 +613,19 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
             @Override
             public AuthorityStatus recover(
                     KeyHandle keyHandle, RecoveredSecretCustodyContext context) {
-                return authority.recover(keyHandle, context);
+                return nonceAuthority.recover(keyHandle, context);
             }
 
             @Override
             public AuthorityStatus recoverLifecycleClosure(
                     KeyHandle keyHandle, RecoveredSecretCustodyContext context) {
-                return authority.recoverLifecycleClosure(keyHandle, context);
+                return nonceAuthority.recoverLifecycleClosure(keyHandle, context);
             }
 
             @Override
             public void close(
                     KeyHandle keyHandle, RecoveredSecretCustodyContext context) {
-                authority.close(keyHandle, context);
+                nonceAuthority.close(keyHandle, context);
             }
         };
     }
@@ -716,7 +716,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
                 durableAuditAcknowledgements);
         assertEquals(expectedCalls - (selectedCase == CaseKind.DECRYPT_AUDIT_FAILURE ? 1 : 0),
                 releaseCalls);
-        assertEquals(authorityNameBefore, currentAuthorityName());
+        assertEquals(nonceAuthorityNameBefore, currentNonceAuthorityName());
     }
 
     private void assertEachReleaseFollowsDurableAudit() {
@@ -745,17 +745,18 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
     }
 
     private long currentNonceCounter() {
-        String name = currentAuthorityName();
-        return Long.parseLong(name.split("-")[3]);
+        String name = currentNonceAuthorityName();
+        return Long.parseLong(name.split("-")[4]);
     }
 
-    private String currentAuthorityName() {
-        try (var paths = Files.walk(root.resolve("magnonce"))) {
+    private String currentNonceAuthorityName() {
+        try (var paths = Files.list(nonceAuthority.authorityDirectory(HANDLE))) {
             List<Path> files = paths.filter(Files::isRegularFile).toList();
             assertEquals(1, files.size());
             return files.getFirst().getFileName().toString();
         } catch (IOException failure) {
-            throw new AssertionError("Cannot inspect bounded MAGNONCE authority", failure);
+            throw new AssertionError(
+                    "Cannot inspect bounded Nonce Authority v1 state", failure);
         }
     }
 
@@ -930,7 +931,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
         return value;
     }
 
-    private static ExternallyGovernedNonceDeploymentAttestation attestation(
+    private static ExternallyGovernedNonceDeploymentAttestation nonceAuthorityAttestation(
             Path exactRoot, NonceTransitionDurability boundary) throws IOException {
         BasicFileAttributes attributes = Files.readAttributes(
                 exactRoot, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
@@ -938,7 +939,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
                 exactRoot, "unix:dev", LinkOption.NOFOLLOW_LINKS)).longValue();
         Instant now = Instant.now();
         return new ExternallyGovernedNonceDeploymentAttestation(
-                "TEST-ONLY REQ007 restricted-local fixture",
+                "TEST-ONLY REQ007 restricted-local Nonce Authority v1 fixture",
                 exactRoot,
                 device,
                 attributes.fileKey().toString(),

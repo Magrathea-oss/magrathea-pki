@@ -1,2 +1,8 @@
 /META-INF
 /src
+
+# Harness/build artifacts (untracked)
+.tmp/
+.pi-telemetry/
+.cache/
+target/

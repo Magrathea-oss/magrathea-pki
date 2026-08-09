@@ -1,0 +1,41 @@
+diff --git a/trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/authority/CertificateStatusSpec.java b/trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/authority/CertificateStatusSpec.java
+index c00afd4e..020296b7 100644
+--- a/trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/authority/CertificateStatusSpec.java
++++ b/trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/authority/CertificateStatusSpec.java
+@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
+ 
+ public class CertificateStatusSpec extends CertificateStatusSpecSupport {
+ 
+-    public void defines_the_exact_certificate_status_vocabulary() throws Exception {
++    public void it_defines_the_exact_certificate_status_vocabulary() throws Exception {
+         shouldBeAnEnum();
+ 
+         Set<String> expectedNames = Set.of(
+@@ -22,7 +22,7 @@ public class CertificateStatusSpec extends CertificateStatusSpecSupport {
+         shouldEqual(CertificateStatus.values().length, 6);
+     }
+ 
+-    public void each_status_has_a_consistent_string_representation() throws Exception {
++    public void it_each_status_has_a_consistent_string_representation() throws Exception {
+         shouldEqual(CertificateStatus.ISSUED.name(), "ISSUED");
+         shouldEqual(CertificateStatus.ACTIVE.name(), "ACTIVE");
+         shouldEqual(CertificateStatus.SUSPENDED.name(), "SUSPENDED");
+@@ -34,14 +34,16 @@ public class CertificateStatusSpec extends CertificateStatusSpecSupport {
+         shouldEqual(CertificateStatus.valueOf("REVOKED"), CertificateStatus.REVOKED);
+     }
+ 
+-    public void rejects_invalid_status_names() throws Exception {
++    public void it_rejects_invalid_status_names() throws Exception {
+         var invalidNames = new String[]{"issued", "Active", " SUSPENDED", "", null};
+         for (String invalid : invalidNames) {
+             if (invalid == null) {
+                 try {
+                     CertificateStatus.valueOf(null);
+                     shouldThrow(AssertionError.class);
+-                } catch (NullPointerException | IllegalArgumentException e) {
++                } catch (NullPointerException e) {
++                    // expected
++                } catch (IllegalArgumentException e) {
+                     // expected
+                 }
+             } else {

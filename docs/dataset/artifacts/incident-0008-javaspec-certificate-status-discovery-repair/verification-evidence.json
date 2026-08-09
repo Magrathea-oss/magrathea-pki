@@ -1,0 +1,176 @@
+{
+  "schemaVersion": "incident-verification-evidence-v1",
+  "incidentId": "incident-0008-javaspec-certificate-status-discovery-repair",
+  "traceId": "5c1638ac-4dbe-4baa-818c-5dd718f7ce37",
+  "task": {
+    "sliceId": "P0-CERTSTATUS-JAVASPEC-DISCOVERY-001",
+    "baselineReceipt": "BL-P0-SEMANTIC-20260808-001",
+    "decisionIds": [
+      "ADR-0015"
+    ],
+    "scope": "Restore JavaSpec RC4 discovery of an existing specification without adding domain behavior or changing production source."
+  },
+  "launcher": {
+    "fingerprintToolCallId": "call_PlYk7bzwgpdbjuvxa72kZWDu|fc_0081f428ff4fdebd016a777a58c7a481919006ae5071beca69",
+    "fingerprintEventSequence": 63,
+    "capturedBeforeBaseline": true,
+    "version": "1.0.0-RC4",
+    "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4/javaspec-1.0.0-RC4.jar",
+    "sha256": "75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f",
+    "currentIndependentHashMatch": true
+  },
+  "redEvidence": {
+    "source": "JAVASPEC_GENERATED_SUPPORT_AND_JAVA_COMPILATION",
+    "suppliedBaseline": {
+      "path": "<temp>/magnonce-baseline-test-compile-restored.log",
+      "sha256": "f3b2684120fc99b07b03193a4264ba98f8116b90e0d15c95af6101d8a193cdb5",
+      "byteSize": 65101,
+      "independentHashMatch": true
+    },
+    "reproducedBaseline": {
+      "toolCallId": "call_I27iZDQpWLzh1rjtN5Cqjn0F|fc_0081f428ff4fdebd016a777acf399881919bbdd0255e022928",
+      "toolResultEventSequence": 129,
+      "command": "mvn -B -ntp clean test-compile",
+      "exitCode": 1,
+      "path": "<temp>/certificate-status-spec-reactor-red-5c1638ac.log",
+      "sha256": "c9ed8d1e8b984c27da1e94a415df07ddb1d0ec5b351bf932254d16c6e089cb11",
+      "byteSize": 69835,
+      "independentHashMatch": true,
+      "x509SpecificationFileCount": 53,
+      "x509GeneratedSupportCount": 52,
+      "missingSupports": [
+        "CertificateStatusSpecSupport"
+      ],
+      "unexpectedSupports": [],
+      "compilationErrorCount": 14,
+      "buildStatus": "FAILURE"
+    }
+  },
+  "diagnosis": {
+    "probeToolCallId": "call_cArFpWu5M3YvCO4ix14hSU3Y|fc_0081f428ff4fdebd016a777b6421688191afd9ec13e452d180",
+    "probeResultEventSequence": 189,
+    "probeLocation": "OUTSIDE_WORKTREE_TEMPORARY_SOURCE",
+    "observedFailure": "UNRESOLVED_GENERIC_TYPE: unexpected type syntax at '| IllegalArgumentException' in NullPointerException | IllegalArgumentException",
+    "additionalDiscoveryConstraint": "Executable examples require it_ or its_ method prefixes in this RC4 path.",
+    "productionWorkaround": false,
+    "generatedSupportEdited": false
+  },
+  "correction": {
+    "changedFiles": [
+      "trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/authority/CertificateStatusSpec.java"
+    ],
+    "productionChangedFiles": [],
+    "editToolCallIds": [
+      "call_kSIVxibQR862ZX4xfhMkQLDx|fc_0081f428ff4fdebd016a777c02d2dc81919574b0ade9553c06",
+      "call_FxpKUBODpId4rZFdrenRxOP7|fc_0081f428ff4fdebd016a777c6bad908191b681667e0cab9cea"
+    ],
+    "javaspecDescribeExecuted": false,
+    "newExampleAdded": false,
+    "examplesBefore": 3,
+    "examplesAfter": 3,
+    "assertionCallsBefore": 13,
+    "assertionCallsAfter": 13,
+    "correctionSummary": "Prefix the three existing methods with it_ and split one Java multi-catch into two semantically equivalent catches.",
+    "preEditSha256": "4291cfbdbe37bd52942da1117c886c2ae5eaad77c22bd99640b2984532ab5b85",
+    "postEditSha256": "e1d9326eb7f6f0133ba419675344dd4a3388c1bf84cc7d780fd0a6368b6fd756",
+    "patchSha256": "dfb9f9896a2bec60577761cdf92b9eaf79ada922b62361db350f2b8ee295ada0",
+    "diffStat": "1 file changed, 6 insertions, 4 deletions"
+  },
+  "greenEvidence": [
+    {
+      "name": "RC4 support generation",
+      "toolCallId": "call_Q391pYflBqCcbWBqnaitMDvL|fc_0081f428ff4fdebd016a777c2b88908191a447da46f2a9ab1a",
+      "toolResultEventSequence": 261,
+      "result": "53 of 53 supports generated; CertificateStatusSpecSupport present",
+      "exitCode": 0,
+      "logPath": "<temp>/certificate-status-generation-green-5c1638ac.log",
+      "sha256": "91a032967ea34cb78239099e7f38e1068ffa58c410931f7ed5976353007c1dde",
+      "byteSize": 14685,
+      "independentHashMatch": true
+    },
+    {
+      "name": "Selected fingerprinted JavaSpec",
+      "toolCallId": "call_tooUGedbWmOLgtLodvb3XTnq|fc_0081f428ff4fdebd016a777cb48f7c81918557b8e98bf3d1d2",
+      "toolResultEventSequence": 303,
+      "result": "1 specification; 3 passed; 0 failed, broken, skipped, or pending",
+      "exitCode": 0,
+      "logPath": "<temp>/certificate-status-selected-javaspec-green-5c1638ac-r2.log",
+      "sha256": "2ba68e58c721e4a49ca87bc0e9c7f9b9638324224df73d83cb7f75676b5b9e50",
+      "byteSize": 980,
+      "independentHashMatch": true
+    },
+    {
+      "name": "Full X.509 JavaSpec through configured JUnit Platform engine",
+      "toolCallId": "call_wClZNdyVbOl2kD6cbGzMVGMU|fc_0081f428ff4fdebd016a777cf843fc8191bc7401e617773342",
+      "toolResultEventSequence": 333,
+      "result": "329 passed; 0 failures, errors, or skipped; CertificateStatusSpec 3 of 3",
+      "exitCode": 0,
+      "logPath": "<temp>/x509-full-javaspec-maven-green-5c1638ac.log",
+      "sha256": "0e34e151e7ae8f3ae120d1c47902677252fae4e82eca6ae6eb7cb0b78d033cd9",
+      "byteSize": 16920,
+      "independentHashMatch": true
+    },
+    {
+      "name": "Clean X.509 module and required reactor dependencies test-compile",
+      "toolCallId": "call_ekfqjO9xSVrheOyOpgmRHq7c|fc_0081f428ff4fdebd016a777ca0e7d48191a3cffe1c93095cde",
+      "toolResultEventSequence": 297,
+      "result": "BUILD SUCCESS; 53 supports; required support present",
+      "exitCode": 0,
+      "logPath": "<temp>/certificate-status-module-test-compile-green-5c1638ac.log",
+      "sha256": "8fb1a28fb21a5643dd13a5688c6b14a0aed9c22a3888d165f8caf6912d26d779",
+      "byteSize": 37598,
+      "independentHashMatch": true
+    },
+    {
+      "name": "Clean full reactor test-compile",
+      "toolCallId": "call_JT4gkhplfpfywxpm030FOHQm|fc_0081f428ff4fdebd016a777d0bdbb88191aebf9111b37a92a3",
+      "toolResultEventSequence": 339,
+      "result": "BUILD SUCCESS; 53 supports; required support present",
+      "exitCode": 0,
+      "logPath": "<temp>/certificate-status-reactor-test-compile-green-5c1638ac.log",
+      "sha256": "7a7266b71dae734cab8795236ecac2b5c120e2a7dee11812940b8caac2edd760",
+      "byteSize": 94329,
+      "independentHashMatch": true
+    },
+    {
+      "name": "RefactorKit diagnostics",
+      "toolCallId": "call_glQR9fdVns0bGappMJJJVodG|fc_0081f428ff4fdebd016a777d357a3c8191a1428c30706a0ccf",
+      "toolResultEventSequence": 345,
+      "result": "No diagnostics",
+      "exitCode": 0
+    }
+  ],
+  "discardedAsGreenEvidence": [
+    {
+      "toolResultEventSequence": 267,
+      "reason": "The Maven -Dtest selection ran a 326-example suite that omitted CertificateStatusSpec; exit zero is not selected GREEN."
+    },
+    {
+      "toolResultEventSequence": 291,
+      "reason": "Fingerprint launcher compilation lacked an uninstalled sibling module; this was a classpath setup failure."
+    },
+    {
+      "toolResultEventSequence": 309,
+      "reason": "The first full-launcher classpath omitted a sibling class at runtime and broke 32 examples."
+    },
+    {
+      "toolResultEventSequence": 321,
+      "reason": "The canonical-path launcher attempt exited zero while skipping all 329 examples; zero-execution output is not GREEN."
+    }
+  ],
+  "finalScope": {
+    "head": "be916840269cd8a5d167c55fafb5f82d28fea4f1",
+    "committedTree": "3d7c62920ee37141ebe81655ff80688a3c5a859d",
+    "derivedPatchedTree": "5fb533c729eb8fba9b6987f96df9d6e26714d29e",
+    "headChanged": false,
+    "productionDiff": "none",
+    "untrackedFiles": [],
+    "generatedTargetOutputsRemoved": true,
+    "currentIndependentScopeAndHashCheck": "PASS"
+  },
+  "verdict": {
+    "implementationOutcome": "JAVASPEC_DISCOVERY_RESTORED",
+    "trainingEligibility": false,
+    "reason": "The task explicitly admitted no new domain behavior, added no JavaSpec example, and made no production change. It is useful JavaSpec tooling-repair evidence but not a one-behavior RED/GREEN implementation episode."
+  }
+}

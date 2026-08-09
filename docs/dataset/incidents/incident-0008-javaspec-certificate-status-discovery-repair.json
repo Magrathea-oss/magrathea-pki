@@ -1,0 +1,160 @@
+{
+  "schemaVersion": "incident-v1",
+  "incidentId": "incident-0008-javaspec-certificate-status-discovery-repair",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v11",
+    "traceId": "5c1638ac-4dbe-4baa-818c-5dd718f7ce37",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019fe1d9-2ae6-789e-a560-8087c659b109/5c1638ac-4dbe-4baa-818c-5dd718f7ce37/events.jsonl",
+        "sha256": "0ae625fb0aa07154345e73cf660f1affb7446b7fb168dcc733547908f9c4fa88",
+        "byteSize": 1306316
+      },
+      "metadata": {
+        "path": "trajectory://019fe1d9-2ae6-789e-a560-8087c659b109/5c1638ac-4dbe-4baa-818c-5dd718f7ce37/metadata.json",
+        "sha256": "ad5cdaf9210f93ce254b5889f894256f45bd3d191bcc8c0f79c07270b36a3ee6",
+        "byteSize": 3600
+      },
+      "seal": {
+        "path": "trajectory://019fe1d9-2ae6-789e-a560-8087c659b109/5c1638ac-4dbe-4baa-818c-5dd718f7ce37/seal.json",
+        "sha256": "3499788f3d72f9919a53e3b2691d19b0a8f570557777fad9f27447bf07345889",
+        "byteSize": 1393
+      },
+      "patchSha256": "dfb9f9896a2bec60577761cdf92b9eaf79ada922b62361db350f2b8ee295ada0"
+    },
+    "toolRegistryProvenance": {
+      "metadataFingerprint": "05cc5aa7c33da1edbe09c536152d04ee44df83b4cf9be30e3a97e15f3c29c0b8",
+      "runtimeFingerprint": "05cc5aa7c33da1edbe09c536152d04ee44df83b4cf9be30e3a97e15f3c29c0b8",
+      "valuesAgree": true
+    },
+    "initialCommit": "be916840269cd8a5d167c55fafb5f82d28fea4f1",
+    "initialTree": "3d7c62920ee37141ebe81655ff80688a3c5a859d",
+    "sealedFinalCommit": "be916840269cd8a5d167c55fafb5f82d28fea4f1",
+    "sealedFinalCommittedTree": "3d7c62920ee37141ebe81655ff80688a3c5a859d",
+    "derivedPatchedWorktreeTree": "5fb533c729eb8fba9b6987f96df9d6e26714d29e",
+    "javaspecFingerprint": "launcher=1.0.0-RC4; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4/javaspec-1.0.0-RC4.jar; jarSha256=75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f"
+  },
+  "task": {
+    "sliceId": "P0-CERTSTATUS-JAVASPEC-DISCOVERY-001",
+    "baselineReceipt": "BL-P0-SEMANTIC-20260808-001",
+    "behaviorContext": "Exact certificate-status vocabulary",
+    "canonicalScope": "Restore clean JavaSpec discovery for the existing CertificateStatusSpec without changing production behavior.",
+    "requirementIds": [
+      "ADR-0015"
+    ],
+    "scenarioIds": [],
+    "newBehaviorAuthorized": false
+  },
+  "termination": {
+    "type": "VERIFIED_SUCCESS",
+    "suspectedOwner": "JAVASPEC",
+    "summary": "JavaSpec RC4 discovery was restored for the existing specification by conforming its source to supported discovery grammar. The trajectory intentionally admitted no new domain behavior and changed no production source."
+  },
+  "evidence": {
+    "preBaselineLauncherFingerprintPresent": true,
+    "launcherSha256": "75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f",
+    "redOutcome": "A clean reactor test-compile generated 52 supports for 53 X.509 specification files, omitted only CertificateStatusSpecSupport, and failed with 14 compilation errors.",
+    "redLogSha256": "c9ed8d1e8b984c27da1e94a415df07ddb1d0ec5b351bf932254d16c6e089cb11",
+    "diagnosis": "RC4 source inference rejected a Java union catch as UNRESOLVED_GENERIC_TYPE, and this execution path required it_ or its_ example prefixes.",
+    "correction": "Three existing example methods received it_ prefixes and one multi-catch was split into semantically equivalent catches.",
+    "changedFiles": [
+      "trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/authority/CertificateStatusSpec.java"
+    ],
+    "productionChangedFiles": [],
+    "javaspecDescribeExecuted": false,
+    "newExampleAdded": false,
+    "examplesPreserved": "3 before and 3 after",
+    "assertionCallsPreserved": "13 before and 13 after",
+    "preEditSha256": "4291cfbdbe37bd52942da1117c886c2ae5eaad77c22bd99640b2984532ab5b85",
+    "postEditSha256": "e1d9326eb7f6f0133ba419675344dd4a3388c1bf84cc7d780fd0a6368b6fd756",
+    "patchSha256": "dfb9f9896a2bec60577761cdf92b9eaf79ada922b62361db350f2b8ee295ada0",
+    "generationOutcome": "53 of 53 supports generated and CertificateStatusSpecSupport present",
+    "selectedJavaSpecOutcome": "3 of 3 passed with zero failed, broken, skipped, or pending",
+    "fullX509JavaSpecOutcome": "329 of 329 passed",
+    "cleanModuleTestCompileOutcome": "PASS",
+    "cleanReactorTestCompileOutcome": "PASS",
+    "refactorKitOutcome": "No diagnostics",
+    "productionDiff": "none",
+    "unexpectedFilesChanged": false,
+    "traceIntegrity": "395 of 395 event hashes and links verified; 64 of 64 unique tool calls, starts, ends, and results paired"
+  },
+  "admission": {
+    "decision": "ACCEPTED_INCIDENT",
+    "datasetWriterStatus": "INCIDENT_ONLY",
+    "curationStatus": "QUALITY_REJECTED",
+    "trainingEligibility": false,
+    "reason": "This is a sealed, coherent spec-driven JavaSpec tooling repair, but it is not the workflow's training target: the canonical task forbade a new behavior, no JavaSpec example was added, and no production behavior changed. Its RED/GREEN establishes discovery restoration rather than one admitted domain behavior."
+  },
+  "behaviorVerification": {
+    "status": "EXISTING_BEHAVIOR_REVERIFIED_NOT_ADMITTED",
+    "reason": "The three pre-existing vocabulary examples execute and pass after the discovery repair; that does not convert this trace into a new behavior episode."
+  },
+  "partition": {
+    "family": "x509-certificate-status-vocabulary",
+    "futureContinuationsMustRemainInFamily": true,
+    "reason": "Any later behavior trajectory that relies on this discovery repair must remain grouped with the incident to prevent defect/retry leakage."
+  },
+  "derivedOutputs": {
+    "numberedBehaviorEpisode": "NOT_EMITTED",
+    "sft": "NOT_EMITTED",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "rlEligibility": {
+    "status": "NOT_EMITTED",
+    "reason": "No eligible V2 behavior episode or temporally bounded state/reward contract exists."
+  },
+  "evaluationEligibility": {
+    "status": "POTENTIAL_FRAMEWORK_CASE",
+    "reason": "The incident may be considered only by a later independent curator; no evaluation approval is claimed."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": 272000,
+    "peakContextTokens": 129607,
+    "totalInputTokens": 162361,
+    "cachedInputTokens": 4324352,
+    "outputTokens": 31891,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": null,
+    "iterationCount": 65
+  },
+  "validationWarnings": [
+    "The handoff's stale implementationPromptVersion field says bdd-java-spec-driven-v9, while capturedAgentPromptVersion and sealed metadata establish bdd-java-spec-driven-v11; v11 is authoritative.",
+    "Four non-authoritative attempts are preserved but excluded from GREEN: one selected run omitted the intended specification, one direct compile lacked a sibling module, one full run broke 32 examples on classpath, and one exit-zero run skipped all 329 examples.",
+    "Temporary JSON report files were not retained after cleanup; exact sealed tool results and independently matched log hashes remain available.",
+    "Dataset-writer verified the sealed chronology, current isolated-worktree patch, launcher, logs, hashes, scope, and validators without performing a fresh runtime replay."
+  ],
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/incident-0008-javaspec-certificate-status-discovery-repair/trace-validation.json",
+      "sha256": "2d89e0821ece63c5b1041431e4a3af588dee7b645d63260b8fbe349ea9ba1bf2",
+      "mediaType": "application/json",
+      "byteSize": 8867
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0008-javaspec-certificate-status-discovery-repair/verification-evidence.json",
+      "sha256": "544229a74aeefbd391649cbda08c48896e6fdb515a7a283390bcde4a6c1a74fe",
+      "mediaType": "application/json",
+      "byteSize": 8148
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0008-javaspec-certificate-status-discovery-repair/worktree.patch",
+      "sha256": "dfb9f9896a2bec60577761cdf92b9eaf79ada922b62361db350f2b8ee295ada0",
+      "mediaType": "text/x-diff",
+      "byteSize": 2401
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0008-javaspec-certificate-status-discovery-repair/resume-capsule.md",
+      "sha256": "6582a68e5dbf13491dc86d5117755a5f44550a13638aa0345599422c6244e638",
+      "mediaType": "text/markdown",
+      "byteSize": 2356
+    }
+  ]
+}

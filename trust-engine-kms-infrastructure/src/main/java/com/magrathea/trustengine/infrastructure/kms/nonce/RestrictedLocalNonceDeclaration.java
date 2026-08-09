@@ -2,7 +2,7 @@ package com.magrathea.trustengine.infrastructure.kms.nonce;
 
 import java.util.Set;
 
-/** Explicitly bounded assurance declaration for MAGNONCE v1. */
+/** Explicitly bounded assurance declaration for Nonce Authority v1. */
 public record RestrictedLocalNonceDeclaration(
         String supportedGuarantee, Set<NonClaim> nonClaims) {
     public static final String BOUNDED_GUARANTEE =
@@ -10,7 +10,7 @@ public record RestrictedLocalNonceDeclaration(
 
     public RestrictedLocalNonceDeclaration {
         if (!BOUNDED_GUARANTEE.equals(supportedGuarantee)) {
-            throw new IllegalArgumentException("Unsupported MAGNONCE guarantee");
+            throw new IllegalArgumentException("Unsupported Nonce Authority guarantee");
         }
         nonClaims = Set.copyOf(nonClaims);
     }

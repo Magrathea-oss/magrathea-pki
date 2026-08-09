@@ -21,12 +21,12 @@ import com.magrathea.trustengine.application.kms.encryption.LifecycleAdmittedAes
 public final class DisableKeyUseCase {
     private final RecoverableKeyCustodyPort recoveryPort;
     private final KeyCustodyPort custodyPort;
-    private final AesMagnonceClosure aesMagnonceClosure;
+    private final AesNonceAuthorityClosure aesNonceAuthorityClosure;
 
     public DisableKeyUseCase(
             RecoverableKeyCustodyPort recoveryPort,
             KeyCustodyPort custodyPort) {
-        this(recoveryPort, custodyPort, FailClosedAesMagnonceClosure.INSTANCE);
+        this(recoveryPort, custodyPort, FailClosedAesNonceAuthorityClosure.INSTANCE);
     }
 
     public DisableKeyUseCase(
@@ -37,17 +37,17 @@ public final class DisableKeyUseCase {
         this(
                 recoveryPort,
                 custodyPort,
-                new ConfiguredAesMagnonceClosure(providerEntry, nonceAuthority));
+                new ConfiguredAesNonceAuthorityClosure(providerEntry, nonceAuthority));
     }
 
     private DisableKeyUseCase(
             RecoverableKeyCustodyPort recoveryPort,
             KeyCustodyPort custodyPort,
-            AesMagnonceClosure aesMagnonceClosure) {
+            AesNonceAuthorityClosure aesNonceAuthorityClosure) {
         this.recoveryPort = java.util.Objects.requireNonNull(recoveryPort, "recoveryPort");
         this.custodyPort = java.util.Objects.requireNonNull(custodyPort, "custodyPort");
-        this.aesMagnonceClosure = java.util.Objects.requireNonNull(
-                aesMagnonceClosure, "aesMagnonceClosure");
+        this.aesNonceAuthorityClosure = java.util.Objects.requireNonNull(
+                aesNonceAuthorityClosure, "aesNonceAuthorityClosure");
     }
 
     public KeyMetadata disable(KeyHandle keyHandle) {
@@ -56,7 +56,7 @@ public final class DisableKeyUseCase {
         if (current.algorithm() == com.magrathea.trustengine.kms.key.KmsKeyAlgorithm.AES_256) {
             RecoveredSecretCustodyContext context = recovered.secretCustodyContext()
                     .orElseThrow(EncryptionNonceAllocationFailureException::new);
-            aesMagnonceClosure.closeAndDrain(keyHandle, context);
+            aesNonceAuthorityClosure.closeAndDrain(keyHandle, context);
         }
         KeyMetadata disabled = current.completeOperatorDisable();
         custodyPort.commitMetadataTransition(keyHandle, disabled);
@@ -64,11 +64,11 @@ public final class DisableKeyUseCase {
     }
 
     @FunctionalInterface
-    private interface AesMagnonceClosure {
+    private interface AesNonceAuthorityClosure {
         void closeAndDrain(KeyHandle keyHandle, RecoveredSecretCustodyContext context);
     }
 
-    private enum FailClosedAesMagnonceClosure implements AesMagnonceClosure {
+    private enum FailClosedAesNonceAuthorityClosure implements AesNonceAuthorityClosure {
         INSTANCE;
 
         @Override
@@ -78,11 +78,12 @@ public final class DisableKeyUseCase {
         }
     }
 
-    private static final class ConfiguredAesMagnonceClosure implements AesMagnonceClosure {
+    private static final class ConfiguredAesNonceAuthorityClosure
+            implements AesNonceAuthorityClosure {
         private final KeyUseAdmissionPort admissionPort;
         private final NonceAuthorityPort nonceAuthority;
 
-        private ConfiguredAesMagnonceClosure(
+        private ConfiguredAesNonceAuthorityClosure(
                 LifecycleAdmittedAesProviderEntryPort providerEntry,
                 NonceAuthorityPort nonceAuthority) {
             LifecycleAdmittedAesProviderEntryPort boundary = java.util.Objects.requireNonNull(

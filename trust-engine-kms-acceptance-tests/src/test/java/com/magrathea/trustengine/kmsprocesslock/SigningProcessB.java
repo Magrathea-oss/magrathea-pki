@@ -11,10 +11,9 @@ import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryI
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
-import java.security.SecureRandom;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalSigningResultJournalAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import java.io.IOException;
@@ -63,8 +62,8 @@ public final class SigningProcessB {
                 () -> "unused-process-b-key-handle",
                 new FileChannelCustodyPublicationDurability(),
                 new FileChannelRecoveryIndexDurability());
-        EventSourcingSigningResultJournalAdapter journal =
-                new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
+        RestrictedLocalSigningResultJournalAdapter journal =
+                new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
         RestrictedLocalSigningAuditOutboxAdapter audit =
                 new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
         JcaContentSigningAdapter jcaProvider = new JcaContentSigningAdapter(custody);
@@ -78,7 +77,7 @@ public final class SigningProcessB {
                     providerInvocations[0]++;
                     return jcaProvider.signContent(requestedHandle, algorithm, exactContent);
                 },
-                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(lockDirectory),
                 Clock.systemUTC());
 
         try {

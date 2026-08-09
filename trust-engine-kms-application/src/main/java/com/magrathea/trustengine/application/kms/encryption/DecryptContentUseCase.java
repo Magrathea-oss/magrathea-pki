@@ -14,7 +14,7 @@ import java.util.Objects;
  * is represented without copying or retention. One authoritative lifecycle lease spans committed
  * custody recovery, ordered DECRYPT admission, strict parsing, provider authentication,
  * durable terminal audit, response-release authorization, and construction of the returned
- * plaintext. Neither MAGNONCE nor any mutable request-global context participates.</p>
+ * plaintext. Neither Nonce Authority v1 nor any mutable request-global context participates.</p>
  *
  * <p>Traceability: UC-KMS-DECRYPT-CONTENT, REQ-KMS-ENCRYPTION-002/004; {@code
  * features/kms/key-encryption.feature}; ARC42 requirements appendix, A.7.</p>

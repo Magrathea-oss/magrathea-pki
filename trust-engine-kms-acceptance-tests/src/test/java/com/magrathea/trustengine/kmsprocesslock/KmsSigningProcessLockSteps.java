@@ -27,15 +27,15 @@ import com.magrathea.trustengine.infrastructure.kms.audit.events.AuditOutboxDura
 import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
-
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
-import java.security.SecureRandom;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.FileChannelSigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.SigningResultJournalDurability;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
@@ -100,9 +100,9 @@ public final class KmsSigningProcessLockSteps {
     private PlainFileKeyStoreAdapter custody;
     private GenerateKeyResult generatedKey;
     private SigningResultJournalKeyProvider keyProvider;
-    private EventSourcingSigningResultJournalAdapter journal;
+    private RestrictedLocalSigningResultJournalAdapter journal;
     private RestrictedLocalSigningAuditOutboxAdapter outbox;
-    private AuditedSigningProtocolLock protocolLock;
+    private RestrictedLocalAuditedSigningProtocolLockAdapter protocolLock;
     private SigningOperationId operationA;
     private SigningOperationId operationB;
     private KeyHandle keyHandle;
@@ -165,8 +165,8 @@ public final class KmsSigningProcessLockSteps {
                 requestBindingKeyPath, PosixFilePermissions.fromString("rw-------"));
         keyProvider = new ExternalProcessKeyProvider(
                 "process-lock-journal-key-v1", encryptionKeyPath, requestBindingKeyPath);
-        journal = new EventSourcingSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new SecureRandom());
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new ObservingJournalDurability());
         outbox = new RestrictedLocalSigningAuditOutboxAdapter(
                 signingOutboxDirectory, new ObservingAuditDurability());
         processAPid = ProcessHandle.current().pid();
@@ -174,9 +174,8 @@ public final class KmsSigningProcessLockSteps {
 
     @Given("both processes use the same owner-only signing-journal OS lock")
     public void bothProcessesUseSameOwnerOnlyLock() throws IOException {
-        Path lockFile = lockDirectory.resolve("audited-signing-protocol-v1.lock");
-        Files.write(lockFile, new byte[0], java.nio.file.StandardOpenOption.CREATE_NEW, java.nio.file.StandardOpenOption.WRITE);
-        protocolLock = new SimpleProtocolLock(lockDirectory);
+        protocolLock = new RestrictedLocalAuditedSigningProtocolLockAdapter(lockDirectory);
+        Path lockFile = protocolLock.lockFilePath();
         assertTrue(Files.isRegularFile(lockFile, LinkOption.NOFOLLOW_LINKS));
         assertFalse(Files.isSymbolicLink(lockFile));
         assertEquals(
@@ -232,7 +231,8 @@ public final class KmsSigningProcessLockSteps {
                 journal,
                 outbox,
                 (requestedHandle, algorithm, exactContent) -> {
-                    assertEquals(List.of("intent"), List.copyOf(durableOrder));
+                    assertEquals(
+                            List.of("reservation", "intent"), List.copyOf(durableOrder));
                     processAProviderInvocations++;
                     providerSignature = realProvider.signContent(
                             requestedHandle, algorithm, exactContent);
@@ -248,7 +248,7 @@ public final class KmsSigningProcessLockSteps {
                     if (checkpoint
                             == AuditedSigningCheckpoint.AFTER_RESPONSE_RELEASE_BEFORE_LOCK_RELEASE) {
                         assertEquals(
-                                List.of("intent", "terminal-audit"),
+                                List.of("reservation", "intent", "result", "terminal-audit"),
                                 List.copyOf(durableOrder));
                         assertLockUnavailable();
                         responseReleaseGateObservedWhileLocked = true;
@@ -401,8 +401,9 @@ public final class KmsSigningProcessLockSteps {
 
     @Then("the matching KEY_USED_FOR_SIGN terminal audit event is durably committed after the exact result")
     public void matchingTerminalAuditFollowsExactResult() {
-        assertTrue(durableOrder.contains("intent"));
-        assertTrue(durableOrder.contains("terminal-audit"));
+        assertEquals(
+                List.of("reservation", "intent", "result", "terminal-audit"),
+                durableOrder);
         List<SigningAuditEvent> events = outbox.readSigningCommitted();
         assertEquals(2, events.size());
         SigningSuccessAuditEvent success =
@@ -427,8 +428,8 @@ public final class KmsSigningProcessLockSteps {
 
     @Then("reopening the journal yields only process A's reservation and exact terminal result, with no record for process B")
     public void reopenedJournalContainsOnlyProcessA() {
-        EventSourcingSigningResultJournalAdapter reopened =
-                new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
+        RestrictedLocalSigningResultJournalAdapter reopened =
+                new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
         SigningJournalEvent.SigningCommitted processA =
                 reopened.findCommittedAuditedOperation(operationA).orElseThrow();
         assertEquals(operationA, processA.binding().operationId());
@@ -450,7 +451,7 @@ public final class KmsSigningProcessLockSteps {
                 .flatMap(event -> Arrays.stream(event.getClass().getRecordComponents()))
                 .map(component -> component.getName().toLowerCase(java.util.Locale.ROOT))
                 .noneMatch(name -> name.contains("lock") || name.contains("lease") || name.contains("owner")));
-        assertEquals(0L, Files.size(lockDirectory.resolve("audited-signing-protocol-v1.lock")));
+        assertEquals(0L, Files.size(protocolLock.lockFilePath()));
     }
 
     @After("@REQ-KMS-KEY-AUDIT-012")
@@ -475,7 +476,8 @@ public final class KmsSigningProcessLockSteps {
     }
 
     private void assertLockUnavailable() {
-        SimpleProtocolLock competing = new SimpleProtocolLock(lockDirectory);
+        RestrictedLocalAuditedSigningProtocolLockAdapter competing =
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(lockDirectory);
         SigningJournalLockUnavailableException failure = assertThrows(
                 SigningJournalLockUnavailableException.class, competing::acquire);
         assertEquals(SigningJournalLockUnavailableException.REASON, failure.reason());
@@ -504,7 +506,7 @@ public final class KmsSigningProcessLockSteps {
     }
 
     private static Map<String, byte[]> snapshot(
-            EventSourcingSigningResultJournalAdapter selectedJournal) throws IOException {
+            RestrictedLocalSigningResultJournalAdapter selectedJournal) throws IOException {
         Map<String, byte[]> snapshot = new LinkedHashMap<>();
         for (Path path : selectedJournal.logicalJournalPaths()) {
             snapshot.put(path.getFileName().toString(), Files.readAllBytes(path));
@@ -519,7 +521,41 @@ public final class KmsSigningProcessLockSteps {
         expected.forEach((name, bytes) -> assertArrayEquals(bytes, actual.get(name), name));
     }
 
+    private final class ObservingJournalDurability implements SigningResultJournalDurability {
+        private final FileChannelSigningResultJournalDurability delegate =
+                new FileChannelSigningResultJournalDurability();
 
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceReservedCapacity(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceReservationCommit(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+            if (protocolActive) {
+                durableOrder.add("reservation");
+            }
+        }
+
+        @Override
+        public void forceTerminalCommit(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+            if (protocolActive) {
+                durableOrder.add("result");
+            }
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+        }
+    }
 
     private final class ObservingAuditDurability implements AuditOutboxDurability {
         private final FileChannelAuditOutboxDurability delegate =
@@ -564,24 +600,4 @@ public final class KmsSigningProcessLockSteps {
             }
         }
     }
-
-
-    private static final class SimpleProtocolLock implements AuditedSigningProtocolLock {
-        private final Path lockFile;
-        private boolean acquired;
-
-        SimpleProtocolLock(Path lockDirectory) {
-            this.lockFile = lockDirectory.resolve("audited-signing-protocol-v1.lock");
-        }
-
-        @Override
-        public Lease acquire() {
-            if (acquired) {
-                throw new com.magrathea.trustengine.application.kms.signing.SigningJournalLockUnavailableException();
-            }
-            acquired = true;
-            return () -> { acquired = false; };
-        }
-    }
-
 }

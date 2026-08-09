@@ -23,7 +23,7 @@ Feature: Provider-Neutral KMS Key Policy Enforcement
   - ADR 0013 applies the ADR 0012 admission order and durable configured-denial protocol independently to ENCRYPT and DECRYPT without making PolicyEvaluationId an encryption or decryption operation identity
   - Configured policy administration, persistence, administrator authentication, provenance, distribution, dynamic reload, audited SIGN_PREHASHED, backend constraints, approval, external immutable or WORM evidence, production readiness, and compliance are outside these requirements
 
-  @functional-requirement @implemented-and-validated @adr-0012 @REQ-KMS-KEY-POLICY-001
+  @functional-requirement @partial @adr-0012 @REQ-KMS-KEY-POLICY-001
   Scenario: Explicitly allow original-content signing without allowing prehashed signing
     Given caller identity "certificate-service" is supplied by the trusted inbound application context without claiming authentication
     And PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMQ" is supplied by the caller before evaluation and is not derived from request data

@@ -1,0 +1,26 @@
+# Resume capsule — NonceDirectoryBasename serialization-delegation stop
+
+- **Slice:** `BL-MAGNONCE-RENAME-20260809-002-NONCE-DIRECTORY-BASENAME`
+- **Baseline receipt:** `BL-MAGNONCE-RENAME-20260809-002`
+- **Requirement / case:** `REQ-KMS-ENCRYPTION-005`, related case 21
+- **Decision:** `ADR-0014`
+- **Owning implementation agent:** `spec-driven`
+- **Current disposition owner:** `bdd-java-planner`
+- **Capture mode:** `RAW_EVENT_STREAM`
+- **Trace:** `afe84d87-23a1-43a9-bdb9-0cef3d8f922f`
+- **Current/base/final HEAD:** `be916840269cd8a5d167c55fafb5f82d28fea4f1`
+- **Current/base/final tree:** `3d7c62920ee37141ebe81655ff80688a3c5a859d`
+- **Current behavior:** Existing canonical `magnonce-<64 lowercase hex>.v1` value behavior remains unchanged. The requested `nonce-authority-...` naming revision was not admitted.
+- **Stop:** `SERIALIZATION_DELEGATION_VIOLATION` — `NonceDirectoryBasename` currently performs SHA-256 provider lookup, byte-array handling, UTF-8/ASCII encoding, explicit unsigned-u16 layout, and hex serialization inside the domain. A constants-only patch would preserve the prohibited architecture.
+- **Relevant file hashes:**
+  - `trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceDirectoryBasename.java` — `0bd9b113302255c90bad7009801de5d04a7e15731f7bd83b2136871071f17ee8`
+  - `trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceDirectoryBasenameSpec.java` — `ae520eaa32e2439ea4ccc0a82f55b0222757d9e26cb3cd36446b7786c65302bb`
+  - `docs/adr/0014-domain-purity-and-infrastructure-restructuring.md` — `0d21cf04b5ecea679b5db5a35b3713259ce9a449e2685834a993d53490542d0e`
+- **JavaSpec fingerprint:** `1.0.0-RC4`, selected JAR SHA-256 `75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f`
+- **Last verified result:** Read-only selected JavaSpec 1/1, complete subject 1/1, and KMS domain Maven 98/98 passed. A separate broad JavaSpec CLI probe hit the pre-existing nested `KeyMetadataSpecSpec` discovery defect and is excluded from this baseline.
+- **Last failure/stop:** Architecture admission stopped before RED, source/specification edits, production GREEN, or commit. The seal records no patch, no changed files, and a clean unchanged final tree.
+- **Dataset disposition:** `INCIDENT_ONLY`, effective training curation `QUALITY_REJECTED`. No numbered V2 episode, SFT candidate, RL sidecar, preference record, or evaluation case exists.
+- **Partition:** Keep this incident and every retry with `kms-aes-gcm-vocabulary`, including the original subject episode `0073-magnonce-directory-basename`.
+- **Unresolved work:** Reconcile the naming baseline with ADR 0014; define the application port and specialized infrastructure digest/encoding adapter; then define the remaining pure-domain canonical value contract.
+- **Allowed implementation files now:** none. Do not make a constants-only domain patch or ask `spec-driven` to cross application/infrastructure ownership.
+- **Next permitted action:** `bdd-java-planner` must route the boundary work to the owning agents. Only after that work is semantically validated may the planner delegate a fresh, sealed `spec-driven` JavaSpec slice limited to pure canonical value behavior.

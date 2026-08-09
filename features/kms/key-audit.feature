@@ -48,7 +48,7 @@ Feature: KMS Audit Trail for Key Operations
     And the event contains no private or secret key material
     And reopening the durable local audit outbox yields the same KEY_CREATED event unchanged
 
-  @functional-requirement @implemented-and-validated @adr-0006 @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-002
+  @functional-requirement @partial @adr-0006 @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-002
   Scenario: Successful audited content signing commits intent, exact result, and terminal evidence before release
     Given caller identity "certificate-service" is supplied by the trusted inbound application context
     And SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" identifies this logical signing command
@@ -91,7 +91,7 @@ Feature: KMS Audit Trail for Key Operations
     And the durable local outbox bytes are unchanged
     And reopening the durable local outbox yields the original KEY_DESTROYED event unchanged
 
-  @functional-requirement @implemented-and-validated @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-006
+  @functional-requirement @partial @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-006
   Scenario: A definite provider failure is durably terminal before its typed failure is released
     Given an accepted audited signContent operation has a durable KEY_SIGNING_INTENT
     And the signing provider will return the definite typed failure "SIGNING_PROVIDER_FAILURE" without a signature result
@@ -103,7 +103,7 @@ Feature: KMS Audit Trail for Key Operations
     And no signature is stored or released
     And retry replays the same typed failure without another provider invocation
 
-  @functional-requirement @implemented-and-validated @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-007
+  @functional-requirement @partial @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-007
   Scenario Outline: Restart recovery never re-signs across an audited signing crash window
     Given an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry
     When the KMS process stops <crashWindow>, both durable stores are reopened, and the exact command is retried
@@ -125,7 +125,7 @@ Feature: KMS Audit Trail for Key Operations
       | after failure-result commit and before KEY_SIGNING_FAILED   | the exact typed provider failure    | 1                        |
       | after terminal audit commit and before response delivery    | the exact committed terminal result | 1                        |
 
-  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-008
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-008
   Scenario: Response-loss retry replays the exact signature without re-signing
     Given an audited signContent operation has a committed successful result and matching KEY_USED_FOR_SIGN
     And the caller did not receive the original response
@@ -137,7 +137,7 @@ Feature: KMS Audit Trail for Key Operations
     And neither durable store is changed
     And reopening both stores preserves the same exact replay result
 
-  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-009
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-009
   Scenario Outline: Conflicting reuse of a SigningOperationId is rejected without side effects
     Given SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result
     And both durable-store byte sequences are recorded
@@ -155,7 +155,7 @@ Feature: KMS Audit Trail for Key Operations
       | original content |
       | operation type   |
 
-  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-010
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-010
   Scenario: The restricted signing-result journal encrypts and authenticates bounded replay data
     Given independent encryption and request-binding keys are supplied outside the journal, outbox, and custody directories
     And the restricted signing-result journal has owner-only access and finite frame and total-capacity limits
@@ -166,7 +166,7 @@ Feature: KMS Audit Trail for Key Operations
     And changing one authenticated frame byte causes the typed error "SIGNING_JOURNAL_INTEGRITY_FAILURE"
     And no signing provider is invoked after that integrity failure
 
-  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-011
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-011
   Scenario: Result-journal capacity exhaustion prevents provider invocation
     Given the encrypted signing-result journal cannot reserve the bounded terminal-result capacity for a new SigningOperationId
     And both durable-store byte sequences are recorded
@@ -176,7 +176,7 @@ Feature: KMS Audit Trail for Key Operations
     And the signing provider is not invoked
     And both durable stores remain unchanged
 
-  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-012
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-012
   Scenario: One exclusive local process lock covers the whole audited signing protocol
     Given independent KMS processes A and B target the same new encrypted signing-result journal and new durable local audit outbox
     And both processes use the same owner-only signing-journal OS lock
@@ -199,7 +199,7 @@ Feature: KMS Audit Trail for Key Operations
     And reopening the journal yields only process A's reservation and exact terminal result, with no record for process B
     And reopening the audit outbox yields only process A's KEY_SIGNING_INTENT and KEY_USED_FOR_SIGN, with no event for process B
 
-  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-013
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-013
   Scenario: Missing independent journal key material blocks new audited signing admission
     Given a new audited signContent command has not been admitted
     And the external journal key provider cannot supply at least one required independent AES-256-GCM or request-binding HMAC key
@@ -211,7 +211,7 @@ Feature: KMS Audit Trail for Key Operations
     And both durable stores remain unchanged
     And the returned error contains no key material, provider credential, provider-specific detail, exception message, or stack trace
 
-  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-014
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-014
   Scenario Outline: Audit commit failure preserves the exact recoverable state at each signing boundary
     Given a new audited signContent command and two available durable stores
     And the signing provider would return one exact DER-encoded ECDSA-Sig-Value
@@ -235,7 +235,7 @@ Feature: KMS Audit Trail for Key Operations
       | KEY_SIGNING_INTENT after the durable reservation       | 0                          | one durable reservation and no terminal result          | no KEY_SIGNING_INTENT and no terminal audit event       | commits the missing KEY_SIGNING_INTENT, performs the first provider invocation, and commits the exact result and KEY_USED_FOR_SIGN |
       | KEY_USED_FOR_SIGN after the exact successful result    | 1                          | one durable reservation and the exact successful result | one KEY_SIGNING_INTENT and no terminal audit event      | appends only the missing KEY_USED_FOR_SIGN and performs no provider invocation                                           |
 
-  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-015
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-015
   Scenario: Missing historical decryption key fails exact success replay closed without re-signing
     Given an audited signContent operation has a committed exact successful result and matching KEY_USED_FOR_SIGN
     And the same authorized caller retries the exact command with the same SigningOperationId
@@ -253,7 +253,7 @@ Feature: KMS Audit Trail for Key Operations
     And the signing provider remains uninvoked across both retries
     And neither durable store is changed
 
-  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-016
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-016
   Scenario Outline: Restart distinguishes failed force acknowledgement from a physically torn result-journal write
     Given one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value
     And the process stops after <journalWriteOutcome>
@@ -276,7 +276,7 @@ Feature: KMS Audit Trail for Key Operations
       | complete successful terminal-result bytes are written after one provider invocation but force reports failure | KEY_SIGNING_INTENT is durable and the provider has been invoked 1 time                                | validates and re-forces the unchanged exact successful result, then appends the missing KEY_USED_FOR_SIGN                                                                                      | neither recovery nor retry invokes the provider                                                        | 1                        | the exact signature bytes written before the failed force acknowledgement | the exact successful signature result | one matching KEY_USED_FOR_SIGN    |
       | the successful terminal-result write is physically torn after one provider invocation                          | KEY_SIGNING_INTENT is durable, the torn result evidence remains, and the provider has been invoked 1 time       | preserves the torn evidence, commits SIGNING_OUTCOME_UNCERTAIN in pre-reserved recovery capacity, and appends KEY_SIGNING_OUTCOME_UNCERTAIN                                                     | neither recovery nor retry invokes the provider                                                        | 1                        | SIGNING_OUTCOME_UNCERTAIN and no signature                                  | SIGNING_OUTCOME_UNCERTAIN              | one KEY_SIGNING_OUTCOME_UNCERTAIN |
 
-  @functional-requirement @implemented-and-validated @adr-0011 @REQ-KMS-KEY-AUDIT-017
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-017
   Scenario: One initial request time binds audited signing without changing retry identity
     Given the injected application clock returns "2026-07-15T10:15:30Z" for initial admission and "2026-07-15T10:15:31Z" for completion
     And a new audited signContent command from caller "certificate-service"

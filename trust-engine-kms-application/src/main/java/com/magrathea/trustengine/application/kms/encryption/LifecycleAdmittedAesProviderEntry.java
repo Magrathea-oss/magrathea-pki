@@ -5,7 +5,7 @@ import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.util.Objects;
 
 import com.magrathea.trustengine.application.kms.lifecycle.KeyUseAdmissionPort;
-/** Required lifecycle-admission boundary for AES providers that do not reserve MAGNONCE values. */
+/** Lifecycle-admission boundary for AES providers that do not reserve nonce-authority values. */
 public final class LifecycleAdmittedAesProviderEntry
         implements LifecycleAdmittedAesProviderEntryPort {
     private final KeyUseAdmissionPort admissionPort;

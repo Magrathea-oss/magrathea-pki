@@ -31,15 +31,15 @@ import com.magrathea.trustengine.infrastructure.kms.audit.events.AuditOutboxDura
 import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
-
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
-import java.security.SecureRandom;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.FileChannelSigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.SigningResultJournalDurability;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
@@ -112,9 +112,9 @@ public class KmsSigningAuditCommitFailureSteps {
 
     private PlainFileKeyStoreAdapter custody;
     private SigningResultJournalKeyProvider keyProvider;
-    private EventSourcingSigningResultJournalAdapter journal;
+    private RestrictedLocalSigningResultJournalAdapter journal;
     private RestrictedLocalSigningAuditOutboxAdapter outbox;
-
+    private ObservingJournalDurability journalDurability;
     private FaultInjectingAuditDurability auditDurability;
     private AuditedSigningProtocolLock protocolLock;
     private ContentSigningProviderPort provider;
@@ -180,13 +180,16 @@ public class KmsSigningAuditCommitFailureSteps {
             }
         };
 
+        journalDurability = new ObservingJournalDurability();
         auditDurability = new FaultInjectingAuditDurability();
-        journal = new EventSourcingSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new SecureRandom());
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, journalDurability);
         outbox = new RestrictedLocalSigningAuditOutboxAdapter(
                 signingOutboxDirectory, auditDurability);
+        RestrictedLocalAuditedSigningProtocolLockAdapter realLock =
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(protocolLockDirectory);
         protocolLock = () -> {
-            AuditedSigningProtocolLock.Lease lease = (AuditedSigningProtocolLock.Lease) () -> {};
+            AuditedSigningProtocolLock.Lease lease = realLock.acquire();
             lockAcquisitions++;
             return () -> {
                 try {
@@ -246,8 +249,8 @@ public class KmsSigningAuditCommitFailureSteps {
         assertEquals(1, lockReleases);
         assertTrue(auditDurability.faultInjected);
 
-        journal = new EventSourcingSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new SecureRandom());
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, journalDurability);
         outbox = new RestrictedLocalSigningAuditOutboxAdapter(
                 signingOutboxDirectory, auditDurability);
         initialJournalState = LogicalSigningJournalEvidence.snapshot(journal);
@@ -285,6 +288,8 @@ public class KmsSigningAuditCommitFailureSteps {
 
     @Then("the encrypted journal contains one durable reservation and no terminal result")
     public void journalContainsReservationWithoutTerminalResult() throws IOException {
+        assertEquals(2, journalDurability.reservationCommits);
+        assertEquals(0, journalDurability.terminalCommits);
         assertTrue(journal.findCommittedOperation(OPERATION_ID).isEmpty());
         assertEquals(5, journal.logicalJournalPaths().size());
         assertEquals(initialJournalState.keySet(), journalIdentities().keySet());
@@ -300,6 +305,8 @@ public class KmsSigningAuditCommitFailureSteps {
 
     @Then("the encrypted journal contains one durable reservation and the exact successful result")
     public void journalContainsReservationAndExactResult() {
+        assertEquals(2, journalDurability.reservationCommits);
+        assertEquals(2, journalDurability.terminalCommits);
         var committed = journal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow();
         assertArrayEquals(
                 providerResult,
@@ -392,6 +399,7 @@ public class KmsSigningAuditCommitFailureSteps {
                 auditedSigningScenarioContext.requireProviderInvocations());
         assertEquals(2, lockAcquisitions);
         assertEquals(2, lockReleases);
+        assertEquals(2, journalDurability.terminalCommits);
         assertOrdered("terminal-audit-force-failed", "terminal-audit-durable");
     }
 
@@ -414,8 +422,18 @@ public class KmsSigningAuditCommitFailureSteps {
 
     @Then("the encrypted journal contains exactly one reservation and the exact successful result")
     public void finalJournalContainsOneReservationAndExactResult() throws IOException {
+        assertEquals(2, journalDurability.reservationCommits);
+        assertEquals(
+                failureBoundary == FailureBoundary.INTENT_AUDIT ? 1 : 2,
+                journalDurability.terminalCommits);
         assertEquals(initialJournalState.keySet(), LogicalSigningJournalEvidence.snapshot(journal).keySet());
         var committed = journal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow();
+        assertEquals(INITIAL_TIME, committed.initialRequestTime());
+        assertEquals(
+                failureBoundary == FailureBoundary.INTENT_AUDIT
+                        ? RECOVERY_TIME.plusSeconds(1)
+                        : INITIAL_TIME,
+                committed.completionTime());
         assertArrayEquals(
                 providerResult,
                 assertInstanceOf(SigningSuccessResult.class, committed.terminalResult())
@@ -426,8 +444,24 @@ public class KmsSigningAuditCommitFailureSteps {
     public void finalOutboxContainsOneIntentAndOneSuccess() {
         List<SigningAuditEvent> events = outbox.readSigningCommitted();
         assertEquals(2, events.size());
-        assertInstanceOf(SigningIntentAuditEvent.class, events.getFirst());
-        assertInstanceOf(SigningSuccessAuditEvent.class, events.getLast());
+        SigningIntentAuditEvent intent =
+                assertInstanceOf(SigningIntentAuditEvent.class, events.getFirst());
+        SigningSuccessAuditEvent success =
+                assertInstanceOf(SigningSuccessAuditEvent.class, events.getLast());
+        assertEquals(INITIAL_TIME, intent.initialRequestTime());
+        assertEquals(INITIAL_TIME, success.initialRequestTime());
+        assertEquals(
+                failureBoundary == FailureBoundary.INTENT_AUDIT
+                        ? RECOVERY_TIME.plusSeconds(1)
+                        : INITIAL_TIME,
+                success.occurredAt());
+        var committed = journal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow();
+        assertEquals(committed.reservationCommitment(), intent.reservationCommitment());
+        assertEquals(
+                committed.intentCommitment(),
+                outbox.committedFrameCommitment(intent.eventId()));
+        assertEquals(
+                committed.terminalResultCommitment(), success.terminalResultCommitment());
         assertEquals(1L, events.stream().filter(SigningIntentAuditEvent.class::isInstance).count());
         assertEquals(1L, events.stream().filter(SigningSuccessAuditEvent.class::isInstance).count());
         assertEquals(2, auditDurability.committedAppendForces);
@@ -656,6 +690,45 @@ public class KmsSigningAuditCommitFailureSteps {
     }
 
 
+    private final class ObservingJournalDurability implements SigningResultJournalDurability {
+        private final FileChannelSigningResultJournalDurability delegate =
+                new FileChannelSigningResultJournalDurability();
+        private int reservationCommits;
+        private int terminalCommits;
+
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceReservedCapacity(FileChannel channel) throws IOException {
+            delegate.forceReservedCapacity(channel);
+        }
+
+        @Override
+        public void forceReservationCommit(FileChannel channel) throws IOException {
+            delegate.forceReservationCommit(channel);
+            reservationCommits++;
+            if (protocolActive) {
+                protocolOrder.add("journal-reservation-durable");
+            }
+        }
+
+        @Override
+        public void forceTerminalCommit(FileChannel channel) throws IOException {
+            delegate.forceTerminalCommit(channel);
+            terminalCommits++;
+            if (protocolActive) {
+                protocolOrder.add("terminal-result-durable");
+            }
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+        }
+    }
 
     private final class FaultInjectingAuditDurability implements AuditOutboxDurability {
         private final FileChannelAuditOutboxDurability delegate =

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalSigningResultJournalAdapter;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -18,17 +19,47 @@ final class LogicalSigningJournalEvidence {
 
     static Map<String, byte[]> snapshot(EventSourcingSigningResultJournalAdapter journal)
             throws IOException {
+        return snapshot(journal.logicalJournalPaths());
+    }
+
+    static Map<String, byte[]> snapshot(RestrictedLocalSigningResultJournalAdapter journal)
+            throws IOException {
+        return snapshot(journal.logicalJournalPaths());
+    }
+
+    static byte[] allBytes(EventSourcingSigningResultJournalAdapter journal)
+            throws IOException {
+        return allBytes(snapshot(journal));
+    }
+
+    static byte[] allBytes(RestrictedLocalSigningResultJournalAdapter journal)
+            throws IOException {
+        return allBytes(snapshot(journal));
+    }
+
+    static void assertUnchanged(
+            Map<String, byte[]> expected,
+            EventSourcingSigningResultJournalAdapter actual) throws IOException {
+        assertUnchanged(expected, snapshot(actual));
+    }
+
+    static void assertUnchanged(
+            Map<String, byte[]> expected,
+            RestrictedLocalSigningResultJournalAdapter actual) throws IOException {
+        assertUnchanged(expected, snapshot(actual));
+    }
+
+    private static Map<String, byte[]> snapshot(java.util.List<Path> paths) throws IOException {
         Map<String, byte[]> snapshot = new LinkedHashMap<>();
-        for (Path path : journal.logicalJournalPaths()) {
+        for (Path path : paths) {
             snapshot.put(path.getFileName().toString(), Files.readAllBytes(path));
         }
         return Map.copyOf(snapshot);
     }
 
-    static byte[] allBytes(EventSourcingSigningResultJournalAdapter journal)
-            throws IOException {
+    private static byte[] allBytes(Map<String, byte[]> snapshot) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-        for (Map.Entry<String, byte[]> entry : snapshot(journal).entrySet()) {
+        for (Map.Entry<String, byte[]> entry : snapshot.entrySet()) {
             bytes.write(entry.getKey().getBytes(java.nio.charset.StandardCharsets.US_ASCII));
             bytes.write(0);
             bytes.write(entry.getValue());
@@ -36,11 +67,10 @@ final class LogicalSigningJournalEvidence {
         return bytes.toByteArray();
     }
 
-    static void assertUnchanged(
+    private static void assertUnchanged(
             Map<String, byte[]> expected,
-            EventSourcingSigningResultJournalAdapter actual) throws IOException {
-        Map<String, byte[]> actualSnapshot = snapshot(actual);
-        assertEquals(expected.keySet(), actualSnapshot.keySet());
-        expected.forEach((name, bytes) -> assertArrayEquals(bytes, actualSnapshot.get(name), name));
+            Map<String, byte[]> actual) {
+        assertEquals(expected.keySet(), actual.keySet());
+        expected.forEach((name, bytes) -> assertArrayEquals(bytes, actual.get(name), name));
     }
 }

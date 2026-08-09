@@ -13,7 +13,7 @@ import java.util.Set;
 /**
  * Java NIO file-write and directory-force operations.
  *
- * <p>Java {@code Files.move(..., ATOMIC_MOVE)} is deliberately unavailable for MAGNONCE because
+ * <p>Java {@code Files.move(..., ATOMIC_MOVE)} is unavailable for Nonce Authority v1 because
  * its provider may replace an existing target.</p>
  */
 public final class FileChannelNonceTransitionDurability
@@ -38,7 +38,7 @@ public final class FileChannelNonceTransitionDurability
         throw new AtomicMoveNotSupportedException(
                 observedSource.toString(),
                 absentTarget.toString(),
-                "Java ATOMIC_MOVE cannot guarantee MAGNONCE NOREPLACE semantics");
+                "Java ATOMIC_MOVE cannot guarantee Nonce Authority NOREPLACE semantics");
     }
 
     @Override
@@ -50,7 +50,7 @@ public final class FileChannelNonceTransitionDurability
 
     @Override
     public String boundaryIdentity() {
-        return "JAVA_NIO_ATOMIC_MOVE_UNSAFE_FOR_MAGNONCE_NOREPLACE";
+        return "JAVA_NIO_ATOMIC_MOVE_UNSAFE_FOR_NONCE_AUTHORITY_NOREPLACE";
     }
 
     @Override

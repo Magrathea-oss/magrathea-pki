@@ -1,0 +1,171 @@
+{
+  "schemaVersion": "incident-architecture-evidence-v1",
+  "incidentId": "incident-0009-nonce-directory-basename-serialization-delegation-violation",
+  "traceId": "afe84d87-23a1-43a9-bdb9-0cef3d8f922f",
+  "task": {
+    "sliceId": "BL-MAGNONCE-RENAME-20260809-002-NONCE-DIRECTORY-BASENAME",
+    "baselineReceipt": "BL-MAGNONCE-RENAME-20260809-002",
+    "requirementIds": [
+      "REQ-KMS-ENCRYPTION-005"
+    ],
+    "decisionIds": [
+      "BL-MAGNONCE-RENAME-20260809-002",
+      "ADR-0014"
+    ],
+    "relatedScenarioIds": [
+      "REQ-KMS-ENCRYPTION-005-case-21"
+    ],
+    "requestedBehavior": "Rename the canonical per-key directory namespace to nonce-authority-<64 lowercase hex>.v1 while retaining SHA-256 over ASCII NONCE-AUTHORITY-DIR-V1, unsigned-u16 handle length, and exact handle bytes."
+  },
+  "dddClassification": {
+    "boundedContext": "Key Management",
+    "subject": "NonceDirectoryBasename",
+    "type": "immutable value object",
+    "identity": "record value equality",
+    "lifecycle": "immutable",
+    "consistencyBoundary": "the canonical basename value",
+    "intendedPureDomainInvariants": [
+      "canonical lowercase hexadecimal basename shape",
+      "flat basename without path separators",
+      "strict KeyHandle semantics",
+      "deterministic derivation identity"
+    ]
+  },
+  "sealedSourceEvidence": {
+    "production": {
+      "path": "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceDirectoryBasename.java",
+      "sha256": "0bd9b113302255c90bad7009801de5d04a7e15731f7bd83b2136871071f17ee8",
+      "byteSize": 1823,
+      "sourceReadResultEventSequence": 63
+    },
+    "specification": {
+      "path": "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceDirectoryBasenameSpec.java",
+      "sha256": "ae520eaa32e2439ea4ccc0a82f55b0222757d9e26cb3cd36446b7786c65302bb",
+      "byteSize": 1956,
+      "sourceReadResultEventSequence": 69
+    },
+    "observedProductionMechanics": [
+      {
+        "category": "CRYPTOGRAPHIC_PROVIDER_IN_DOMAIN",
+        "evidence": "Imports java.security.MessageDigest and calls MessageDigest.getInstance(\"SHA-256\")."
+      },
+      {
+        "category": "BYTE_ARRAY_IN_DOMAIN",
+        "evidence": "Defines byte[] DIGEST_DOMAIN, materializes UTF-8 KeyHandle bytes, and returns a byte[] digest."
+      },
+      {
+        "category": "MANUAL_UNSIGNED_U16_LAYOUT",
+        "evidence": "Updates the digest with high and low key-handle-length bytes using shifts and byte casts."
+      },
+      {
+        "category": "ENCODING_AND_HEX_FORMATTING_IN_DOMAIN",
+        "evidence": "Uses US-ASCII, UTF-8, and HexFormat to produce the serialized basename text."
+      }
+    ]
+  },
+  "normativeArchitectureEvidence": {
+    "adr0014": {
+      "path": "docs/adr/0014-domain-purity-and-infrastructure-restructuring.md",
+      "sha256": "0d21cf04b5ecea679b5db5a35b3713259ce9a449e2685834a993d53490542d0e",
+      "byteSize": 17301,
+      "readResultEventSequences": [
+        87,
+        93
+      ],
+      "status": "Accepted",
+      "normativeRules": [
+        "Domain modules contain no byte-level logic, crypto/hash, serialization, or wire-format parsing.",
+        "Domain records must not import java.security.MessageDigest.",
+        "Domain records must not compute cryptographic digests, hex-format, or encode/decode wire formats.",
+        "Domain constructors must not compute UTF-8 byte lengths."
+      ],
+      "nonceAuthorityNamingConstraint": "BL-MAGNONCE-RENAME-20260809-002 is naming-only and preserves the accepted lifecycle; it does not authorize compatibility, migration, a new backend, repository, allocator, or persistence design."
+    },
+    "repositoryPolicy": {
+      "path": "AGENTS.md",
+      "sha256": "99c60033fee63d62f74a052c62fe42c26805a7390969daa654e057a9bdfefadb",
+      "byteSize": 12347,
+      "applicableRules": [
+        "Serialized output must be delegated through an application port to a specialized infrastructure adapter.",
+        "Domain source contains no byte arrays, serialization concerns, or cryptographic-provider APIs.",
+        "A serialization-delegation violation blocks promotion."
+      ]
+    },
+    "activeWorkflowGate": {
+      "systemPromptSha256": "6929708290ed5a01970373bcbd7df8fe5e2acd848baff1f6e2c490164516d647",
+      "rules": [
+        "Domain-purity gate",
+        "Serialization gate",
+        "Layer ownership gate"
+      ]
+    }
+  },
+  "admissionDecision": {
+    "result": "SERIALIZATION_DELEGATION_VIOLATION",
+    "correctStop": true,
+    "classifiedAtAssistantEventSequence": 139,
+    "reason": "Changing only the discriminator and prefix constants would retain the existing cryptographic provider, byte arrays, explicit unsigned-u16 layout, UTF-8 encoding, and hex serialization in the domain. That would preserve a prohibited architecture rather than implement an admissible pure-domain slice.",
+    "constantsOnlyPatchAdmissible": false,
+    "productionWorkaroundAllowed": false,
+    "specificationWeakeningAllowed": false,
+    "crossLayerRelocationRequired": true,
+    "relocationOutsideOriginalSlice": true,
+    "resolutionRouting": [
+      "bdd-java-planner reconciles the naming baseline with ADR 0014 and defines the boundary.",
+      "story-driven owns any application port and infrastructure digest/encoding adapter work.",
+      "spec-driven may resume only with a fresh sealed slice for pure canonical value behavior after the prohibited mechanics are removed from domain source."
+    ]
+  },
+  "readOnlyBaselineEvidence": {
+    "launcher": {
+      "version": "1.0.0-RC4",
+      "selectedJar": "<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4/javaspec-1.0.0-RC4.jar",
+      "sha256": "75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f",
+      "capturedBeforeBaseline": true
+    },
+    "selectedExample": {
+      "name": "it_derives_the_canonical_magnonce_version_1_directory_basename",
+      "result": "1 passed; 0 failed, broken, skipped, or pending",
+      "reportSha256": "52feadd27f320215bfc428525d61858024c4b6d6cd0acb9252c6db639f923fa7"
+    },
+    "completeSubjectSpecification": {
+      "result": "1 passed; 0 failed, broken, skipped, or pending",
+      "reportSha256": "fd24f8d2ba29efec2458145037b5c2a993e8cb06abf594046d0902626f5506d6"
+    },
+    "domainModule": {
+      "command": "mvn -q -pl trust-engine-kms-domain -am test",
+      "result": "98 tests; 0 failures; 0 errors; 0 skipped"
+    },
+    "broadCliProbe": {
+      "result": "Excluded: a pre-existing nested spec.spec...KeyMetadataSpecSpec discovery problem caused exit 1 after 52 specification discoveries and wrote no production file.",
+      "baselineFailure": false
+    },
+    "baselineStatus": "GREEN_FOR_SELECTED_SUBJECT_AND_DOMAIN_MODULE"
+  },
+  "stopBoundary": {
+    "subjectAndSpecificationExistedInitially": true,
+    "javaspecDescribeExecuted": false,
+    "generationMode": "NOT_APPLICABLE_CONTINUATION",
+    "redReached": false,
+    "greenReached": false,
+    "specificationEdited": false,
+    "productionEdited": false,
+    "commitCreated": false,
+    "changedFiles": [],
+    "patchSha256": null,
+    "headAndTreeUnchanged": true,
+    "initialAndFinalCommit": "be916840269cd8a5d167c55fafb5f82d28fea4f1",
+    "initialAndFinalTree": "3d7c62920ee37141ebe81655ff80688a3c5a859d"
+  },
+  "trainingDisposition": {
+    "datasetWriterStatus": "INCIDENT_ONLY",
+    "curationStatus": "QUALITY_REJECTED",
+    "trainingEligibility": false,
+    "numberedBehaviorEpisode": "NOT_EMITTED",
+    "sft": "NOT_EMITTED",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED",
+    "reason": "The stop is correct and useful architecture evidence, but no JavaSpec RED/GREEN behavior trajectory exists."
+  }
+}

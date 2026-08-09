@@ -7,7 +7,7 @@ import com.magrathea.trustengine.x509.ca.hierarchy.CaIdentity;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaType;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -17,8 +17,9 @@ import java.util.Optional;
  * In-memory implementation of {@link CaHierarchyRepository}.
  *
  * <p>Stores CA entries in a flat map indexed by identity, with separate
- * root/intermediate views. This adapter is suitable for testing, development,
- * and single-node deployments where persistent storage is not required.
+ * root/intermediate views. Insertion order is retained so hierarchy queries are
+ * deterministic. This adapter is suitable for testing, development, and
+ * single-node deployments where persistent storage is not required.
  *
  * <p>Traceability: UC-X509-CA-HIERARCHY; feature
  * {@code features/x509/ca-hierarchy.feature}; ARC42 requirements appendix,
@@ -26,7 +27,7 @@ import java.util.Optional;
  */
 public final class InMemoryCaHierarchyRepository implements CaHierarchyRepository {
 
-    private final Map<CaIdentity, CaEntry> store = new HashMap<>();
+    private final Map<CaIdentity, CaEntry> store = new LinkedHashMap<>();
 
     @Override
     public void store(CaEntry entry) {

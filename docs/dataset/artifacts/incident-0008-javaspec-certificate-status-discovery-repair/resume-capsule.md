@@ -1,0 +1,24 @@
+# Resume capsule — CertificateStatus JavaSpec discovery repair
+
+- **Slice:** `P0-CERTSTATUS-JAVASPEC-DISCOVERY-001`
+- **Baseline receipt:** `BL-P0-SEMANTIC-20260808-001`
+- **Decision:** `ADR-0015`
+- **Owning implementation agent:** `spec-driven`
+- **Current disposition owner:** `bdd-java-planner`
+- **Capture mode:** `RAW_EVENT_STREAM`
+- **Trace:** `5c1638ac-4dbe-4baa-818c-5dd718f7ce37`
+- **Base/final HEAD:** `be916840269cd8a5d167c55fafb5f82d28fea4f1`
+- **Committed tree:** `3d7c62920ee37141ebe81655ff80688a3c5a859d`
+- **Derived patched worktree tree:** `5fb533c729eb8fba9b6987f96df9d6e26714d29e`
+- **Behavior context:** Existing exact certificate-status vocabulary; no new behavior was admitted.
+- **Changed path:** `trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/authority/CertificateStatusSpec.java`
+- **Pre-edit SHA-256:** `4291cfbdbe37bd52942da1117c886c2ae5eaad77c22bd99640b2984532ab5b85`
+- **Post-edit SHA-256:** `e1d9326eb7f6f0133ba419675344dd4a3388c1bf84cc7d780fd0a6368b6fd756`
+- **Patch SHA-256:** `dfb9f9896a2bec60577761cdf92b9eaf79ada922b62361db350f2b8ee295ada0`
+- **JavaSpec fingerprint:** `1.0.0-RC4`, selected JAR SHA-256 `75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f`
+- **Last verified result:** 53/53 generated supports; selected `CertificateStatusSpec` 3/3; full X.509 JavaSpec 329/329; clean module and reactor `test-compile` successful; no RefactorKit diagnostics; production diff empty.
+- **Last failure:** None unresolved. Earlier non-authoritative classpath/zero-execution attempts are recorded and excluded from GREEN evidence.
+- **Dataset disposition:** `INCIDENT_ONLY`, `QUALITY_REJECTED` for training eligibility. No numbered V2 episode, SFT candidate, RL record, preference record, or evaluation case exists.
+- **Unresolved implementation work:** None within this slice.
+- **Allowed source path if a correction is later required:** only the changed specification path above; production, POM, Gherkin, generated support, and other specifications remain forbidden by this slice.
+- **Next permitted action:** The planner may review and integrate the already verified specification-only patch, update owned documentation if needed, and run the independent requirements-quality gate. Do not delegate this incident to `dataset-curator` as a positive training candidate.

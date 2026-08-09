@@ -9,7 +9,8 @@ import com.magrathea.trustengine.application.kms.custody.RecoveredCustodiedKey;
 import com.magrathea.trustengine.application.kms.custody.RecoveredSecretCustodyContext;
 import com.magrathea.trustengine.application.kms.custody.RecoverableKeyCustodyPort;
 /**
- * Owns the required lifecycle lease and reserves a durable MAGNONCE value before provider entry.
+ * Owns the required lifecycle lease and reserves a durable Nonce Authority v1 value before
+ * provider entry.
  *
  * <p>The lease spans custody recovery, reservation, and provider termination for ENCRYPT, and the
  * complete provider invocation for DECRYPT. DECRYPT never consults or changes the encryption

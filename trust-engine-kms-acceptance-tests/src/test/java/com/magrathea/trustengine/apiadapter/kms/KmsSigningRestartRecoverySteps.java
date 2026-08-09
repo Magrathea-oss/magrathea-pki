@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
@@ -33,11 +32,12 @@ import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryI
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
-import java.security.SecureRandom;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.FileChannelSigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.SigningResultJournalDurability;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
@@ -88,14 +88,13 @@ public class KmsSigningRestartRecoverySteps {
 
     private PlainFileKeyStoreAdapter custody;
     private SigningResultJournalKeyProvider keyProvider;
-    private EventSourcingSigningResultJournalAdapter journal;
+    private RestrictedLocalSigningResultJournalAdapter journal;
     private RestrictedLocalSigningAuditOutboxAdapter outbox;
     private JcaContentSigningAdapter realProvider;
     private CrashWindow crashWindow;
     private String actualOutcome;
     private byte[] providerResult;
     private byte[] releasedSignature;
-    private byte[] journalBeforeRecovery;
     private byte[] outboxBeforeRecovery;
     private Map<String, byte[]> journalFilesBeforeRecovery = Map.of();
     private Map<String, Object> journalFileIdentitiesBeforeRecovery = Map.of();
@@ -151,7 +150,7 @@ public class KmsSigningRestartRecoverySteps {
                 return keys.keyIdentifier().equals(keyIdentifier) ? keys : null;
             }
         };
-        journal = new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
+        journal = new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
         outbox = new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
         realProvider = new JcaContentSigningAdapter(custody);
     }
@@ -160,7 +159,8 @@ public class KmsSigningRestartRecoverySteps {
     public void processStopsStoresReopenAndCommandRetries(String window) throws IOException {
         crashWindow = CrashWindow.fromFeatureText(window);
         if (crashWindow == CrashWindow.TORN_SUCCESS_RESULT_WRITE) {
-            // ES journal does not support segment-level torn write injection
+            journal = new RestrictedLocalSigningResultJournalAdapter(
+                    journalDirectory, keyProvider, new TornTerminalWriteDurability());
         }
         ContentSigningProviderPort crashableProvider = (keyHandle, algorithm, content) -> {
             assertEquals(1L, outbox.readSigningCommitted().stream()
@@ -196,15 +196,12 @@ public class KmsSigningRestartRecoverySteps {
             releasedSignature = null;
         }
 
-        journalBeforeRecovery = Files.readAllBytes(journal.journalPath());
         journalFilesBeforeRecovery = journalSnapshot(journal);
         journalFileIdentitiesBeforeRecovery = journalFileIdentities(journal);
-        if (crashWindow != CrashWindow.BEFORE_RESERVATION) {
-            assertEquals(1, journalFilesBeforeRecovery.size(),
-                    "the ES journal uses a single file");
-        }
+        assertNotNull(journalFilesBeforeRecovery.get(
+                RestrictedLocalSigningResultJournalAdapter.FILE_NAME));
         outboxBeforeRecovery = Files.readAllBytes(outbox.outboxPath());
-        journal = new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
+        journal = new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
         outbox = new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
 
         RecoverAuditedSigningUseCase recovery = new RecoverAuditedSigningUseCase(
@@ -213,7 +210,7 @@ public class KmsSigningRestartRecoverySteps {
                 keyProvider,
                 journal,
                 outbox,
-                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
+                protocolLock(),
                 Clock.fixed(RECOVERY_TIME, ZoneOffset.UTC));
         providerInvocationsBeforeRecovery = providerInvocations;
         recoveredResult = recovery.recover(
@@ -223,6 +220,8 @@ public class KmsSigningRestartRecoverySteps {
                 ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
                 CONTENT);
         providerInvocationsAfterRecovery = providerInvocations;
+        assertPreRecoveryFileIdentitiesRetained();
+        assertTornResultEvidencePreserved();
 
         if (recoveredResult.isEmpty()) {
             releasedSignature = invoke(coordinator(
@@ -314,8 +313,8 @@ public class KmsSigningRestartRecoverySteps {
         }
         assertEquals(committed.terminalResultCommitment(), eventCommitment);
 
-        EventSourcingSigningResultJournalAdapter secondJournalReopen =
-                new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
+        RestrictedLocalSigningResultJournalAdapter secondJournalReopen =
+                new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
         RestrictedLocalSigningAuditOutboxAdapter secondOutboxReopen =
                 new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
         assertEquals(committed,
@@ -325,8 +324,7 @@ public class KmsSigningRestartRecoverySteps {
         if (crashWindow == CrashWindow.SUCCESS_RESULT_BEFORE_AUDIT
                 || crashWindow == CrashWindow.FAILURE_RESULT_BEFORE_AUDIT
                 || crashWindow == CrashWindow.TERMINAL_AUDIT_BEFORE_RESPONSE) {
-            assertArrayEquals(journalBeforeRecovery, Files.readAllBytes(journal.journalPath()),
-                    "recovery must not replace an exact durable terminal result");
+            assertJournalSnapshotEquals(journalFilesBeforeRecovery, journalSnapshot(journal));
         }
         if (crashWindow == CrashWindow.TERMINAL_AUDIT_BEFORE_RESPONSE) {
             assertArrayEquals(outboxBeforeRecovery, Files.readAllBytes(outbox.outboxPath()),
@@ -352,7 +350,7 @@ public class KmsSigningRestartRecoverySteps {
     }
 
     private AuditedSignContentUseCase coordinator(
-            EventSourcingSigningResultJournalAdapter selectedJournal,
+            RestrictedLocalSigningResultJournalAdapter selectedJournal,
             RestrictedLocalSigningAuditOutboxAdapter selectedOutbox,
             ContentSigningProviderPort provider,
             com.magrathea.trustengine.application.kms.signing.AuditedSigningCheckpointPort checkpoint) {
@@ -363,7 +361,7 @@ public class KmsSigningRestartRecoverySteps {
                 selectedJournal,
                 selectedOutbox,
                 provider,
-                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
+                protocolLock(),
                 Clock.fixed(REQUEST_TIME, ZoneOffset.UTC),
                 checkpoint);
     }
@@ -373,10 +371,13 @@ public class KmsSigningRestartRecoverySteps {
         assertEquals(KEY_HANDLE, keyHandle);
     }
 
-
+    private RestrictedLocalAuditedSigningProtocolLockAdapter protocolLock() {
+        return new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                journalDirectory.resolveSibling("signing-journal-lock"));
+    }
 
     private static Map<String, byte[]> journalSnapshot(
-            EventSourcingSigningResultJournalAdapter selectedJournal) throws IOException {
+            RestrictedLocalSigningResultJournalAdapter selectedJournal) throws IOException {
         Map<String, byte[]> snapshot = new LinkedHashMap<>();
         for (Path path : selectedJournal.logicalJournalPaths()) {
             snapshot.put(path.getFileName().toString(), Files.readAllBytes(path));
@@ -385,7 +386,7 @@ public class KmsSigningRestartRecoverySteps {
     }
 
     private static Map<String, Object> journalFileIdentities(
-            EventSourcingSigningResultJournalAdapter selectedJournal) throws IOException {
+            RestrictedLocalSigningResultJournalAdapter selectedJournal) throws IOException {
         Map<String, Object> identities = new LinkedHashMap<>();
         for (Path path : selectedJournal.logicalJournalPaths()) {
             identities.put(
@@ -404,6 +405,29 @@ public class KmsSigningRestartRecoverySteps {
             Map<String, byte[]> actual) {
         assertEquals(expected.keySet(), actual.keySet());
         expected.forEach((name, bytes) -> assertArrayEquals(bytes, actual.get(name), name));
+    }
+
+    private void assertPreRecoveryFileIdentitiesRetained() throws IOException {
+        Map<String, Object> reopenedIdentities = journalFileIdentities(journal);
+        journalFileIdentitiesBeforeRecovery.forEach((name, identity) ->
+                assertEquals(identity, reopenedIdentities.get(name), name + " identity"));
+    }
+
+    private void assertTornResultEvidencePreserved() throws IOException {
+        if (crashWindow != CrashWindow.TORN_SUCCESS_RESULT_WRITE) {
+            return;
+        }
+        String evidenceName = journalFilesBeforeRecovery.keySet().stream()
+                .filter(name -> name.endsWith(
+                        RestrictedLocalSigningResultJournalAdapter.PRIMARY_SEGMENT_SUFFIX))
+                .filter(name -> !name.endsWith(
+                        RestrictedLocalSigningResultJournalAdapter.PRIMARY_RESERVATION_SUFFIX))
+                .findFirst()
+                .orElseThrow();
+        assertArrayEquals(
+                journalFilesBeforeRecovery.get(evidenceName),
+                journalSnapshot(journal).get(evidenceName),
+                evidenceName + " torn evidence");
     }
 
     private static byte[] invoke(AuditedSignContentUseCase coordinator) {
@@ -476,8 +500,38 @@ public class KmsSigningRestartRecoverySteps {
         }
     }
 
+    private static final class TornTerminalWriteDurability
+            implements SigningResultJournalDurability {
+        private final FileChannelSigningResultJournalDurability delegate =
+                new FileChannelSigningResultJournalDurability();
 
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+        }
 
-    static final class SimulatedProcessStop extends RuntimeException {
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+        }
+
+        @Override
+        public void writeReservedTerminal(
+                FileChannel channel,
+                ByteBuffer encryptedFrame,
+                long trailerPosition,
+                ByteBuffer commitTrailer) throws IOException {
+            int tornBytes = Math.max(Integer.BYTES + 1, encryptedFrame.remaining() / 2);
+            ByteBuffer prefix = encryptedFrame.slice();
+            prefix.limit(tornBytes);
+            while (prefix.hasRemaining()) {
+                channel.write(prefix);
+            }
+            delegate.forceFile(channel);
+            throw new SimulatedProcessStop();
+        }
+    }
+
+    private static final class SimulatedProcessStop extends RuntimeException {
     }
 }

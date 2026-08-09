@@ -28,11 +28,11 @@ import com.magrathea.trustengine.application.kms.audit.KeyAuditPort;
 public final class GenerateKeyUseCase {
     private final KeyCustodyPort custodyPort;
     private final CompletePendingKeyAdmissionUseCase completePendingAdmission;
-    private final AesMagnoncePublication aesMagnoncePublication;
+    private final AesNonceAuthorityPublication aesNonceAuthorityPublication;
     private final Clock clock;
 
     public GenerateKeyUseCase(KeyCustodyPort custodyPort, KeyAuditPort auditPort, Clock clock) {
-        this(custodyPort, auditPort, FailClosedAesMagnoncePublication.INSTANCE, clock);
+        this(custodyPort, auditPort, FailClosedAesNonceAuthorityPublication.INSTANCE, clock);
     }
 
     public GenerateKeyUseCase(
@@ -44,24 +44,24 @@ public final class GenerateKeyUseCase {
         this(
                 custodyPort,
                 auditPort,
-                new ConfiguredAesMagnoncePublication(recoveryPort, nonceAuthority),
+                new ConfiguredAesNonceAuthorityPublication(recoveryPort, nonceAuthority),
                 clock);
     }
 
     private GenerateKeyUseCase(
             KeyCustodyPort custodyPort,
             KeyAuditPort auditPort,
-            AesMagnoncePublication aesMagnoncePublication,
+            AesNonceAuthorityPublication aesNonceAuthorityPublication,
             Clock clock) {
         this.custodyPort = java.util.Objects.requireNonNull(custodyPort, "custodyPort");
         this.completePendingAdmission = new CompletePendingKeyAdmissionUseCase(custodyPort, auditPort);
-        this.aesMagnoncePublication = java.util.Objects.requireNonNull(
-                aesMagnoncePublication, "aesMagnoncePublication");
+        this.aesNonceAuthorityPublication = java.util.Objects.requireNonNull(
+                aesNonceAuthorityPublication, "aesNonceAuthorityPublication");
         this.clock = java.util.Objects.requireNonNull(clock, "clock");
     }
 
     public GenerateKeyResult generate(GenerateKeyCommand command) {
-        aesMagnoncePublication.requireAvailable(command.algorithm());
+        aesNonceAuthorityPublication.requireAvailable(command.algorithm());
         KeyMetadata pendingAudit = new KeyMetadata(
                 command.algorithm(),
                 command.usages(),
@@ -72,17 +72,17 @@ public final class GenerateKeyUseCase {
         CustodiedKey custodiedKey = custodyPort.generateAndStore(pendingAudit);
         RecoveredCustodiedKey pendingKey = new RecoveredCustodiedKey(
                 custodiedKey.keyHandle(), custodiedKey.subjectPublicKeyInfo(), pendingAudit);
-        aesMagnoncePublication.initializeIfAes(pendingAudit, custodiedKey);
+        aesNonceAuthorityPublication.initializeIfAes(pendingAudit, custodiedKey);
         return completePendingAdmission.complete(command.authenticatedCallerIdentity(), pendingKey);
     }
 
-    private interface AesMagnoncePublication {
+    private interface AesNonceAuthorityPublication {
         void requireAvailable(com.magrathea.trustengine.kms.key.KmsKeyAlgorithm algorithm);
 
         void initializeIfAes(KeyMetadata metadata, CustodiedKey custodiedKey);
     }
 
-    private enum FailClosedAesMagnoncePublication implements AesMagnoncePublication {
+    private enum FailClosedAesNonceAuthorityPublication implements AesNonceAuthorityPublication {
         INSTANCE;
 
         @Override
@@ -102,12 +102,12 @@ public final class GenerateKeyUseCase {
         }
     }
 
-    private static final class ConfiguredAesMagnoncePublication
-            implements AesMagnoncePublication {
+    private static final class ConfiguredAesNonceAuthorityPublication
+            implements AesNonceAuthorityPublication {
         private final RecoverableKeyCustodyPort recoveryPort;
         private final NonceAuthorityPort nonceAuthority;
 
-        private ConfiguredAesMagnoncePublication(
+        private ConfiguredAesNonceAuthorityPublication(
                 RecoverableKeyCustodyPort recoveryPort,
                 NonceAuthorityPort nonceAuthority) {
             this.recoveryPort = java.util.Objects.requireNonNull(recoveryPort, "recoveryPort");

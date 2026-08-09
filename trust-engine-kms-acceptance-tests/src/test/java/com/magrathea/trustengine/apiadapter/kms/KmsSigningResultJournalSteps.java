@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
+import com.magrathea.trustengine.application.kms.signing.AuditedSigningCheckpoint;
 import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
 import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
@@ -40,8 +41,10 @@ import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolL
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
 
-import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
-import java.security.SecureRandom;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.FileChannelSigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.SigningResultJournalDurability;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
@@ -124,7 +127,8 @@ public class KmsSigningResultJournalSteps {
 
     private SigningResultJournalKeys expectedKeys;
     private SigningResultJournalKeyProvider keyProvider;
-    private EventSourcingSigningResultJournalAdapter journal;
+    private RestrictedLocalSigningResultJournalAdapter journal;
+    private RestrictedLocalSigningResultJournalAdapter restrictedJournal;
     private SigningRequestBinding binding;
     private SigningTerminalResult exactResult;
     private byte[] rawContentDigest;
@@ -145,15 +149,18 @@ public class KmsSigningResultJournalSteps {
     private int authorizationInvocations;
     private RuntimeException signingFailure;
     private int providerInvocations;
+    private int totalReplayScenarioProviderInvocations;
     private int auditDurabilityCalls;
     private int journalDurabilityCalls;
     private int protocolLockAcquisitions;
     private int protocolLockReleases;
-    private AuditedSigningProtocolLock signingProtocolLock;
+    private int responseReleaseCheckpoints;
+    private RestrictedLocalAuditedSigningProtocolLockAdapter signingProtocolLock;
     private RefusingAcceptanceKeyProvider refusingKeyProvider;
     private RotatingAcceptanceKeyProvider rotatingKeyProvider;
     private PlainFileKeyStoreAdapter replayCustody;
     private AuditedSignContentUseCase replayUnavailableUseCase;
+    private SigningJournalEvent.SigningCommitted originalReplayOperation;
     private byte[] originalSuccessfulSignature;
     private byte[] replayedSignature;
 
@@ -205,13 +212,23 @@ public class KmsSigningResultJournalSteps {
 
     @Given("the restricted signing-result journal has owner-only access and finite frame and total-capacity limits")
     public void restrictedJournalHasBoundedOwnerOnlyAccess() throws IOException {
-        journal = new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
+        restrictedJournal = new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
         assertEquals(
                 PosixFilePermissions.fromString("rwx------"),
                 Files.getPosixFilePermissions(journalDirectory, LinkOption.NOFOLLOW_LINKS));
-        assertTrue(Files.isRegularFile(journal.journalPath(), LinkOption.NOFOLLOW_LINKS));
+        assertEquals(
+                PosixFilePermissions.fromString("rw-------"),
+                Files.getPosixFilePermissions(
+                        restrictedJournal.journalPath(), LinkOption.NOFOLLOW_LINKS));
+        assertTrue(Files.isRegularFile(
+                restrictedJournal.journalPath(), LinkOption.NOFOLLOW_LINKS));
         assertFalse(Files.isSymbolicLink(journalDirectory));
-        assertFalse(Files.isSymbolicLink(journal.journalPath()));
+        assertFalse(Files.isSymbolicLink(restrictedJournal.journalPath()));
+        assertEquals(12, RestrictedLocalSigningResultJournalAdapter.GCM_NONCE_BYTES);
+        assertTrue(RestrictedLocalSigningResultJournalAdapter.MAX_FRAME_BYTES > 0);
+        assertTrue(RestrictedLocalSigningResultJournalAdapter.MAX_JOURNAL_BYTES
+                > RestrictedLocalSigningResultJournalAdapter.MAX_FRAME_BYTES);
+        assertTrue(RestrictedLocalSigningResultJournalAdapter.MAX_RECORDS > 0);
     }
 
     @When("an audited signContent result is durably committed")
@@ -227,17 +244,18 @@ public class KmsSigningResultJournalSteps {
                 new SigningRequestFingerprint(fingerprint));
         exactResult = new SigningSuccessResult(EXACT_SIGNATURE);
 
-        journal.reserve(binding);
-        journal.commit(binding, exactResult);
-        committedBytes = readJournalBytes();
+        restrictedJournal.reserve(binding);
+        restrictedJournal.commit(binding, exactResult);
+        committedBytes = readRestrictedJournalBytes();
         assertTrue(committedBytes.length > 8);
-        assertTrue(committedBytes.length <= journal.maximumJournalBytes());
+        assertTrue(committedBytes.length
+                <= RestrictedLocalSigningResultJournalAdapter.MAX_JOURNAL_BYTES);
     }
 
     @Then("reopening the journal authenticates and returns the exact terminal result")
     public void reopeningAuthenticatesAndReturnsExactResult() {
-        EventSourcingSigningResultJournalAdapter reopened =
-                new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
+        RestrictedLocalSigningResultJournalAdapter reopened =
+                new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
         SigningTerminalResult reopenedResult = reopened.committedResult(binding);
         assertEquals(exactResult, reopenedResult);
         assertArrayEquals(
@@ -263,22 +281,54 @@ public class KmsSigningResultJournalSteps {
         for (String forbidden : FORBIDDEN_TEXT) {
             assertFalse(rawText.contains(forbidden));
         }
-        assertEquals(1, journal.logicalJournalPaths().size());
-        assertTrue(Files.isRegularFile(journal.journalPath(), LinkOption.NOFOLLOW_LINKS));
-        assertFalse(Files.isSymbolicLink(journal.journalPath()));
-        assertEquals(
-                PosixFilePermissions.fromString("rw-------"),
-                Files.getPosixFilePermissions(journal.journalPath(), LinkOption.NOFOLLOW_LINKS));
+        try (var files = Files.list(journalDirectory)) {
+            Set<String> names = files.map(path -> path.getFileName().toString())
+                    .collect(java.util.stream.Collectors.toUnmodifiableSet());
+            assertEquals(5, names.size());
+            assertTrue(names.contains(RestrictedLocalSigningResultJournalAdapter.FILE_NAME));
+            assertEquals(1L, names.stream().filter(name -> name.endsWith(
+                            RestrictedLocalSigningResultJournalAdapter.PRIMARY_SEGMENT_SUFFIX)
+                    && !name.endsWith(
+                            RestrictedLocalSigningResultJournalAdapter.PRIMARY_RESERVATION_SUFFIX)).count());
+            assertEquals(1L, names.stream().filter(name -> name.endsWith(
+                            RestrictedLocalSigningResultJournalAdapter.RECOVERY_SEGMENT_SUFFIX)
+                    && !name.endsWith(
+                            RestrictedLocalSigningResultJournalAdapter.RECOVERY_RESERVATION_SUFFIX)).count());
+            assertEquals(1L, names.stream().filter(name -> name.endsWith(
+                    RestrictedLocalSigningResultJournalAdapter.PRIMARY_RESERVATION_SUFFIX)).count());
+            assertEquals(1L, names.stream().filter(name -> name.endsWith(
+                    RestrictedLocalSigningResultJournalAdapter.RECOVERY_RESERVATION_SUFFIX)).count());
+        }
+        for (Path path : restrictedJournal.logicalJournalPaths()) {
+            assertTrue(Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS));
+            assertFalse(Files.isSymbolicLink(path));
+            assertEquals(
+                    PosixFilePermissions.fromString("rw-------"),
+                    Files.getPosixFilePermissions(path, LinkOption.NOFOLLOW_LINKS));
+            assertEquals(1L, ((Number) Files.getAttribute(
+                    path, "unix:nlink", LinkOption.NOFOLLOW_LINKS)).longValue());
+            if (!path.equals(restrictedJournal.journalPath())) {
+                assertEquals(
+                        RestrictedLocalSigningResultJournalAdapter.SEGMENT_SLOT_BYTES,
+                        Files.size(path));
+            }
+        }
         assertTrue(Files.isRegularFile(externalKeyDirectory.resolve("aes-256-gcm.key")));
         assertTrue(Files.isRegularFile(externalKeyDirectory.resolve("request-binding-hmac.key")));
     }
 
     @Then("changing one authenticated frame byte causes the typed error {string}")
     public void changingAuthenticatedFrameByteFailsClosed(String expectedReason) throws IOException {
-        Path journalFile = journal.journalPath();
+        Path primarySegment = restrictedJournal.logicalJournalPaths().stream()
+                .filter(path -> path.getFileName().toString().endsWith(
+                                RestrictedLocalSigningResultJournalAdapter.PRIMARY_SEGMENT_SUFFIX)
+                        && !path.getFileName().toString().endsWith(
+                                RestrictedLocalSigningResultJournalAdapter.PRIMARY_RESERVATION_SUFFIX))
+                .findFirst()
+                .orElseThrow();
         try (FileChannel channel = FileChannel.open(
-                journalFile, StandardOpenOption.READ, StandardOpenOption.WRITE)) {
-            long authenticatedByteOffset = 64L;
+                primarySegment, StandardOpenOption.READ, StandardOpenOption.WRITE)) {
+            long authenticatedByteOffset = Integer.BYTES + 16L;
             ByteBuffer original = ByteBuffer.allocate(1);
             channel.position(authenticatedByteOffset);
             assertEquals(1, channel.read(original));
@@ -290,10 +340,10 @@ public class KmsSigningResultJournalSteps {
             }
             channel.force(true);
         }
-        journalBytesAfterTamper = LogicalSigningJournalEvidence.snapshot(journal);
+        journalBytesAfterTamper = LogicalSigningJournalEvidence.snapshot(restrictedJournal);
 
         try {
-            new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
+            new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
             fail("An authenticated-frame mutation must fail closed");
         } catch (SigningJournalIntegrityException failure) {
             integrityFailure = failure;
@@ -347,10 +397,11 @@ public class KmsSigningResultJournalSteps {
                 },
                 custody,
                 keyProvider,
-                journal,
+                restrictedJournal,
                 signingOutbox,
                 instrumentedProvider,
-                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                        journalDirectory.resolveSibling("signing-journal-lock")),
                 Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC));
         byte[] outboxBytesBeforeAttempt = Files.readAllBytes(signingOutbox.outboxPath());
 
@@ -373,7 +424,8 @@ public class KmsSigningResultJournalSteps {
         assertEquals(SigningJournalIntegrityException.REASON, typedFailure.getMessage());
         assertEquals(1, authorizationInvocations[0]);
         assertEquals(0, providerInvocations);
-        LogicalSigningJournalEvidence.assertUnchanged(journalBytesAfterTamper, journal);
+        LogicalSigningJournalEvidence.assertUnchanged(
+                journalBytesAfterTamper, restrictedJournal);
         assertArrayEquals(outboxBytesBeforeAttempt, Files.readAllBytes(signingOutbox.outboxPath()));
         assertTrue(signingOutbox.readSigningCommitted().isEmpty());
     }
@@ -385,10 +437,23 @@ public class KmsSigningResultJournalSteps {
             String keyHandle,
             String content) throws IOException {
         independentExternalKeysAreSupplied();
-        journal = new EventSourcingSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new SecureRandom());
+        restrictedJournal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new ObservingSigningResultJournalDurability());
         signingAuditOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
-                outboxDirectory);
+                outboxDirectory, new ObservingAuditOutboxDurability());
+        signingProtocolLock = new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                journalDirectory.resolveSibling("signing-journal-lock"));
+        AuditedSigningProtocolLock observingProtocolLock = () -> {
+            AuditedSigningProtocolLock.Lease realLease = signingProtocolLock.acquire();
+            protocolLockAcquisitions++;
+            return () -> {
+                try {
+                    realLease.close();
+                } finally {
+                    protocolLockReleases++;
+                }
+            };
+        };
 
         PlainFileKeyStoreConfiguration custodyConfiguration = new PlainFileKeyStoreConfiguration(
                 custodyDirectory,
@@ -432,10 +497,10 @@ public class KmsSigningResultJournalSteps {
                 },
                 custody,
                 keyProvider,
-                journal,
+                restrictedJournal,
                 signingAuditOutbox,
                 initialProvider,
-                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
+                observingProtocolLock,
                 Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC));
         byte[] exactSignature = initialUseCase.signContent(
                 callerIdentity,
@@ -445,7 +510,7 @@ public class KmsSigningResultJournalSteps {
                 originalContent);
         assertEquals(1, providerInvocations);
 
-        SigningJournalEvent.SigningCommitted initialCommitted = journal
+        SigningJournalEvent.SigningCommitted initialCommitted = restrictedJournal
                 .findCommittedAuditedOperation(new SigningOperationId(operationId))
                 .orElseThrow();
         binding = initialCommitted.binding();
@@ -453,16 +518,19 @@ public class KmsSigningResultJournalSteps {
         assertEquals(exactResult, initialCommitted.terminalResult());
         exactSigningEvents = signingAuditOutbox.readSigningCommitted();
         assertEquals(2, exactSigningEvents.size());
+        Map<String, byte[]> exactJournalBytes =
+                LogicalSigningJournalEvidence.snapshot(restrictedJournal);
+        byte[] exactOutboxBytes = Files.readAllBytes(signingAuditOutbox.outboxPath());
 
         PlainFileKeyStoreAdapter reopenedCustody = PlainFileKeyStoreAdapter.selectedForAcceptance(
                 custodyConfiguration,
                 () -> "unused-reopened-handle",
                 new FileChannelCustodyPublicationDurability(),
                 new FileChannelRecoveryIndexDurability());
-        journal = new EventSourcingSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new SecureRandom());
+        restrictedJournal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new ObservingSigningResultJournalDurability());
         signingAuditOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
-                outboxDirectory);
+                outboxDirectory, new ObservingAuditOutboxDurability());
         JcaContentSigningAdapter reopenedJcaProvider = new JcaContentSigningAdapter(reopenedCustody);
         ContentSigningProviderPort observedProvider = (requestedHandle, algorithm, requestedContent) -> {
             providerInvocations++;
@@ -472,16 +540,45 @@ public class KmsSigningResultJournalSteps {
                 (requestedCaller, requestedHandle) -> authorizationInvocations++,
                 reopenedCustody,
                 keyProvider,
-                journal,
+                restrictedJournal,
                 signingAuditOutbox,
                 observedProvider,
-                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
-                Clock.fixed(Instant.parse("2026-02-03T04:05:08Z"), ZoneOffset.UTC));
-        signingOperationAdmission = new SigningOperationAdmission(journal);
+                observingProtocolLock,
+                Clock.fixed(Instant.parse("2026-02-03T04:05:08Z"), ZoneOffset.UTC),
+                checkpoint -> {
+                    if (checkpoint
+                            == AuditedSigningCheckpoint.AFTER_RESPONSE_RELEASE_BEFORE_LOCK_RELEASE) {
+                        responseReleaseCheckpoints++;
+                    }
+                });
+        signingOperationAdmission = new SigningOperationAdmission(restrictedJournal);
+
+        byte[] replayedSignature = conflictContentUseCase.signContent(
+                binding.callerIdentity(),
+                binding.operationId(),
+                binding.keyHandle(),
+                ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                originalContent);
+        assertArrayEquals(exactSignature, replayedSignature);
+        assertEquals(1, providerInvocations);
+        LogicalSigningJournalEvidence.assertUnchanged(exactJournalBytes, restrictedJournal);
+        assertArrayEquals(exactOutboxBytes, Files.readAllBytes(signingAuditOutbox.outboxPath()));
+        assertEquals(initialCommitted, restrictedJournal
+                .findCommittedAuditedOperation(binding.operationId())
+                .orElseThrow());
+        assertEquals(2, protocolLockAcquisitions);
+        assertEquals(2, protocolLockReleases);
+        assertEquals(1, responseReleaseCheckpoints);
+        assertTrue(Files.isRegularFile(signingProtocolLock.lockFilePath()));
+        assertNull(journal);
+
         providerInvocations = 0;
         authorizationInvocations = 0;
         journalDurabilityCalls = 0;
         auditDurabilityCalls = 0;
+        protocolLockAcquisitions = 0;
+        protocolLockReleases = 0;
+        responseReleaseCheckpoints = 0;
     }
 
     @Given("a new audited signContent command has not been admitted")
@@ -489,10 +586,10 @@ public class KmsSigningResultJournalSteps {
         independentExternalKeysAreSupplied();
         refusingKeyProvider = new RefusingAcceptanceKeyProvider(keyProvider);
         keyProvider = refusingKeyProvider;
-        journal = new EventSourcingSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new SecureRandom());
+        restrictedJournal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new ObservingSigningResultJournalDurability());
         signingAuditOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
-                outboxDirectory);
+                outboxDirectory, new ObservingAuditOutboxDurability());
 
         PlainFileKeyStoreAdapter custody = PlainFileKeyStoreAdapter.selectedForAcceptance(
                 new PlainFileKeyStoreConfiguration(
@@ -519,7 +616,8 @@ public class KmsSigningResultJournalSteps {
             providerInvocations++;
             return realProvider.signContent(keyHandle, algorithm, content);
         };
-        signingProtocolLock = (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/;
+        signingProtocolLock = new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                journalDirectory.resolveSibling("signing-journal-lock"));
         AuditedSigningProtocolLock observingProtocolLock = () -> {
             AuditedSigningProtocolLock.Lease realLease = signingProtocolLock.acquire();
             protocolLockAcquisitions++;
@@ -539,13 +637,19 @@ public class KmsSigningResultJournalSteps {
                 },
                 custody,
                 keyProvider,
-                journal,
+                restrictedJournal,
                 signingAuditOutbox,
                 signingProvider,
                 observingProtocolLock,
-                Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC));
+                Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC),
+                checkpoint -> {
+                    if (checkpoint
+                            == AuditedSigningCheckpoint.AFTER_RESPONSE_RELEASE_BEFORE_LOCK_RELEASE) {
+                        responseReleaseCheckpoints++;
+                    }
+                });
 
-        assertTrue(journal.findCommittedOperation(
+        assertTrue(restrictedJournal.findCommittedOperation(
                 new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ")).isEmpty());
         assertTrue(signingAuditOutbox.readSigningCommitted().isEmpty());
         assertEquals(0, providerInvocations);
@@ -599,15 +703,18 @@ public class KmsSigningResultJournalSteps {
 
     @Then("the error occurs before any durable journal reservation or KEY_SIGNING_INTENT")
     public void keyUnavailableErrorPrecedesAdmissionDurability() throws IOException {
-        assertTrue(journal.findCommittedOperation(
+        assertTrue(restrictedJournal.findCommittedOperation(
                 new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ")).isEmpty());
         assertTrue(signingAuditOutbox.readSigningCommitted().isEmpty());
         assertEquals(0, journalDurabilityCalls);
         assertEquals(0, auditDurabilityCalls);
+        assertEquals(0, responseReleaseCheckpoints);
+        assertEquals(1, refusingKeyProvider.currentRefusalInvocations);
+        assertEquals(0, refusingKeyProvider.historicalLookupInvocations);
         assertEquals(1, protocolLockAcquisitions);
         assertEquals(1, protocolLockReleases);
         try (AuditedSigningProtocolLock.Lease ignored = signingProtocolLock.acquire()) {
-            assertTrue(Files.isRegularFile(journalDirectory.resolveSibling("signing-journal-lock").resolve("audited-signing-protocol-v1.lock")));
+            assertTrue(Files.isRegularFile(signingProtocolLock.lockFilePath()));
         }
     }
 
@@ -675,10 +782,12 @@ public class KmsSigningResultJournalSteps {
                         currentBindingKey));
         keyProvider = rotatingKeyProvider;
 
-        journal = new EventSourcingSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new SecureRandom());
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new ObservingSigningResultJournalDurability());
         signingAuditOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
-                outboxDirectory);
+                outboxDirectory, new ObservingAuditOutboxDurability());
+        signingProtocolLock = new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                journalDirectory.resolveSibling("signing-journal-lock"));
         JcaContentSigningAdapter initialProvider = new JcaContentSigningAdapter(replayCustody);
         originalSuccessfulSignature = new AuditedSignContentUseCase(
                         (caller, keyHandle) -> {
@@ -691,9 +800,10 @@ public class KmsSigningResultJournalSteps {
                         signingAuditOutbox,
                         (keyHandle, algorithm, content) -> {
                             providerInvocations++;
+                            totalReplayScenarioProviderInvocations++;
                             return initialProvider.signContent(keyHandle, algorithm, content);
                         },
-                        (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
+                        signingProtocolLock,
                         Clock.fixed(Instant.parse("2026-02-06T07:08:10Z"), ZoneOffset.UTC))
                 .signContent(
                         CALLER_IDENTITY,
@@ -702,28 +812,37 @@ public class KmsSigningResultJournalSteps {
                         ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
                         REPLAY_CONTENT);
         assertEquals(1, providerInvocations);
+        assertEquals(1, totalReplayScenarioProviderInvocations);
+        originalReplayOperation = journal
+                .findCommittedAuditedOperation(REPLAY_OPERATION_ID)
+                .orElseThrow();
         assertArrayEquals(
                 originalSuccessfulSignature,
-                assertInstanceOf(SigningSuccessResult.class, journal
-                                .findCommittedAuditedOperation(REPLAY_OPERATION_ID)
-                                .orElseThrow()
-                                .terminalResult())
+                assertInstanceOf(
+                                SigningSuccessResult.class,
+                                originalReplayOperation.terminalResult())
                         .derSignature());
-        assertEquals(2, signingAuditOutbox.readSigningCommitted().size());
+        exactSigningEvents = signingAuditOutbox.readSigningCommitted();
+        assertEquals(2, exactSigningEvents.size());
         providerInvocations = 0;
         authorizationInvocations = 0;
         journalDurabilityCalls = 0;
         auditDurabilityCalls = 0;
+        protocolLockAcquisitions = 0;
+        protocolLockReleases = 0;
+        responseReleaseCheckpoints = 0;
     }
 
     @Given("the required historical AES-{int}-GCM decryption key is unavailable from the test external journal key provider")
     public void historicalReplayKeyIsUnavailable(int aesBits) {
         assertEquals(256, aesBits);
         rotatingKeyProvider.rotateAndWithholdHistoricalKey();
-        journal = new EventSourcingSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new SecureRandom());
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new ObservingSigningResultJournalDurability());
         signingAuditOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
-                outboxDirectory);
+                outboxDirectory, new ObservingAuditOutboxDurability());
+        signingProtocolLock = new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                journalDirectory.resolveSibling("signing-journal-lock"));
         replayUnavailableUseCase = replayUseCase();
     }
 
@@ -759,8 +878,13 @@ public class KmsSigningResultJournalSteps {
         assertFalse(typedFailure.getMessage().contains(KEY_PROVIDER_DETAIL));
         assertFalse(typedFailure.getMessage().contains(KEY_PROVIDER_CREDENTIAL));
         assertEquals(0, providerInvocations);
+        assertEquals(1, totalReplayScenarioProviderInvocations);
         assertEquals(0, journalDurabilityCalls);
         assertEquals(0, auditDurabilityCalls);
+        assertEquals(0, responseReleaseCheckpoints);
+        assertEquals(1, protocolLockAcquisitions);
+        assertEquals(1, protocolLockReleases);
+        assertTrue(Files.isRegularFile(signingProtocolLock.lockFilePath()));
         assertNull(replayedSignature);
         assertRecordedStoresUnchanged();
     }
@@ -776,20 +900,20 @@ public class KmsSigningResultJournalSteps {
     public void originalSuccessfulSignatureIsReplayed() throws IOException {
         assertArrayEquals(originalSuccessfulSignature, replayedSignature);
         assertEquals(2, authorizationInvocations);
-        assertEquals(2, signingAuditOutbox.readSigningCommitted().size());
-        assertArrayEquals(
-                originalSuccessfulSignature,
-                assertInstanceOf(SigningSuccessResult.class, journal
-                                .findCommittedAuditedOperation(REPLAY_OPERATION_ID)
-                                .orElseThrow()
-                                .terminalResult())
-                        .derSignature());
+        assertEquals(
+                originalReplayOperation,
+                journal.findCommittedAuditedOperation(REPLAY_OPERATION_ID).orElseThrow());
+        assertEquals(exactSigningEvents, signingAuditOutbox.readSigningCommitted());
+        assertEquals(1, responseReleaseCheckpoints);
+        assertEquals(2, protocolLockAcquisitions);
+        assertEquals(2, protocolLockReleases);
         assertRecordedStoresUnchanged();
     }
 
     @Then("the signing provider remains uninvoked across both retries")
     public void providerRemainsUninvokedAcrossRetries() {
         assertEquals(0, providerInvocations);
+        assertEquals(1, totalReplayScenarioProviderInvocations);
         assertEquals(0, journalDurabilityCalls);
         assertEquals(0, auditDurabilityCalls);
     }
@@ -797,9 +921,10 @@ public class KmsSigningResultJournalSteps {
     @Given("the encrypted signing-result journal cannot reserve the bounded terminal-result capacity for a new SigningOperationId")
     public void encryptedJournalCannotReserveTerminalResultCapacity() throws IOException {
         independentExternalKeysAreSupplied();
-        journal = new EventSourcingSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new SecureRandom(), EXHAUSTED_JOURNAL_MAX_BYTES);
-        signingAuditOutbox = new RestrictedLocalSigningAuditOutboxAdapter(outboxDirectory);
+        restrictedJournal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, EXHAUSTED_JOURNAL_MAX_BYTES);
+        signingAuditOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
+                outboxDirectory, new ObservingAuditOutboxDurability());
 
         PlainFileKeyStoreAdapter custody = PlainFileKeyStoreAdapter.selectedForAcceptance(
                 new PlainFileKeyStoreConfiguration(
@@ -826,6 +951,19 @@ public class KmsSigningResultJournalSteps {
             providerInvocations++;
             return realProvider.signContent(keyHandle, algorithm, content);
         };
+        signingProtocolLock = new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                journalDirectory.resolveSibling("signing-journal-lock"));
+        AuditedSigningProtocolLock observingProtocolLock = () -> {
+            AuditedSigningProtocolLock.Lease realLease = signingProtocolLock.acquire();
+            protocolLockAcquisitions++;
+            return () -> {
+                try {
+                    realLease.close();
+                } finally {
+                    protocolLockReleases++;
+                }
+            };
+        };
         capacityExhaustionUseCase = new AuditedSignContentUseCase(
                 (callerIdentity, keyHandle) -> {
                     authorizationInvocations++;
@@ -834,20 +972,35 @@ public class KmsSigningResultJournalSteps {
                 },
                 custody,
                 keyProvider,
-                journal,
+                restrictedJournal,
                 signingAuditOutbox,
                 signingProvider,
-                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
-                Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC));
+                observingProtocolLock,
+                Clock.fixed(Instant.parse("2026-02-03T04:05:07Z"), ZoneOffset.UTC),
+                checkpoint -> {
+                    if (checkpoint
+                            == AuditedSigningCheckpoint.AFTER_RESPONSE_RELEASE_BEFORE_LOCK_RELEASE) {
+                        responseReleaseCheckpoints++;
+                    }
+                });
 
-        assertEquals(EXHAUSTED_JOURNAL_MAX_BYTES, journal.maximumJournalBytes());
-        assertTrue(Files.size(journal.journalPath()) < EXHAUSTED_JOURNAL_MAX_BYTES);
+        assertNull(journal);
+        assertEquals(
+                EXHAUSTED_JOURNAL_MAX_BYTES,
+                restrictedJournal.maximumJournalBytes());
+        assertTrue(Files.size(restrictedJournal.journalPath())
+                < EXHAUSTED_JOURNAL_MAX_BYTES);
+        assertTrue(Files.size(restrictedJournal.journalPath())
+                        + 4L * RestrictedLocalSigningResultJournalAdapter.SEGMENT_SLOT_BYTES
+                > EXHAUSTED_JOURNAL_MAX_BYTES);
         assertTrue(signingAuditOutbox.readSigningCommitted().isEmpty());
     }
 
     @Given("both durable-store byte sequences are recorded")
     public void bothDurableStoreByteSequencesAreRecorded() throws IOException {
-        recordedJournalBytes = LogicalSigningJournalEvidence.snapshot(journal);
+        recordedJournalBytes = restrictedJournal == null
+                ? LogicalSigningJournalEvidence.snapshot(journal)
+                : LogicalSigningJournalEvidence.snapshot(restrictedJournal);
         recordedOutboxBytes = Files.readAllBytes(activeOutboxPath());
         auditedSigningScenarioContext.recordDurableStoreUnchangedAssertion(() -> {
             try {
@@ -898,17 +1051,27 @@ public class KmsSigningResultJournalSteps {
 
     @When("a command reuses that SigningOperationId with a different operation type")
     public void commandReusesOperationWithDifferentOperationType() {
+        AuditedSigningProtocolLock.Lease lease = signingProtocolLock.acquire();
+        protocolLockAcquisitions++;
         try {
-            signingOperationAdmission.rejectConflict(new SigningRequestBinding(
-                    binding.operationId(),
-                    binding.callerIdentity(),
-                    binding.keyHandle(),
-                    SigningOperationKind.SIGN_PREHASHED,
-                    binding.signingScheme(),
-                    binding.fingerprint()));
-            fail("Conflicting operation type must be rejected by canonical admission");
-        } catch (SigningOperationIdConflictException failure) {
-            signingFailure = failure;
+            try {
+                signingOperationAdmission.rejectConflict(new SigningRequestBinding(
+                        binding.operationId(),
+                        binding.callerIdentity(),
+                        binding.keyHandle(),
+                        SigningOperationKind.SIGN_PREHASHED,
+                        binding.signingScheme(),
+                        binding.fingerprint()));
+                fail("Conflicting operation type must be rejected by canonical admission");
+            } catch (SigningOperationIdConflictException failure) {
+                signingFailure = failure;
+            }
+        } finally {
+            try {
+                lease.close();
+            } finally {
+                protocolLockReleases++;
+            }
         }
     }
 
@@ -928,6 +1091,9 @@ public class KmsSigningResultJournalSteps {
         assertEquals(expectedReason, typedFailure.getMessage());
         assertEquals(0, journalDurabilityCalls);
         assertEquals(0, auditDurabilityCalls);
+        assertEquals(0, responseReleaseCheckpoints);
+        assertEquals(1, protocolLockAcquisitions);
+        assertEquals(1, protocolLockReleases);
     }
 
     @Then("no KEY_SIGNING_INTENT is committed")
@@ -942,14 +1108,35 @@ public class KmsSigningResultJournalSteps {
 
     @Then("both durable stores remain unchanged")
     public void bothDurableStoresRemainUnchanged() throws IOException {
-        LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, journal);
+        if (restrictedJournal == null) {
+            LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, journal);
+        } else {
+            LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, restrictedJournal);
+        }
         assertArrayEquals(recordedOutboxBytes, Files.readAllBytes(signingAuditOutbox.outboxPath()));
         assertEquals(1, authorizationInvocations);
+        if (capacityExhaustionUseCase != null) {
+            assertEquals(0, auditDurabilityCalls);
+            assertEquals(0, responseReleaseCheckpoints);
+            assertEquals(1, protocolLockAcquisitions);
+            assertEquals(1, protocolLockReleases);
+            assertTrue(restrictedJournal.findCommittedOperation(
+                    new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ")).isEmpty());
+            RestrictedLocalSigningResultJournalAdapter reopened =
+                    new RestrictedLocalSigningResultJournalAdapter(
+                            journalDirectory, keyProvider, EXHAUSTED_JOURNAL_MAX_BYTES);
+            assertEquals(EXHAUSTED_JOURNAL_MAX_BYTES, reopened.maximumJournalBytes());
+            LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, reopened);
+            try (AuditedSigningProtocolLock.Lease ignored = signingProtocolLock.acquire()) {
+                assertTrue(Files.isRegularFile(signingProtocolLock.lockFilePath()));
+            }
+        }
     }
 
     @Then("the result-journal bytes are unchanged")
     public void resultJournalBytesAreUnchanged() throws IOException {
-        LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, journal);
+        assertNull(journal);
+        LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, restrictedJournal);
         assertEquals(0, journalDurabilityCalls);
     }
 
@@ -963,8 +1150,8 @@ public class KmsSigningResultJournalSteps {
 
     @Then("reopening both stores yields the original binding and result unchanged")
     public void reopeningBothStoresYieldsOriginalBindingAndResult() throws IOException {
-        EventSourcingSigningResultJournalAdapter reopenedJournal =
-                new EventSourcingSigningResultJournalAdapter(journalDirectory, keyProvider, new SecureRandom());
+        RestrictedLocalSigningResultJournalAdapter reopenedJournal =
+                new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
         SigningJournalEvent.SigningCommitted reopened = reopenedJournal
                 .findCommittedOperation(binding.operationId())
                 .orElseThrow(() -> new AssertionError("Committed signing operation is missing"));
@@ -983,6 +1170,9 @@ public class KmsSigningResultJournalSteps {
         assertEquals(2, reopenedOutbox.readSigningCommitted().size());
         LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, reopenedJournal);
         assertArrayEquals(recordedOutboxBytes, Files.readAllBytes(reopenedOutbox.outboxPath()));
+        try (AuditedSigningProtocolLock.Lease ignored = signingProtocolLock.acquire()) {
+            assertTrue(Files.isRegularFile(signingProtocolLock.lockFilePath()));
+        }
     }
 
     private Path activeOutboxPath() {
@@ -991,6 +1181,17 @@ public class KmsSigningResultJournalSteps {
 
     private AuditedSignContentUseCase replayUseCase() {
         JcaContentSigningAdapter prohibitedProvider = new JcaContentSigningAdapter(replayCustody);
+        AuditedSigningProtocolLock observingProtocolLock = () -> {
+            AuditedSigningProtocolLock.Lease realLease = signingProtocolLock.acquire();
+            protocolLockAcquisitions++;
+            return () -> {
+                try {
+                    realLease.close();
+                } finally {
+                    protocolLockReleases++;
+                }
+            };
+        };
         return new AuditedSignContentUseCase(
                 (caller, keyHandle) -> {
                     authorizationInvocations++;
@@ -1003,10 +1204,17 @@ public class KmsSigningResultJournalSteps {
                 signingAuditOutbox,
                 (keyHandle, algorithm, content) -> {
                     providerInvocations++;
+                    totalReplayScenarioProviderInvocations++;
                     return prohibitedProvider.signContent(keyHandle, algorithm, content);
                 },
-                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
-                Clock.fixed(Instant.parse("2026-02-06T07:08:11Z"), ZoneOffset.UTC));
+                observingProtocolLock,
+                Clock.fixed(Instant.parse("2026-02-06T07:08:11Z"), ZoneOffset.UTC),
+                checkpoint -> {
+                    if (checkpoint
+                            == AuditedSigningCheckpoint.AFTER_RESPONSE_RELEASE_BEFORE_LOCK_RELEASE) {
+                        responseReleaseCheckpoints++;
+                    }
+                });
     }
 
     private static byte[] invokeReplay(AuditedSignContentUseCase useCase) {
@@ -1019,7 +1227,11 @@ public class KmsSigningResultJournalSteps {
     }
 
     private void assertRecordedStoresUnchanged() throws IOException {
-        LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, journal);
+        if (restrictedJournal == null) {
+            LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, journal);
+        } else {
+            LogicalSigningJournalEvidence.assertUnchanged(recordedJournalBytes, restrictedJournal);
+        }
         assertArrayEquals(recordedOutboxBytes, Files.readAllBytes(signingAuditOutbox.outboxPath()));
     }
 
@@ -1040,9 +1252,9 @@ public class KmsSigningResultJournalSteps {
         }
     }
 
-    private byte[] readJournalBytes() {
+    private byte[] readRestrictedJournalBytes() {
         try {
-            return LogicalSigningJournalEvidence.allBytes(journal);
+            return LogicalSigningJournalEvidence.allBytes(restrictedJournal);
         } catch (IOException failure) {
             throw new AssertionError(failure);
         }
@@ -1082,6 +1294,40 @@ public class KmsSigningResultJournalSteps {
     }
 
 
+    private final class ObservingSigningResultJournalDurability
+            implements SigningResultJournalDurability {
+        private final FileChannelSigningResultJournalDurability delegate =
+                new FileChannelSigningResultJournalDurability();
+
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            journalDurabilityCalls++;
+            delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            journalDurabilityCalls++;
+            delegate.forceDirectory(directory);
+        }
+    }
+
+    private final class ObservingAuditOutboxDurability implements AuditOutboxDurability {
+        private final FileChannelAuditOutboxDurability delegate =
+                new FileChannelAuditOutboxDurability();
+
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            auditDurabilityCalls++;
+            delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            auditDurabilityCalls++;
+            delegate.forceDirectory(directory);
+        }
+    }
 
     private static final class RotatingAcceptanceKeyProvider
             implements SigningResultJournalKeyProvider {
@@ -1140,6 +1386,8 @@ public class KmsSigningResultJournalSteps {
             implements SigningResultJournalKeyProvider {
         private final SigningResultJournalKeyProvider delegate;
         private boolean refuseCurrentMaterial;
+        private int currentRefusalInvocations;
+        private int historicalLookupInvocations;
 
         private RefusingAcceptanceKeyProvider(SigningResultJournalKeyProvider delegate) {
             this.delegate = delegate;
@@ -1154,6 +1402,7 @@ public class KmsSigningResultJournalSteps {
             if (!refuseCurrentMaterial) {
                 return delegate.currentKeys();
             }
+            currentRefusalInvocations++;
             RuntimeException sensitiveCause = new IllegalStateException(
                     KEY_PROVIDER_CAUSE_MESSAGE);
             sensitiveCause.setStackTrace(new StackTraceElement[] {
@@ -1167,6 +1416,7 @@ public class KmsSigningResultJournalSteps {
 
         @Override
         public SigningResultJournalKeys keysFor(String keyIdentifier) {
+            historicalLookupInvocations++;
             return delegate.keysFor(keyIdentifier);
         }
     }

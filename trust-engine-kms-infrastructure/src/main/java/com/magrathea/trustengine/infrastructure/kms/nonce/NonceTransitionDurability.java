@@ -5,7 +5,7 @@ import java.nio.file.Path;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.Set;
 
-/** Fault-injectable MAGNONCE write, native transition, and directory-force boundary. */
+/** Fault-injectable nonce-authority write, native transition, and directory-force boundary. */
 public interface NonceTransitionDurability {
     void writeAndForce(Path path, byte[] bytes, Set<PosixFilePermission> permissions)
             throws IOException;

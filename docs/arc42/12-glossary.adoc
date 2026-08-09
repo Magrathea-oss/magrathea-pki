@@ -292,23 +292,23 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `trust-engine-x509-application`, ADR 0004
 
 | KMS key algorithm
-| implementation-informed EC and AES vocabulary
-| Provider-neutral KMS key algorithm identity. The restricted adapter generates actual EC P-256 key pairs and AES-256 secret keys. `AES_256` identifies exact 256-bit key material and remains separate from operation scheme `AES_256_GCM`; encryption `001`, `002`, and `004` implement bounded restricted-local encryption, authenticated decryption, and uniform caller-visible decryption failure respectively. No production-assurance, HSM/FIPS, or compliance claim follows.
+| implementation-informed EC vocabulary / mixed-status AES behavior
+| Provider-neutral KMS key algorithm identity. The restricted adapter generates actual EC P-256 key pairs and AES-256 secret keys. `AES_256` identifies exact 256-bit key material and remains separate from operation scheme `AES_256_GCM`; encryption `001` retains bounded restricted-local encryption evidence but is currently `@partial`, while encryption `002` and `004` remain `@implemented-and-validated` for authenticated decryption and uniform caller-visible decryption failure. No production-assurance, HSM/FIPS, serialization-compliance, or compliance claim follows.
 | `trust-engine-kms-domain`, JavaSpec evidence, ADR 0013
 
 | KMS key usage
 | implementation-informed signing and AES-operation vocabulary
-| Provider-neutral intrinsic capability intent in `KeyMetadata`. `KmsKeyUsage.SIGN` gates signing operations. Separate `ENCRYPT` and `DECRYPT` usages are implemented as intrinsic gates in policy `006`; encryption `003` validates the denial boundary, encryption `001` composes successful `ENCRYPT` admission into restricted-local AES-GCM encryption, and encryption `002`/`004` compose successful `DECRYPT` admission with authenticated decryption and bounded failure mapping. No aggregate `ENCRYPT_DECRYPT` exists.
+| Provider-neutral intrinsic capability intent in `KeyMetadata`. `KmsKeyUsage.SIGN` gates signing operations. Separate `ENCRYPT` and `DECRYPT` usages are implemented as intrinsic gates in policy `006`; encryption `003` remains implemented for the denial boundary, encryption `001` retains bounded successful-`ENCRYPT` evidence but is currently `@partial`, and encryption `002`/`004` remain implemented for authenticated `DECRYPT` and bounded failure mapping. No aggregate `ENCRYPT_DECRYPT` exists.
 | `KeyMetadata`, `REQ-KMS-SIGNING-003`, `REQ-KMS-ENCRYPTION-003`, JavaSpec and Cucumber evidence, ADRs 0012/0013
 
 | Configured key policy
-| accepted design / implemented restricted-local signing and AES-admission scopes
-| Additional provider-neutral restriction evaluated after authorization, lifecycle eligibility, and intrinsic metadata usage. It may deny an otherwise permitted operation but can never add or restore a missing key usage. Policy `001`, `002`, and `005` cover new audited `SIGN_CONTENT`; policy `006` covers only ordered AES admission and void provider-entry handoff. Exact ADR 0011 terminal signing replay bypasses current policy; the legacy audited-signing entry point remains policy-neutral.
-| ADRs 0012/0013; policy `001`, `002`, `005`, and `006` implemented and validated; `003`/`004` placeholders
+| accepted design / mixed current declaration status
+| Additional provider-neutral restriction evaluated after authorization, lifecycle eligibility, and intrinsic metadata usage. It may deny an otherwise permitted operation but can never add or restore a missing key usage. Policy `001`, `002`, and `005` cover new audited `SIGN_CONTENT`; policy `001` is currently `@partial` because its allowed path uses noncompliant signing-result v1 serialization, while policy `002` and `005` remain `@implemented-and-validated`. Policy `006` remains implemented only for ordered AES admission and a void provider-entry handoff. Exact ADR 0011 terminal signing replay bypasses current policy; the legacy audited-signing entry point remains policy-neutral.
+| ADRs 0012/0013; policy `001` partial; policy `002`, `005`, and `006` implemented and validated; `003`/`004` placeholders
 
 | Policy operation
 | implementation-informed signing and AES-operation vocabulary
-| Provider-neutral input/trust-boundary identity used by configured policy. `SIGN_CONTENT` and `SIGN_PREHASHED` retain their distinct contracts. Independent `ENCRYPT` and `DECRYPT` operations are implemented for policy admission and durable denial identity; encryption `003` validates intrinsic denial, encryption `001` composes successful `ENCRYPT` admission with bounded restricted-local cryptography, and encryption `002`/`004` compose `DECRYPT` with authenticated plaintext release and bounded uniform failure. Neither operation claims idempotency, exact replay, or valid-envelope anti-replay. Provider mechanisms never cross this boundary.
+| Provider-neutral input/trust-boundary identity used by configured policy. `SIGN_CONTENT` and `SIGN_PREHASHED` retain their distinct contracts. Independent `ENCRYPT` and `DECRYPT` operations are implemented for policy admission and durable denial identity; encryption `003` validates intrinsic denial, encryption `001` retains bounded successful-`ENCRYPT` evidence but is currently `@partial`, and encryption `002`/`004` remain implemented for authenticated `DECRYPT` and bounded uniform failure. Neither operation claims idempotency, exact replay, or valid-envelope anti-replay. Provider mechanisms never cross this boundary.
 | ADRs 0011 through 0013
 
 | `PolicyEvaluationId`
@@ -342,14 +342,14 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0011; audit `002`, `007`–`009`, `017`
 
 | Audited signing coordinator
-| implementation-informed restricted-local
-| `AuditedSignContentUseCase` and `RecoverAuditedSigningUseCase` coordinate audited `SIGN_CONTENT`; `PolicyEnforcedAuditedSignContentUseCase` adds deterministic configured-policy admission and identity-aware denial reconciliation for new operations. Exact terminal replay occurs before the policy callback, while the pre-existing audited-signing entry point remains a deliberate legacy policy-neutral path. They enforce reservation -> durable intent -> provider at most once -> durable exact terminal result -> durable terminal audit -> response release and perform exact replay or conservative uncertainty recovery without re-signing while holding one local protocol lease.
+| bounded behavior implementation-informed / linked declarations `@partial`
+| `AuditedSignContentUseCase` and `RecoverAuditedSigningUseCase` coordinate audited `SIGN_CONTENT`; `PolicyEnforcedAuditedSignContentUseCase` adds deterministic configured-policy admission and identity-aware denial reconciliation for new operations. Exact terminal replay occurs before the policy callback, while the pre-existing audited-signing entry point remains a deliberate legacy policy-neutral path. They retain bounded semantic evidence for reservation -> durable intent -> provider at most once -> durable exact terminal result -> durable terminal audit -> response release and for exact replay or conservative uncertainty recovery without re-signing while holding one local protocol lease. All 13 linked audit declarations are currently `@partial` because signing-result v1 serialization violates the delegation gate.
 | ADR 0011; audit `002`, `006`–`017`; C4
 
 | Encrypted Signing Result Journal
-| implementation-informed restricted-local / not deployed
-| Bounded owner-only local AES-256-GCM store for exact successful, failed, or uncertain replay payloads and immutable v1 operation occupancy. Primary/recovery reservation and result slots preserve complete, failed-force, and torn-write evidence. It is physically/logically separate from the audit outbox and is not an audit archive or WORM store. V1 is the first unreleased layout, so no migration is claimed.
-| ADR 0011; audit `002`, `006`–`017`; C4
+| bounded behavior implementation-informed / serialization-noncompliant / not deployed
+| Bounded owner-only local AES-256-GCM WAL/idempotency/exact-result store for successful, failed, or uncertain replay payloads and immutable v1 operation occupancy. Primary/recovery reservation and result slots preserve complete, failed-force, and torn-write evidence. Its proprietary v1 layout is manually serialized and remains promotion-blocking. It is physically/logically separate from the audit outbox and is not an audit archive or WORM store. V1 is the first unreleased layout, so no migration is claimed.
+| ADR 0011; audit `002`, `006`–`017` currently partial; C4
 
 | `SigningResultJournalKeyProvider`
 | implemented port / test-only supply / production provider absent
@@ -357,9 +357,9 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0011; audit `010`, `013`, `015`; C4
 
 | Signing release gate
-| implementation-informed restricted-local
-| Implemented rule that no exact signature, stable provider failure, or uncertainty result is released before both the exact terminal result and its matching terminal audit are durable. Audit-commit failure withholds the result and never permits re-signing; the local protocol lock is released only after response release.
-| ADR 0011; audit `002`, `006`, `012`, `014`
+| bounded behavior implementation-informed / linked declarations `@partial`
+| Behavior-backed rule that no exact signature, stable provider failure, or uncertainty result is released before both the exact terminal result and its matching terminal audit are durable. Audit-commit failure withholds the result and never permits re-signing; the local protocol lock is released only after response release. This semantic evidence does not satisfy signing-result v1 serialization compliance.
+| ADR 0011; audit `002`, `006`, `012`, `014` currently partial
 
 | `OUTCOME_UNCERTAIN` / `SIGNING_OUTCOME_UNCERTAIN`
 | implementation-informed restricted-local
@@ -392,9 +392,9 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `Sha256PrehashedDigest`, `PrehashedDigestAlgorithm.SHA_256`, `REQ-KMS-SIGNING-006`/`007`
 
 | KMS key lifecycle state
-| implementation-informed / lifecycle vocabulary
-| Provider-neutral lifecycle vocabulary with stable wire identities `PENDING_AUDIT`, `ENABLED`, `DISABLED`, `DESTROYING`, and `DESTROYED`. Only `ENABLED` permits cryptographic use. Terminal destruction starts only from `ENABLED` or `DISABLED` and completes only from `DESTROYING`; invalid source transitions are rejected. For AES, lifecycle `008` validates both-operation disablement, durable destruction closure/drain, terminal tombstone recovery, and permanent handle reservation.
-| `trust-engine-kms-domain`, KMS JavaSpec 65/65, lifecycle `002`/`006` through `008`, custody `010` through `013`
+| implementation-informed / lifecycle vocabulary / mixed declaration status
+| Provider-neutral lifecycle vocabulary with stable wire identities `PENDING_AUDIT`, `ENABLED`, `DISABLED`, `DESTROYING`, and `DESTROYED`. Only `ENABLED` permits cryptographic use. Terminal destruction starts only from `ENABLED` or `DISABLED` and completes only from `DESTROYING`; invalid source transitions are rejected. For AES, lifecycle `008` retains bounded evidence for both-operation disablement, durable destruction closure/drain, terminal tombstone recovery, and permanent handle reservation, but is currently `@partial`; lifecycle `002` is also partial under the affected serialization boundary.
+| `trust-engine-kms-domain`, KMS domain tests 98/98, lifecycle `002`/`008` partial, lifecycle `006`/`007` implemented, custody `010` through `013`
 
 | KMS key origin
 | implementation-informed / minimal vocabulary
@@ -407,34 +407,39 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `REQ-KMS-KEY-LIFECYCLE-001`/`002`, `features/kms/key-encryption.feature`, KMS source and Cucumber evidence, ADR 0013
 
 | Custody material kind
-| accepted design / implementation-informed for lifecycle `002`, custody `017`, and encryption `001`/`002`
-| Strict schema-3 custody token distinguishing `ASYMMETRIC_PKCS8` from `RAW_AES_256`. Schemas 1/2 retain historical implicit asymmetric PKCS #8 meaning. Lifecycle `002` implements restricted-local raw-AES generation/admission; custody `017` implements typed publication/recovery; encryption `001` and valid-envelope decryption `002` use exact descriptor-bound raw AES only inside custody. No production custody, authentication, HSM/FIPS/compliance, hostile-root/rollback protection, or deployment follows.
-| ADR 0013; lifecycle `002`; custody `017`; encryption `001`/`002`
+| accepted design / mixed current declaration status
+| Strict schema-3 custody token distinguishing `ASYMMETRIC_PKCS8` from `RAW_AES_256`. Schemas 1/2 retain historical implicit asymmetric PKCS #8 meaning. Lifecycle `002` and encryption `001` retain bounded raw-AES generation/admission and encryption evidence but are currently `@partial`; custody `017` and valid-envelope decryption `002` remain `@implemented-and-validated` for their stated typed-custody boundaries. No production custody, authentication, HSM/FIPS/compliance, hostile-root/rollback protection, or deployment follows.
+| ADR 0013; lifecycle `002` and encryption `001` partial; custody `017` and encryption `002` implemented
 
 | MAGRAEAD v1
-| accepted design / encryption, authenticated decryption, and bounded failure handling implemented restricted-locally
-| Exact bounded network-order AES-256-GCM envelope with provider-neutral scheme, original strict-UTF-8 handle bytes, 96-bit nonce, ciphertext, and 128-bit tag. Encryption `001` constructs it from exact domain canonical AAD for plaintext `0..1,048,576`; decryption `002` authenticates and releases all plaintext only for a valid canonical envelope with exact embedded/requested handle and AAD binding; decryption `004` rejects malformed framing before provider entry and maps its 18 post-gate attacker-controlled failure cases to code-only `DECRYPTION_FAILED` without diagnostic or plaintext. It accepts no caller AAD and provides no constant-time, production-ingress-bound, or valid-envelope anti-replay guarantee.
-| ADR 0013; encryption `001`, `002`, and `004` implemented
+| accepted design / mixed current declaration status
+| Exact bounded network-order AES-256-GCM envelope with provider-neutral scheme, original strict-UTF-8 handle bytes, 96-bit nonce, ciphertext, and 128-bit tag. Encryption `001` retains bounded construction evidence but is currently `@partial`; decryption `002` remains implemented for valid-envelope authenticated release with exact embedded/requested handle and AAD binding; decryption `004` remains implemented for its 18 post-gate `DECRYPTION_FAILED` cases without diagnostic or plaintext. It accepts no caller AAD and provides no serialization-compliance, constant-time, production-ingress-bound, or valid-envelope anti-replay guarantee.
+| ADR 0013; encryption `001` partial; encryption `002` and `004` implemented
 
 | `DECRYPTION_FAILED`
 | implementation-informed bounded provider-neutral failure code
 | Sole caller-visible code for the 18 `REQ-KMS-ENCRYPTION-004` attacker-controlled failures after normal authorization, lifecycle, intrinsic `DECRYPT`, and configured `DECRYPT` gates. Its exception has null message and cause, no stack trace, suppression, or diagnostic, and releases no plaintext. It excludes the distinct operational `DECRYPTION_AUDIT_COMMIT_FAILURE` and does not imply constant-time behavior or a complete side-channel guarantee.
 | ADR 0013; `REQ-KMS-ENCRYPTION-004`
 
-| MAGNONCE v1
-| accepted design / encryption `005` and `006` implemented and validated
-| Bounded immutable per-key authority in an owner-only directory. Encryption `005` implements transition/recovery/lifecycle behavior in a one-process, one-host, qualified Linux/local POSIX boundary. Encryption `006` validates that only canonical checksum-valid terminal `CLOSED(4294967296)` yields permanent exhaustion before successor UUID/allocation/provider/audit/release effects, while lower lifecycle-closed counters and invalid evidence remain allocation failure; eligible historical decryption does not read or mutate MAGNONCE. The evidence does not execute `2^32` reservations or store history. The authority supplies no replay, authentication, production deployment, HSM/FIPS/compliance, hostile-root/rollback defense, multi-process/node operation, or NFS/shared-storage guarantee.
-| ADR 0013; `REQ-KMS-ENCRYPTION-005`/`006` implemented
+| Nonce Authority v1
+| accepted active naming and design / Story-BDD validated / declarations `@partial` / domain cleanup blocked
+| Bounded immutable per-key current-state authority in an owner-only directory. Its exact active namespace is magic `NONCAUTH`; checksum domains `NONCE-AUTHORITY-V1`, `NONCE-AUTHORITY-DIR-V1`, and `NONCE-AUTHORITY-STATE-NAME-V1`; directory `nonce-authority-<D>.v1`; and state basename `nonce-authority-v1-(OPEN\|CLOSED)-...authority`. Baseline `BL-MAGNONCE-RENAME-20260809-002` changes naming only: allocator semantics, field widths and bounds, state/lifecycle/crash/concurrency/fsync guarantees, backend, aggregate model, current-state-repository classification, failure codes, absence of migration or compatibility, and all nonclaims remain unchanged. The active Gherkin and live restricted-local story path now use and validate this namespace: encryption `005` passes 37/37 scenarios and 1369/1369 steps across three consecutive runs, encryption `006` passes 1/1 and 10/10, full KMS is GREEN with 98 domain tests, 679 Surefire executions, and 261 Cucumber scenarios / 4861 steps, and root Java 21 `test-compile` is GREEN. Both declarations remain `@partial` because manual serialization violates the delegation gate. `NonceDirectoryBasename` and `NonceAuthorityStateBasename` plus their JavaSpecs still serialize the former namespace in the domain; incident 0009 records the clean pre-edit stop. Eligible historical decryption does not read or mutate Nonce Authority v1. The evidence does not execute `2^32` reservations or store history and supplies no serialization compliance, replay, authentication, production deployment, HSM/FIPS/compliance, hostile-root/rollback defense, multi-process/node operation, or NFS/shared-storage guarantee.
+| ADR 0013; `REQ-KMS-ENCRYPTION-005`/`006` currently partial; dataset incident 0009
+
+| `MAGNONCE` (historical token)
+| historical evidence / explicit rejection vocabulary / blocked domain residue; not an active architecture term
+| Former pre-release brand for the same naming-only-bounded allocator mechanism. It remains legitimate only inside stable baseline/slice IDs, dated evidence literals and hashes, immutable dataset episode/artifact names, and explicit fail-closed rejection fixtures. `features/kms/key-encryption.feature` rejects every former branded namespace representation with no compatibility or migration. Remaining occurrences in `NonceDirectoryBasename` and `NonceAuthorityStateBasename` and their JavaSpecs are blocked serialization/domain-purity debt, not supported aliases or a fallback reader.
+| `BL-MAGNONCE-RENAME-20260809-002`; dated P0 evidence; immutable dataset episodes `0071`–`0077`; `REQ-KMS-ENCRYPTION-005`; incident 0009
 
 | `ENCRYPTION_NONCE_EXHAUSTED`
 | implementation-informed provider-neutral terminal outcome
-| Permanent result for a new `ENCRYPT` only when the exact custody-bound MAGNONCE authority is canonical, checksum-valid `CLOSED(4294967296)`. Classification precedes successor UUID generation, write, rename, directory fsync, encryption-provider entry, success audit, and release; it does not wrap, reset, reopen, change the fixed field, mutate the key/lifecycle, or block otherwise eligible historical same-key decryption. Lower `CLOSED` counters and invalid evidence are `ENCRYPTION_NONCE_ALLOCATION_FAILURE` instead.
+| Permanent result for a new `ENCRYPT` only when the exact custody-bound Nonce Authority v1 state is canonical, checksum-valid `CLOSED(4294967296)`. Classification precedes successor UUID generation, write, rename, directory fsync, encryption-provider entry, success audit, and release; it does not wrap, reset, reopen, change the fixed field, mutate the key/lifecycle, or block otherwise eligible historical same-key decryption. Lower `CLOSED` counters and invalid evidence are `ENCRYPTION_NONCE_ALLOCATION_FAILURE` instead.
 | ADR 0013; `REQ-KMS-ENCRYPTION-006`
 
 | Key metadata
 | implementation-informed
 | Immutable snapshot of algorithm, allowed usages, label, lifecycle state, origin, and creation time. Admission, disable, and terminal-destruction transitions create snapshots that change only lifecycle state and preserve all other fields, including across `ENABLED` or `DISABLED` -> `DESTROYING` -> `DESTROYED`.
-| `KeyMetadata`, KMS JavaSpec 65/65, lifecycle `002` and `005` through `007`, custody `010`/`013`
+| `KeyMetadata`, KMS domain tests 98/98, lifecycle `002` and `005` through `007`, custody `010`/`013`
 
 | Ordinary key list
 | implementation-informed
@@ -447,14 +452,14 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `KeyClientAccessUseCase`, `REQ-KMS-KEY-LIFECYCLE-005`
 
 | `DISABLED`
-| implementation-informed
-| Durable KMS lifecycle state reached only from `ENABLED` through operator disable. Restart preserves the metadata snapshot in this state; ordinary listing, direct metadata read, and cryptographic use are denied. Signing `005` validates signing denial; lifecycle `008` validates both AES `ENCRYPT` and `DECRYPT` denial before JCA. No disable audit event is implemented.
-| `DisableKeyUseCase`, `KeyLifecycleState`, `REQ-KMS-KEY-LIFECYCLE-006`/`008`
+| implementation-informed / mixed declaration status
+| Durable KMS lifecycle state reached only from `ENABLED` through operator disable. Restart preserves the metadata snapshot in this state; ordinary listing, direct metadata read, and cryptographic use are denied. Signing `005` remains implemented for signing denial; lifecycle `008` retains bounded evidence for both AES `ENCRYPT` and `DECRYPT` denial before JCA but is currently `@partial`. No disable audit event is implemented.
+| `DisableKeyUseCase`, `KeyLifecycleState`, `REQ-KMS-KEY-LIFECYCLE-006` implemented / `008` partial
 
 | Logical cryptographic key destruction
-| confirmed design / restricted capability implementation-informed
-| Terminal KMS non-usability plus completion of a custody provider's declared logical destruction scope. The restricted capability permanently prevents handle reuse or resurrection, durably removes the live pathname, recovers five crash windows, replays an exactly bound result, and reports bounded assurance. Lifecycle `008` additionally validates exact 32-byte raw-AES object unlink and containing-directory fsync before the secret-free terminal tombstone. Neither establishes removal of all physical traces, media sanitization, memory-forensic zeroization, or deletion of backup, escrow, or other managed copies.
-| ADRs 0010/0013, lifecycle `007`/`008`, custody `013` through `016`
+| confirmed design / restricted behavior evidence / mixed declaration status
+| Terminal KMS non-usability plus completion of a custody provider's declared logical destruction scope. The restricted capability permanently prevents handle reuse or resurrection, durably removes the live pathname, recovers five crash windows, replays an exactly bound result, and reports bounded assurance. Lifecycle `008` retains evidence for exact 32-byte raw-AES object unlink and containing-directory fsync before the secret-free terminal tombstone but is currently `@partial`. Neither establishes removal of all physical traces, media sanitization, memory-forensic zeroization, or deletion of backup, escrow, or other managed copies.
+| ADRs 0010/0013, lifecycle `007` implemented / `008` partial, custody `013` through `016`
 
 | `DESTROYING`
 | implementation-informed
@@ -532,8 +537,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | `REQ-KMS-PLAINTEXT-CUSTODY-012`, `CustodyRecoveryIndex`
 
 | Audit event
-| feature-informed / implementation-informed
-| Record of a key operation, policy denial, or audit-related failure. Audit `001`, `003`, and `005` implement local creation/destruction evidence; audit `002` and `006` through `017` implement restricted-local signing evidence; audit `004` implements restricted-local format-2 policy-denial evidence. Authentication, privileged hostile-rollback protection, external anchoring or immutable/WORM archive delivery, retention/export, and compliance evidence remain absent. Local events are not filesystem-tamper or WORM assurance.
+| feature-informed / mixed current declaration status
+| Record of a key operation, policy denial, or audit-related failure. Audit `001`, `003`, `004`, and `005` remain implemented for their bounded local evidence. Audit `002` and `006` through `017` retain restricted-local signing evidence but are currently `@partial` because signing-result v1 serialization violates the delegation gate. Authentication, privileged hostile-rollback protection, external anchoring or immutable/WORM archive delivery, retention/export, and compliance evidence remain absent. Local events are not filesystem-tamper or WORM assurance.
 | `key-audit.feature`, lifecycle `001`/`007`, custody `010` through `013`, ADRs 0009 through 0012
 
 | RA Operator

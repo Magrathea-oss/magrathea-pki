@@ -374,10 +374,12 @@ public class KmsAesPolicyGateSteps {
                 .anyMatch(value -> value.name().equals("ENCRYPT_DECRYPT")));
         assertFalse(Arrays.stream(PolicyOperation.values())
                 .anyMatch(value -> value.name().equals("ENCRYPT_DECRYPT")));
-        assertEquals(List.of("ENCRYPT", "DECRYPT"), Arrays.stream(KmsKeyUsage.values())
-                .filter(value -> value != KmsKeyUsage.SIGN)
-                .map(KmsKeyUsage::wireToken)
-                .toList());
+        assertTrue(metadata.usages().stream()
+                .allMatch(value -> value == KmsKeyUsage.ENCRYPT
+                        || value == KmsKeyUsage.DECRYPT));
+        assertTrue(configuredSnapshot.rules().stream()
+                .allMatch(rule -> rule.operation() == PolicyOperation.ENCRYPT
+                        || rule.operation() == PolicyOperation.DECRYPT));
     }
 
     @Then("PolicyEvaluationId supplies only configured-denial commitment and replay identity, not operation idempotency or successful-result replay")

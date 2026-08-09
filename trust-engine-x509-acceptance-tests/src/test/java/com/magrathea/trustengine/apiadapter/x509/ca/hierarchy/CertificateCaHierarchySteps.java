@@ -385,15 +385,27 @@ public class CertificateCaHierarchySteps {
     @Then("each entry includes the CA certificate subject, CA type, and validity period")
     public void eachEntryIncludesSubjectTypeAndValidity() {
         CaHierarchy hierarchy = ((ListHierarchyResult.Success) listResult).hierarchy();
-        for (CaEntry entry : hierarchy.rootCAs()) {
-            assertNotNull(entry.identity().subject());
-            assertNotNull(entry.identity().type());
-            assertNotNull(entry.certificate());
+        assertEquals(1, hierarchy.rootCAs().size());
+        assertEquals(2, hierarchy.intermediateCAs().size());
+
+        List<CaEntry> entries = java.util.stream.Stream.concat(
+                hierarchy.rootCAs().stream(), hierarchy.intermediateCAs().stream()).toList();
+        assertEquals((long) entries.size(), entries.stream()
+                .map(entry -> entry.identity().subject()).distinct().count());
+        for (CaEntry entry : entries) {
+            assertEquals(entry.identity().subject(), entry.certificate().subject());
+            assertNotNull(entry.certificate().notBefore());
+            assertNotNull(entry.certificate().notAfter());
+            assertTrue(entry.certificate().notAfter().isAfter(entry.certificate().notBefore()));
+            assertEquals(entry, repository.findByIdentity(entry.identity()).orElseThrow());
         }
-        for (CaEntry entry : hierarchy.intermediateCAs()) {
-            assertNotNull(entry.identity().subject());
-            assertNotNull(entry.identity().type());
-            assertNotNull(entry.certificate());
+
+        CaEntry root = hierarchy.rootCAs().get(0);
+        assertEquals(CaType.ROOT, root.identity().type());
+        assertEquals(root.identity().subject(), root.certificate().issuer());
+        for (CaEntry intermediate : hierarchy.intermediateCAs()) {
+            assertEquals(CaType.INTERMEDIATE, intermediate.identity().type());
+            assertEquals(root.identity().subject(), intermediate.certificate().issuer());
         }
     }
 

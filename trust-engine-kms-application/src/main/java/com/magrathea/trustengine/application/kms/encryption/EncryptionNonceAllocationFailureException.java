@@ -1,6 +1,6 @@
 package com.magrathea.trustengine.application.kms.encryption;
 
-/** Stable fail-closed result for every non-exhaustion MAGNONCE allocation-boundary failure. */
+/** Stable fail-closed result for every non-exhaustion nonce-authority boundary failure. */
 public final class EncryptionNonceAllocationFailureException extends IllegalStateException {
     private static final String CODE = "ENCRYPTION_NONCE_ALLOCATION_FAILURE";
 

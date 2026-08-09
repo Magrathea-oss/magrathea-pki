@@ -7,11 +7,8 @@ import com.magrathea.trustengine.application.kms.encryption.NonceAuthorityPort;
 import com.magrathea.trustengine.kms.encryption.NonceAuthority;
 import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename;
 import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename.State;
-import com.magrathea.trustengine.infrastructure.kms.encryption.NonceCodec;
-import com.magrathea.trustengine.kms.encryption.NonceDirectoryBasename;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.io.IOException;
-import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileAlreadyExistsException;
@@ -33,7 +30,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 
 /**
- * One-process restricted-local MAGNONCE v1 same-source rename authority.
+ * One-process restricted-local Nonce Authority v1 same-source rename authority.
  *
  * <p>The adapter keeps no reservation history and never repairs, rolls back, replaces, or
  * truncates evidence. Transitions delegate to a qualified Linux libc
@@ -68,7 +65,7 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
         Path supplied = Objects.requireNonNull(root, "root").toAbsolutePath();
         if (!supplied.equals(supplied.normalize())) {
             throw new IllegalArgumentException(
-                    "MAGNONCE root must already be normalized");
+                    "Nonce Authority root must already be normalized");
         }
         this.root = supplied;
         this.kmsAccountIdentity = Objects.requireNonNull(
@@ -93,7 +90,7 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
         execute(() -> {
             BoundAuthority bound = boundAuthority(keyHandle, custodyContext);
             verifier.validateRoot();
-            rejectLegacyPath(bound.keyHandle());
+            rejectUnsupportedInput(bound.keyHandle());
             Path directory = directory(bound.keyHandle());
             if (Files.exists(directory, LinkOption.NOFOLLOW_LINKS)) {
                 throw new EncryptionNonceAllocationFailureException();
@@ -106,9 +103,10 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
 
             NonceAuthorityStateBasename initial = new NonceAuthorityStateBasename(
                     bound.authority(), State.OPEN, 0L, freshToken());
-            Path authorityPath = directory.resolve(initial.value());
+            Path authorityPath = directory.resolve(
+                    serializer.serializeStateBasename(initial));
             durability.writeAndForce(authorityPath,
-                    NonceCodec.encode(bound.authority()),
+                    serializer.serializeAuthority(bound.authority()),
                     NonceAuthorityVerifier.FILE_PERMISSIONS);
             ObservedAuthority observed = observe(bound, directory);
             if (!observed.path().equals(authorityPath)
@@ -133,7 +131,7 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
         return execute(() -> {
             BoundAuthority bound = boundAuthority(keyHandle, custodyContext);
             verifier.validateRoot();
-            rejectLegacyPath(bound.keyHandle());
+            rejectUnsupportedInput(bound.keyHandle());
             Path directory = directory(bound.keyHandle());
             ObservedAuthority observed = observe(bound, directory);
             durability.forceDirectory(directory);
@@ -162,7 +160,7 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
     }
 
     public Path authorityDirectory(KeyHandle keyHandle) {
-        return directory(Objects.requireNonNull(keyHandle, "keyHandle"));
+        return execute(() -> directory(Objects.requireNonNull(keyHandle, "keyHandle")));
     }
 
     public Path unsupportedLegacyPath(KeyHandle keyHandle) throws IOException {
@@ -176,9 +174,14 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
                 + ".v1");
     }
 
+    private Path formerBrandedDirectory(KeyHandle keyHandle) throws IOException {
+        return root.resolve(serializer.serializeFormerBrandedDirectoryBasename(
+                Objects.requireNonNull(keyHandle, "keyHandle")));
+    }
+
     private Reservation reserveChecked(BoundAuthority bound) throws IOException {
         verifier.validateRoot();
-        rejectLegacyPath(bound.keyHandle());
+        rejectUnsupportedInput(bound.keyHandle());
         Path directory = directory(bound.keyHandle());
         if (uncertainAuthorities.containsKey(directory)) {
             throw new EncryptionNonceAllocationFailureException();
@@ -194,7 +197,8 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
                         ? freshToken() : null;
                 NonceAuthorityStateBasename.Reservation selected =
                         observed.state().reserve(successorToken);
-                Path target = directory.resolve(selected.successor().value());
+                Path target = directory.resolve(
+                        serializer.serializeStateBasename(selected.successor()));
                 try {
                     verifier.requireStableIdentity(
                             observed.path(), observed.identity());
@@ -238,7 +242,7 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
 
     private void closeChecked(BoundAuthority bound) throws IOException {
         verifier.validateRoot();
-        rejectLegacyPath(bound.keyHandle());
+        rejectUnsupportedInput(bound.keyHandle());
         Path directory = directory(bound.keyHandle());
         if (uncertainAuthorities.containsKey(directory)) {
             throw new EncryptionNonceAllocationFailureException();
@@ -256,7 +260,8 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
                 }
                 NonceAuthorityStateBasename successor =
                         observed.state().close(freshToken());
-                Path target = directory.resolve(successor.value());
+                Path target = directory.resolve(
+                        serializer.serializeStateBasename(successor));
                 try {
                     verifier.requireStableIdentity(
                             observed.path(), observed.identity());
@@ -334,11 +339,11 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
                 || !directoryBefore.equals(directoryAfter)) {
             throw new EncryptionNonceAllocationFailureException();
         }
-        NonceAuthority parsed = NonceCodec.parse(ByteBuffer.wrap(bytes));
+        NonceAuthority parsed = serializer.parseAuthority(bytes);
         if (!parsed.equals(bound.authority())) {
             throw new EncryptionNonceAllocationFailureException();
         }
-        NonceAuthorityStateBasename state = NonceAuthorityStateBasename.parse(
+        NonceAuthorityStateBasename state = serializer.parseStateBasename(
                 parsed, entry.getFileName().toString());
         return new ObservedAuthority(
                 entry, state, before, directoryAfter);
@@ -400,15 +405,17 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
         }
     }
 
-    private void rejectLegacyPath(KeyHandle keyHandle) throws IOException {
-        if (Files.exists(unsupportedLegacyPath(keyHandle),
-                LinkOption.NOFOLLOW_LINKS)) {
+    private void rejectUnsupportedInput(KeyHandle keyHandle) throws IOException {
+        if (Files.exists(unsupportedLegacyPath(keyHandle), LinkOption.NOFOLLOW_LINKS)
+                || Files.exists(
+                        formerBrandedDirectory(keyHandle),
+                        LinkOption.NOFOLLOW_LINKS)) {
             throw new EncryptionNonceAllocationFailureException();
         }
     }
 
-    private Path directory(KeyHandle keyHandle) {
-        return root.resolve(NonceDirectoryBasename.from(keyHandle).value());
+    private Path directory(KeyHandle keyHandle) throws IOException {
+        return root.resolve(serializer.serializeDirectoryBasename(keyHandle));
     }
 
     private static AuthorityStatus classify(NonceAuthorityStateBasename state) {

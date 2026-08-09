@@ -4,39 +4,38 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
-import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
-import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
-import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
-import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyUseCase;
-import com.magrathea.trustengine.application.kms.custody.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.audit.SigningAuditEvent;
 import com.magrathea.trustengine.application.kms.audit.SigningIntentAuditEvent;
+import com.magrathea.trustengine.application.kms.audit.SigningSuccessAuditEvent;
+import com.magrathea.trustengine.application.kms.custody.PlaintextPrivateKeyCustodyConstraint;
+import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
+import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyUseCase;
+import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
+import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.signing.SigningOperationIdConflictException;
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeys;
-import com.magrathea.trustengine.application.kms.audit.SigningSuccessAuditEvent;
+import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
-
-import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
-import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
-import java.security.SecureRandom;
-
+import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.FileChannelSigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.SigningResultJournalDurability;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
-import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
+import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -44,7 +43,7 @@ import io.cucumber.java.en.When;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
-
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -82,8 +81,11 @@ public final class KmsSigningInitialRequestTimeSteps {
     private Instant initialRequestTime;
     private Instant completionTime;
     private String caller;
+    private PlainFileKeyStoreConfiguration custodyConfiguration;
     private PlainFileKeyStoreAdapter custody;
-    private EventSourcingSigningResultJournalAdapter journal;
+    private SigningResultJournalKeys journalKeys;
+    private SigningResultJournalKeyProvider keyProvider;
+    private RestrictedLocalSigningResultJournalAdapter journal;
     private RestrictedLocalSigningAuditOutboxAdapter outbox;
     private AuditedSignContentUseCase useCase;
     private int providerInvocations;
@@ -107,12 +109,13 @@ public final class KmsSigningInitialRequestTimeSteps {
     public void newAuditedCommand(String authenticatedCaller) throws IOException {
         caller = authenticatedCaller;
         Files.createDirectory(root);
+        custodyConfiguration = new PlainFileKeyStoreConfiguration(
+                custodyDirectory,
+                true,
+                PlaintextPrivateKeyCustodyConstraint.PERMITTED,
+                ProcessHandle.current().info().user().orElseThrow());
         custody = PlainFileKeyStoreAdapter.selectedForAcceptance(
-                new PlainFileKeyStoreConfiguration(
-                        custodyDirectory,
-                        true,
-                        PlaintextPrivateKeyCustodyConstraint.PERMITTED,
-                        ProcessHandle.current().info().user().orElseThrow()),
+                custodyConfiguration,
                 KEY_HANDLE::token,
                 new FileChannelCustodyPublicationDurability(),
                 new FileChannelRecoveryIndexDurability());
@@ -126,35 +129,13 @@ public final class KmsSigningInitialRequestTimeSteps {
                         Set.of(KmsKeyUsage.SIGN),
                         "initial-request-time-key"));
 
-        SigningResultJournalKeys keys = fixtureKeys();
-        SigningResultJournalKeyProvider keyProvider = new SigningResultJournalKeyProvider() {
-            @Override
-            public SigningResultJournalKeys currentKeys() {
-                return keys;
-            }
-
-            @Override
-            public SigningResultJournalKeys keysFor(String keyIdentifier) {
-                return keys.keyIdentifier().equals(keyIdentifier) ? keys : null;
-            }
-        };
-        journal = new EventSourcingSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new SecureRandom());
+        journalKeys = fixtureKeys();
+        keyProvider = keyProvider(journalKeys);
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new ObservingJournalDurability());
         outbox = new RestrictedLocalSigningAuditOutboxAdapter(
                 signingOutboxDirectory, new FileChannelAuditOutboxDurability());
-        JcaContentSigningAdapter provider = new JcaContentSigningAdapter(custody);
-        useCase = new AuditedSignContentUseCase(
-                (identity, handle) -> assertEquals(KEY_HANDLE, handle),
-                custody,
-                keyProvider,
-                journal,
-                outbox,
-                (handle, algorithm, content) -> {
-                    providerInvocations++;
-                    return provider.signContent(handle, algorithm, content);
-                },
-                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
-                clock);
+        useCase = newUseCase();
     }
 
     @When("the caller completes the audited signing operation successfully")
@@ -165,15 +146,16 @@ public final class KmsSigningInitialRequestTimeSteps {
                 KEY_HANDLE,
                 ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
                 CONTENT);
-        reservation = journal.findCommittedReservation(operationBinding()).orElseThrow();
         operation = journal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow();
+        reservation = journal.findCommittedReservation(operation.binding()).orElseThrow();
         events = outbox.readSigningCommitted();
     }
 
     @Then("exactly one initial request time {string} is captured before journal reservation")
     public void initialTimeCapturedBeforeReservation(String expected) {
         assertEquals(List.of(Instant.parse(expected), completionTime), clock.captured());
-        assertTrue(protocolOrder.contains("initial-request-time-captured"));
+        assertTrue(protocolOrder.indexOf("initial-request-time-captured")
+                < protocolOrder.indexOf("journal-reservation-durable"));
     }
 
     @Then("the durable reservation metadata, KEY_SIGNING_INTENT, exact terminal-result commitment context, and KEY_USED_FOR_SIGN bind that identical initial request time")
@@ -199,7 +181,7 @@ public final class KmsSigningInitialRequestTimeSteps {
 
     @Then("neither the captured initial request time nor a retry's current time contributes to the request-binding HMAC over caller-supplied request identity")
     public void timesDoNotChangeRequestBinding() {
-        assertEquals(operation.binding(), operationBinding());
+        assertEquals(reservation.binding(), operation.binding());
     }
 
     @Then("raw journal bytes expose no original content, raw content digest, caller identity, KeyHandle, or exact signature bytes")
@@ -235,6 +217,21 @@ public final class KmsSigningInitialRequestTimeSteps {
     @When("the injected clock advances and the same authorized caller retries the exact command")
     public void exactRetryAfterClockAdvance() {
         clock.advanceTo(Instant.parse("2026-07-15T10:20:00Z"));
+        PlainFileKeyStoreAdapter admittedCustody = custody;
+        RestrictedLocalSigningResultJournalAdapter admittedJournal = journal;
+        RestrictedLocalSigningAuditOutboxAdapter admittedOutbox = outbox;
+        AuditedSignContentUseCase admittedUseCase = useCase;
+
+        keyProvider = keyProvider(journalKeys);
+        custody = reopenCustody();
+        journal = new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
+        outbox = new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
+        useCase = newUseCase();
+
+        assertNotSame(admittedCustody, custody);
+        assertNotSame(admittedJournal, journal);
+        assertNotSame(admittedOutbox, outbox);
+        assertNotSame(admittedUseCase, useCase);
         replayedSignature = useCase.signContent(
                 caller,
                 OPERATION_ID,
@@ -248,6 +245,7 @@ public final class KmsSigningInitialRequestTimeSteps {
         assertArrayEquals(signature, replayedSignature);
         SigningJournalEvent.SigningCommitted replayed =
                 journal.findCommittedAuditedOperation(OPERATION_ID).orElseThrow();
+        assertEquals(operation, replayed);
         assertEquals(initialRequestTime, replayed.initialRequestTime());
         assertEquals(completionTime, replayed.completionTime());
         assertEquals(events, outbox.readSigningCommitted());
@@ -284,14 +282,43 @@ public final class KmsSigningInitialRequestTimeSteps {
         assertEquals(2, clock.captured().size());
     }
 
-    private com.magrathea.trustengine.kms.signing.SigningRequestBinding operationBinding() {
-        SigningJournalEvent.SigningCommitted existing = journal == null
-                ? null
-                : journal.findCommittedAuditedOperation(OPERATION_ID).orElse(null);
-        if (existing != null) {
-            return existing.binding();
-        }
-        throw new IllegalStateException("Committed operation binding is unavailable");
+    private PlainFileKeyStoreAdapter reopenCustody() {
+        return PlainFileKeyStoreAdapter.selectedForAcceptance(
+                custodyConfiguration,
+                () -> "unused-restarted-key-handle",
+                new FileChannelCustodyPublicationDurability(),
+                new FileChannelRecoveryIndexDurability());
+    }
+
+    private AuditedSignContentUseCase newUseCase() {
+        JcaContentSigningAdapter provider = new JcaContentSigningAdapter(custody);
+        return new AuditedSignContentUseCase(
+                (identity, handle) -> assertEquals(KEY_HANDLE, handle),
+                custody,
+                keyProvider,
+                journal,
+                outbox,
+                (handle, algorithm, content) -> {
+                    providerInvocations++;
+                    return provider.signContent(handle, algorithm, content);
+                },
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(lockDirectory),
+                clock);
+    }
+
+    private static SigningResultJournalKeyProvider keyProvider(
+            SigningResultJournalKeys keys) {
+        return new SigningResultJournalKeyProvider() {
+            @Override
+            public SigningResultJournalKeys currentKeys() {
+                return keys;
+            }
+
+            @Override
+            public SigningResultJournalKeys keysFor(String keyIdentifier) {
+                return keys.keyIdentifier().equals(keyIdentifier) ? keys : null;
+            }
+        };
     }
 
     private void assertSnapshotsUnchanged() throws IOException {
@@ -403,5 +430,34 @@ public final class KmsSigningInitialRequestTimeSteps {
         }
     }
 
+    private final class ObservingJournalDurability implements SigningResultJournalDurability {
+        private final FileChannelSigningResultJournalDurability delegate =
+                new FileChannelSigningResultJournalDurability();
 
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+        }
+
+        @Override
+        public void forceReservedCapacity(FileChannel channel) throws IOException {
+            delegate.forceReservedCapacity(channel);
+        }
+
+        @Override
+        public void forceReservationCommit(FileChannel channel) throws IOException {
+            delegate.forceReservationCommit(channel);
+            protocolOrder.add("journal-reservation-durable");
+        }
+
+        @Override
+        public void forceTerminalCommit(FileChannel channel) throws IOException {
+            delegate.forceTerminalCommit(channel);
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+        }
+    }
 }

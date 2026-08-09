@@ -56,11 +56,14 @@ final class KeyAuditSegmentManager {
         this.processOwner = processOwner;
     }
 
-    void initialize() throws IOException {
+    void admitDirectoryBoundary() throws IOException {
         admittedPathComponents = capturePathComponentIdentities(directory);
         admittedDirectoryIdentity = LinuxNoFollowFileDescriptor
                 .pathnameIdentity(directory)
                 .objectIdentity();
+    }
+
+    /* package */ void admitOutboxIdentity() throws IOException {
         admittedOutboxIdentity = LinuxNoFollowFileDescriptor
                 .pathnameIdentity(outbox)
                 .objectIdentity();

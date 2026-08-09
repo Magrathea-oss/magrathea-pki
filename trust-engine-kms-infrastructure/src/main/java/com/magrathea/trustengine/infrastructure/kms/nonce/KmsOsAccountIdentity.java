@@ -3,7 +3,7 @@ package com.magrathea.trustengine.infrastructure.kms.nonce;
 import java.nio.file.attribute.UserPrincipal;
 import java.util.Objects;
 
-/** Exact configured operating-system account that must own the MAGNONCE root and descendants. */
+/** Exact operating-system account that must own the Nonce Authority root and descendants. */
 public record KmsOsAccountIdentity(String accountName) {
     public KmsOsAccountIdentity {
         accountName = Objects.requireNonNull(accountName, "accountName");

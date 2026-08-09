@@ -6,13 +6,13 @@ Status: confirmed design / planned implementation. C4 deployment views exist in 
 
 Deployment maps C4 containers to runtime nodes and does not redefine C2 boundaries.
 
-* The initial PKI+KMS server deployment co-locates KMS, X.509, SSH, and CVC in the `server-api` runtime.
-* KMS remains independently deployable for the standalone KMS family.
-* A future split may operate the same four bounded contexts in separate runtimes. This changes topology, not C2 or dependency direction.
-* Plain filesystem, encrypted software, generic HSM, and generic TPM custody are reached only through KMS-internal adapters behind provider-neutral contracts.
-* ADR 0011 implements one separate encrypted signing-result journal on owner-only local storage and one local OS process lock for cooperating KMS processes. This restricted-local infrastructure is exercised in-process; it provides no cross-host or distributed ownership guarantee and is not deployed as a product.
-* Signing-result journal encryption and request-binding HMAC keys cross an implemented external key-provider port exercised by test key supply. No production/external provider, HSM custody, injection, rotation, recovery, revocation, or historical-key deployment is selected.
-* `REQ-KMS-ENCRYPTION-001` composes the restricted-local AES-GCM path with `REQ-KMS-ENCRYPTION-005` nonce reservation, descriptor-bound local custody, infrastructure-only JCA, local MAGRAEAD output, and forced local success audit. Its validated boundary remains one process on one host and an owner-only qualified Linux/local POSIX filesystem; no product is deployed, and no API-authentication, shared-storage, multi-process/node, replicated, failover, backup/restore, hostile-root/rollback, HSM/FIPS/compliance, or exact-replay guarantee follows.
+* The initial PKI+KMS server deployment co-locates the Key Management and PKI bounded contexts in the `server-api` runtime; X.509, SSH, and CVC remain protocol modules inside PKI.
+* Key Management remains independently deployable for the standalone KMS family.
+* A future split may operate the same two bounded contexts in separate runtimes. This changes topology, not C2 or dependency direction.
+* Plain filesystem, encrypted software, generic HSM, and generic TPM custody are reached only through Key Management-internal adapters behind provider-neutral contracts.
+* ADR 0011 defines one separate encrypted signing-result journal on owner-only local storage and one local OS process lock for cooperating Key Management processes. The bounded behavior is exercised in-process, but all 13 linked declarations are currently `@partial` because manual signing-result v1 serialization violates the delegation gate. It provides no cross-host or distributed ownership guarantee and is not deployed as a product.
+* Signing-result journal encryption and request-binding HMAC keys cross an implementation-informed external key-provider port exercised by test key supply. No production/external provider, HSM custody, injection, rotation, recovery, revocation, or historical-key deployment is selected.
+* `REQ-KMS-ENCRYPTION-001` and `REQ-KMS-ENCRYPTION-005` retain bounded restricted-local AES-GCM and nonce-reservation evidence but are currently `@partial` because affected manual serialization remains noncompliant. Their observed boundary remains one process on one host and an owner-only qualified Linux/local POSIX filesystem; no product is deployed, and no API-authentication, shared-storage, multi-process/node, replicated, failover, backup/restore, hostile-root/rollback, HSM/FIPS/compliance, serialization-compliance, or exact-replay guarantee follows.
 * The initial development/bootstrap profile may use restricted plaintext custody. Encrypted software custody remains the planned portable software production target; applicable regulated/public-trust/qualified profiles require validated hardware/module custody and operational controls.
 * `server-api` and `server-web` require Alpine-based Docker images.
 
@@ -26,7 +26,7 @@ See C4 views `InitialPkiKmsDeployment` and `FutureSplitPkiKmsDeployment`.
 
 | `server-api`
 | confirmed design / planned
-| Headless remote API assembly for either standalone KMS or PKI+KMS. In the initial PKI+KMS topology it co-locates all four contexts. Requires an Alpine-based Docker image.
+| Headless remote API assembly for either standalone KMS or PKI+KMS. In the initial PKI+KMS topology it co-locates Key Management and PKI. Requires an Alpine-based Docker image.
 
 | `server-web`
 | confirmed design / planned
@@ -65,9 +65,9 @@ The offline baseline transfers certificate requests into and certificates out of
 | implemented restricted-local format 2 / not deployed product
 | Owner-only local file associated with the KMS process. Each `PolicyEvaluationId` receives one immutable 8576-byte primary/recovery event-and-marker extent under exclusive locking. The validated deployment boundary is local only: no shared-filesystem or cross-host safety, external immutable/WORM archive, privileged hostile-rollback defense, backup, retention, production, certification, or compliance deployment is claimed.
 
-| MAGNONCE v1 Authority
-| implemented and validated restricted-local / not deployed
-| One bounded immutable per-key authority file in an owner-only directory, bound to exact custody handle/fixed-field state. The implementation uses libc `renameat2(RENAME_NOREPLACE)` through JNA 5.19.1, exact native-provider and mount-identity binding to externally governed attestation, constant-work recovery, positive stale retry, and lifecycle closure/drain. Encryption `001` composes this authority with the real restricted-local AES-GCM path; the authority alone defines no cryptographic result. The boundary permits one active KMS process on one host using a qualified Linux/local POSIX filesystem and defines no shared-storage safety, multi-process/node transfer/failover, replication, backup/restore, hostile-root/rollback defense, authentication, HSM/FIPS/compliance deployment, production readiness, or product topology.
+| Nonce Authority v1
+| active namespace story-validated / declarations `@partial` / domain cleanup blocked / not deployed
+| One bounded immutable per-key authority file in an owner-only directory, bound to exact custody handle/fixed-field state. Baseline `BL-MAGNONCE-RENAME-20260809-002` changes only its active name and namespace; placement, backend, process/host assumptions, lifecycle, durability behavior, topology, and absence of migration or compatibility remain unchanged. The live restricted-local path now uses and validates `NONCAUTH`, `NONCE-AUTHORITY-*`, and `nonce-authority-*`: `REQ-KMS-ENCRYPTION-005` passes 37/37 scenarios and 1369/1369 steps across three runs and `006` passes 1/1 and 10/10. This is in-process storage behavior, not a deployed product. Domain serializers in `NonceDirectoryBasename` and `NonceAuthorityStateBasename` plus their JavaSpecs still carry the former namespace; incident 0009 blocks completion and status promotion. The implementation uses libc `renameat2(RENAME_NOREPLACE)` through JNA 5.19.1, exact native-provider and mount-identity binding to externally governed attestation, constant-work recovery, positive stale retry, and lifecycle closure/drain. Encryption `001` composes this authority with the real restricted-local AES-GCM path; the authority alone defines no cryptographic result. The boundary permits one active KMS process on one host using a qualified Linux/local POSIX filesystem and defines no shared-storage safety, multi-process/node transfer/failover, replication, backup/restore, hostile-root/rollback defense, authentication, HSM/FIPS/compliance deployment, production readiness, or product topology.
 
 | Signing Result Journal Key Provider
 | implemented port with test-only supply / production deployment needs-review

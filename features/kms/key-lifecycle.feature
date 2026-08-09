@@ -45,7 +45,7 @@ Feature: KMS Key Lifecycle Management
     And the KMS response does not contain private key material
     And a KEY_CREATED audit event records the KeyHandle and caller identity "certificate-service"
 
-  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0013 @REQ-KMS-KEY-LIFECYCLE-002
+  @functional-requirement @non-functional-requirement @partial @adr-0013 @REQ-KMS-KEY-LIFECYCLE-002
   Scenario: Generate an AES-256 secret key through ordered durable admission
     Given caller "data-service" is authenticated and authorized to generate a key
     And PlainFileKeyStoreAdapter is explicitly selected for a development or bootstrap environment
@@ -121,7 +121,7 @@ Feature: KMS Key Lifecycle Management
     And ordinary key listing, metadata read, and every cryptographic operation treat the KeyHandle as unavailable
     And restart preserves the same terminal unavailability and prevents recovery of the KeyHandle as a live key
 
-  @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0013 @REQ-KMS-KEY-LIFECYCLE-008
+  @functional-requirement @non-functional-requirement @partial @adr-0013 @REQ-KMS-KEY-LIFECYCLE-008
   Scenario: Apply lifecycle and exhaustion boundaries to AES keys
     Given restricted-local custody contains separate AES_256 keys in ENABLED, DISABLED, DESTROYING, and nonce-exhausted conditions
     And historical MAGRAEAD version 1 envelopes exist for those keys

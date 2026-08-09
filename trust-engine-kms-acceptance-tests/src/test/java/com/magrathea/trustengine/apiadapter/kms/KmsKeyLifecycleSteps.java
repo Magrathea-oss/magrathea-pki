@@ -90,8 +90,8 @@ public class KmsKeyLifecycleSteps {
             System.getProperty("java.io.tmpdir"), "magrathea-restricted-plain-key-custody-" + UUID.randomUUID());
     private final Path auditOutboxDirectory = custodyDirectory.resolveSibling(
             custodyDirectory.getFileName() + "-audit-outbox");
-    private final Path aesMagnonceDirectory = custodyDirectory.resolveSibling(
-            custodyDirectory.getFileName() + "-magnonce-test-only");
+    private final Path aesNonceAuthorityRoot = custodyDirectory.resolveSibling(
+            custodyDirectory.getFileName() + "-nonce-authority-v1-test-only");
     private GenerateKeyUseCase useCase;
     private String caller;
     private boolean restrictedAdapterSelected;
@@ -475,7 +475,7 @@ public class KmsKeyLifecycleSteps {
                 auditOutboxDirectory,
                 new ObservingAuditDurability(aesDurabilityOrder));
         Files.createDirectory(
-                aesMagnonceDirectory,
+                aesNonceAuthorityRoot,
                 java.nio.file.attribute.PosixFilePermissions.asFileAttribute(
                         Set.of(
                                 PosixFilePermission.OWNER_READ,
@@ -485,19 +485,21 @@ public class KmsKeyLifecycleSteps {
                 new LinuxRenameat2NonceTransitionDurability();
         NonceStorageQualification qualification =
                 NonceStorageQualification.fromExternalGovernedAttestation(
-                        testOnlyAttestation(aesMagnonceDirectory, nativeBoundary),
+                        testOnlyNonceAuthorityAttestation(
+                                aesNonceAuthorityRoot, nativeBoundary),
                         nativeBoundary);
-        RestrictedLocalNonceAuthorityAdapter testOnlyMagnonce =
+        RestrictedLocalNonceAuthorityAdapter testOnlyNonceAuthority =
                 new RestrictedLocalNonceAuthorityAdapter(
-                        aesMagnonceDirectory,
-                        new KmsOsAccountIdentity(Files.getOwner(aesMagnonceDirectory).getName()),
+                        aesNonceAuthorityRoot,
+                        new KmsOsAccountIdentity(
+                                Files.getOwner(aesNonceAuthorityRoot).getName()),
                         nativeBoundary,
                         qualification,
                         UUID::randomUUID,
                         4096);
         aesDurabilityOrder.clear();
         useCase = new GenerateKeyUseCase(
-                custody, aesOutbox, custody, testOnlyMagnonce, kmsClock);
+                custody, aesOutbox, custody, testOnlyNonceAuthority, kmsClock);
     }
 
     @And("the existing private-key-only acknowledgement alone is insufficient and is not reinterpreted as consent to store raw AES secret material")
@@ -740,7 +742,7 @@ public class KmsKeyLifecycleSteps {
     public void removeRestrictedPlaintextCustodyFixture() throws IOException {
         removeFixture(custodyDirectory);
         removeFixture(auditOutboxDirectory);
-        removeFixture(aesMagnonceDirectory);
+        removeFixture(aesNonceAuthorityRoot);
     }
 
     private static GeneratedAsymmetricKey asymmetric(GenerateKeyResult generated) {
@@ -970,16 +972,18 @@ public class KmsKeyLifecycleSteps {
         }
     }
 
-    private static ExternallyGovernedNonceDeploymentAttestation testOnlyAttestation(
-            Path exactRoot, LinuxRenameat2NonceTransitionDurability boundary)
-            throws IOException {
+    private static ExternallyGovernedNonceDeploymentAttestation
+            testOnlyNonceAuthorityAttestation(
+                    Path exactRoot,
+                    LinuxRenameat2NonceTransitionDurability boundary)
+                    throws IOException {
         BasicFileAttributes attributes = Files.readAttributes(
                 exactRoot, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
         long device = ((Number) Files.getAttribute(
                 exactRoot, "unix:dev", LinkOption.NOFOLLOW_LINKS)).longValue();
         Instant now = Instant.now();
         return new ExternallyGovernedNonceDeploymentAttestation(
-                "TEST-ONLY external governed AES fixture; not deployment assurance",
+                "TEST-ONLY externally governed Nonce Authority v1 fixture; not deployment assurance",
                 exactRoot,
                 device,
                 attributes.fileKey().toString(),

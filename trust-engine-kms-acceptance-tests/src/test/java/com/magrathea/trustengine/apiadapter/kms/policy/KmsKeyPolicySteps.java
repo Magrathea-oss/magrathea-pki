@@ -31,11 +31,12 @@ import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryI
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.application.kms.signing.AuditedSigningProtocolLock;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
-import java.security.SecureRandom;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.FileChannelSigningResultJournalDurability;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalAuditedSigningProtocolLockAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.RestrictedLocalSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.journal.SigningResultJournalDurability;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
@@ -73,6 +74,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -103,12 +105,13 @@ public class KmsKeyPolicySteps {
     private PolicySnapshot policySnapshot;
     private PlainFileKeyStoreAdapter custody;
     private GenerateKeyResult generatedKey;
-    private EventSourcingSigningResultJournalAdapter journal;
+    private RestrictedLocalSigningResultJournalAdapter journal;
     private RestrictedLocalSigningAuditOutboxAdapter signingOutbox;
     private PolicyEnforcedAuditedSignContentUseCase policySigning;
     private byte[] releasedSignature;
     private int providerInvocations;
     private int snapshotReads;
+    private int journalForces;
     private int auditForces;
     private boolean protocolActive;
     private boolean rejectFurtherSnapshotReads;
@@ -200,8 +203,8 @@ public class KmsKeyPolicySteps {
                 return keys.keyIdentifier().equals(keyIdentifier) ? keys : null;
             }
         };
-        journal = new EventSourcingSigningResultJournalAdapter(
-                journalDirectory, keyProvider, new SecureRandom());
+        journal = new RestrictedLocalSigningResultJournalAdapter(
+                journalDirectory, keyProvider, new ObservingJournalDurability());
         signingOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
                 signingOutboxDirectory, new ObservingAuditDurability());
 
@@ -222,7 +225,10 @@ public class KmsKeyPolicySteps {
         };
         JcaContentSigningAdapter jcaProvider = new JcaContentSigningAdapter(custody);
         ContentSigningProviderPort observedProvider = (keyHandle, algorithm, exactContent) -> {
-            assertOrdered("policy-snapshot-read", "signing-intent-durable");
+            assertOrdered(
+                    "policy-snapshot-read",
+                    "journal-reservation-durable",
+                    "signing-intent-durable");
             providerInvocations++;
             protocolOrder.add("provider-invoked");
             return jcaProvider.signContent(keyHandle, algorithm, exactContent);
@@ -239,7 +245,8 @@ public class KmsKeyPolicySteps {
                 journal,
                 signingOutbox,
                 observedProvider,
-                (AuditedSigningProtocolLock) () -> { return (AuditedSigningProtocolLock.Lease) () -> {}; } /*replaced deleted adapter*/,
+                new RestrictedLocalAuditedSigningProtocolLockAdapter(
+                        fixtureRoot.resolve("signing-lock")),
                 Clock.fixed(FIXED_TIME, ZoneOffset.UTC));
         ActivePolicySnapshotPort activeSnapshot = () -> {
             if (rejectFurtherSnapshotReads) {
@@ -286,6 +293,7 @@ public class KmsKeyPolicySteps {
                 "authorized",
                 "lifecycle-and-intrinsic-eligible",
                 "policy-snapshot-read",
+                "journal-reservation-durable",
                 "signing-intent-durable",
                 "provider-invoked");
     }
@@ -319,28 +327,44 @@ public class KmsKeyPolicySteps {
     }
 
     @Then("the signing provider is invoked exactly once through the existing audited signing protocol")
-    public void providerIsInvokedOnceThroughAuditedProtocol() {
+    public void providerIsInvokedOnceThroughAuditedProtocol() throws IOException {
         List<SigningAuditEvent> beforeReplay = signingOutbox.readSigningCommitted();
+        Map<String, byte[]> journalBeforeReplay = journalSnapshot();
+        byte[] auditBeforeReplay = Files.readAllBytes(signingOutbox.outboxPath());
+        int journalForcesBeforeReplay = journalForces;
+        int auditForcesBeforeReplay = auditForces;
         assertEquals(2, beforeReplay.size());
         assertTrue(beforeReplay.getFirst() instanceof SigningIntentAuditEvent);
         assertTrue(beforeReplay.getLast() instanceof SigningSuccessAuditEvent);
         assertOrdered(
+                "journal-reservation-durable",
                 "signing-intent-durable",
                 "provider-invoked",
+                "terminal-result-durable",
                 "signing-success-durable",
                 "signature-released");
 
         rejectFurtherSnapshotReads = true;
-        byte[] replayed = policySigning.signContent(
-                callerIdentity,
-                policyEvaluationId,
-                SIGNING_OPERATION_ID,
-                KEY_HANDLE,
-                ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
-                content);
+        protocolActive = true;
+        byte[] replayed;
+        try {
+            replayed = policySigning.signContent(
+                    callerIdentity,
+                    policyEvaluationId,
+                    SIGNING_OPERATION_ID,
+                    KEY_HANDLE,
+                    ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
+                    content);
+        } finally {
+            protocolActive = false;
+        }
         assertArrayEquals(releasedSignature, replayed);
         assertEquals(1, snapshotReads);
         assertEquals(1, providerInvocations);
+        assertEquals(journalForcesBeforeReplay, journalForces);
+        assertEquals(auditForcesBeforeReplay, auditForces);
+        assertJournalUnchanged(journalBeforeReplay);
+        assertArrayEquals(auditBeforeReplay, Files.readAllBytes(signingOutbox.outboxPath()));
         assertEquals(beforeReplay, signingOutbox.readSigningCommitted());
     }
 
@@ -383,7 +407,63 @@ public class KmsKeyPolicySteps {
         }
     }
 
+    private Map<String, byte[]> journalSnapshot() throws IOException {
+        Map<String, byte[]> snapshot = new LinkedHashMap<>();
+        for (Path path : journal.logicalJournalPaths()) {
+            snapshot.put(path.getFileName().toString(), Files.readAllBytes(path));
+        }
+        return Map.copyOf(snapshot);
+    }
 
+    private void assertJournalUnchanged(Map<String, byte[]> expected) throws IOException {
+        Map<String, byte[]> actual = journalSnapshot();
+        assertEquals(expected.keySet(), actual.keySet());
+        expected.forEach((name, bytes) -> assertArrayEquals(bytes, actual.get(name), name));
+    }
+
+    private final class ObservingJournalDurability implements SigningResultJournalDurability {
+        private final FileChannelSigningResultJournalDurability delegate =
+                new FileChannelSigningResultJournalDurability();
+
+        @Override
+        public void forceFile(FileChannel channel) throws IOException {
+            delegate.forceFile(channel);
+            if (protocolActive) {
+                journalForces++;
+            }
+        }
+
+        @Override
+        public void forceReservedCapacity(FileChannel channel) throws IOException {
+            delegate.forceReservedCapacity(channel);
+            if (protocolActive) {
+                journalForces++;
+            }
+        }
+
+        @Override
+        public void forceReservationCommit(FileChannel channel) throws IOException {
+            delegate.forceReservationCommit(channel);
+            if (protocolActive) {
+                journalForces++;
+                protocolOrder.add("journal-reservation-durable");
+            }
+        }
+
+        @Override
+        public void forceTerminalCommit(FileChannel channel) throws IOException {
+            delegate.forceTerminalCommit(channel);
+            if (protocolActive) {
+                journalForces++;
+                protocolOrder.add("terminal-result-durable");
+            }
+        }
+
+        @Override
+        public void forceDirectory(Path directory) throws IOException {
+            delegate.forceDirectory(directory);
+        }
+    }
 
     private final class ObservingAuditDurability implements AuditOutboxDurability {
         private final FileChannelAuditOutboxDurability delegate =

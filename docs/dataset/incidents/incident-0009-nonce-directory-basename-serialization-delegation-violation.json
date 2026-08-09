@@ -1,0 +1,191 @@
+{
+  "schemaVersion": "incident-v1",
+  "incidentId": "incident-0009-nonce-directory-basename-serialization-delegation-violation",
+  "provenance": {
+    "captureMode": "RAW_EVENT_STREAM",
+    "workflow": "bdd-java",
+    "agent": "spec-driven",
+    "promptVersion": "bdd-java-spec-driven-v11",
+    "traceId": "afe84d87-23a1-43a9-bdb9-0cef3d8f922f",
+    "sealedTrace": {
+      "events": {
+        "path": "trajectory://019fe1d9-2ae6-789e-a560-8087c659b109/afe84d87-23a1-43a9-bdb9-0cef3d8f922f/events.jsonl",
+        "sha256": "b03ae3401e7c05332ff7053aa6254365cbefaba1c74ccf27d17c9f5c3ef55379",
+        "byteSize": 1484864
+      },
+      "metadata": {
+        "path": "trajectory://019fe1d9-2ae6-789e-a560-8087c659b109/afe84d87-23a1-43a9-bdb9-0cef3d8f922f/metadata.json",
+        "sha256": "423b9f09ba7802bc8531668ce23eb526c7bb327ed49ca88a5f8d21cc2e7f282e",
+        "byteSize": 2846
+      },
+      "seal": {
+        "path": "trajectory://019fe1d9-2ae6-789e-a560-8087c659b109/afe84d87-23a1-43a9-bdb9-0cef3d8f922f/seal.json",
+        "sha256": "6a94233286b82d4591a5673126c21e626570355b8fd5b8fe870b211205e87bbd",
+        "byteSize": 912
+      },
+      "patchSha256": null,
+      "changedFiles": []
+    },
+    "toolRegistryProvenance": {
+      "metadataFingerprint": "05cc5aa7c33da1edbe09c536152d04ee44df83b4cf9be30e3a97e15f3c29c0b8",
+      "runtimeFingerprint": "05cc5aa7c33da1edbe09c536152d04ee44df83b4cf9be30e3a97e15f3c29c0b8",
+      "valuesAgree": true
+    },
+    "initialCommit": "be916840269cd8a5d167c55fafb5f82d28fea4f1",
+    "initialTree": "3d7c62920ee37141ebe81655ff80688a3c5a859d",
+    "finalCommit": "be916840269cd8a5d167c55fafb5f82d28fea4f1",
+    "finalTree": "3d7c62920ee37141ebe81655ff80688a3c5a859d",
+    "javaspecFingerprint": "launcher=1.0.0-RC4; selectedJar=<maven-repository>/io/github/jvmspec/javaspec/1.0.0-RC4/javaspec-1.0.0-RC4.jar; jarSha256=75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f"
+  },
+  "task": {
+    "sliceId": "BL-MAGNONCE-RENAME-20260809-002-NONCE-DIRECTORY-BASENAME",
+    "baselineReceipt": "BL-MAGNONCE-RENAME-20260809-002",
+    "behaviorContext": "Canonical provider-neutral Nonce Authority v1 per-key directory basename",
+    "canonicalScope": "Rename the existing canonical basename to nonce-authority-<64 lowercase hex>.v1 while retaining the exact SHA-256 input contract.",
+    "requirementIds": [
+      "REQ-KMS-ENCRYPTION-005"
+    ],
+    "decisionIds": [
+      "BL-MAGNONCE-RENAME-20260809-002",
+      "ADR-0014"
+    ],
+    "scenarioIds": [
+      "REQ-KMS-ENCRYPTION-005-case-21"
+    ],
+    "allowedFiles": [
+      "trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/NonceDirectoryBasename.java",
+      "trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceDirectoryBasenameSpec.java"
+    ]
+  },
+  "termination": {
+    "type": "SERIALIZATION_DELEGATION_VIOLATION",
+    "suspectedOwner": "PROJECT",
+    "handoffSuspectedOwner": "BDD_JAVA_PLANNER",
+    "summary": "The existing domain record performs SHA-256 provider lookup, byte-array handling, ASCII/UTF-8 encoding, explicit unsigned-u16 hash-layout construction, and hex serialization. A constants-only namespace patch would preserve the architecture prohibited by ADR 0014 and the active domain-purity and serialization gates."
+  },
+  "evidence": {
+    "preBaselineLauncherFingerprintPresent": true,
+    "launcherSha256": "75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f",
+    "architectureAdmissionOutcome": "STOP_BEFORE_RED_OR_EDITS",
+    "architectureViolationCategories": [
+      "CRYPTOGRAPHIC_PROVIDER_IN_DOMAIN",
+      "BYTE_ARRAY_IN_DOMAIN",
+      "MANUAL_UNSIGNED_U16_LAYOUT",
+      "ENCODING_AND_HEX_FORMATTING_IN_DOMAIN"
+    ],
+    "constantsOnlyPatchAdmissible": false,
+    "selectedJavaSpecBaseline": "1 of 1 passed; zero failed, broken, skipped, or pending",
+    "selectedReportSha256": "52feadd27f320215bfc428525d61858024c4b6d6cd0acb9252c6db639f923fa7",
+    "completeSubjectJavaSpecBaseline": "1 of 1 passed; zero failed, broken, skipped, or pending",
+    "completeSubjectReportSha256": "fd24f8d2ba29efec2458145037b5c2a993e8cb06abf594046d0902626f5506d6",
+    "domainModuleBaseline": "98 tests; 0 failures; 0 errors; 0 skipped",
+    "domainModuleCommand": "mvn -q -pl trust-engine-kms-domain -am test",
+    "broadJavaSpecProbeDisposition": "Excluded from the baseline: the all-domain CLI probe encountered the pre-existing nested spec.spec...KeyMetadataSpecSpec missing described class and wrote no production file.",
+    "javaspecDescribeExecuted": false,
+    "generationMode": "NOT_APPLICABLE_EXISTING_SUBJECT",
+    "redOutcome": "NOT_RUN_ADMISSION_BLOCKED",
+    "greenOutcome": "NOT_RUN_ADMISSION_BLOCKED",
+    "specificationEdited": false,
+    "productionEdited": false,
+    "commitCreated": false,
+    "changedFiles": [],
+    "productionPreAndPostSha256": "0bd9b113302255c90bad7009801de5d04a7e15731f7bd83b2136871071f17ee8",
+    "specificationPreAndPostSha256": "ae520eaa32e2439ea4ccc0a82f55b0222757d9e26cb3cd36446b7786c65302bb",
+    "headAndTreeUnchanged": true,
+    "finalWorktreeClean": true,
+    "traceIntegrity": "389 of 389 event hashes and links verified; 62 of 62 unique structured tool calls, starts, ends, and results paired"
+  },
+  "admission": {
+    "decision": "ACCEPTED_INCIDENT",
+    "datasetWriterStatus": "INCIDENT_ONLY",
+    "curationStatus": "QUALITY_REJECTED",
+    "trainingEligibility": false,
+    "reason": "This is a coherent sealed spec-driven JavaSpec architecture stop. It is useful typed-stop evidence, but no JavaSpec RED, production GREEN, or completed one-behavior trajectory exists, so no numbered behavior episode or training view is permitted."
+  },
+  "behaviorVerification": {
+    "status": "EXISTING_BEHAVIOR_BASELINE_VERIFIED_NO_NEW_BEHAVIOR_ADMITTED",
+    "reason": "The existing selected example, complete subject, and domain module are green. Those read-only baselines do not convert the pre-RED architecture stop into a new behavior episode."
+  },
+  "partition": {
+    "family": "kms-aes-gcm-vocabulary",
+    "relatedSubjectEpisodeId": "0073-magnonce-directory-basename",
+    "members": [
+      "incident-0007-javaspec-nested-enum-record-component-support",
+      "0063-closed-adr0013-aes-vocabulary",
+      "0064-keymetadata-aes-compatibility-eligibility",
+      "0065-nonce-fixed-field-immutable-eight-byte",
+      "0066-nonce-high-water-reservation",
+      "0067-magraead-v1-envelope",
+      "0068-aes-key-use-audit-event",
+      "0069-aes-operation-failure-code-vocabulary",
+      "0070-keymetadata-empty-usages-least-capability",
+      "0071-magnonce-authority-canonical-encoding",
+      "0072-magnonce-authority-strict-parsing",
+      "0073-magnonce-directory-basename",
+      "0074-magnonce-authority-state-basename",
+      "0075-magnonce-open-reservation-transition",
+      "0076-magnonce-admission-closure",
+      "0077-magnonce-terminal-exhaustion-classification",
+      "0078-magraead-pre-provider-canonical-aad",
+      "incident-0009-nonce-directory-basename-serialization-delegation-violation"
+    ],
+    "futureContinuationsMustRemainInFamily": true,
+    "splitAcrossPartitionsAllowed": false,
+    "reason": "The stop is a continuation of the same NonceDirectoryBasename subject and commit ancestry as episode 0073; separating a later retry would leak architecture-stop evidence across partitions."
+  },
+  "derivedOutputs": {
+    "numberedBehaviorEpisode": "NOT_EMITTED",
+    "sft": "NOT_EMITTED",
+    "rl": "NOT_EMITTED",
+    "preference": "NOT_EMITTED",
+    "evaluation": "NOT_EMITTED"
+  },
+  "rlEligibility": {
+    "status": "NOT_EMITTED",
+    "reason": "No eligible V2 behavior episode or temporally bounded state/reward contract exists."
+  },
+  "evaluationEligibility": {
+    "status": "POTENTIAL_ARCHITECTURE_STOP_CASE",
+    "reason": "A later independent curator may consider architecture-stop evaluation use; no evaluation approval or artifact is claimed."
+  },
+  "contextMetrics": {
+    "metricCollectionStatus": "PARTIAL",
+    "maximumContextTokens": 272000,
+    "peakContextTokens": 95491,
+    "totalInputTokens": 178546,
+    "cachedInputTokens": 3308544,
+    "outputTokens": 18268,
+    "uniqueSourceBytesRead": null,
+    "repeatedSourceBytesRead": null,
+    "toolOutputBytesPresentedToModel": null,
+    "compactionCount": null,
+    "iterationCount": 64
+  },
+  "validationWarnings": [
+    "The handoff's stale implementationPromptVersion field says bdd-java-spec-driven-v9, while executingAgentPromptVersion and sealed metadata establish bdd-java-spec-driven-v11; v11 is authoritative.",
+    "Five nonzero setup or broad-discovery commands are preserved but excluded from RED and authoritative baseline evidence.",
+    "One provider WebSocket retry occurred after no source or specification edit; the raw stream preserves both agent lifecycles and the final complete seal.",
+    "The existing audit-corrections validator was already stale before this record: it expected seven incidents and 91 manifest entries while incident 0008 had brought the corpus to eight incidents and 92 entries.",
+    "Dataset-writer verified sealed chronology, hashes, scope, current launcher bytes, Git objects, and workflow contracts without a fresh semantic runtime replay."
+  ],
+  "artifacts": [
+    {
+      "path": "docs/dataset/artifacts/incident-0009-nonce-directory-basename-serialization-delegation-violation/trace-validation.json",
+      "sha256": "ed8cecab9bb4edb22eb0d3a0d1fc7fdae68f126faec4a94e342ab50390b5c41b",
+      "mediaType": "application/json",
+      "byteSize": 11732
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0009-nonce-directory-basename-serialization-delegation-violation/architecture-evidence.json",
+      "sha256": "b0fa1c6d4bd2c3008caf89861f36f02fddf52c62ad3ea5ecf0fda00f294c7d7a",
+      "mediaType": "application/json",
+      "byteSize": 7727
+    },
+    {
+      "path": "docs/dataset/artifacts/incident-0009-nonce-directory-basename-serialization-delegation-violation/resume-capsule.md",
+      "sha256": "be26c7e743c8e03063fb60c7184c95784cadb2ff49274fafb10347548dafd211",
+      "mediaType": "text/markdown",
+      "byteSize": 3236
+    }
+  ]
+}

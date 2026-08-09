@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** Runtime binding of one external governed MAGNONCE deployment attestation. */
+/** Runtime binding of one externally governed Nonce Authority deployment attestation. */
 public final class NonceStorageQualification {
     private static final Path SELF_MOUNTINFO = Path.of("/proc/self/mountinfo");
 
@@ -71,7 +71,7 @@ public final class NonceStorageQualification {
                 || attestation.attestedAt().isAfter(now)
                 || !now.isBefore(attestation.validUntil())) {
             throw new IllegalArgumentException(
-                    "External governed MAGNONCE deployment attestation does not match");
+                    "Externally governed Nonce Authority deployment attestation does not match");
         }
         return new NonceStorageQualification(
                 attestation.exactNormalizedRoot(), current.fileKey(), current.device(), attestation);
