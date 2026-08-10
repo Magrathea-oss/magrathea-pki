@@ -1,7 +1,7 @@
 package com.magrathea.trustengine.x509.certificate.issuance;
 
-import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 
 public interface SigningService {
-    byte[] sign(KeyHandle keyHandle, byte[] tbsCertDer, String algorithm);
+    byte[] sign(SigningKeyReference keyReference, byte[] tbsCertDer, String algorithm);
 }

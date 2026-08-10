@@ -16,6 +16,8 @@ import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
 import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
 import com.magrathea.trustengine.x509.profile.KeyUsage;
@@ -124,7 +126,7 @@ public class CertificateIssuanceSteps {
     private byte[] signatureBytes;
     private byte[] certificateSignature;
     private byte[] tbsCertDer;
-    private KeyHandle caKeyHandle;
+    private SigningKeyReference caKeyReference;
     private CertificateDerEncoder derEncoder;
 
     @Autowired
@@ -281,7 +283,7 @@ public class CertificateIssuanceSteps {
 
         this.issuanceRequest = new IssuanceRequest(
                 TLS_SERVER_PROFILE_ID,
-                ROOT_CA_KEY_HANDLE,
+                new SigningKeyReference(ROOT_CA_KEY_HANDLE.token()),
                 CertificateIssuanceCucumberConfiguration.ROOT_CA_SUBJECT,
                 notBefore,
                 notAfter,
@@ -338,7 +340,7 @@ public class CertificateIssuanceSteps {
 
         this.issuanceRequest = new IssuanceRequest(
                 INTERMEDIATE_CA_PROFILE_ID,
-                ROOT_CA_KEY_HANDLE,
+                new SigningKeyReference(ROOT_CA_KEY_HANDLE.token()),
                 intermediateCaSubject,
                 notBefore,
                 notAfter,
@@ -379,7 +381,7 @@ public class CertificateIssuanceSteps {
 
         this.issuanceRequest = new IssuanceRequest(
                 TLS_SERVER_PROFILE_ID,
-                INTERMEDIATE_CA_KEY_HANDLE,
+                new SigningKeyReference(INTERMEDIATE_CA_KEY_HANDLE.token()),
                 CertificateIssuanceCucumberConfiguration.END_ENTITY_SUBJECT,
                 notBefore,
                 notAfter,
@@ -732,7 +734,7 @@ public class CertificateIssuanceSteps {
     @When("Magrathea calls signContent using the CA key's KeyHandle and SHA-{int}-with-ECDSA")
     public void callsSignContentWithCAKeyAndSHA256withECDSA(int bits) {
         String algorithm = "SHA-" + bits + "-with-ECDSA";
-        this.signatureBytes = signingService.sign(caKeyHandle, tbsCertDer, algorithm);
+        this.signatureBytes = signingService.sign(caKeyReference, tbsCertDer, algorithm);
     }
 
     @Then("the KMS returns a DER-encoded ECDSA-Sig-Value")
@@ -751,7 +753,7 @@ public class CertificateIssuanceSteps {
         // Create the IssuedCertificateWithDer wrapper
         IssuedCertificate certRecord = new IssuedCertificate(
                 TLS_SERVER_PROFILE_ID,
-                caKeyHandle,
+                caKeyReference,
                 expandedSubject,
                 expandedSubject,
                 tbsCertDer,
@@ -768,7 +770,7 @@ public class CertificateIssuanceSteps {
 
     @Given("an ENABLED CA key exists with algorithm EC_P256 and usages SIGN")
     public void an_enabled_ca_key_exists_with_algorithm_ec_p256_and_usages_sign() {
-        this.caKeyHandle = ROOT_CA_KEY_HANDLE;
+        this.caKeyReference = new SigningKeyReference(ROOT_CA_KEY_HANDLE.token());
         this.algorithm = "EC_P256";
         this.usages = "SIGN";
         this.lifecycleState = "ENABLED";
@@ -824,7 +826,7 @@ public class CertificateIssuanceSteps {
 
     @When("the RA operator requests issuance using that profile")
     public void requestsIssuanceUsingThatProfile() {
-        IssuanceRequest request = new IssuanceRequest(invalidProfileId, caKeyHandle, "CN=Test", Instant.now(), Instant.now().plus(30, ChronoUnit.DAYS), new byte[0], false);
+        IssuanceRequest request = new IssuanceRequest(invalidProfileId, caKeyReference, "CN=Test", Instant.now(), Instant.now().plus(30, ChronoUnit.DAYS), new byte[0], false);
         this.issuanceError = java.util.Optional.of(
                 new com.magrathea.trustengine.x509.certificate.issuance.IssuanceError.UnknownProfile(request.profileId()));
     }
@@ -854,7 +856,7 @@ public class CertificateIssuanceSteps {
                 "x509-profile-v1-sha256-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
         IssuanceRequest request = new IssuanceRequest(
                 invalidProfileId,
-                ROOT_CA_KEY_HANDLE,
+                new SigningKeyReference(ROOT_CA_KEY_HANDLE.token()),
                 "CN=Test",
                 Instant.now(),
                 Instant.now().plus(30, ChronoUnit.DAYS),
@@ -874,7 +876,7 @@ public class CertificateIssuanceSteps {
 
     @Given("the CA certificate references a key handle that does not correspond to any existing ENABLED key in KMS")
     public void the_ca_certificate_references_a_key_handle_that_does_not_correspond_to_any_existing_enabled_key_in_kms() {
-        this.caKeyHandle = new KeyHandle("nonexistent-key-handle");
+        this.caKeyReference = new SigningKeyReference("nonexistent-key-handle");
     }
 
     @When("the RA operator requests issuance")
@@ -889,12 +891,12 @@ public class CertificateIssuanceSteps {
             } else {
                 this.issuanceError = java.util.Optional.empty();
             }
-        } else if (caKeyHandle != null
-                && !ROOT_CA_KEY_HANDLE.equals(caKeyHandle)
-                && !INTERMEDIATE_CA_KEY_HANDLE.equals(caKeyHandle)) {
+        } else if (caKeyReference != null
+                && !ROOT_CA_KEY_HANDLE.token().equals(caKeyReference.value())
+                && !INTERMEDIATE_CA_KEY_HANDLE.token().equals(caKeyReference.value())) {
             // Scenario 008: CA key not found
             this.issuanceError = java.util.Optional.of(
-                    new com.magrathea.trustengine.x509.certificate.issuance.IssuanceError.CaKeyNotFound(caKeyHandle));
+                    new com.magrathea.trustengine.x509.certificate.issuance.IssuanceError.CaKeyNotFound(caKeyReference));
         }
         this.issuedCertificate = null;
     }

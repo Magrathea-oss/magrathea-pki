@@ -12,6 +12,7 @@ import com.magrathea.trustengine.infrastructure.x509.ca.hierarchy.inmemory.InMem
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
 import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -55,7 +56,7 @@ public class CaHierarchyCucumberConfiguration {
          */
         @Bean
         SigningService signingService() {
-            return (KeyHandle keyHandle, byte[] tbsCertDer, String algorithm) ->
+            return (SigningKeyReference keyReference, byte[] tbsCertDer, String algorithm) ->
                     new byte[]{0x30, 0x45, 0x02, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                             0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,

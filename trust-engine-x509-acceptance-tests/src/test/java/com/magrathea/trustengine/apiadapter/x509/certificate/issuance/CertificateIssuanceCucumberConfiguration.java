@@ -7,6 +7,7 @@ import com.magrathea.trustengine.application.x509.profile.CertificateProfileRepo
 import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.BouncyCastleCertificateDerEncoder;
 import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.JcaCertificateIssuanceAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
@@ -76,11 +77,11 @@ public class CertificateIssuanceCucumberConfiguration {
                     INTERMEDIATE_CA_KEY_HANDLE, intermediateCaKeyPair);
             return new SigningService() {
                 @Override
-                public byte[] sign(KeyHandle keyHandle, byte[] tbsCertDer, String algorithm) {
-                    KeyPair keyPair = keyMap.get(keyHandle);
+                public byte[] sign(SigningKeyReference keyReference, byte[] tbsCertDer, String algorithm) {
+                    KeyPair keyPair = keyMap.get(new KeyHandle(keyReference.value()));
                     if (keyPair == null) {
                         throw new IllegalArgumentException(
-                                "Unknown key handle: " + keyHandle.token());
+                                "Unknown key handle: " + keyReference.value());
                     }
                     try {
                         Signature sig = Signature.getInstance("SHA256withECDSA");

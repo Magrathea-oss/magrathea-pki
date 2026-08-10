@@ -1,4 +1,5 @@
 package com.magrathea.trustengine.application.x509.ca.hierarchy;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyError;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyService;
@@ -38,7 +39,7 @@ public final class CreateIntermediateCaUseCase implements CaHierarchyManagementP
         CaHierarchyError error = CaHierarchyService.createIntermediateCa(
                 command.identity(),
                 command.profile(),
-                command.caKeyHandle(),
+                new SigningKeyReference(command.caKeyHandle().token()),
                 command.profileId(),
                 command.parentIdentity(),
                 signingService,

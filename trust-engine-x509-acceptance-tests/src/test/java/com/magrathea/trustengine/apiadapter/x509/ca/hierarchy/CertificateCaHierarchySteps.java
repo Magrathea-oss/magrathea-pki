@@ -33,6 +33,7 @@ import com.magrathea.trustengine.x509.ca.hierarchy.CaType;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
 import com.magrathea.trustengine.x509.profile.KeyUsage;
 import com.magrathea.trustengine.x509.profile.SubjectPublicKeyProfile;
@@ -191,7 +192,7 @@ public class CertificateCaHierarchySteps {
     public void rootCaCertificateSignedWithRootCaKmsKey() {
         assertNotNull(rootCaEntry);
         IssuedCertificate cert = rootCaEntry.certificate();
-        assertEquals(ROOT_CA_KEY, cert.caKeyHandle());
+        assertEquals(ROOT_CA_KEY.token(), cert.caKeyReference().value());
     }
 
     // -------------------------------------------------------------------------
@@ -204,7 +205,7 @@ public class CertificateCaHierarchySteps {
         CaIdentity identity = new CaIdentity(subject, CaType.ROOT);
         IssuedCertificate rootCert = new IssuedCertificate(
                 PROFILE_ID,
-                ROOT_CA_KEY,
+                new SigningKeyReference(ROOT_CA_KEY.token()),
                 subject,
                 subject,
                 new byte[]{0x30, 0x45},
@@ -300,7 +301,7 @@ public class CertificateCaHierarchySteps {
         CaIdentity identity = new CaIdentity(subject, CaType.ROOT);
         IssuedCertificate rootCert = new IssuedCertificate(
                 PROFILE_ID,
-                ROOT_CA_KEY,
+                new SigningKeyReference(ROOT_CA_KEY.token()),
                 subject,
                 subject,
                 new byte[]{0x30, 0x45},
@@ -319,7 +320,7 @@ public class CertificateCaHierarchySteps {
         CaIdentity identity = new CaIdentity(subject, CaType.INTERMEDIATE);
         IssuedCertificate cert = new IssuedCertificate(
                 PROFILE_ID,
-                INTERMEDIATE_CA_KEY,
+                new SigningKeyReference(INTERMEDIATE_CA_KEY.token()),
                 subject,
                 currentRootIdentity.subject(),
                 new byte[]{0x30, 0x45},
@@ -336,7 +337,7 @@ public class CertificateCaHierarchySteps {
         CaIdentity identity = new CaIdentity(subject, CaType.INTERMEDIATE);
         IssuedCertificate cert = new IssuedCertificate(
                 PROFILE_ID,
-                INTERMEDIATE_CA_KEY,
+                new SigningKeyReference(INTERMEDIATE_CA_KEY.token()),
                 subject,
                 currentRootIdentity.subject(),
                 new byte[]{0x30, 0x45},
@@ -453,7 +454,7 @@ public class CertificateCaHierarchySteps {
         CaIdentity identity = new CaIdentity(subject, CaType.INTERMEDIATE);
         IssuedCertificate cert = new IssuedCertificate(
                 PROFILE_ID,
-                INTERMEDIATE_CA_KEY,
+                new SigningKeyReference(INTERMEDIATE_CA_KEY.token()),
                 subject,
                 currentRootIdentity.subject(),
                 new byte[]{0x30, 0x45},
@@ -477,7 +478,7 @@ public class CertificateCaHierarchySteps {
         IssuedCertificate parentCert = rootCaEntry.certificate();
         IssuedCertificate updatedCert = new IssuedCertificate(
                 parentCert.profileId(),
-                parentCert.caKeyHandle(),
+                parentCert.caKeyReference(),
                 parentCert.subject(),
                 parentCert.issuer(),
                 parentCert.tbsCertDer(),
@@ -538,7 +539,7 @@ public class CertificateCaHierarchySteps {
         IssuedCertificate parentCert = rootCaEntry.certificate();
         IssuedCertificate expiredCert = new IssuedCertificate(
                 parentCert.profileId(),
-                parentCert.caKeyHandle(),
+                parentCert.caKeyReference(),
                 parentCert.subject(),
                 parentCert.issuer(),
                 parentCert.tbsCertDer(),
@@ -560,7 +561,7 @@ public class CertificateCaHierarchySteps {
         CaIdentity identity = new CaIdentity(subject, CaType.ROOT);
         IssuedCertificate cert = new IssuedCertificate(
                 PROFILE_ID,
-                ROOT_CA_KEY,
+                new SigningKeyReference(ROOT_CA_KEY.token()),
                 subject,
                 subject,
                 new byte[]{0x30, 0x45},
@@ -578,7 +579,7 @@ public class CertificateCaHierarchySteps {
         CaIdentity identity = new CaIdentity(subject, CaType.ROOT);
         IssuedCertificate cert = new IssuedCertificate(
                 PROFILE_ID,
-                PARTNER_ROOT_CA_KEY,
+                new SigningKeyReference(PARTNER_ROOT_CA_KEY.token()),
                 subject,
                 subject,
                 new byte[]{0x30, 0x45},
@@ -648,9 +649,9 @@ public class CertificateCaHierarchySteps {
         IssuedCertificate firstToSecond = success.firstToSecond();
         IssuedCertificate secondToFirst = success.secondToFirst();
         // First-to-second uses first CA key (ROOT_CA_KEY)
-        assertEquals(ROOT_CA_KEY, firstToSecond.caKeyHandle());
+        assertEquals(ROOT_CA_KEY.token(), firstToSecond.caKeyReference().value());
         // Second-to-first uses second CA key (PARTNER_ROOT_CA_KEY)
-        assertEquals(PARTNER_ROOT_CA_KEY, secondToFirst.caKeyHandle());
+        assertEquals(PARTNER_ROOT_CA_KEY.token(), secondToFirst.caKeyReference().value());
     }
 
     @Then("each cross-certificate verifies against the issuing CA's public key")
@@ -708,7 +709,7 @@ public class CertificateCaHierarchySteps {
         assertNotNull(renewedCert);
         assertNotNull(rootCaEntry);
         // Both certificates use the same key handle
-        assertEquals(rootCaEntry.certificate().caKeyHandle(), renewedCert.caKeyHandle());
+        assertEquals(rootCaEntry.certificate().caKeyReference(), renewedCert.caKeyReference());
     }
 
     @Then("the renewed certificate has a new validity period starting from the current date")
@@ -719,7 +720,7 @@ public class CertificateCaHierarchySteps {
     @Then("the renewed certificate is signed with the root CA's KMS-managed key using SHA-256-with-ECDSA")
     public void renewedCertificateSignedWithRootCaKmsKey() {
         assertNotNull(renewedCert);
-        assertEquals(ROOT_CA_KEY, renewedCert.caKeyHandle());
+        assertEquals(ROOT_CA_KEY.token(), renewedCert.caKeyReference().value());
     }
 
     @Then("the renewed certificate signature verifies against the root CA's public key")

@@ -1,4 +1,5 @@
 package com.magrathea.trustengine.application.x509.ca.hierarchy;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyService;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
@@ -33,7 +34,7 @@ public final class CreateRootCaUseCase implements CaHierarchyManagementPort {
             CaHierarchyService.createRootCa(
                     command.identity(),
                     command.profile(),
-                    command.caKeyHandle(),
+                    new SigningKeyReference(command.caKeyHandle().token()),
                     command.profileId(),
                     signingService,
                     repository);

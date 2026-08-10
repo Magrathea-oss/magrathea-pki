@@ -4,6 +4,7 @@ import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm
 import com.magrathea.trustengine.application.kms.signing.SignContentUseCase;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import java.util.Objects;
 
 /**
@@ -22,8 +23,9 @@ public final class IssuanceSigningServiceAdapter implements SigningService {
     }
 
     @Override
-    public byte[] sign(KeyHandle keyHandle, byte[] tbsCertDer, String algorithm) {
-        Objects.requireNonNull(keyHandle, "keyHandle must not be null");
+    public byte[] sign(SigningKeyReference keyReference, byte[] tbsCertDer, String algorithm) {
+        Objects.requireNonNull(keyReference, "keyReference must not be null");
+        KeyHandle keyHandle = new KeyHandle(keyReference.value());
         Objects.requireNonNull(tbsCertDer, "tbsCertDer must not be null");
         Objects.requireNonNull(algorithm, "algorithm must not be null");
 

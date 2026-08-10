@@ -1,4 +1,5 @@
 package com.magrathea.trustengine.application.x509.ca.hierarchy;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyService;
@@ -77,7 +78,7 @@ public final class RenewCaCertificateUseCase implements CaHierarchyManagementPor
             // Issue a new certificate with the same subject and key but new validity
             IssuanceRequest request = new IssuanceRequest(
                     command.profileId(),
-                    command.caKeyHandle(),
+                    new SigningKeyReference(command.caKeyHandle().token()),
                     command.identity().subject(),
                     command.newNotBefore(),
                     command.newNotAfter(),

@@ -1,6 +1,6 @@
 package com.magrathea.trustengine.x509.certificate.issuance;
 
-import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
 
@@ -8,7 +8,7 @@ import java.time.Instant;
 
 public record IssuedCertificate(
         CertificateProfileId profileId,
-        KeyHandle caKeyHandle,
+        SigningKeyReference caKeyReference,
         String subject,
         String issuer,
         byte[] tbsCertDer,

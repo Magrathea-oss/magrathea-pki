@@ -1,4 +1,5 @@
 package com.magrathea.trustengine.application.x509.ca.hierarchy;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyService;
@@ -74,7 +75,7 @@ public final class CrossCertifyUseCase implements CaHierarchyManagementPort {
 
             IssuanceRequest firstToSecondRequest = new IssuanceRequest(
                     command.profileId(),
-                    command.firstKeyHandle(),
+                    new SigningKeyReference(command.firstKeyHandle().token()),
                     command.secondIdentity().subject(),
                     now,
                     notAfter,
@@ -94,7 +95,7 @@ public final class CrossCertifyUseCase implements CaHierarchyManagementPort {
 
             IssuanceRequest secondToFirstRequest = new IssuanceRequest(
                     command.profileId(),
-                    command.secondKeyHandle(),
+                    new SigningKeyReference(command.secondKeyHandle().token()),
                     command.firstIdentity().subject(),
                     now,
                     notAfter,

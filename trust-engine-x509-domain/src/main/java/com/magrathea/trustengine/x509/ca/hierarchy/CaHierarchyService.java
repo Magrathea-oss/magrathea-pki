@@ -1,6 +1,6 @@
 package com.magrathea.trustengine.x509.ca.hierarchy;
 
-import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
@@ -18,7 +18,7 @@ public class CaHierarchyService {
     public static void createRootCa(
             CaIdentity identity,
             CertificateProfile profile,
-            KeyHandle caKeyHandle,
+            SigningKeyReference caKeyReference,
             CertificateProfileId profileId,
             SigningService signingService,
             CaHierarchyRepository repository) {
@@ -37,7 +37,7 @@ public class CaHierarchyService {
                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
         IssuanceRequest request = new IssuanceRequest(
-                profileId, caKeyHandle, identity.subject(),
+                profileId, caKeyReference, identity.subject(),
                 now, notAfter, publicKey, true);
 
         // Self-issue the root CA certificate
@@ -51,7 +51,7 @@ public class CaHierarchyService {
     public static CaHierarchyError createIntermediateCa(
             CaIdentity identity,
             CertificateProfile profile,
-            KeyHandle caKeyHandle,
+            SigningKeyReference caKeyReference,
             CertificateProfileId profileId,
             CaIdentity parentIdentity,
             SigningService signingService,
@@ -83,7 +83,7 @@ public class CaHierarchyService {
                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
         IssuanceRequest request = new IssuanceRequest(
-                profileId, caKeyHandle, identity.subject(),
+                profileId, caKeyReference, identity.subject(),
                 now, notAfter, publicKey, false);
 
         // Issue the intermediate CA certificate

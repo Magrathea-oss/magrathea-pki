@@ -6,7 +6,7 @@ import com.magrathea.trustengine.x509.ca.hierarchy.CaType;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
-import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -20,7 +20,7 @@ public class CaCertificateRenewalRequestSpec extends CaCertificateRenewalRequest
         Instant now = Instant.now();
         IssuedCertificate currentCert = new IssuedCertificate(
                 new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
-                new KeyHandle("root-ca-key-001"),
+                new SigningKeyReference("root-ca-key-001"),
                 "CN=Magrathea Root CA 2026,O=Magrathea PKI",
                 "CN=Magrathea Root CA 2026,O=Magrathea PKI",
                 new byte[]{0x30, 0x00},
@@ -45,7 +45,7 @@ public class CaCertificateRenewalRequestSpec extends CaCertificateRenewalRequest
         Instant currentInstant = Instant.now();
         IssuedCertificate cert = new IssuedCertificate(
                 new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
-                new KeyHandle("ca-key-001"),
+                new SigningKeyReference("ca-key-001"),
                 "CN=Test,O=Test", "CN=Test,O=Test",
                 new byte[]{0x30, 0x00},
                 new byte[]{0x30, 0x45},
@@ -76,7 +76,7 @@ public class CaCertificateRenewalRequestSpec extends CaCertificateRenewalRequest
         Instant now = Instant.now();
         IssuedCertificate cert = new IssuedCertificate(
                 new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
-                new KeyHandle("ca-key-001"),
+                new SigningKeyReference("ca-key-001"),
                 "CN=Test,O=Test", "CN=Test,O=Test",
                 new byte[]{0x30, 0x00},
                 new byte[]{0x30, 0x45},
@@ -96,7 +96,7 @@ public class CaCertificateRenewalRequestSpec extends CaCertificateRenewalRequest
         Instant currentInstant = Instant.now();
         IssuedCertificate cert = new IssuedCertificate(
                 new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
-                new KeyHandle("ca-key-001"),
+                new SigningKeyReference("ca-key-001"),
                 "CN=Test,O=Test", "CN=Test,O=Test",
                 new byte[]{0x30, 0x00},
                 new byte[]{0x30, 0x45},

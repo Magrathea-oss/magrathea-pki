@@ -3,7 +3,7 @@ package spec.com.magrathea.trustengine.x509.ca.hierarchy;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyError;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaIdentity;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaType;
-import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 
 public class CaHierarchyErrorSpec extends CaHierarchyErrorSpecSupport {
 
@@ -30,12 +30,12 @@ public class CaHierarchyErrorSpec extends CaHierarchyErrorSpecSupport {
     }
 
     public void it_creates_ca_key_not_found_error() {
-        KeyHandle keyHandle = new KeyHandle("ca-key-001");
-        CaHierarchyError error = new CaHierarchyError.CaKeyNotFound(keyHandle);
+        SigningKeyReference keyReference = new SigningKeyReference("ca-key-001");
+        CaHierarchyError error = new CaHierarchyError.CaKeyNotFound(keyReference);
 
         shouldEqual(error instanceof CaHierarchyError, true);
         shouldEqual(error instanceof CaHierarchyError.CaKeyNotFound, true);
         CaHierarchyError.CaKeyNotFound typed = (CaHierarchyError.CaKeyNotFound) error;
-        shouldEqual(typed.caKeyHandle(), keyHandle);
+        shouldEqual(typed.caKeyReference(), keyReference);
     }
 }

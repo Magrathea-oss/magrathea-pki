@@ -1,6 +1,6 @@
 package spec.com.magrathea.trustengine.x509.ca.hierarchy;
 
-import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaEntry;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchy;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyError;
@@ -30,10 +30,10 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
 
     private static final CertificateProfileId PROFILE_ID = new CertificateProfileId(
             "x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000");
-    private static final KeyHandle CA_KEY_HANDLE = new KeyHandle("root-ca-key-001");
+    private static final SigningKeyReference CA_KEY_HANDLE = new SigningKeyReference("root-ca-key-001");
     private static final String ROOT_CA_SUBJECT = "CN=Magrathea Root CA 2026,O=Magrathea PKI";
 
-    private static final SigningService SIGNING_SERVICE = (keyHandle, tbsCertDer, algorithm) ->
+    private static final SigningService SIGNING_SERVICE = (keyReference, tbsCertDer, algorithm) ->
             new byte[]{0x30, 0x45, 0x02, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -119,10 +119,10 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                 List.of(),
                 new BasicConstraints(true, 1));
         CaIdentity intermediateIdentity = new CaIdentity(intermediateSubject, CaType.INTERMEDIATE);
-        KeyHandle intermediateKeyHandle = new KeyHandle("intermediate-ca-key-001");
+        SigningKeyReference intermediateSigningKeyReference = new SigningKeyReference("intermediate-ca-key-001");
 
         CaHierarchyService.createIntermediateCa(
-                intermediateIdentity, intermediateProfile, intermediateKeyHandle,
+                intermediateIdentity, intermediateProfile, intermediateSigningKeyReference,
                 PROFILE_ID, rootIdentity, SIGNING_SERVICE, repository);
 
         Optional<CaEntry> stored = repository.findByIdentity(intermediateIdentity);
@@ -153,7 +153,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                 new CaIdentity("CN=Magrathea Intermediate CA 2026,O=Magrathea PKI", CaType.INTERMEDIATE),
                 new IssuedCertificate(
                         PROFILE_ID,
-                        new KeyHandle("intermediate-ca-key-001"),
+                        new SigningKeyReference("intermediate-ca-key-001"),
                         "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI",
                         ROOT_CA_SUBJECT,
                         new byte[]{0x30, 0x00},
@@ -194,7 +194,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                 searchIdentity,
                 new IssuedCertificate(
                         PROFILE_ID,
-                        new KeyHandle("intermediate-ca-key-001"),
+                        new SigningKeyReference("intermediate-ca-key-001"),
                         subject,
                         ROOT_CA_SUBJECT,
                         new byte[]{0x30, 0x00},
@@ -320,7 +320,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                 "CN=NonCA Entity,O=Test", CaType.ROOT);
         String intermediateSubject = "CN=Intermediate CA,O=Test";
         CaIdentity intermediateIdentity = new CaIdentity(intermediateSubject, CaType.INTERMEDIATE);
-        KeyHandle intermediateKeyHandle = new KeyHandle("intermediate-key-001");
+        SigningKeyReference intermediateSigningKeyReference = new SigningKeyReference("intermediate-key-001");
 
         CertificateProfile profile = new CertificateProfile(
                 new SubjectTemplate(intermediateSubject),
@@ -354,7 +354,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         };
 
         CaHierarchyError error = CaHierarchyService.createIntermediateCa(
-                intermediateIdentity, profile, intermediateKeyHandle,
+                intermediateIdentity, profile, intermediateSigningKeyReference,
                 PROFILE_ID, rootIdentity, SIGNING_SERVICE, repository);
 
         shouldEqual(error instanceof CaHierarchyError.ParentIsNotCa, true);
@@ -366,7 +366,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         CaIdentity rootIdentity = new CaIdentity(ROOT_CA_SUBJECT, CaType.ROOT);
         String intermediateSubject = "CN=Intermediate CA,O=Test";
         CaIdentity intermediateIdentity = new CaIdentity(intermediateSubject, CaType.INTERMEDIATE);
-        KeyHandle intermediateKeyHandle = new KeyHandle("intermediate-key-001");
+        SigningKeyReference intermediateSigningKeyReference = new SigningKeyReference("intermediate-key-001");
 
         CertificateProfile profile = new CertificateProfile(
                 new SubjectTemplate(intermediateSubject),
@@ -406,7 +406,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         };
 
         CaHierarchyError error = CaHierarchyService.createIntermediateCa(
-                intermediateIdentity, profile, intermediateKeyHandle,
+                intermediateIdentity, profile, intermediateSigningKeyReference,
                 PROFILE_ID, rootIdentity, SIGNING_SERVICE, repository);
 
         shouldEqual(error instanceof CaHierarchyError.ParentIsNotCa, true);
@@ -418,7 +418,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         CaIdentity rootIdentity = new CaIdentity(ROOT_CA_SUBJECT, CaType.ROOT);
         String intermediateSubject = "CN=Intermediate CA,O=Test";
         CaIdentity intermediateIdentity = new CaIdentity(intermediateSubject, CaType.INTERMEDIATE);
-        KeyHandle intermediateKeyHandle = new KeyHandle("intermediate-key-001");
+        SigningKeyReference intermediateSigningKeyReference = new SigningKeyReference("intermediate-key-001");
 
         CertificateProfile profile = new CertificateProfile(
                 new SubjectTemplate(intermediateSubject),
@@ -459,7 +459,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         };
 
         CaHierarchyError error = CaHierarchyService.createIntermediateCa(
-                intermediateIdentity, profile, intermediateKeyHandle,
+                intermediateIdentity, profile, intermediateSigningKeyReference,
                 PROFILE_ID, rootIdentity, SIGNING_SERVICE, repository);
 
         shouldEqual(error instanceof CaHierarchyError.ParentCertificateExpired, true);
