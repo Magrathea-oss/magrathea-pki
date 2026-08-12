@@ -45,69 +45,7 @@ public record CertificateProfile(
                 new BasicConstraints(false, 0));
     }
 
-    // @TODO: replace with proper FORMAT parser/encoder — hand-coded JSON building is a temporary stand-in until a dedicated JSON library (Jackson) is used via CertificateProfileEncoderPort.
-    public byte[] canonicalJson() {
-        StringBuilder json = new StringBuilder(256);
-        json.append("{\"basicConstraints\":{\"ca\":")
-                .append(basicConstraints.ca())
-                .append(",\"pathLength\":")
-                .append(basicConstraints.pathLength())
-                .append("},\"extendedKeyUsages\":");
-        appendJsonArray(json, extendedKeyUsages, ExtendedKeyUsage::wireToken);
-        json.append(",\"keyUsages\":");
-        appendJsonArray(json, keyUsages, KeyUsage::wireToken);
-        json.append(",\"publicKeyAlgorithms\":");
-        appendJsonArray(json, publicKeyAlgorithms, SubjectPublicKeyProfile::wireToken);
-        json.append(",\"subjectTemplate\":");
-        appendJsonString(json, subjectTemplate.value());
-        json.append(",\"validityDays\":")
-                .append(validityDays.value())
-                .append('}');
-        return json.toString().getBytes(StandardCharsets.UTF_8);
-    }
-
-    public CertificateProfileIdentity identity() {
-        return CertificateProfileIdentity.derivedFrom(
-                new String(canonicalJson(), StandardCharsets.UTF_8));
-    }
-
-    private static <T> void appendJsonArray(
-            StringBuilder json, List<T> values, Function<T, String> wireToken) {
-        json.append('[');
-        for (int index = 0; index < values.size(); index++) {
-            if (index > 0) {
-                json.append(',');
-            }
-            appendJsonString(json, wireToken.apply(values.get(index)));
-        }
-        json.append(']');
-    }
-
-    private static void appendJsonString(StringBuilder json, String value) {
-        json.append('"');
-        for (int index = 0; index < value.length(); index++) {
-            char codeUnit = value.charAt(index);
-            switch (codeUnit) {
-                case '"' -> json.append("\\\"");
-                case '\\' -> json.append("\\\\");
-                case '\b' -> json.append("\\b");
-                case '\t' -> json.append("\\t");
-                case '\n' -> json.append("\\n");
-                case '\f' -> json.append("\\f");
-                case '\r' -> json.append("\\r");
-                default -> {
-                    if (codeUnit <= 0x001F) {
-                        json.append("\\u00")
-                                .append(Character.forDigit(codeUnit >>> 4, 16))
-                                .append(Character.forDigit(codeUnit & 0x0F, 16));
-                    } else {
-                        json.append(codeUnit);
-                    }
-                }
-            }
-        }
-        json.append('"');
-    }
+    // Canonical JSON serialization is delegated to CertificateProfileEncoderPort (Jackson adapter) in the application/infrastructure layers. The domain record carries no wire-format production.
 
     private static <T> List<T> canonicalSet(
             List<T> values, Function<T, String> wireToken, boolean required, String fieldName) {
