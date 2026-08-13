@@ -23,11 +23,17 @@ public record CertificateProfileAdmissionResult(
 
     public static CertificateProfileAdmissionResult admitted(
             CertificateProfile certificateProfile,
+            CertificateProfileEncoderPort encoderPort,
             String canonicalJson,
             CertificateProfileIdentity identity) {
         Objects.requireNonNull(certificateProfile, "certificateProfile must not be null");
+        Objects.requireNonNull(encoderPort, "encoderPort must not be null");
         Objects.requireNonNull(canonicalJson, "canonicalJson must not be null");
         Objects.requireNonNull(identity, "identity must not be null");
+        if (!encoderPort.encodeCanonicalJson(certificateProfile).equals(canonicalJson)) {
+            throw new IllegalArgumentException(
+                    "canonicalJson must be the profile's canonical JSON");
+        }
         if (!CertificateProfileIdentity.derivedFrom(canonicalJson).equals(identity)
                 || !identity.canonicalJson().equals(canonicalJson)) {
             throw new IllegalArgumentException(

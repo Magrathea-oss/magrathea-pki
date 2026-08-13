@@ -141,7 +141,7 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             CertificateProfile profile = parseYaml(yamlBytes);
             String canonicalJson = encoderPort.encodeCanonicalJson(profile);
             CertificateProfileIdentity identity = CertificateProfileIdentity.derivedFrom(canonicalJson);
-            return CertificateProfileAdmissionResult.admitted(profile, canonicalJson, identity);
+            return CertificateProfileAdmissionResult.admitted(profile, encoderPort, canonicalJson, identity);
         } catch (RuntimeException e) {
             String message = e.getMessage();
             CertificateProfileAdmissionFailureCode code = mapFailureCode(message);

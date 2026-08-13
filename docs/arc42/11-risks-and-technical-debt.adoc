@@ -402,7 +402,7 @@ Status: implementation-informed and needs-review.
 
 | X.509 context module extraction
 | resolved / implementation-informed
-| X.509 sources and tests were moved byte-identically into `trust-engine-x509-domain`, `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, and `trust-engine-x509-acceptance-tests`; generic bootstrap/empty old modules were removed. JavaSpec remains 16/16 and Cucumber 35 scenarios/178 steps.
+| X.509 sources and tests were moved byte-identically into `trust-engine-x509-domain`, `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, and `trust-engine-x509-acceptance-tests`; generic bootstrap/empty old modules were removed. JavaSpec remains 16/16 and Cucumber 36 scenarios/186 steps.
 
 | X.509 taxonomy requirement `003`
 | resolved / implementation-informed
