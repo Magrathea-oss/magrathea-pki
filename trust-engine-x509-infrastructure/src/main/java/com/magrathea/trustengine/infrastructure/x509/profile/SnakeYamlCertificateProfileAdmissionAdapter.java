@@ -3,6 +3,7 @@ package com.magrathea.trustengine.infrastructure.x509.profile;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailure;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileEncoderPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileRepositoryPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileYamlAdmissionPort;
 import com.magrathea.trustengine.x509.profile.CertificateProfileIdentity;
@@ -20,6 +21,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -79,19 +81,23 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
             .build();
 
     private final Map<CertificateProfileId, CertificateProfile> profiles = new ConcurrentHashMap<>();
+    private final CertificateProfileEncoderPort encoderPort;
 
     /**
      * Constructs a repository that loads certificate profiles from the given classpath
      * YAML resources. Each resource is strictly validated; invalid resources are skipped.
      *
+     * @param encoderPort       the canonical-JSON encoder port for identity derivation
      * @param yamlResourcePaths classpath paths to YAML profile definition files
      */
-    public SnakeYamlCertificateProfileAdmissionAdapter(String... yamlResourcePaths) {
+    public SnakeYamlCertificateProfileAdmissionAdapter(
+            CertificateProfileEncoderPort encoderPort, String... yamlResourcePaths) {
+        this.encoderPort = Objects.requireNonNull(encoderPort, "encoderPort must not be null");
         for (String path : yamlResourcePaths) {
             try {
                 byte[] yamlBytes = loadResource(path);
                 CertificateProfile profile = parseYaml(yamlBytes);
-                CertificateProfileId profileId = profile.identity().certificateProfileId();
+                CertificateProfileId profileId = identityOf(profile).certificateProfileId();
                 profiles.put(profileId, profile);
             } catch (RuntimeException e) {
                 // Log and skip invalid YAML resources
@@ -105,9 +111,11 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
     /**
      * Constructs a repository with no pre-loaded profiles. Profiles can be loaded
      * programmatically or via subclass extension.
+     *
+     * @param encoderPort the canonical-JSON encoder port for identity derivation
      */
-    public SnakeYamlCertificateProfileAdmissionAdapter() {
-        // No pre-loaded profiles; intended for testing or dynamic loading
+    public SnakeYamlCertificateProfileAdmissionAdapter(CertificateProfileEncoderPort encoderPort) {
+        this.encoderPort = Objects.requireNonNull(encoderPort, "encoderPort must not be null");
     }
 
     @Override
@@ -131,7 +139,7 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
     public CertificateProfileAdmissionResult admit(byte[] yamlBytes) {
         try {
             CertificateProfile profile = parseYaml(yamlBytes);
-            CertificateProfileIdentity identity = profile.identity();
+            CertificateProfileIdentity identity = identityOf(profile);
             return CertificateProfileAdmissionResult.admitted(profile, identity);
         } catch (RuntimeException e) {
             String message = e.getMessage();
@@ -144,9 +152,13 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
 
     public CertificateProfile addFromYaml(byte[] yamlBytes) {
         CertificateProfile profile = parseYaml(yamlBytes);
-        CertificateProfileId profileId = profile.identity().certificateProfileId();
+        CertificateProfileId profileId = identityOf(profile).certificateProfileId();
         profiles.put(profileId, profile);
         return profile;
+    }
+
+    private CertificateProfileIdentity identityOf(CertificateProfile profile) {
+        return CertificateProfileIdentity.derivedFrom(encoderPort.encodeCanonicalJson(profile));
     }
 
     private static CertificateProfileAdmissionFailureCode mapFailureCode(String message) {

@@ -1,7 +1,6 @@
 package com.magrathea.trustengine.application.x509.profile;
 
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
-import reactor.core.publisher.Mono;
 
 /**
  * Port for encoding a {@link CertificateProfile} into canonical JSON.
@@ -18,8 +17,7 @@ public interface CertificateProfileEncoderPort {
      * representation.
      *
      * @param profile the certificate profile to encode; must not be null
-     * @return a {@link Mono} emitting the canonical JSON string on success,
-     *         or an error signal on failure
+     * @return the canonical JSON string for identity derivation
      */
-    Mono<String> encodeCanonicalJson(CertificateProfile profile);
+    String encodeCanonicalJson(CertificateProfile profile);
 }

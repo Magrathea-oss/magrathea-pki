@@ -1,7 +1,9 @@
 package com.magrathea.trustengine.apiadapter.taxonomy.x509;
 
 import com.magrathea.trustengine.application.x509.profile.AdmitCertificateProfileForIdentityFormationUseCase;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileEncoderPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileYamlAdmissionPort;
+import com.magrathea.trustengine.infrastructure.x509.profile.JacksonCertificateProfileEncoder;
 import com.magrathea.trustengine.infrastructure.x509.profile.SnakeYamlCertificateProfileAdmissionAdapter;
 import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.context.annotation.Bean;
@@ -14,8 +16,14 @@ public class SubjectPublicKeyProfileTaxonomyCucumberConfiguration {
     @Configuration
     static class TestConfiguration {
         @Bean
-        CertificateProfileYamlAdmissionPort certificateProfileYamlAdmissionPort() {
-            return new SnakeYamlCertificateProfileAdmissionAdapter();
+        CertificateProfileEncoderPort certificateProfileEncoderPort() {
+            return new JacksonCertificateProfileEncoder();
+        }
+
+        @Bean
+        CertificateProfileYamlAdmissionPort certificateProfileYamlAdmissionPort(
+                CertificateProfileEncoderPort encoderPort) {
+            return new SnakeYamlCertificateProfileAdmissionAdapter(encoderPort);
         }
 
         @Bean

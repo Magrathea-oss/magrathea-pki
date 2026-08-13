@@ -2,7 +2,7 @@ package com.magrathea.trustengine.infrastructure.x509.profile;
 
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileEncoderPort;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
-import reactor.core.publisher.Mono;
+import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonGenerator;
 import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.json.JsonMapper;
@@ -32,8 +32,12 @@ public final class JacksonCertificateProfileEncoder implements CertificateProfil
     }
 
     @Override
-    public Mono<String> encodeCanonicalJson(CertificateProfile profile) {
-        return Mono.fromCallable(() -> mapper.writeValueAsString(profile));
+    public String encodeCanonicalJson(CertificateProfile profile) {
+        try {
+            return mapper.writeValueAsString(profile);
+        } catch (JacksonException e) {
+            throw new RuntimeException("Failed to encode CertificateProfile", e);
+        }
     }
 
     private static SimpleModule certificateProfileModule() {

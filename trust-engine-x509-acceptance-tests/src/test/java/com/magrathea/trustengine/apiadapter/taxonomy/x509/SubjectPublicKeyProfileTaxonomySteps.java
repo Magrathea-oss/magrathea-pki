@@ -10,6 +10,7 @@ import com.magrathea.trustengine.application.x509.profile.AdmitCertificateProfil
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailure;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileEncoderPort;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.KeyUsage;
 import com.magrathea.trustengine.x509.profile.SubjectPublicKeyProfile;
@@ -43,6 +44,7 @@ public class SubjectPublicKeyProfileTaxonomySteps {
                     + "\"subjectTemplate\":\"CN=${commonName},O=Example PKI\",\"validityDays\":397}";
 
     private final AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase;
+    private final CertificateProfileEncoderPort encoderPort;
     private List<SubjectPublicKeyProfile> values;
     private Field wireTokenField;
     private Map<SubjectPublicKeyProfile, String> inspectedWireTokens;
@@ -57,8 +59,10 @@ public class SubjectPublicKeyProfileTaxonomySteps {
 
     @Autowired
     public SubjectPublicKeyProfileTaxonomySteps(
-            AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase) {
+            AdmitCertificateProfileForIdentityFormationUseCase admissionUseCase,
+            CertificateProfileEncoderPort encoderPort) {
         this.admissionUseCase = admissionUseCase;
+        this.encoderPort = encoderPort;
     }
 
     @Given("the closed X.509 subject public-key profile taxonomy")
@@ -256,7 +260,7 @@ public class SubjectPublicKeyProfileTaxonomySteps {
                             + "\"keyUsages\":[\"digitalSignature\"],"
                             + "\"publicKeyAlgorithms\":[\"subject-public-key-profile-story-token\"],"
                             + "\"subjectTemplate\":\"CN=Story\",\"validityDays\":1}",
-                    new String(profile.canonicalJson(), StandardCharsets.UTF_8));
+                    encoderPort.encodeCanonicalJson(profile));
         } finally {
             wireTokenField.set(value, originalWireToken);
         }
@@ -335,7 +339,7 @@ public class SubjectPublicKeyProfileTaxonomySteps {
         byte[] approvedGoldenBytes = GOLDEN_CANONICAL_JSON.getBytes(StandardCharsets.UTF_8);
         assertArrayEquals(
                 approvedGoldenBytes,
-                admissionResult.certificateProfile().orElseThrow().canonicalJson());
+                admissionResult.canonicalJson().orElseThrow().getBytes(StandardCharsets.UTF_8));
         assertArrayEquals(
                 approvedGoldenBytes,
                 admissionResult.canonicalJson().orElseThrow().getBytes(StandardCharsets.UTF_8));

@@ -2,12 +2,14 @@ package com.magrathea.trustengine.apiadapter.x509.integrityctx;
 
 import com.magrathea.trustengine.application.x509.profile.AdmitCertificateProfileForIdentityFormationUseCase;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileContentLoaderPort;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileEncoderPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityActorProviderPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityFailureAuditEvent;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityFailureAuditPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileYamlAdmissionPort;
 import com.magrathea.trustengine.application.x509.profile.ValidateApprovedCertificateProfileManifestEntryUseCase;
 import com.magrathea.trustengine.application.x509.profile.VerifyApprovedCertificateProfileIntegrityUseCase;
+import com.magrathea.trustengine.infrastructure.x509.profile.JacksonCertificateProfileEncoder;
 import com.magrathea.trustengine.infrastructure.x509.profile.SnakeYamlCertificateProfileAdmissionAdapter;
 import java.time.Clock;
 import java.time.Instant;
@@ -26,8 +28,14 @@ public class CucumberSpringContextConfiguration {
     @Configuration
     static class TestConfiguration {
         @Bean
-        CertificateProfileYamlAdmissionPort certificateProfileYamlAdmissionPort() {
-            return new SnakeYamlCertificateProfileAdmissionAdapter();
+        CertificateProfileEncoderPort certificateProfileEncoderPort() {
+            return new JacksonCertificateProfileEncoder();
+        }
+
+        @Bean
+        CertificateProfileYamlAdmissionPort certificateProfileYamlAdmissionPort(
+                CertificateProfileEncoderPort encoderPort) {
+            return new SnakeYamlCertificateProfileAdmissionAdapter(encoderPort);
         }
 
         @Bean

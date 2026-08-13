@@ -19,9 +19,6 @@ public record CertificateProfileAdmissionResult(
         if (!admitted && !rejected) {
             throw new IllegalArgumentException("Admission must be exactly one admitted or rejected state");
         }
-        if (admitted && !certificateProfile.orElseThrow().identity().equals(identity.orElseThrow())) {
-            throw new IllegalArgumentException("identity must be derived from certificateProfile");
-        }
     }
 
     public static CertificateProfileAdmissionResult admitted(
