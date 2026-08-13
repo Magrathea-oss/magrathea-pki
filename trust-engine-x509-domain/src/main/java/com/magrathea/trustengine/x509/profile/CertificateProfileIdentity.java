@@ -23,7 +23,12 @@ public record CertificateProfileIdentity(
         }
     }
 
-    static CertificateProfileIdentity derivedFrom(String canonicalJson) {
+    /**
+     * Derives the content-addressed identity for a canonical certificate profile JSON string.
+     * Called by the application/infrastructure serialization adapter; the domain record itself
+     * no longer produces canonical JSON.
+     */
+    public static CertificateProfileIdentity derivedFrom(String canonicalJson) {
         String digest = sha256Hex(canonicalJson);
         return new CertificateProfileIdentity(
                 canonicalJson, digest, new CertificateProfileId(ID_PREFIX + digest));
