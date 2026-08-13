@@ -251,6 +251,16 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | Immutable typed representation of a certificate-profile registration change with event identity, aggregate/version, event type, occurrence time, actor, causation/correlation, schema version, and payload. An application use case creates it using injected ID/time dependencies; it does not persist or publish the event.
 | ADR 0002, `REQ-X509-PROFILE-LIFECYCLE-001`, Cucumber evidence
 
+| CertificateProfileEncoderPort
+| implementation-informed
+| Application-layer port that encodes a `CertificateProfile` into canonical JSON (`encodeCanonicalJson`). It separates domain profile logic from serialization concerns; `JacksonCertificateProfileEncoder` in `trust-engine-x509-infrastructure` implements it with Jackson 3.x `JsonMapper` and a custom serializer producing the canonical field order. Golden canonical-JSON bytes, digest, and content-addressed profile IDs are byte-identical to the removed hand-coded `CertificateProfile.canonicalJson()` format.
+| `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, ADR 0017, ADR 0014/0015 domain purity
+
+| Canonical-JSON delegation
+| implementation-informed
+| The repository serialization-delegation rule applied to X.509 `CertificateProfile` identity: the domain record carries no wire-format production; canonical JSON is produced through `CertificateProfileEncoderPort`/`JacksonCertificateProfileEncoder`, and content-addressed identity is derived via `CertificateProfileIdentity.derivedFrom(String)` in `SnakeYamlCertificateProfileAdmissionAdapter`. This resolves the ADR 0017 `SERIALIZATION_DELEGATION_VIOLATION` for canonical JSON only. Remaining domain protocol-serialization sites (`TbsCertificateDerBuilder`, `CsrParser`, `CrlService`, `OcspService`, `CertificateDistributionService`) remain open follow-ups.
+| ADR 0017, ADR 0014/0015, `trust-engine-x509-*`, repository serialization-delegation policy
+
 | Governed publication state
 | confirmed design / planned
 | Signed manifest and monotonic namespace state used to authorize activation and reject stale, revoked, expired, or conflicting policy publication; a content hash or Git history alone is not freshness proof. Not yet implemented; signed publication and trusted distribution remain `@placeholder` under `REQ-X509-DEPLOYMENT-POLICY-014`.

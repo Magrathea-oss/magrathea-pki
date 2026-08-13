@@ -6,7 +6,7 @@ Accepted.
 
 Decision lifecycle status: `Accepted` on 2026-08-02.
 
-Implementation status: `@planned`. No domain types implementing these decisions exist at the current snapshot. The existing `CertificateProfileLifecycleState` enum uses lowercase wire tokens (draft, active, deprecated, revoked, archived) and lacks REGISTERED and APPROVED. The existing `CertificateProfileLifecycleEventType` enum has only `CERTIFICATE_PROFILE_REGISTERED`. No aggregate root, fold, or lifecycle identity separation exists. `CertificateProfile.canonicalJson()` is a `SERIALIZATION_DELEGATION_VIOLATION`. ADR 0015 phase 3 gates this ADR's implementation.
+Implementation status: `@planned`. The aggregate/lifecycle/event-sourcing decisions remain `@planned` with no implemented aggregate root: no `ProfileLifecycleId`, fold, or lifecycle identity separation exists; `CertificateProfileLifecycleState` still lacks REGISTERED and APPROVED; `CertificateProfileLifecycleEventType` has only `CERTIFICATE_PROFILE_REGISTERED`. ADR 0015 phase 3 gates these decisions. The canonical-JSON `SERIALIZATION_DELEGATION_VIOLATION` is RESOLVED (implementation-informed): `CertificateProfile.canonicalJson()`/`identity()` were removed from the X.509 domain record, and canonical JSON is now delegated to the application-layer `CertificateProfileEncoderPort.encodeCanonicalJson`, implemented by `JacksonCertificateProfileEncoder` in trust-engine-x509-infrastructure. Content-addressed identity derivation happens via `CertificateProfileIdentity.derivedFrom(String)` in `SnakeYamlCertificateProfileAdmissionAdapter`.
 
 ## Context
 
@@ -24,7 +24,7 @@ A domain-expert audit of the planned aggregate identified nine gaps that must be
 
 5. **No state machine.** The legal transitions between lifecycle states are not defined. Without an explicit state machine, the fold cannot reject illegal transitions, and the aggregate cannot enforce governance invariants.
 
-6. **Serialization violation in CertificateProfile.** `CertificateProfile.canonicalJson()` performs hand-coded JSON byte manipulation with `StringBuilder`, byte array conversion, and manual escape handling. This is a `SERIALIZATION_DELEGATION_VIOLATION` under the repository serialization-delegation policy. Domain code must not produce serialized wire format.
+6. **Serialization violation in CertificateProfile.** `CertificateProfile.canonicalJson()` performed hand-coded JSON byte manipulation with `StringBuilder`, byte array conversion, and manual escape handling. This was a `SERIALIZATION_DELEGATION_VIOLATION` under the repository serialization-delegation policy. RESOLVED for canonical JSON (implementation-informed): `canonicalJson()`/`identity()` were removed from the X.509 domain record; canonical JSON is now delegated to the application-layer `CertificateProfileEncoderPort.encodeCanonicalJson`, implemented by `JacksonCertificateProfileEncoder` in trust-engine-x509-infrastructure (Jackson 3.x `JsonMapper`, custom serializer, canonical field order); content-addressed identity derivation happens via `CertificateProfileIdentity.derivedFrom(String)` in `SnakeYamlCertificateProfileAdmissionAdapter`. Domain code no longer produces serialized wire format for canonical JSON.
 
 7. **Gherkin coverage gap.** The feature file covers only the registration envelope. No scenarios exist for approval, activation, deprecation, revocation, emergency revocation, or archival transitions. The lifecycle state vocabulary in Gherkin uses `draft` rather than `REGISTERED`.
 
@@ -170,6 +170,8 @@ Each event is a JSON lines envelope (one event per line, newline-terminated). Th
 - The `identity()` method is updated to delegate to the serializer port instead of calling `canonicalJson()` directly.
 
 This is part of ADR 0015 phase 7 (extract serialization).
+
+**Implementation-informed (2026-08-02, commit `12bdebbc`).** The implemented port is `CertificateProfileEncoderPort.encodeCanonicalJson` (named `CertificateProfileEncoderPort`, not `CertificateProfileJsonSerializerPort`), implemented by `JacksonCertificateProfileEncoder` in trust-engine-x509-infrastructure (Jackson 3.x `JsonMapper`, custom serializer, canonical field order). `CertificateProfile.canonicalJson()`/`identity()` were removed from the X.509 domain record. Content-addressed identity derivation happens via `CertificateProfileIdentity.derivedFrom(String)` in `SnakeYamlCertificateProfileAdmissionAdapter`. The canonical-JSON delegation is complete; golden canonical-JSON bytes/digest/content-addressed profile IDs are unchanged (Jackson byte-identical to the removed hand-coded format); x509-domain javaspec green; profile-integrity 25/25, taxonomy 9/9.
 
 ### 8. Security placeholders
 

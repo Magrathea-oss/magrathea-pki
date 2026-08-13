@@ -243,6 +243,24 @@ Under the same baseline, `AC-P0-KMS-KEY-AUDIT-010-WAL-001` restores the behavior
 
 These signing-WAL revalidations are behaviorally green but not serialization-compliant. Proprietary v1 framing remains manually written and parsed despite required TODO markers. The resulting `SERIALIZATION_DELEGATION_VIOLATION` is now reflected by `@partial` on audit `002`/`006`–`017` and policy `001`. Aggregate GREEN does not promote P0, serialization compliance, production, WORM, distributed ownership, security assurance, or compliance.
 
+=== 8.5.9 Certificate Profile Canonical-JSON Serialization Delegation (resolved)
+
+Status: implementation-informed for canonical-JSON delegation; remaining protocol-serialization sites open as follow-up (`actionable`). Full serialization cleanup is not claimed.
+
+The `CertificateProfile.canonicalJson()`/`identity()` `SERIALIZATION_DELEGATION_VIOLATION` flagged by ADR 0017 is resolved for canonical JSON. The X.509 `CertificateProfile` domain record no longer produces any wire format; canonical-JSON production is delegated to the application-layer `CertificateProfileEncoderPort` (`encodeCanonicalJson`) and implemented by `JacksonCertificateProfileEncoder` in `trust-engine-x509-infrastructure` using Jackson 3.x `JsonMapper` with a custom serializer that emits the canonical field order. Content-addressed identity derivation is performed via `CertificateProfileIdentity.derivedFrom(String)` in `SnakeYamlCertificateProfileAdmissionAdapter`, which encodes canonical JSON through the port and derives the SHA-256 digest and `x509-profile-v1-sha256-` profile ID.
+
+Golden canonical-JSON bytes, digest, and content-addressed profile IDs are unchanged: Jackson output is byte-identical to the removed hand-coded format (x509-domain javaspec green; profile-integrity 25/25, taxonomy 9/9). This resolves the ADR 0017 canonical-JSON violation only; it does not establish full serialization cleanup.
+
+The following protocol-serialization sites remain in the X.509 domain and stay open as follow-up (`actionable`):
+
+* `TbsCertificateDerBuilder` — DER TBS certificate construction;
+* `CsrParser` — DER CSR parsing;
+* `CrlService` — CRL payload construction;
+* `OcspService` — OCSP response construction;
+* `CertificateDistributionService` — DER/PEM certificate distribution.
+
+These sites are not yet migrated to specialized infrastructure adapters; they remain serialization-delegation debt tracked in Chapter 11.
+
 == 8.6 Persistence and Transaction Boundaries (Current Implementation)
 
 Status: implementation-informed recovery, local-audit, and bounded in-memory CA-hierarchy boundaries.

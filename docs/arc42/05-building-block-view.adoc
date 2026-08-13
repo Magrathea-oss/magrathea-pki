@@ -128,7 +128,7 @@ Status: confirmed design with implementation evidence for Certificate Profile In
 
 | CertificateProfile identity domain
 | confirmed design / implementation-informed
-| Form and compare the stable CertificateProfile v1 identity independently of mutable deployment policy. Immutable six-field profile formation, canonical sets/defaults, exact canonical JSON bytes, golden SHA-256 derivation, complete ID grammar, and typed comparison are implemented; JavaSpec is GREEN at 16/16.
+| Form and compare the stable CertificateProfile v1 identity independently of mutable deployment policy. Immutable six-field profile formation, canonical sets/defaults, canonical-JSON byte identity, golden SHA-256 derivation, complete ID grammar, and typed comparison are implemented; JavaSpec is GREEN at 16/16. Canonical-JSON production is delegated out of the domain to `CertificateProfileEncoderPort`/`JacksonCertificateProfileEncoder`; identity derivation uses `CertificateProfileIdentity.derivedFrom(String)`.
 
 | Certificate Profile Integrity application boundary
 | implementation-informed
@@ -136,7 +136,7 @@ Status: confirmed design with implementation evidence for Certificate Profile In
 
 | SnakeYAML profile-admission adapter
 | implementation-informed
-| `SnakeYamlCertificateProfileAdmissionAdapter` directly uses SnakeYAML Engine 3.0.1 for bounded event preflight and `JsonSchema` Node composition over fresh streams backed by the same retained bytes, then explicitly maps the closed schema to domain values. It is not a filesystem, Git, or manifest parser.
+| `SnakeYamlCertificateProfileAdmissionAdapter` directly uses SnakeYAML Engine 3.0.1 for bounded event preflight and `JsonSchema` Node composition over fresh streams backed by the same retained bytes, then explicitly maps the closed schema to domain values. It derives content-addressed identity via `CertificateProfileIdentity.derivedFrom(String)` over `CertificateProfileEncoderPort.encodeCanonicalJson(...)`. It is not a filesystem, Git, or manifest parser.
 
 | Certificate Profile Integrity production edges
 | absent
