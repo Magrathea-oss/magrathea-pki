@@ -60,7 +60,7 @@ The `server-api` and `server-web` variants require Alpine-based Docker images fo
 
 ### Current implementation and security boundary
 
-Commit `c6702cd` completed the X.509 Maven extraction and removed the obsolete broad layer-module scaffold. The `trust-engine-x509-domain`, `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, and `trust-engine-x509-acceptance-tests` source trees are byte-identical across that commit, so this is extraction-only evidence and does not claim new X.509 behavior. The implemented-only X.509 Cucumber suite remains GREEN at 35/35 scenarios and 178/178 steps, including taxonomy at 9/9 scenarios and 47/47 steps; X.509 JavaSpec remains GREEN at 16/16.
+Commit `c6702cd` completed the X.509 Maven extraction and removed the obsolete broad layer-module scaffold. The `trust-engine-x509-domain`, `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, and `trust-engine-x509-acceptance-tests` source trees are byte-identical across that commit, so this is extraction-only evidence and does not claim new X.509 behavior. The implemented-only X.509 Cucumber suite remains GREEN at 36/36 scenarios and 186/186 steps, including taxonomy at 9/9 scenarios and 47/47 steps; X.509 JavaSpec remains GREEN at 16/16.
 
 The four KMS modules provide a partial implementation. The restricted development/bootstrap path performs actual EC P-256 generation through provider-neutral `KeyCustodyPort` and `KeyAuditPort` contracts, allocates an opaque handle from 16 bytes (128 bits) of CSPRNG entropy encoded as unpadded base64url, and returns only the public key as DER SubjectPublicKeyInfo. `GenerateKeyUseCase` uses an injected `Clock` and audit port.
 

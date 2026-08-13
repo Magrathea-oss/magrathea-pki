@@ -249,7 +249,7 @@ Status: implementation-informed for canonical-JSON delegation; remaining protoco
 
 The `CertificateProfile.canonicalJson()`/`identity()` `SERIALIZATION_DELEGATION_VIOLATION` flagged by ADR 0017 is resolved for canonical JSON. The X.509 `CertificateProfile` domain record no longer produces any wire format; canonical-JSON production is delegated to the application-layer `CertificateProfileEncoderPort` (`encodeCanonicalJson`) and implemented by `JacksonCertificateProfileEncoder` in `trust-engine-x509-infrastructure` using Jackson 3.x `JsonMapper` with a custom serializer that emits the canonical field order. Content-addressed identity derivation is performed via `CertificateProfileIdentity.derivedFrom(String)` in `SnakeYamlCertificateProfileAdmissionAdapter`, which encodes canonical JSON through the port and derives the SHA-256 digest and `x509-profile-v1-sha256-` profile ID.
 
-Golden canonical-JSON bytes, digest, and content-addressed profile IDs are unchanged: Jackson output is byte-identical to the removed hand-coded format (x509-domain javaspec green; profile-integrity 25/25, taxonomy 9/9). This resolves the ADR 0017 canonical-JSON violation only; it does not establish full serialization cleanup.
+Golden canonical-JSON bytes, digest, and content-addressed profile IDs are unchanged: Jackson output is byte-identical to the removed hand-coded format (x509-domain javaspec green; profile-integrity 26/26, taxonomy 9/9). This resolves the ADR 0017 canonical-JSON violation only; it does not establish full serialization cleanup.
 
 The following protocol-serialization sites remain in the X.509 domain and stay open as follow-up (`actionable`):
 
@@ -328,7 +328,7 @@ At this abstraction level, implementations must preserve these properties:
 * a v1 identifier is a whole-string `x509-profile-v1-sha256-` prefix followed by 64 lowercase hexadecimal characters, without trimming;
 * identity-affecting changes require a new namespace, while existing IDs remain immutable.
 
-The detailed CertificateProfile field limits, closed vocabularies, defaults, and golden fixture are intentionally not duplicated here; they remain governed by ADR 0001 and executable requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014`.
+The detailed CertificateProfile field limits, closed vocabularies, defaults, and golden fixture are intentionally not duplicated here; they remain governed by ADR 0001 and executable requirements `REQ-X509-PROFILE-INTEGRITY-001` through `015`.
 
 link:../adr/0005-use-bounded-two-pass-snakeyaml-admission-for-certificate-profiles.md[ADR 0005] fixes the planned trust-boundary admission architecture. A direct `org.snakeyaml:snakeyaml-engine:3.0.1` dependency processes one retained immutable byte array twice: a fresh stream performs bounded event preflight, then a second fresh stream performs `JsonSchema` Node composition. Explicit field-by-field closed-schema mapping, not generic databinding, is the only path from composed nodes to CertificateProfile domain values. Neither pass may re-read or transform the original source. Jackson databinding is not the YAML parser or admission mapper at this trust boundary.
 
@@ -343,7 +343,7 @@ Expected IDs are stored separately in `profiles/profiles.manifest.yaml` or anoth
 
 Lifecycle states are `draft`, `active`, `deprecated`, `revoked`, and `archived`. The first release does not require manifest signatures, but the trust/distribution model remains an open security decision.
 
-Implementation status: all requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are `@implemented-and-validated`. The direct SnakeYAML Engine 3.0.1 adapter performs bounded event preflight and `JsonSchema` Node composition over fresh streams backed by the same retained byte array, followed by explicit closed-schema mapping. Application use cases and ports implement admission, expected-ID validation, content-loading delegation, identity comparison, and mismatch audit-event creation. Validation evidence is Cucumber 25/25 scenarios and 123/123 steps, JavaSpec 16/16, and full Maven verify GREEN.
+Implementation status: all requirements `REQ-X509-PROFILE-INTEGRITY-001` through `015` are `@implemented-and-validated`. The direct SnakeYAML Engine 3.0.1 adapter performs bounded event preflight and `JsonSchema` Node composition over fresh streams backed by the same retained byte array, followed by explicit closed-schema mapping. Application use cases and ports implement admission, expected-ID validation, content-loading delegation, identity comparison, and mismatch audit-event creation. Validation evidence is Cucumber 26/26 scenarios and 131/131 steps, JavaSpec 16/16, and full Maven verify GREEN.
 
 Anti-fake boundary: Cucumber uses typed already-loaded manifest entries or raw already-parsed fields, fixture YAML bytes, and spy ports. The implementation does not include a production manifest YAML parser, filesystem/Git content loader, audit persistence/delivery, HTTP/CLI exposure, issuance-policy engine, or deployed e2e flow. Integrity success is only eligibility to proceed to that separate future policy gate.
 

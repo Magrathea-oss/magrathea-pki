@@ -4,7 +4,7 @@ Status: implementation-informed runtime evidence with declared-status separation
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
-All requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are `@implemented-and-validated`. Cucumber passes 25/25 scenarios and 123/123 steps, the domain JavaSpec suite passes 16/16, and full Maven verify is GREEN.
+All requirements `REQ-X509-PROFILE-INTEGRITY-001` through `015` are `@implemented-and-validated`. Cucumber passes 26/26 scenarios and 131/131 steps, the domain JavaSpec suite passes 16/16, and full Maven verify is GREEN.
 
 The validated admission and comparison path is:
 

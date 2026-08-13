@@ -12,7 +12,7 @@ Implementation status: implemented and validated for CertificateProfile v1 at th
 
 A single object-databinding pass is insufficient at this trust boundary. High-level mapping can hide YAML stream events or apply coercion before the application has established that the source is a single bounded document without anchors, aliases, merge keys, custom tags, or duplicate keys. The admission path also must distinguish syntax-level rejection from closed-schema semantic rejection.
 
-The relevant executable requirements are [`REQ-X509-PROFILE-INTEGRITY-001` through `REQ-X509-PROFILE-INTEGRITY-014`](../../features/x509/certificate-profile-integrity.feature), especially representation independence, strict rejection before identity formation, explicit default expansion, native-type preservation, duplicate rejection, and exact enum-token admission. The reader behavior for exact subject-public-key profile tokens is also described by the [subject public-key profile taxonomy requirements](../../features/x509/subject-public-key-profile-taxonomy.feature).
+The relevant executable requirements are [`REQ-X509-PROFILE-INTEGRITY-001` through `REQ-X509-PROFILE-INTEGRITY-015`](../../features/x509/certificate-profile-integrity.feature), especially representation independence, strict rejection before identity formation, explicit default expansion, native-type preservation, duplicate rejection, and exact enum-token admission. The reader behavior for exact subject-public-key profile tokens is also described by the [subject public-key profile taxonomy requirements](../../features/x509/subject-public-key-profile-taxonomy.feature).
 
 ## Decision
 
@@ -82,9 +82,9 @@ Jackson databinding is neither the trust-boundary YAML parser nor the Certificat
 
 ### Implementation and requirement boundary
 
-The production admission path exists in `trust-engine-x509-infrastructure` and is integrated through ports and use cases in `trust-engine-x509-application`. All `REQ-X509-PROFILE-INTEGRITY-001` through `014` requirements are `@implemented-and-validated` through 25/25 Cucumber scenarios and 123/123 steps. All `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` requirements are also `@implemented-and-validated`; the taxonomy suite passes 9/9 scenarios and 47/47 steps.
+The production admission path exists in `trust-engine-x509-infrastructure` and is integrated through ports and use cases in `trust-engine-x509-application`. All `REQ-X509-PROFILE-INTEGRITY-001` through `015` requirements are `@implemented-and-validated` through 26/26 Cucumber scenarios and 131/131 steps. All `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` requirements are also `@implemented-and-validated`; the taxonomy suite passes 9/9 scenarios and 47/47 steps.
 
-The overall implemented-only X.509 Cucumber suite passes 35/35 scenarios and 178/178 steps, and the X.509 JavaSpec suite remains GREEN at 16/16. Validation is in-process. Production manifest YAML parsing, filesystem or Git profile loading, audit persistence and delivery, HTTP or CLI exposure, issuance-policy integration, and deployed e2e wiring remain absent.
+The overall implemented-only X.509 Cucumber suite passes 36/36 scenarios and 186/186 steps, and the X.509 JavaSpec suite remains GREEN at 16/16. Validation is in-process. Production manifest YAML parsing, filesystem or Git profile loading, audit persistence and delivery, HTTP or CLI exposure, issuance-policy integration, and deployed e2e wiring remain absent.
 
 ## Consequences
 
@@ -123,5 +123,5 @@ Commit `c6702cd` completed the X.509 Maven-module extraction while preserving by
 
 ## Related Requirements
 
-* `REQ-X509-PROFILE-INTEGRITY-001` through `REQ-X509-PROFILE-INTEGRITY-014`
+* `REQ-X509-PROFILE-INTEGRITY-001` through `REQ-X509-PROFILE-INTEGRITY-015`
 * `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-005`

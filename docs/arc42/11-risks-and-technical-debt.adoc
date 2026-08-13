@@ -394,7 +394,7 @@ Status: implementation-informed and needs-review.
 
 | CertificateProfile v1 identity ambiguity
 | resolved / implementation-informed
-| ADR 0001 defines schema admission, normalization, canonical serialization, hashing, ID grammar, golden fixture, compatibility, and the identity-versus-issuance boundary. Requirements `REQ-X509-PROFILE-INTEGRITY-001` through `014` are now `@implemented-and-validated` in-process.
+| ADR 0001 defines schema admission, normalization, canonical serialization, hashing, ID grammar, golden fixture, compatibility, and the identity-versus-issuance boundary. Requirements `REQ-X509-PROFILE-INTEGRITY-001` through `015` are now `@implemented-and-validated` in-process.
 
 | CertificateProfile v1 YAML admission technology and trust boundary
 | resolved / implementation-informed

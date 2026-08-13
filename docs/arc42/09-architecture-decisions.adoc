@@ -12,7 +12,7 @@ ADR bodies are owned by adr-writer and are not generated in this chapter. This c
 
 | link:../adr/0001-use-content-addressed-yaml-for-certificate-profiles.md[ADR 0001 — Use content-addressed YAML for certificate profiles]
 | Accepted / partially implementation-informed
-| CertificateProfile v1 identity, application orchestration, bounded YAML admission, expected-ID comparison, and mismatch audit-event creation are implemented and validated for `REQ-X509-PROFILE-INTEGRITY-001` through `014`. Production manifest/content loading, audit delivery, issuance-policy validation, and e2e deployment remain absent.
+| CertificateProfile v1 identity, application orchestration, bounded YAML admission, expected-ID comparison, and mismatch audit-event creation are implemented and validated for `REQ-X509-PROFILE-INTEGRITY-001` through `015`. Production manifest/content loading, audit delivery, issuance-policy validation, and e2e deployment remain absent.
 
 | link:../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[ADR 0002 — Use a Git-backed governed event store for certificate profile registry lifecycle]
 | Accepted / behavior-validated envelope boundary / declared `@partial`

@@ -79,7 +79,7 @@ Negative consequences and trade-offs:
 
 ## Implementation Status
 
-The immutable pure-domain lifecycle registration types and application envelope-creation use case are implemented. `REQ-X509-PROFILE-LIFECYCLE-001` is `@implemented-and-validated` and passes 1/1 Cucumber scenario. The overall implemented-only X.509 suite passes 35/35 scenarios and 178/178 steps, while the X.509 pure-domain JavaSpec suite remains GREEN at 16/16.
+The immutable pure-domain lifecycle registration types and application envelope-creation use case are implemented. `REQ-X509-PROFILE-LIFECYCLE-001` is `@implemented-and-validated` and passes 1/1 Cucumber scenario. The overall implemented-only X.509 suite passes 36/36 scenarios and 186/186 steps, while the X.509 pure-domain JavaSpec suite remains GREEN at 16/16.
 
 Current support remains absent beyond the validated envelope boundary:
 
