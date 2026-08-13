@@ -181,3 +181,17 @@ Feature: Content-addressed YAML certificate profile integrity
       | x509-profile-v1-sha256-D40ED2A8C1F61164E3F540E7623608C9A8797A7AD1A657D4DFFBB661CD1999EE |
       | x509-profile-v1-sha256-d40ed2                                           |
       | x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee-extra |
+
+  @functional-requirement @implemented-and-validated @req-x509-profile-integrity-015
+  Scenario: Escape special characters in canonical JSON without changing identity
+    Given a CertificateProfile v1 whose subjectTemplate is "CN=Alice \"quoted\",O=Example\\PKI" followed by the U+2028 LINE SEPARATOR
+    And the profile otherwise matches the approved TLS server baseline content
+    When Magrathea encodes the CertificateProfile into canonical JSON through the canonical-JSON encoder port
+    Then the canonical JSON escapes the embedded double-quote as \" and the embedded backslash as \\ inside the subjectTemplate
+    And the canonical JSON emits the U+2028 LINE SEPARATOR as a literal separator character (matching the canonical v1 format) and does NOT encode it as a \u2028 escape
+    And the canonical JSON is exactly this single UTF-8 line without a byte-order mark or trailing newline:
+      """
+      {"basicConstraints":{"ca":false,"pathLength":0},"extendedKeyUsages":["serverAuth"],"keyUsages":["digitalSignature","keyEncipherment"],"publicKeyAlgorithms":["EC_P256","RSA_3072"],"subjectTemplate":"CN=Alice \"quoted\",O=Example\\PKI ","validityDays":397}
+      """
+    And the SHA-256 digest of the canonical JSON's UTF-8 bytes remains derivable
+    And the computed content-addressed profile ID remains derivable from the escaped canonical JSON

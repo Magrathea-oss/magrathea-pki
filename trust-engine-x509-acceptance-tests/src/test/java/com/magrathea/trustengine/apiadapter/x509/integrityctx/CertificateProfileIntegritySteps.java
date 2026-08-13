@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,6 +14,7 @@ import com.magrathea.trustengine.application.x509.profile.ApprovedCertificatePro
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailure;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileEncoderPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityFailureAuditEvent;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityFailureReason;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityVerification;
@@ -21,14 +23,26 @@ import com.magrathea.trustengine.application.x509.profile.VerifyApprovedCertific
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
 import com.magrathea.trustengine.x509.profile.CertificateProfileIntegrityOutcome;
 import com.magrathea.trustengine.x509.profile.CertificateProfileLifecycleState;
+import com.magrathea.trustengine.x509.profile.BasicConstraints;
+import com.magrathea.trustengine.x509.profile.CertificateProfile;
+import com.magrathea.trustengine.x509.profile.CertificateProfileIdentity;
+import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
+import com.magrathea.trustengine.x509.profile.KeyUsage;
+import com.magrathea.trustengine.x509.profile.SubjectPublicKeyProfile;
+import com.magrathea.trustengine.x509.profile.SubjectTemplate;
+import com.magrathea.trustengine.x509.profile.ValidityDays;
 import com.magrathea.trustengine.apiadapter.x509.integrityctx.CucumberSpringContextConfiguration;
 import io.cucumber.datatable.DataTable;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.text.Normalizer;
 import java.time.Instant;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +63,7 @@ public class CertificateProfileIntegritySteps {
     private final ValidateApprovedCertificateProfileManifestEntryUseCase manifestEntryValidationUseCase;
     private final CucumberSpringContextConfiguration.SpyCertificateProfileContentLoader contentLoader;
     private final CucumberSpringContextConfiguration.SpyCertificateProfileIntegrityFailureAuditPort auditPort;
+    private final CertificateProfileEncoderPort encoderPort;
     private byte[] profileYaml;
     private ApprovedCertificateProfileManifestEntry approvedManifestEntry;
     private CertificateProfileIntegrityVerification verification;
@@ -69,6 +84,8 @@ public class CertificateProfileIntegritySteps {
     private String rawManifestProfilePath;
     private String rawExpectedProfileId;
     private ApprovedCertificateProfileManifestEntryValidationResult manifestEntryValidationResult;
+    private CertificateProfile profile;
+    private String canonicalJson;
 
     @Autowired
     public CertificateProfileIntegritySteps(
@@ -76,12 +93,14 @@ public class CertificateProfileIntegritySteps {
             VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase,
             ValidateApprovedCertificateProfileManifestEntryUseCase manifestEntryValidationUseCase,
             CucumberSpringContextConfiguration.SpyCertificateProfileContentLoader contentLoader,
-            CucumberSpringContextConfiguration.SpyCertificateProfileIntegrityFailureAuditPort auditPort) {
+            CucumberSpringContextConfiguration.SpyCertificateProfileIntegrityFailureAuditPort auditPort,
+            CertificateProfileEncoderPort encoderPort) {
         this.admissionUseCase = admissionUseCase;
         this.verificationUseCase = verificationUseCase;
         this.manifestEntryValidationUseCase = manifestEntryValidationUseCase;
         this.contentLoader = contentLoader;
         this.auditPort = auditPort;
+        this.encoderPort = encoderPort;
     }
 
     @Given("the profile manifest {string} contains an approved profile entry:")
@@ -333,11 +352,12 @@ public class CertificateProfileIntegritySteps {
         this.verification = verificationUseCase.verify(approvedManifestEntry, profileYaml);
         this.admissionResult = verification.admissionResult();
         assertTrue(admissionResult.failure().isEmpty());
+        this.canonicalJson = verification.canonicalJson().orElseThrow();
     }
 
     @Then("the canonical JSON is exactly this single UTF-8 line without a byte-order mark or trailing newline:")
     public void canonicalJsonIsExactSingleUtf8Line(String expectedCanonicalJson) {
-        String actualCanonicalJson = verification.canonicalJson().orElseThrow();
+        String actualCanonicalJson = canonicalJson;
         assertEquals(expectedCanonicalJson, actualCanonicalJson);
         byte[] canonicalBytes = actualCanonicalJson.getBytes(StandardCharsets.UTF_8);
         assertArrayEquals(expectedCanonicalJson.getBytes(StandardCharsets.UTF_8), canonicalBytes);
@@ -505,6 +525,7 @@ public class CertificateProfileIntegritySteps {
         this.verification = verificationUseCase.verify(approvedManifestEntry, profileYaml);
         this.admissionResult = verification.admissionResult();
         assertTrue(admissionResult.failure().isEmpty());
+        this.canonicalJson = verification.canonicalJson().orElseThrow();
     }
 
     @Then("the canonical JSON preserves the subject template exactly after NFC normalization")
@@ -687,5 +708,70 @@ public class CertificateProfileIntegritySteps {
     public void malformedExpectedProfileIdStopsBeforeProfileProcessing() {
         assertEquals(0, contentLoader.loadCount());
         assertTrue(manifestEntryValidationResult.verification().isEmpty());
+    }
+
+    @Given("^a CertificateProfile v1 whose subjectTemplate is [^\\n]+ followed by the U\\+2028 LINE SEPARATOR$")
+    public void certificateProfileV1WithEscapedSubjectTemplate() {
+        this.profile = new CertificateProfile(
+                new SubjectTemplate(
+                        "CN=Alice \"quoted\",O=Example\\PKI" + Character.toString(0x2028)),
+                List.of(SubjectPublicKeyProfile.EC_P256, SubjectPublicKeyProfile.RSA_3072),
+                new ValidityDays(397),
+                List.of(KeyUsage.digitalSignature, KeyUsage.keyEncipherment),
+                List.of(ExtendedKeyUsage.serverAuth),
+                new BasicConstraints(false, 0));
+    }
+
+    @And("the profile otherwise matches the approved TLS server baseline content")
+    public void profileOtherwiseMatchesTlsServerBaseline() {
+        assertNotNull(profile);
+        assertEquals(new ValidityDays(397), profile.validityDays());
+        assertEquals(
+                List.of(SubjectPublicKeyProfile.EC_P256, SubjectPublicKeyProfile.RSA_3072),
+                profile.publicKeyAlgorithms());
+        assertEquals(List.of(KeyUsage.digitalSignature, KeyUsage.keyEncipherment), profile.keyUsages());
+        assertEquals(List.of(ExtendedKeyUsage.serverAuth), profile.extendedKeyUsages());
+        assertEquals(new BasicConstraints(false, 0), profile.basicConstraints());
+    }
+
+    @When("Magrathea encodes the CertificateProfile into canonical JSON through the canonical-JSON encoder port")
+    public void magratheaEncodesProfileIntoCanonicalJson() {
+        this.canonicalJson = encoderPort.encodeCanonicalJson(profile);
+    }
+
+    @Then("^the canonical JSON escapes the embedded double-quote as [^\\n]+ and the embedded backslash as [^\\n]+ inside the subjectTemplate$")
+    public void canonicalJsonEscapesQuoteAndBackslashInsideSubjectTemplate() {
+        assertTrue(canonicalJson.contains("\\\""));
+        assertTrue(canonicalJson.contains("\\\\"));
+    }
+
+    @And("^the canonical JSON emits the U\\+2028 LINE SEPARATOR as a literal separator character \\(matching the canonical v1 format\\) and does NOT encode it as a [^\\n]+ escape$")
+    public void canonicalJsonEmitsLiteralLineSeparator() {
+        assertTrue(canonicalJson.contains("\u2028"));
+        assertFalse(canonicalJson.contains("\\" + "u2028"));
+    }
+
+    @And("the SHA-256 digest of the canonical JSON's UTF-8 bytes remains derivable")
+    public void sha256DigestOfCanonicalJsonRemainsDerivable() {
+        CertificateProfileIdentity identity = CertificateProfileIdentity.derivedFrom(canonicalJson);
+        assertEquals(sha256Hex(canonicalJson), identity.sha256DigestHex());
+    }
+
+    @And("the computed content-addressed profile ID remains derivable from the escaped canonical JSON")
+    public void computedProfileIdRemainsDerivableFromEscapedCanonicalJson() {
+        CertificateProfileIdentity identity = CertificateProfileIdentity.derivedFrom(canonicalJson);
+        assertEquals(
+                "x509-profile-v1-sha256-" + identity.sha256DigestHex(),
+                identity.certificateProfileId().value());
+    }
+
+    private static String sha256Hex(String value) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(value.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException impossible) {
+            throw new IllegalStateException("SHA-256 is required by the Java platform", impossible);
+        }
     }
 }
