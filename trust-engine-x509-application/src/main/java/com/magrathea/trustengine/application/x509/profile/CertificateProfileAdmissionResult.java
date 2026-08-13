@@ -23,10 +23,19 @@ public record CertificateProfileAdmissionResult(
 
     public static CertificateProfileAdmissionResult admitted(
             CertificateProfile certificateProfile,
+            String canonicalJson,
             CertificateProfileIdentity identity) {
+        Objects.requireNonNull(certificateProfile, "certificateProfile must not be null");
+        Objects.requireNonNull(canonicalJson, "canonicalJson must not be null");
+        Objects.requireNonNull(identity, "identity must not be null");
+        if (!CertificateProfileIdentity.derivedFrom(canonicalJson).equals(identity)
+                || !identity.canonicalJson().equals(canonicalJson)) {
+            throw new IllegalArgumentException(
+                    "Certificate profile identity must be derived from its canonical JSON");
+        }
         return new CertificateProfileAdmissionResult(
-                Optional.of(Objects.requireNonNull(certificateProfile, "certificateProfile must not be null")),
-                Optional.of(Objects.requireNonNull(identity, "identity must not be null")),
+                Optional.of(certificateProfile),
+                Optional.of(identity),
                 Optional.empty());
     }
 
