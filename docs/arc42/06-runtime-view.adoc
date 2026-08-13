@@ -722,7 +722,7 @@ PKI aggregates never receive a raw `KeyHandle`, provider handle, key material, o
 | Preserve policy `001` as partial and policy `002`/`005` plus audit `004` as implemented. Backend-policy `003` and approval-policy `004` remain placeholders. Authentication, policy administration/provenance, audited `SIGN_PREHASHED`, rollback resistance, and external evidence governance remain absent.
 
 | actionable
-| ADR 0015 phase 3 and 4 (aggregate root introduction) require JavaSpec RED-to-GREEN evidence for `CertificationAuthority`, `Certificate`, `CertificateProfileLifecycle`, and `ManagedKey`. No aggregate root or event-sourced persistence is yet implemented.
+| ADR 0015 phase 3 and 4 (aggregate root introduction) require JavaSpec RED-to-GREEN evidence for `CertificationAuthority`, `Certificate`, `CertificateProfileLifecycle`, and `ManagedKey`. An initial aggregate-root-shaped `CertificateProfileLifecycle` with a registration-only fold now exists (`implementation-informed`); no event-sourced persistence, projections, or replay is yet implemented.
 
 | actionable
 | ADR 0015 phase 2 requires architecture tests showing Key Management imports no PKI type and PKI aggregate source imports no Key Management domain type. Current `trust-engine-x509-domain/pom.xml` and 11 files importing `KeyHandle` violate this.

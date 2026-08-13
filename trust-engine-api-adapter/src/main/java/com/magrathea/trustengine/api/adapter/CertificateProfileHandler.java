@@ -2,10 +2,9 @@ package com.magrathea.trustengine.api.adapter;
 
 import com.magrathea.trustengine.application.x509.profile.AdmitCertificateProfileForIdentityFormationUseCase;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
-import com.magrathea.trustengine.application.x509.profile.CertificateProfileEncoderPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileRepositoryPort;
+import com.magrathea.trustengine.application.x509.profile.ListCertificateProfilesUseCase;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
-import com.magrathea.trustengine.x509.profile.CertificateProfileIdentity;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
 import java.util.Base64;
 import java.util.List;
@@ -29,15 +28,15 @@ public final class CertificateProfileHandler {
 
     private final AdmitCertificateProfileForIdentityFormationUseCase admitUseCase;
     private final CertificateProfileRepositoryPort profileRepository;
-    private final CertificateProfileEncoderPort encoderPort;
+    private final ListCertificateProfilesUseCase listUseCase;
 
     public CertificateProfileHandler(
             AdmitCertificateProfileForIdentityFormationUseCase admitUseCase,
             CertificateProfileRepositoryPort profileRepository,
-            CertificateProfileEncoderPort encoderPort) {
+            ListCertificateProfilesUseCase listUseCase) {
         this.admitUseCase = admitUseCase;
         this.profileRepository = profileRepository;
-        this.encoderPort = encoderPort;
+        this.listUseCase = listUseCase;
     }
 
     /** POST /api/x509/profiles — Admit a certificate profile. */
@@ -104,15 +103,11 @@ public final class CertificateProfileHandler {
     /** GET /api/x509/profiles — List all profiles. */
     public Mono<ServerResponse> listProfiles(ServerRequest request) {
         try {
-            List<CertificateProfile> profiles = profileRepository.findAll();
             List<Link> collectionLinks = X509Links.forProfileCollection();
-            List<ProfileResponse> responses = profiles.stream()
-                    .map(profile -> {
-                        CertificateProfileId pid = CertificateProfileIdentity.derivedFrom(
-                                encoderPort.encodeCanonicalJson(profile)).certificateProfileId();
-                        return ProfileResponse.fromProfile(
-                                pid, profile, List.of(X509Links.profileSelf(pid)));
-                    })
+            List<ProfileResponse> responses = listUseCase.list().stream()
+                    .map(item -> ProfileResponse.fromProfile(
+                            item.profileId(), item.profile(),
+                            List.of(X509Links.profileSelf(item.profileId()))))
                     .toList();
             ProfileCollectionResponse collection = new ProfileCollectionResponse(
                     responses, collectionLinks);

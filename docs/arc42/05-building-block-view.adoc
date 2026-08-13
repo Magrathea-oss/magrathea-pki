@@ -95,8 +95,8 @@ Status: confirmed design with implementation evidence for Certificate Profile In
 | Final immutable class aggregate root whose stable identity is the issuer `CaId` plus certificate serial number. Owns immutable issuance facts and, when required, its revocation lifecycle; references but is not the signed-certificate artifact. Not yet implemented; ADR 0015 phase 3.
 
 | CertificateProfileLifecycle (PKI aggregate root)
-| confirmed design / planned
-| Final immutable class aggregate root for the governed profile-registry lifecycle around immutable profile revisions. The immutable certificate-profile document is not the lifecycle aggregate. Not yet implemented; ADR 0015 phase 3.
+| confirmed design / partial implementation-informed
+| Final immutable class aggregate root for the governed profile-registry lifecycle around immutable profile revisions. The immutable certificate-profile document is not the lifecycle aggregate. `implementation-informed` (partial): an initial aggregate-root-shaped `CertificateProfileLifecycle` with a registration-only fold, `ProfileLifecycleId`, and the reconciled uppercase `CertificateProfileLifecycleState` now exist in `profile/lifecycle/`; the full event-sourced aggregate (CAS append, monotonic versioning, replay, projections, security governance) remains `planned` under ADR 0015 phase 3.
 
 | CaHierarchy (PKI projection/read model)
 | confirmed design / partially implementation-informed

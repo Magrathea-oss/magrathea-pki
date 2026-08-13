@@ -6,7 +6,9 @@ Accepted.
 
 Decision lifecycle status: `Accepted` on 2026-08-02.
 
-Implementation status: `@planned`. The aggregate/lifecycle/event-sourcing decisions remain `@planned` with no implemented aggregate root: no `ProfileLifecycleId`, fold, or lifecycle identity separation exists; `CertificateProfileLifecycleState` still lacks REGISTERED and APPROVED; `CertificateProfileLifecycleEventType` has only `CERTIFICATE_PROFILE_REGISTERED`. ADR 0015 phase 3 gates these decisions. The canonical-JSON `SERIALIZATION_DELEGATION_VIOLATION` is RESOLVED (implementation-informed): `CertificateProfile.canonicalJson()`/`identity()` were removed from the X.509 domain record, and canonical JSON is now delegated to the application-layer `CertificateProfileEncoderPort.encodeCanonicalJson`, implemented by `JacksonCertificateProfileEncoder` in trust-engine-x509-infrastructure. Content-addressed identity derivation happens via `CertificateProfileIdentity.derivedFrom(String)` in `SnakeYamlCertificateProfileAdmissionAdapter`.
+Implementation status: `@planned` for the full aggregate/event-sourcing scope; the initial lifecycle scaffolding is `implementation-informed` (partial). The aggregate-root/event-sourcing decisions (event-sourced persistence with CAS append, monotonic versioning, deterministic replay, rebuildable projections, remaining event types/transitions, `IllegalLifecycleTransition`, `CertificateProfileLifecycleEventType` beyond `CERTIFICATE_PROFILE_REGISTERED`, security-governance placeholders, Git stream layout) remain `@planned`, gated by ADR 0015 phase 3.
+
+Initial lifecycle scaffolding now exists in `trust-engine-x509-domain` (`com.magrathea.trustengine.x509.profile.lifecycle`): `ProfileLifecycleId` (record, lineage pattern `x509-profile/...`); `CertificateProfileLifecycleState` (uppercase REGISTERED, APPROVED, ACTIVE, DEPRECATED, REVOKED, ARCHIVED — reconciled vocabulary); `CertificateProfileLifecycle` (final immutable aggregate-root-shaped class with static `fold(state,event)` and `decide(RegisterCertificateProfile)`); `CertificateProfileLifecycleEvent` (sealed interface permitting only `CertificateProfileRegistered`); `CertificateProfileRegistered`; `RegisterCertificateProfile`; `ProfileRevisionState` (package-private record); and `ProfileLifecycleVersion` (record, ≥ 1). The fold currently admits only `CertificateProfileRegistered` → REGISTERED. The legacy lowercase `profile.CertificateProfileLifecycleState` (draft/active/deprecated/revoked/archived) still coexists in application/adapter code and has not been migrated. The canonical-JSON `SERIALIZATION_DELEGATION_VIOLATION` is RESOLVED (implementation-informed): `CertificateProfile.canonicalJson()`/`identity()` were removed from the X.509 domain record, and canonical JSON is now delegated to the application-layer `CertificateProfileEncoderPort.encodeCanonicalJson`, implemented by `JacksonCertificateProfileEncoder` in trust-engine-x509-infrastructure. Content-addressed identity derivation happens via `CertificateProfileIdentity.derivedFrom(String)` in `SnakeYamlCertificateProfileAdmissionAdapter`.
 
 ## Context
 
@@ -14,13 +16,13 @@ ADR 0015 selected `CertificateProfileLifecycle` as an event-sourced aggregate ro
 
 A domain-expert audit of the planned aggregate identified nine gaps that must be resolved before implementation begins:
 
-1. **State vocabulary conflict.** The existing `CertificateProfileLifecycleState` enum uses lowercase wire tokens (draft, active, deprecated, revoked, archived). ADR 0002's Gherkin scenario `REQ-X509-PROFILE-LIFECYCLE-001` uses `draft` as the lifecycle state. The planned aggregate needs uppercase wire tokens consistent with event-type naming (REGISTERED, APPROVED, ACTIVE, DEPRECATED, REVOKED, ARCHIVED). The Gherkin must also align.
+1. **State vocabulary conflict.** The existing `CertificateProfileLifecycleState` enum uses lowercase wire tokens (draft, active, deprecated, revoked, archived). ADR 0002's Gherkin scenario `REQ-X509-PROFILE-LIFECYCLE-001` uses `draft` as the lifecycle state. The planned aggregate needs uppercase wire tokens consistent with event-type naming (REGISTERED, APPROVED, ACTIVE, DEPRECATED, REVOKED, ARCHIVED). The Gherkin must also align. *Implementation-informed (partial):* the reconciled lifecycle enum `CertificateProfileLifecycleState` (uppercase REGISTERED, APPROVED, ACTIVE, DEPRECATED, REVOKED, ARCHIVED) now exists in `trust-engine-x509-domain`, but the legacy lowercase `profile.CertificateProfileLifecycleState` still coexists in application/adapter code and has not been migrated.
 
-2. **Identity ambiguity.** The existing `CertificateProfileLifecycleEventEnvelope.aggregateId` uses a single string identity (e.g., `x509-profile/tls-server-baseline`). There is no distinction between the stable *lineage* identity of the profile lifecycle and the *content-addressed revision* identity of the immutable profile document. These are different identities with different lifecycle semantics: the lineage persists across content updates while the revision changes on every content change.
+2. **Identity ambiguity.** The existing `CertificateProfileLifecycleEventEnvelope.aggregateId` uses a single string identity (e.g., `x509-profile/tls-server-baseline`). There is no distinction between the stable *lineage* identity of the profile lifecycle and the *content-addressed revision* identity of the immutable profile document. These are different identities with different lifecycle semantics: the lineage persists across content updates while the revision changes on every content change. *Implementation-informed (partial):* `ProfileLifecycleId` now exists as a record in `trust-engine-x509-domain` with a lineage pattern `x509-profile/...`; the `CertificateProfileId` revision identity is unchanged per ADR 0001.
 
 3. **Incomplete event types.** The event type enum has only `CERTIFICATE_PROFILE_REGISTERED`. The aggregate requires events for approval, activation, deprecation, revocation, emergency revocation, and archival. Without these, the event-sourced fold cannot express the governed lifecycle.
 
-4. **No aggregate fold.** No pure-domain fold function exists that reconstructs aggregate state from ordered domain events. The existing code creates event envelopes but does not fold them into aggregate state. Without a fold, event sourcing is not meaningful.
+4. **No aggregate fold.** No pure-domain fold function exists that reconstructs aggregate state from ordered domain events. The existing code creates event envelopes but does not fold them into aggregate state. Without a fold, event sourcing is not meaningful. *Implementation-informed (partial):* `CertificateProfileLifecycle.fold(state,event)` now exists as a static pure function in `trust-engine-x509-domain`, but it admits only `CertificateProfileRegistered` → REGISTERED; the full state machine, illegal-transition rejection, and remaining event types remain planned.
 
 5. **No state machine.** The legal transitions between lifecycle states are not defined. Without an explicit state machine, the fold cannot reject illegal transitions, and the aggregate cannot enforce governance invariants.
 
@@ -233,9 +235,9 @@ Negative consequences and trade-offs:
 
 ## Implementation phasing
 
-These decisions are implemented as part of ADR 0015 phase 3 (Introduce PKI roots). The recommended implementation order:
+These decisions are implemented as part of ADR 0015 phase 3 (Introduce PKI roots). Implementation status note: steps 1–2 are `implementation-informed` (partial) — `ProfileLifecycleId` and the reconciled uppercase `CertificateProfileLifecycleState` enum exist in `trust-engine-x509-domain`; the remaining steps (3–9) remain `@planned`. The recommended implementation order:
 
-1. Define `ProfileLifecycleId` as an immutable record in `trust-engine-pki-domain`.
+1. Define `ProfileLifecycleId` as an immutable record in `trust-engine-x509-domain`. *(Implemented — see status note.)*
 2. Update `CertificateProfileLifecycleState` enum: add APPROVED, replace lowercase wire tokens with uppercase.
 3. Update `CertificateProfileLifecycleEventType` enum: add all event types from Decision 5.
 4. Define domain event records for each event type (`ProfileRegistered`, `ProfileApproved`, `ProfileActivated`, `ProfileDeprecated`, `ProfileRevoked`, `ProfileEmergencyRevoked`, `ProfileArchived`).
@@ -256,6 +258,8 @@ These decisions are implemented as part of ADR 0015 phase 3 (Introduce PKI roots
 
 ### Snapshot
 
+> **Status: `stale`.** This snapshot is commit-pinned `6e065280` (2026-08-02) and predates the initial lifecycle scaffolding. It is retained as historical baseline evidence; the current-tree reconciliation note below supersedes it for lifecycle-state facts.
+
 Evidence was gathered on 2026-08-02 at commit `6e065280f09f6d46181f80019635aed720eed367`:
 
 - `CertificateProfileLifecycleState` enum has lowercase wire tokens (draft, active, deprecated, revoked, archived) and no APPROVED. No REGISTERED uppercase token exists.
@@ -265,9 +269,11 @@ Evidence was gathered on 2026-08-02 at commit `6e065280f09f6d46181f80019635aed72
 - `REQ-X509-PROFILE-LIFECYCLE-001` Gherkin scenario uses `draft` lifecycle state.
 - KMS acceptance tests fail to compile; X.509 acceptance tests report 8 failures and 17 errors.
 
+**Current-tree reconciliation (implementation-informed, partial).** In `trust-engine-x509-domain` (`com.magrathea.trustengine.x509.profile.lifecycle`) the initial lifecycle scaffolding now exists: `ProfileLifecycleId`, uppercase `CertificateProfileLifecycleState` (REGISTERED, APPROVED, ACTIVE, DEPRECATED, REVOKED, ARCHIVED), `CertificateProfileLifecycle` with static `fold(state,event)` and `decide(RegisterCertificateProfile)`, sealed `CertificateProfileLifecycleEvent` permitting only `CertificateProfileRegistered`, `CertificateProfileRegistered`, `RegisterCertificateProfile`, package-private `ProfileRevisionState`, and `ProfileLifecycleVersion` (≥ 1). The fold admits only `CertificateProfileRegistered` → REGISTERED. The legacy lowercase `profile.CertificateProfileLifecycleState` still coexists and is un-migrated. `IllegalLifecycleTransition` remains absent; `CertificateProfileLifecycleEventType` (in the `profile/` package) still has only `CERTIFICATE_PROFILE_REGISTERED`. Event-sourced persistence (CAS append, monotonic versioning, replay, projections), remaining event types/transitions, security-governance placeholders, and Git stream layout remain `@planned`.
+
 ### Domain-expert audit
 
-The identity, state machine, event, serialization, and Gherkin decisions in this ADR were informed by a domain-expert audit of the planned `CertificateProfileLifecycle` aggregate. The audit identified the nine gaps resolved here. No current implementation evidence exists for any of these decisions.
+The identity, state machine, event, serialization, and Gherkin decisions in this ADR were informed by a domain-expert audit of the planned `CertificateProfileLifecycle` aggregate. The audit identified the nine gaps resolved here. Partial implementation evidence now exists for the lifecycle scaffolding (identity, reconciled state vocabulary, registration-only fold) as of the current tree, but the full aggregate and event-sourcing decisions remain planned.
 
 ## Related Requirements
 

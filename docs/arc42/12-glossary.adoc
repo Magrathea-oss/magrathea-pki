@@ -62,8 +62,8 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 | ADR 0015
 
 | CertificateProfileLifecycle (PKI aggregate root)
-| confirmed design / planned
-| Final immutable class aggregate root for the governed profile-registry lifecycle around immutable profile revisions. The immutable certificate-profile document is not the lifecycle aggregate. Not yet implemented; ADR 0015 phase 3.
+| confirmed design / partial implementation-informed
+| Final immutable class aggregate root for the governed profile-registry lifecycle around immutable profile revisions. The immutable certificate-profile document is not the lifecycle aggregate. `implementation-informed` (partial): an initial aggregate-root-shaped `CertificateProfileLifecycle` with a registration-only fold, `ProfileLifecycleId`, and the reconciled uppercase `CertificateProfileLifecycleState` now exist in `profile/lifecycle/`; the full event-sourced aggregate remains `planned` under ADR 0015 phase 3.
 | ADR 0015
 
 | ManagedKey (Key Management aggregate root)
