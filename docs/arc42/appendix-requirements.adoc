@@ -9,15 +9,15 @@ This appendix is generated from every `.feature` file under the authoritative re
 Validation of the current sources found:
 
 * 18 feature files;
-* 167 repository-unique requirement IDs;
-* 177 Gherkin scenario definitions;
-* 426 expanded Cucumber cases (pickles);
+* 168 repository-unique requirement IDs;
+* 178 Gherkin scenario definitions;
+* 427 expanded Cucumber cases (pickles);
 * exactly one effective requirement ID per scenario definition;
 * at least one effective `@functional-requirement` or `@non-functional-requirement` classification per scenario definition;
 * exactly one effective implementation-status tag per scenario definition; and
 * no cross-file requirement-ID collision or mixed status for a requirement ID.
 
-The current requirement-declaration totals are **78 `@implemented-and-validated`, 67 `@partial`, 8 `@not-implemented`, and 14 `@placeholder`**. Expanded-case totals are **268, 136, 8, and 14**, respectively. Scenario-definition status totals are 88, 67, 8, and 14; the difference from requirement totals comes from Rule-level requirement IDs that own multiple scenario definitions.
+The current requirement-declaration totals are **79 `@implemented-and-validated`, 67 `@partial`, 8 `@not-implemented`, and 14 `@placeholder`**. Expanded-case totals are **269, 136, 8, and 14**, respectively. Scenario-definition status totals are 89, 67, 8, and 14; the difference from requirement totals comes from Rule-level requirement IDs that own multiple scenario definitions.
 
 [cols="1,3",options="header"]
 |===
@@ -145,11 +145,11 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | 10 `@partial`
 
 | link:../../features/x509/certificate-profile-integrity.feature[`features/x509/certificate-profile-integrity.feature`]
-| 14
-| 14
-| 25
-| 14 `@implemented-and-validated`
-| 25 `@implemented-and-validated`
+| 15
+| 15
+| 26
+| 15 `@implemented-and-validated`
+| 26 `@implemented-and-validated`
 
 | link:../../features/x509/certificate-profile-lifecycle.feature[`features/x509/certificate-profile-lifecycle.feature`]
 | 9
@@ -187,11 +187,11 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | 9 `@implemented-and-validated`
 
 | **Total**
-| **167**
-| **177**
-| **426**
-| **78 implemented / 67 partial / 8 not implemented / 14 placeholder**
-| **268 implemented / 136 partial / 8 not implemented / 14 placeholder**
+| **168**
+| **178**
+| **427**
+| **79 implemented / 67 partial / 8 not implemented / 14 placeholder**
+| **269 implemented / 136 partial / 8 not implemented / 14 placeholder**
 |===
 
 === A.3.1 Area Totals
@@ -215,10 +215,10 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | 20
 | 4 `@implemented-and-validated`, 4 `@partial`, 2 `@placeholder`
 | X.509
-| 86
-| 86
-| 138
-| 31 `@implemented-and-validated`, 43 `@partial`, 8 `@not-implemented`, 4 `@placeholder`
+| 87
+| 87
+| 139
+| 32 `@implemented-and-validated`, 43 `@partial`, 8 `@not-implemented`, 4 `@placeholder`
 |===
 
 == A.4 Use Case Overview
@@ -358,7 +358,7 @@ UC_KMS_KEY_IMPORT .> UC_KMS_CUSTODY_CONFIG : <<uses>>
 | Registration Authority Operator
 | Verify profile identity before issuance policy.
 | link:../../features/x509/certificate-profile-integrity.feature[`features/x509/certificate-profile-integrity.feature`]
-| 14 `@implemented-and-validated`
+| 15 `@implemented-and-validated`
 | [[UC-X509-PROFILE-LIFECYCLE]]`UC-X509-PROFILE-LIFECYCLE`
 | Registration Authority Operator
 | Govern certificate-profile lifecycle.
@@ -388,7 +388,7 @@ UC_KMS_KEY_IMPORT .> UC_KMS_CUSTODY_CONFIG : <<uses>>
 
 == A.6 Requirement and Gherkin Scenario Catalogue
 
-Each row is one repository-unique requirement declaration. The scenario-title cell lists every scenario definition that inherits that requirement ID; the definition count and expanded-case count therefore reconcile 177 definitions to 167 requirements and 426 pickles. Validation mode is Story BDD/Cucumber; observed aggregate evidence remains in Section A.2 rather than being converted into a stronger per-requirement status.
+Each row is one repository-unique requirement declaration. The scenario-title cell lists every scenario definition that inherits that requirement ID; the definition count and expanded-case count therefore reconcile 178 definitions to 168 requirements and 427 pickles. Validation mode is Story BDD/Cucumber; observed aggregate evidence remains in Section A.2 rather than being converted into a stronger per-requirement status.
 
 [cols="3,3,2,1,1,2,5",options="header"]
 |===
@@ -1346,6 +1346,14 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | `@implemented-and-validated`
 | Reject a malformed expected profile ID without trimming or comparison
 
+| link:../../features/x509/certificate-profile-integrity.feature[`certificate-profile-integrity.feature`]
+| [[REQ-X509-PROFILE-INTEGRITY-015]]`REQ-X509-PROFILE-INTEGRITY-015`
+| functional
+| 1
+| 1
+| `@implemented-and-validated`
+| Escape special characters in canonical JSON without changing identity
+
 | link:../../features/x509/certificate-profile-lifecycle.feature[`certificate-profile-lifecycle.feature`]
 | [[REQ-X509-PROFILE-LIFECYCLE-001]]`REQ-X509-PROFILE-LIFECYCLE-001`
 | functional
@@ -1738,10 +1746,10 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 |===
 | Check | Result | Evidence
 | Feature-root completeness | PASS | All 18 paths under `features/**` appear in Sections A.3, A.5, and A.6.
-| Stable requirement IDs | PASS | 167 case-insensitively normalized `@REQ-*` IDs; one effective ID per scenario definition; no cross-file collision.
+| Stable requirement IDs | PASS | 168 case-insensitively normalized `@REQ-*` IDs; one effective ID per scenario definition; no cross-file collision.
 | Classification | PASS | Every scenario definition inherits functional, non-functional, or both classifications.
 | Effective status | PASS | Every scenario definition inherits exactly one of the four supported status tags.
-| Totals | PASS | 177 scenario definitions and 426 pickles reconcile to declaration totals 78/67/8/14 and expanded totals 268/136/8/14.
+| Totals | PASS | 178 scenario definitions and 427 pickles reconcile to declaration totals 79/67/8/14 and expanded totals 269/136/8/14.
 | Serialization correction | PASS | Exactly the 20 named signing-result-v1/Nonce-Authority-v1 declarations remain `@partial`; the renamed story path's GREEN evidence is recorded separately and does not re-promote them.
 | CA hierarchy | PASS | All eight CA-hierarchy requirements remain `@partial`.
 | Observed evidence separation | PASS | The Java 21 root GREEN is recorded independently from declared Gherkin status.

@@ -179,6 +179,11 @@ Intermediate RED aggregates below are historical slice boundaries. Current aggre
 | `REQ-X509-PROFILE-INTEGRITY-001`; direct YAML admission, application orchestration, and the exact golden vector are Cucumber-validated.
 
 | Correctness / Reproducibility
+| Canonical-JSON encoding escapes embedded double-quote and backslash as `\"` and `\\` and emits the U+2028 LINE SEPARATOR as a literal character (matching the canonical v1 format) rather than a `\u2028` escape, without changing profile identity or the derivable SHA-256 digest/profile ID.
+| implemented and validated in-process
+| `REQ-X509-PROFILE-INTEGRITY-015` is a functional requirement (no non-functional classification), so it adds no quality-requirement entry here; the escaping behavior is noted under this canonicalization concern and documented in cross-cutting 8.5.9. Cucumber-validated at profile-integrity 26/26.
+
+| Correctness / Reproducibility
 | Semantically equivalent admitted profiles produce identical IDs despite permitted YAML presentation changes, absent versus explicit optional defaults, unordered-set member order, or canonically equivalent Unicode subject templates.
 | implemented and validated in-process
 | `REQ-X509-PROFILE-INTEGRITY-003`, `006`, `007`, and `012`.
