@@ -70,5 +70,20 @@
             <artifactId>trust-engine-api-adapter</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-kms-repository</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-kms-journal-es</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>bootstrap-application</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 </project>

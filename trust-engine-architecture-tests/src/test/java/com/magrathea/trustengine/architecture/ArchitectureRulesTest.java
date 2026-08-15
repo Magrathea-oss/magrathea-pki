@@ -60,7 +60,7 @@ public class ArchitectureRulesTest {
     static final ArchRule domain_serialization_library_purity = noClasses()
             .that().resideInAnyPackage(X509_DOMAIN, KMS_DOMAIN)
             .should().dependOnClassesThat()
-                    .resideInAnyPackage("com.fasterxml.jackson..", "org.yaml..", "org.bouncycastle..")
+                    .resideInAnyPackage("tools.jackson..", "org.snakeyaml..", "org.bouncycastle..")
             .because("domain code stays pure: serialization/parsing/crypto libraries live in infrastructure");
 
     @ArchTest
