@@ -80,10 +80,5 @@
             <artifactId>trust-engine-kms-journal-es</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>com.magrathea</groupId>
-            <artifactId>bootstrap-application</artifactId>
-            <scope>test</scope>
-        </dependency>
     </dependencies>
 </project>

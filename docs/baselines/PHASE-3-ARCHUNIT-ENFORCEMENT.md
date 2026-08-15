@@ -4,7 +4,7 @@ Initial intent: enforce the architecture rules that Phase 1 (ADR 0015 ACL) and P
 
 ## Acceptance criteria
 
-- AC-1: `trust-engine-architecture-tests` module exists (ArchUnit 1.5.0 + junit5 test deps), registered in the parent reactor, with test-scope deps on ALL main-code modules so every domain/application/infrastructure/adapter class is scanned: x509-domain, kms-domain, x509-application, kms-application, x509-infrastructure, kms-infrastructure, kms-repository, kms-journal-es, api-adapter, bootstrap-application.
+- AC-1: `trust-engine-architecture-tests` module exists (ArchUnit 1.5.0 + junit5 test deps), registered in the parent reactor, with test-scope deps on every main-code module whose classes live in a scanned package (domain/application/infrastructure/api/adapter), so every such class is on the test classpath: x509-domain, kms-domain, x509-application, kms-application, x509-infrastructure, kms-infrastructure, kms-repository, kms-journal-es, api-adapter. `bootstrap-application` is intentionally NOT a test dependency: its only main class (`MagratheaPKIApplication`) lives in `com.magrathea.bootstrap..`, outside all scanned package patterns, so it adds no classes to the rules' scope.
 - AC-2: 9 ArchUnit rules:
   1. pki_domain_acl: x509-domain must not depend on kms-domain.
   2. kms_domain_acl: kms-domain must not depend on x509-domain.
