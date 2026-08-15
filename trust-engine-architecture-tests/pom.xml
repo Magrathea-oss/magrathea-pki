@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.magrathea</groupId>
+        <artifactId>trust-engine</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>trust-engine-architecture-tests</artifactId>
+    <packaging>jar</packaging>
+
+    <name>Trust Engine Architecture Tests</name>
+    <description>ArchUnit architecture tests enforcing bounded-context and layering rules across the Trust Engine reactor</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.tngtech.archunit</groupId>
+            <artifactId>archunit-junit5</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.platform</groupId>
+            <artifactId>junit-platform-suite</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Reactor modules under test: ArchUnit @AnalyzeClasses(packages = "com.magrathea.trustengine..") scans these classes -->
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-x509-domain</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-kms-domain</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-x509-application</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-kms-application</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-x509-infrastructure</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-kms-infrastructure</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-api-adapter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

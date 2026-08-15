@@ -38,6 +38,7 @@
         <!-- Testing -->
         <cucumber.version>7.34.4</cucumber.version>
         <javaspec.version>1.0.0-RC4</javaspec.version>
+        <archunit.version>1.5.0</archunit.version>
         <jacoco.version>0.8.13</jacoco.version>
 
         <!-- Security audit -->
@@ -58,6 +59,7 @@
         <module>trust-engine-x509-acceptance-tests</module>
         <module>trust-engine-web-acceptance-tests</module>
         <module>trust-engine-api-adapter</module>
+        <module>trust-engine-architecture-tests</module>
         <module>bootstrap-application</module>
         <module>assembly/standalone-kms-server-api</module>
         <module>assembly/standalone-kms-server-web</module>
@@ -146,6 +148,12 @@
                 <scope>test</scope>
             </dependency>
 
+            <!-- Architecture tests -->
+            <dependency>
+                <groupId>com.tngtech.archunit</groupId>
+                <artifactId>archunit-junit5</artifactId>
+                <version>${archunit.version}</version>
+            </dependency>
 
             <!-- Internal KMS context module dependencies -->
             <dependency>

@@ -33,10 +33,6 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>com.magrathea</groupId>
-            <artifactId>trust-engine-kms-domain</artifactId>
-        </dependency>
     </dependencies>
 
     <build>
