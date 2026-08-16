@@ -33,9 +33,9 @@ public class ArchitectureRulesTest {
     // Legacy writers (ADR 0016, actionable debt): x509 domain classes that may
     // still use java.io / StringBuilder until migrated to infrastructure.
     private static final String JAVA_IO_LEGACY =
-            ".*CsrParser|.*CertificateDistributionService|.*TbsCertificateDerBuilder";
+            ".*CertificateDistributionService|.*TbsCertificateDerBuilder";
     private static final String STRING_BUILDER_LEGACY =
-            ".*CrlService|.*OcspService|.*CsrParser|.*CertificateDistributionService|.*DeploymentPolicySnapshotDiff";
+            ".*CrlService|.*OcspService|.*CertificateDistributionService|.*DeploymentPolicySnapshotDiff";
 
     @ArchTest
     static final ArchRule pki_domain_acl = noClasses()
@@ -69,7 +69,7 @@ public class ArchitectureRulesTest {
             .and().haveNameNotMatching(JAVA_IO_LEGACY)
             .should().dependOnClassesThat().resideInAPackage("java.io..")
             .because("x509/KMS domain must not depend on java.io; legacy writers "
-                    + "CsrParser/CertificateDistributionService/TbsCertificateDerBuilder are actionable debt");
+                    + "CertificateDistributionService/TbsCertificateDerBuilder are actionable debt");
 
     @ArchTest
     static final ArchRule domain_no_string_builder_legacy = noClasses()
@@ -77,7 +77,7 @@ public class ArchitectureRulesTest {
             .and().haveNameNotMatching(STRING_BUILDER_LEGACY)
             .should().dependOnClassesThat(equivalentTo(StringBuilder.class))
             .because("x509/KMS domain must not depend on java.lang.StringBuilder; legacy writer classes "
-                    + "CrlService/OcspService/CsrParser/CertificateDistributionService/DeploymentPolicySnapshotDiff "
+                    + "CrlService/OcspService/CertificateDistributionService/DeploymentPolicySnapshotDiff "
                     + "are actionable debt");
 
     @ArchTest
