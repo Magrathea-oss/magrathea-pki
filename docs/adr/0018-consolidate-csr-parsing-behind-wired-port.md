@@ -6,7 +6,7 @@ Accepted.
 
 Decision lifecycle status: `Accepted`.
 
-Implementation status: `@partial` — slice 1 and slice 2 are complete; step 3 (removal of the reactive-parallel path) and step 4 (removal of the legacy `CsrParser`) remain pending.
+Implementation status: @partial — slices 1–4 complete (consolidation complete).
 
 ## Context
 
@@ -60,9 +60,11 @@ Follow-up work (planned):
 
 1. (Step 2, DONE — see Decision) Step definitions and `CsrCucumberConfiguration` use `CsrParsingPort -> JcaCsrParserAdapter` exclusively. The legacy import `x509.certificate.csr.CsrParser` and the `@Bean CsrParser csrParser()` were removed from the configuration, and `CsrParserSpec` was deleted.
 
-2. (Step 3, pending) Remove the reactive-parallel path (`CsrParserPort`, `BouncyCastleCsrParser`, `CsrParseRequest`/`CsrParseResult`). `BouncyCastleCsrParser` is already self-contained, so its removal is independent of step 4.
+2. Step 3 (slice 3, done): reactive-parallel path removed — `CsrParserPort` (application), `BouncyCastleCsrParser` (infrastructure), `CsrParseRequest`/`CsrParseResult` (domain) deleted. Verified dead: `CsrParserPort` only implemented by `BouncyCastleCsrParser`, never wired (no `@Bean`); reactive types used only by those two. Reactor test-compile EXIT 0; acceptance `-am test` EXIT 0; domain test EXIT 0.
 
-3. (Step 4, pending) Update `ArchitectureRulesTest` to remove the legacy-ignore for `CsrParser`, then delete `CsrParser.java` in `trust-engine-x509-domain`. FACT CORRECTION: an earlier version of this ADR claimed `BouncyCastleCsrParser` depends on the legacy `CsrParser` and must be refactored to be self-contained before the legacy parser is deleted. That is wrong. `BouncyCastleCsrParser` implements `CsrParserPort` using only the reactive types (`CsrParseRequest`/`CsrParseResult`) and has no import of `x509.certificate.csr.CsrParser` (grep-verified). The reactive path is fully independent of the legacy parser, so no refactor of `BouncyCastleCsrParser` is required.
+3. Step 4 (slice 4, done): `CsrParser` removed from `ArchitectureRulesTest` legacy-ignore (JAVA_IO_LEGACY and STRING_BUILDER_LEGACY patterns + because messages); `CsrParser.java` (domain) deleted (zero usages after slices 2/3). Architecture module `-am test` EXIT 0; full `mvn clean test` EXIT 0 (clean build required: a stale javaspec-generated `CsrParserSpecSupport` in target/generated-sources/javaspec still referenced `CsrParser`).
+
+`trust-engine-x509-domain` is now free of the legacy wire-format parser; parsing is exclusively `CsrParsingPort -> JcaCsrParserAdapter`. The legacy `CsrValidator` bean (in `CsrCucumberConfiguration`) remains out of scope (separate validation ADR).
 
 ## Related ADRs
 
@@ -71,4 +73,4 @@ Follow-up work (planned):
 
 ## Related Requirements
 
-This ADR marks no requirement complete. The consolidated wired CSR-parsing path is implemented `@partial` (slice 1 and slice 2 complete; step 3 and step 4 pending); the legacy and reactive-parallel CSR paths remain `@planned-removal`.
+This ADR marks the CSR-parsing consolidation complete. The consolidated wired CSR-parsing path is implemented `@partial` (slices 1–4 complete — consolidation complete; legacy `CsrParser` removed; `trust-engine-x509-domain` free of the legacy wire-format parser; the legacy `CsrValidator` bean remains out of scope (separate validation ADR)). The legacy `CsrParser` and the reactive-parallel path (`CsrParserPort`/`BouncyCastleCsrParser`/`CsrParseRequest`/`CsrParseResult`) were removed (slices 3–4).
