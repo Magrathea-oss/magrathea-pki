@@ -58,7 +58,7 @@ IMPORTANT: Unresolved high-priority security-relevant PKI technical debt (`actio
 
 | Broader X.509/CVC/SSH executable requirements
 | actionable
-| X.509 currently has 31 implemented declarations / 83 cases, 43 partial / 43, 8 not implemented / 8, and 4 placeholders / 4. Profile integrity, taxonomy, and deployment-policy `001`–`012` retain their bounded implemented status; profile lifecycle, CA hierarchy, issuance, revocation, distribution, and CSR handling remain incomplete. CVC and SSH feature roots are absent.
+| X.509 currently has 31 implemented declarations / 83 cases, 43 partial / 43, 8 not implemented / 8, and 4 placeholders / 4. Profile integrity, taxonomy, and deployment-policy `001`–`012` retain their bounded implemented status; CSR handling is now consolidated behind the wired `CsrParsingPort -> JcaCsrParserAdapter` boundary (ADR 0018, `@partial` slice 1), with the legacy `CsrParser` and reactive-parallel CSR paths marked `@planned-removal`; profile lifecycle, CA hierarchy, issuance, revocation, and distribution remain incomplete. CVC and SSH feature roots are absent.
 
 | Production KMS key custody and exposure
 | blocked / needs-review
