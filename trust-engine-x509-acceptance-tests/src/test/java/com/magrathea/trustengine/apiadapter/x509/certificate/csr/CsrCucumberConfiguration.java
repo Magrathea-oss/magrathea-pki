@@ -8,7 +8,6 @@ import com.magrathea.trustengine.infrastructure.x509.certificate.csr.inmemory.In
 import com.magrathea.trustengine.infrastructure.x509.certificate.csr.JcaCsrParserAdapter;
 import com.magrathea.trustengine.infrastructure.x509.certificate.csr.JcaCsrValidatorAdapter;
 import com.magrathea.trustengine.x509.certificate.csr.CertificateTemplateService;
-import com.magrathea.trustengine.x509.certificate.csr.CsrParser;
 import com.magrathea.trustengine.x509.certificate.csr.CsrValidator;
 import io.cucumber.spring.CucumberContextConfiguration;
 import java.security.KeyPair;
@@ -32,14 +31,6 @@ public class CsrCucumberConfiguration {
     @Configuration
     static class TestConfiguration {
 
-        /**
-         * Domain service: CSR parser.
-         * Delegates to the pure domain {@link CsrParser}.
-         */
-        @Bean
-        CsrParser csrParser() {
-            return new CsrParser();
-        }
 
         /**
          * Domain service: CSR validator.
