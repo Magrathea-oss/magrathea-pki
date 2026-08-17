@@ -11,6 +11,7 @@ import { createClient, type ApiClient, type HalResource } from './client';
 
 export interface ProfileResponse extends HalResource {
   id: string;
+  name: string;
   subjectTemplate: string;
   algorithms: string[];
   validityDays?: number;
@@ -23,10 +24,9 @@ export interface ProfileCollectionResponse extends HalResource {
   total?: number;
 }
 
-export interface PolicyResponse extends HalResource {
-  admitted: boolean;
+export interface PolicyEvaluationResponse extends HalResource {
+  decision: string;
   profileId: string;
-  evaluation: string;
   warnings?: string[];
 }
 
@@ -50,15 +50,15 @@ export class X509Api {
   }
 
   /** POST /api/x509/profiles — admit a new profile from YAML */
-  admitProfile(yaml: string): Promise<ProfileResponse> {
-    return this.client.post<ProfileResponse>('profiles', { yaml });
+  admitProfile(request: { name: string; yaml: string }): Promise<ProfileResponse> {
+    return this.client.post<ProfileResponse>('profiles', request);
   }
 
   /** POST /api/x509/deployment-policies — evaluate a policy against a profile */
-  evaluatePolicy(yaml: string, profileId: string): Promise<PolicyResponse> {
-    return this.client.post<PolicyResponse>('deployment-policies', {
-      yaml,
-      profileId,
-    });
+  evaluatePolicy(request: {
+    profileId: string;
+    yaml: string;
+  }): Promise<PolicyEvaluationResponse> {
+    return this.client.post<PolicyEvaluationResponse>('deployment-policies', request);
   }
 }

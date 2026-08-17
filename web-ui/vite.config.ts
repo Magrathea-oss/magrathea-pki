@@ -1,22 +1,30 @@
-import { defineConfig } from 'vite';
-import { resolve } from 'path';
+import { fileURLToPath, URL } from 'node:url';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
+  plugins: [react()],
   root: 'src',
   base: './',
+  resolve: {
+    alias: {
+      '@api': fileURLToPath(new URL('./src/api', import.meta.url)),
+      '@app': fileURLToPath(new URL('./src/app', import.meta.url)),
+      '@features': fileURLToPath(new URL('./src/features', import.meta.url)),
+      '@styles': fileURLToPath(new URL('./src/styles', import.meta.url)),
+    },
+  },
   build: {
-    outDir: resolve(__dirname, 'dist'),
+    outDir: fileURLToPath(new URL('./dist', import.meta.url)),
     emptyOutDir: true,
     sourcemap: true,
   },
-  resolve: {
-    alias: {
-      '@api': resolve(__dirname, 'src/api'),
-      '@components': resolve(__dirname, 'src/components'),
-      '@styles': resolve(__dirname, 'src/styles'),
-    },
-  },
-  server: {
-    port: 5173,
+  test: {
+    root: fileURLToPath(new URL('.', import.meta.url)),
+    environment: 'jsdom',
+    globals: false,
+    setupFiles: ['src/test/setup.ts'],
+    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    css: false,
   },
 });

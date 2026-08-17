@@ -1,0 +1,96 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { useApi } from '@api/ApiProvider';
+import type { KeyResponse } from '@api/kms';
+
+export function KeyDetailPage() {
+  const { keyId = '' } = useParams();
+  const { client } = useApi();
+  const [key, setKey] = useState<KeyResponse | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [destroyResult, setDestroyResult] = useState<string | null>(null);
+  const [destroying, setDestroying] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    client
+      .get<KeyResponse>(`keys/${keyId}`)
+      .then((response) => {
+        if (!cancelled) setKey(response);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          const msg = err instanceof Error ? err.message : 'Unknown error';
+          setError(`Failed to load key: ${msg}`);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [client, keyId]);
+
+  async function destroyKey(): Promise<void> {
+    if (!confirm('Destroy key permanently?')) return;
+    setDestroying(true);
+    setDestroyResult(null);
+    try {
+      await client.del(`keys/${keyId}`);
+      setDestroyResult(`Key ${keyId} destroyed.`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unknown error';
+      setDestroyResult(`Failed to destroy key: ${msg}`);
+    } finally {
+      setDestroying(false);
+    }
+  }
+
+  if (error !== null) {
+    return (
+      <div className="page">
+        <h1>Key Detail</h1>
+        <div className="status status-error" role="alert">
+          {error}
+        </div>
+      </div>
+    );
+  }
+
+  if (key === null) {
+    return (
+      <div className="page">
+        <h1>Key Detail</h1>
+        <div className="status status-loading" role="status">
+          Loading…
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page">
+      <h1>Key Detail</h1>
+      <dl className="key-detail">
+        <dt>Key ID</dt>
+        <dd>{key.id}</dd>
+        <dt>Algorithm</dt>
+        <dd>{key.algorithm}</dd>
+        <dt>State</dt>
+        <dd>{key.state}</dd>
+        <dt>Created</dt>
+        <dd>{key.created}</dd>
+      </dl>
+      <div className="actions">
+        <Link to={`/keys/${encodeURIComponent(keyId)}/sign`}>Sign content</Link>
+        <Link to={`/keys/${encodeURIComponent(keyId)}/verify`}>Verify content</Link>
+        <button type="button" onClick={destroyKey} disabled={destroying}>
+          Destroy key
+        </button>
+      </div>
+      {destroyResult !== null && (
+        <div className="result" role="status">
+          {destroyResult}
+        </div>
+      )}
+    </div>
+  );
+}

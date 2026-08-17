@@ -85,7 +85,7 @@ export function createClient(): ApiClient {
       return fetchApi<T>('PUT', path, body);
     },
     del(path: string): Promise<void> {
-      return fetchApi<void>('DELETE', path);
+      return fetchApi<never>('DELETE', path);
     },
     async follow<T extends HalResource>(resource: HalResource, rel: string): Promise<T> {
       const links = resource._links?.[rel];
