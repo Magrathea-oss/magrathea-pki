@@ -303,6 +303,21 @@ Status: confirmed design / planned.
 
 For disconnected root CA and CVC operation, the approved baseline is request import and certificate export. Transfer validation, operator ceremony, malware controls, media handling, and audit evidence remain unspecified. Removable-media automation is explicitly deferred.
 
+=== 8.9.1 Web Interface Concepts
+
+Status: accepted design (ADR 0019), planned implementation.
+
+The shared web interface is a **React 19 + TypeScript + Vite + Vitest + react-router-dom** single-page application. The JS stack is adopted from the magrathea/git frontend; the behavioral template is adopted from the magrathea/git graphical-web-frontend.
+
+* **HATEOAS navigation** — every page is reached through HAL/HATEOAS `_links` from the API root; the SPA never hard-codes resource paths, and a missing `_links` relation removes the corresponding route.
+* **Truthful page states** — every page renders loading, empty, error, offline, and truncated states; never silently blank.
+* **Accessibility** — axe-core WCAG 2.1 AA scans after render and after every state transition; keyboard-only navigation; ARIA labels, `aria-current="page"`, visible `:focus-visible` outlines, and a skip link on every page.
+* **Bearer credential exchange** — API requests carry the bearer access token in the Authorization header, obtained by a bearer credential exchange per delivery variant (`client-gui` against the remote `server-api`; `desktop-gui` against the `local-api`). A 401 re-exchanges and retries once; a failed exchange surfaces the authentication error state.
+* **Responsive layouts** — usable at 360, 768, and 1440 CSS-pixel widths with reachable navigation and at least 44 CSS-pixel tap targets.
+* **Deployment modes** — `server-web` serves the SPA and its static assets; `client-gui` resolves the remote `server-api`; `desktop-gui` resolves the `local-api`.
+
+Status per `features/platform/web-interface.feature` (`REQ-PLATFORM-WEB-INTERFACE-001..023`): `002..004` are `@implemented-and-validated` (existing delivery-variant behavior); `001`, `005`, `006`, `017`–`023` are `@partial`; `007`–`016` are `@absent`. The React migration itself is planned: the current `web-ui/` scaffold remains minimal vanilla TypeScript + Vite.
+
 == 8.10 Configuration Integrity and Tamper-evident Profile Storage
 
 Status: confirmed decision / partially implementation-informed pure domain.

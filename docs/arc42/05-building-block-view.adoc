@@ -36,7 +36,11 @@ The C2 views distinguish bounded contexts, delivery variants, and data-store/dev
 
 | `server-api`, `server-web`, `client-gui`, `desktop-gui`
 | planned delivery variants
-| Expose or host the selected standalone KMS or PKI+KMS family. They delegate to contexts and own no domain rules.
+| Expose or host the selected standalone KMS or PKI+KMS family. They delegate to contexts and own no domain rules. Delivery modes for the shared web interface follow `features/platform/product-delivery-variants.feature` (`REQ-PLATFORM-PRODUCT-DELIVERY-006..008`, `@implemented-and-validated`: `server-web` serves, `client-gui` calls the remote `server-api`, `desktop-gui` runs root CA and CVC administration against a local `local-api`) and are extended by `features/platform/web-interface.feature` (ADR 0019).
+
+| Web UI (shared SPA)
+| accepted design (ADR 0019) / delivery-variant behavior implementation-informed
+| React 19 + TypeScript + Vite + Vitest + react-router-dom single-page application (JS stack adopted from the magrathea/git frontend; behavioral template from the magrathea/git graphical-web-frontend). Served by `server-web`, embedded by `client-gui`/`desktop-gui`. HATEOAS-driven pages from the API root `_links` (no hard-coded resource paths); truthful loading/empty/error/offline/truncated states; accessibility (axe/ARIA/keyboard); bearer credential exchange; responsive 360/768/1440 layouts. Defined by `features/platform/web-interface.feature`: `REQ-PLATFORM-WEB-INTERFACE-002..004` `@implemented-and-validated`, `001`/`005`/`006`/`017`–`023` `@partial`, `007`–`016` `@absent`. The current `web-ui/` scaffold remains minimal vanilla TypeScript + Vite; the React migration is planned.
 
 | Plain File Key Store
 | behavior implementation-informed / restricted / mixed requirement status
