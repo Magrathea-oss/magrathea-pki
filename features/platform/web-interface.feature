@@ -18,7 +18,7 @@ Feature: Magrathea PKI web interface
   - Profile screens: list and admit; Policy screen: evaluate
   - Deployment modes: server-web serves the SPA; client-gui uses the remote API; desktop-gui uses the local API
 
-  @functional-requirement @non-functional-requirement @web-acceptance @partial @req-platform-web-interface-001
+  @functional-requirement @non-functional-requirement @web-acceptance @implemented-and-validated @req-platform-web-interface-001
   Scenario: Adopt the React 19 single-page stack for the web interface
     Given the web interface is built as a single-page application
     And the shared frontend stack is adopted from the magrathea/git frontend
@@ -75,7 +75,7 @@ Feature: Magrathea PKI web interface
     And the active navigation item is marked as current
     And the page heading is reachable by keyboard focus after navigation
 
-  @functional-requirement @non-functional-requirement @web-acceptance @absent @req-platform-web-interface-007
+  @functional-requirement @non-functional-requirement @web-acceptance @partial @req-platform-web-interface-007
   Scenario: Show a truthful loading state on every page
     Given the SPA is fetching data for a page
     When the page is rendered before the response completes
@@ -93,7 +93,7 @@ Feature: Magrathea PKI web interface
     And the empty state offers the primary action, for example "Generate a key"
     And the page is never blank when a collection is empty
 
-  @functional-requirement @non-functional-requirement @web-acceptance @absent @req-platform-web-interface-009
+  @functional-requirement @non-functional-requirement @web-acceptance @partial @req-platform-web-interface-009
   Scenario: Show a truthful error state on every page
     Given the API returns a failure for the current page
     When the page is rendered
@@ -126,7 +126,7 @@ Feature: Magrathea PKI web interface
     When axe-core scans each route with the WCAG 2.1 AA ruleset after render and after every state transition
     Then no serious or critical accessibility violation is reported on any route
 
-  @functional-requirement @non-functional-requirement @web-acceptance @absent @req-platform-web-interface-013
+  @functional-requirement @non-functional-requirement @web-acceptance @partial @req-platform-web-interface-013
   Scenario: Support keyboard-only navigation on every page
     Given a keyboard-only PKI administrator is using the web interface
     When every page is exercised with Tab, Shift+Tab, Enter, and Space
@@ -135,7 +135,7 @@ Feature: Magrathea PKI web interface
     And no focus trap prevents leaving any control
     And focus returns to the page heading after a route change
 
-  @functional-requirement @non-functional-requirement @web-acceptance @absent @req-platform-web-interface-014
+  @functional-requirement @non-functional-requirement @web-acceptance @partial @req-platform-web-interface-014
   Scenario: Provide ARIA labels, visible focus, and a skip link on every page
     Given the web interface is rendered
     When the page semantics are inspected
