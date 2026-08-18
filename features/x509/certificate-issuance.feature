@@ -18,6 +18,7 @@ Feature: X.509 certificate issuance workflow
   - Profile identity and CA key identity are resolved before certificate field formation
   - All error paths fail with a typed reason and no certificate is produced
   - Certificate serial number generation, CRL distribution, OCSP responder setup, and certificate distribution are outside this requirement
+  - Client certificates for browsers use extendedKeyUsages clientAuth and keyUsages digitalSignature with CA:FALSE basic constraints
 
   @functional-requirement @implemented-and-validated @req-x509-cert-issuance-001
   Scenario: A root CA issues a self-signed certificate using its own key pair
@@ -128,3 +129,14 @@ Feature: X.509 certificate issuance workflow
     Then issuance is rejected with a typed path-length-violation error
     And no certificate is produced
     And the requested pathLength 1 exceeds the CA's pathLength 0
+
+  @functional-requirement @not-implemented @req-x509-cert-issuance-011
+  Scenario: An intermediate CA issues a TLS client certificate to a browser end-entity
+    Given an intermediate CA with CA:TRUE basicConstraints and pathLength 1
+    And the certificate profile "tls-browser-client" defines basicConstraints CA:FALSE, keyUsages digitalSignature, and extendedKeyUsages clientAuth
+    When the RA operator requests issuance of a TLS client certificate for browser end-entity subject "CN=alice@example.test,O=Example PKI"
+    Then the issued certificate has subject "CN=alice@example.test,O=Example PKI"
+    And the issued certificate has issuer equal to the intermediate CA subject
+    And the certificate contains basicConstraints with CA:FALSE
+    And the certificate has keyUsages digitalSignature
+    And the certificate has extendedKeyUsages clientAuth
