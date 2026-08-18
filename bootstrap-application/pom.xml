@@ -57,12 +57,14 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
         </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+
+    <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-api-adapter</artifactId>
         </dependency>
+
     </dependencies>
 
     <build>
