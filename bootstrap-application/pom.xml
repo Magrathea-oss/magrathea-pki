@@ -60,10 +60,6 @@
             <artifactId>spring-boot-starter-webflux</artifactId>
         </dependency>
 
-    <dependency>
-            <groupId>com.magrathea</groupId>
-            <artifactId>trust-engine-api-adapter</artifactId>
-        </dependency>
 
     </dependencies>
 

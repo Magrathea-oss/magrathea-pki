@@ -12,7 +12,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  *
  * @placeholder — no production behavior implemented.
  */
-@SpringBootApplication(scanBasePackages = "com.magrathea")
+@SpringBootApplication
 public class MagratheaPKIApplication {
 
     public static void main(String[] args) {
