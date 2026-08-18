@@ -130,7 +130,7 @@ Feature: X.509 certificate issuance workflow
     And no certificate is produced
     And the requested pathLength 1 exceeds the CA's pathLength 0
 
-  @functional-requirement @not-implemented @req-x509-cert-issuance-011
+  @functional-requirement @partial @req-x509-cert-issuance-011
   Scenario: An intermediate CA issues a TLS client certificate to a browser end-entity
     Given an intermediate CA with CA:TRUE basicConstraints and pathLength 1
     And the certificate profile "tls-browser-client" defines basicConstraints CA:FALSE, keyUsages digitalSignature, and extendedKeyUsages clientAuth
