@@ -84,7 +84,7 @@ Feature: Magrathea PKI web interface
     And the page is never blank while data is pending
     And interactive controls remain disabled until the data arrives
 
-  @functional-requirement @non-functional-requirement @web-acceptance @absent @req-platform-web-interface-008
+  @functional-requirement @non-functional-requirement @web-acceptance @partial @req-platform-web-interface-008
   Scenario: Show a truthful empty state on every page
     Given the API returns an empty collection for the current page
     When the page is rendered
@@ -154,7 +154,7 @@ Feature: Magrathea PKI web interface
     And on a 401 response the SPA re-exchanges the credentials and retries the request once
     And a failed credential exchange surfaces the authentication error state
 
-  @functional-requirement @non-functional-requirement @web-acceptance @absent @req-platform-web-interface-016
+  @functional-requirement @non-functional-requirement @web-acceptance @partial @req-platform-web-interface-016
   Scenario Outline: Layout is responsive at common PKI administrator widths
     Given the web interface is rendered at <width> CSS pixels
     And the current route is the keys list
