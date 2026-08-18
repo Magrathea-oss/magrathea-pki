@@ -7,3 +7,4 @@
 .cache/
 target/
 .telemetry/
+.multi-agent-telemetry/
