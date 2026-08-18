@@ -114,7 +114,9 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
 
         shouldEqual(result.subject(), endEntitySubject);
         shouldEqual(result.issuer(), ROOT_CA_SUBJECT);
-        // DER encoding is delegated to infrastructure adapter — no DER bytes in domain
+        // Domain carries DER via flagged TbsCertificateDerBuilder (known serialization-delegation debt,
+// @TODO: replace with proper DER parser/encoder per AGENTS.md). Certificate-level
+// KU/EKU-in-DER verification belongs to the infrastructure adapter scope.
     }
     public void it_intermediate_ca_issues_tls_client_certificate() {
         // Intermediate CA has CA:TRUE, pathLength 1
@@ -150,7 +152,9 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
         shouldEqual(result.basicConstraints(), new BasicConstraints(false, 0));
         shouldContain(profile.keyUsages(), KeyUsage.digitalSignature);
         shouldContain(profile.extendedKeyUsages(), ExtendedKeyUsage.clientAuth);
-        // DER encoding is delegated to infrastructure adapter — no DER bytes in domain
+        // Domain carries DER via flagged TbsCertificateDerBuilder (known serialization-delegation debt,
+// @TODO: replace with proper DER parser/encoder per AGENTS.md). Certificate-level
+// KU/EKU-in-DER verification belongs to the infrastructure adapter scope.
     }
 
     public void it_expands_subject_template_variables() {
