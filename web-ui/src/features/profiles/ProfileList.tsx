@@ -7,6 +7,13 @@ export function ProfileListPage() {
   const { client } = useApi();
   const [profiles, setProfiles] = useState<ProfileResponse[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+
+  function retry(): void {
+    setError(null);
+    setProfiles(null);
+    setReload((n) => n + 1);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -24,7 +31,7 @@ export function ProfileListPage() {
     return () => {
       cancelled = true;
     };
-  }, [client]);
+  }, [client, reload]);
 
   if (error !== null) {
     return (
@@ -32,6 +39,11 @@ export function ProfileListPage() {
         <h1>Profiles (X.509)</h1>
         <div className="status status-error" role="alert">
           {error}
+        </div>
+        <div className="actions">
+          <button type="button" onClick={retry}>
+            Retry
+          </button>
         </div>
       </div>
     );

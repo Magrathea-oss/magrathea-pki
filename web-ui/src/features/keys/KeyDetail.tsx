@@ -10,6 +10,13 @@ export function KeyDetailPage() {
   const [error, setError] = useState<string | null>(null);
   const [destroyResult, setDestroyResult] = useState<string | null>(null);
   const [destroying, setDestroying] = useState(false);
+  const [reload, setReload] = useState(0);
+
+  function retry(): void {
+    setError(null);
+    setKey(null);
+    setReload((n) => n + 1);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -27,7 +34,7 @@ export function KeyDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [client, keyId]);
+  }, [client, keyId, reload]);
 
   async function destroyKey(): Promise<void> {
     if (!confirm('Destroy key permanently?')) return;
@@ -50,6 +57,11 @@ export function KeyDetailPage() {
         <h1>Key Detail</h1>
         <div className="status status-error" role="alert">
           {error}
+        </div>
+        <div className="actions">
+          <button type="button" onClick={retry}>
+            Retry
+          </button>
         </div>
       </div>
     );

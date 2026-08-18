@@ -8,6 +8,13 @@ export function KeyListPage() {
   const [keys, setKeys] = useState<KeyResponse[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
+
+  function retry(): void {
+    setError(null);
+    setKeys(null);
+    setReload((n) => n + 1);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -25,7 +32,7 @@ export function KeyListPage() {
     return () => {
       cancelled = true;
     };
-  }, [client]);
+  }, [client, reload]);
 
   async function destroyKey(keyId: string): Promise<void> {
     if (!confirm('Destroy key permanently?')) return;
@@ -45,6 +52,11 @@ export function KeyListPage() {
         <h1>Keys</h1>
         <div className="status status-error" role="alert">
           {error}
+        </div>
+        <div className="actions">
+          <button type="button" onClick={retry}>
+            Retry
+          </button>
         </div>
       </div>
     );
