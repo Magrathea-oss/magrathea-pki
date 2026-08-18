@@ -613,3 +613,56 @@ body {
     gap: var(--space-xs);
   }
 }
+
+
+/* ── Tap targets: interactive controls ≥ 44 CSS-pixel (WCAG 2.5.8) ── */
+button,
+.form-card input[type="text"],
+.form-card input[type="password"],
+.form-card select,
+.form-card textarea,
+.sidebar-nav a {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* ── Responsive: 360 / 768 / 1440 ── */
+
+@media (max-width: 360px) {
+  .main-content {
+    padding: var(--space-sm);
+  }
+  .data-table {
+    display: block;
+    overflow-x: auto;
+  }
+  .data-table th,
+  .data-table td {
+    min-width: 96px;
+  }
+  .actions {
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+  .sidebar-nav {
+    gap: var(--space-sm);
+  }
+  .form-card textarea {
+    font-size: var(--font-size-base);
+  }
+}
+
+@media (min-width: 361px) and (max-width: 768px) {
+  .data-table {
+    overflow-x: auto;
+  }
+}
+
+@media (min-width: 1440px) {
+  .form-card {
+    max-width: 720px;
+  }
+  .main-content {
+    padding: var(--space-xl);
+  }
+}
