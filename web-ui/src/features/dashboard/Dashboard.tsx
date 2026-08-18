@@ -45,7 +45,7 @@ export function DashboardPage() {
     return (
       <div className="page" role="region" aria-label="PKI overview">
         <h1>Dashboard</h1>
-        <div className="status status-error" role="alert">
+        <div className="status status-error" role="status">
           {error}
         </div>
         <div className="actions">

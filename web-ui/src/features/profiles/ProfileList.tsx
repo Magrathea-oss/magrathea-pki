@@ -37,7 +37,7 @@ export function ProfileListPage() {
     return (
       <div className="page">
         <h1>Profiles (X.509)</h1>
-        <div className="status status-error" role="alert">
+        <div className="status status-error" role="status">
           {error}
         </div>
         <div className="actions">

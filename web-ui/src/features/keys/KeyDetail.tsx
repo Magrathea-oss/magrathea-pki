@@ -55,7 +55,7 @@ export function KeyDetailPage() {
     return (
       <div className="page">
         <h1>Key Detail</h1>
-        <div className="status status-error" role="alert">
+        <div className="status status-error" role="status">
           {error}
         </div>
         <div className="actions">

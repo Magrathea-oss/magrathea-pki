@@ -50,7 +50,7 @@ export function KeyListPage() {
     return (
       <div className="page">
         <h1>Keys</h1>
-        <div className="status status-error" role="alert">
+        <div className="status status-error" role="status">
           {error}
         </div>
         <div className="actions">
@@ -91,7 +91,7 @@ export function KeyListPage() {
     <div className="page">
       <h1>Keys</h1>
       {actionError !== null && (
-        <div className="status status-error" role="alert">
+        <div className="status status-error" role="status">
           {actionError}
         </div>
       )}
