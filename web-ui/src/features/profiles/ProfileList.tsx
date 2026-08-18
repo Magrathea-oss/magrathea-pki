@@ -48,6 +48,20 @@ export function ProfileListPage() {
     );
   }
 
+  if (profiles.length === 0) {
+    return (
+      <div className="page">
+        <h1>Profiles (X.509)</h1>
+        <div className="status status-empty" role="status">
+          No profiles found
+        </div>
+        <div className="actions">
+          <Link to="/profiles/admit">Admit a profile</Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="page">
       <h1>Profiles (X.509)</h1>

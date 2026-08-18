@@ -61,6 +61,20 @@ export function KeyListPage() {
     );
   }
 
+  if (keys.length === 0) {
+    return (
+      <div className="page">
+        <h1>Keys</h1>
+        <div className="status status-empty" role="status">
+          No keys found
+        </div>
+        <div className="actions">
+          <Link to="/keys/generate">Generate a key</Link>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="page">
       <h1>Keys</h1>
