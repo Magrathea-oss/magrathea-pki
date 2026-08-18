@@ -116,6 +116,42 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
         shouldEqual(result.issuer(), ROOT_CA_SUBJECT);
         // DER encoding is delegated to infrastructure adapter — no DER bytes in domain
     }
+    public void it_intermediate_ca_issues_tls_client_certificate() {
+        // Intermediate CA has CA:TRUE, pathLength 1
+        BasicConstraints caConstraints = new BasicConstraints(true, 1);
+
+        // TLS browser client profile: CA:FALSE, digitalSignature, clientAuth
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate("CN=alice@example.test,O=Example PKI"),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(397),
+                List.of(KeyUsage.digitalSignature),
+                List.of(ExtendedKeyUsage.clientAuth),
+                new BasicConstraints(false, 0));
+
+        String endEntitySubject = "CN=alice@example.test,O=Example PKI";
+        String intermediateSubject = "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI";
+        IssuanceRequest request = new IssuanceRequest(
+                PROFILE_ID,
+                CA_KEY_HANDLE,
+                endEntitySubject,
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2027-02-01T00:00:00Z"),
+                new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+                false);
+        SigningService signingService = (keyReference, tbsCertDer, algorithm) ->
+                new byte[]{0x30, 0x45, 0x02, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x21, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+
+        IssuedCertificate result = IssuanceService.issueEndEntity(
+                request, profile, caConstraints, intermediateSubject, signingService);
+
+        shouldEqual(result.subject(), endEntitySubject);
+        shouldEqual(result.issuer(), intermediateSubject);
+        shouldEqual(result.basicConstraints(), new BasicConstraints(false, 0));
+        shouldContain(profile.keyUsages(), KeyUsage.digitalSignature);
+        shouldContain(profile.extendedKeyUsages(), ExtendedKeyUsage.clientAuth);
+        // DER encoding is delegated to infrastructure adapter — no DER bytes in domain
+    }
 
     public void it_expands_subject_template_variables() {
         SubjectTemplate template = new SubjectTemplate("CN=${commonName},O=Example PKI");
