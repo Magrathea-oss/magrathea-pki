@@ -1243,6 +1243,14 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | `@partial`
 | Reject issuance when the requested path length exceeds the CA's constraint
 
+| link:../../features/x509/certificate-issuance.feature[`certificate-issuance.feature`]
+| [[REQ-X509-CERT-ISSUANCE-011]]`REQ-X509-CERT-ISSUANCE-011`
+| functional
+| 1
+| 1
+| `@partial`
+| Issue a browser TLS client certificate with extendedKeyUsages clientAuth and keyUsages digitalSignature; domain issuance path sealed by javaspec (IssuanceServiceSpec, 313 green); certificate-level KU/EKU-in-DER verification pending at infrastructure-adapter/Cucumber level
+
 | link:../../features/x509/certificate-profile-integrity.feature[`certificate-profile-integrity.feature`]
 | [[REQ-X509-PROFILE-INTEGRITY-001]]`REQ-X509-PROFILE-INTEGRITY-001`
 | functional + non-functional
