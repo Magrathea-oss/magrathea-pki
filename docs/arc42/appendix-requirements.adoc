@@ -9,8 +9,8 @@ This appendix is generated from every `.feature` file under the authoritative re
 Validation of the current sources found:
 
 * 19 feature files;
-* 191 repository-unique requirement IDs;
-* 201 Gherkin scenario definitions;
+* 192 repository-unique requirement IDs;
+* 202 Gherkin scenario definitions;
 * 452 expanded Cucumber cases (pickles);
 * exactly one effective requirement ID per scenario definition;
 * at least one effective `@functional-requirement` or `@non-functional-requirement` classification per scenario definition;
@@ -147,11 +147,11 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | 6 `@partial`
 
 | link:../../features/x509/certificate-issuance.feature[`features/x509/certificate-issuance.feature`]
-| 10
-| 10
-| 10
-| 10 `@partial`
-| 10 `@partial`
+| 11
+| 11
+| 11
+| 11 `@partial`
+| 11 `@partial`
 
 | link:../../features/x509/certificate-profile-integrity.feature[`features/x509/certificate-profile-integrity.feature`]
 | 15
@@ -362,7 +362,7 @@ UC_KMS_KEY_IMPORT .> UC_KMS_CUSTODY_CONFIG : <<uses>>
 | Certificate Authority Operator
 | Issue certificates under profile and CA constraints.
 | link:../../features/x509/certificate-issuance.feature[`features/x509/certificate-issuance.feature`]
-| 10 `@partial`
+| 11 `@partial`
 | [[UC-X509-PROFILE-INTEGRITY]]`UC-X509-PROFILE-INTEGRITY`
 | Registration Authority Operator
 | Verify profile identity before issuance policy.
