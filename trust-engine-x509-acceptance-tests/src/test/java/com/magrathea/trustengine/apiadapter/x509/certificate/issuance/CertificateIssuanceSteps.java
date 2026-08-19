@@ -24,6 +24,7 @@ import com.magrathea.trustengine.x509.profile.KeyUsage;
 import com.magrathea.trustengine.x509.profile.SubjectPublicKeyProfile;
 import com.magrathea.trustengine.x509.profile.SubjectTemplate;
 import com.magrathea.trustengine.x509.profile.ValidityDays;
+import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
 import io.cucumber.java.en.Then;
@@ -355,6 +356,88 @@ public class CertificateIssuanceSteps {
         assertNotNull(certificateDerBytes, "Certificate DER must not be null");
         assertTrue(certificateDerBytes.length > 0,
                 "Certificate DER must not be empty");
+    }
+
+    @Given("an intermediate CA with CA:TRUE basicConstraints and pathLength {int}")
+    public void intermediateCaWithCaTrueBasicConstraints(int pathLength) {
+        this.intermediateCaConstraints = new BasicConstraints(true, pathLength);
+        this.intermediateCaSubject =
+                CertificateIssuanceCucumberConfiguration.INTERMEDIATE_CA_SUBJECT;
+    }
+
+    @And("the certificate profile {string} defines basicConstraints CA:FALSE, keyUsages digitalSignature, and extendedKeyUsages clientAuth")
+    public void certificateProfileDefinesTlsBrowserClient(String profileName) {
+        this.profilePath = profileName;
+        this.validityDays = 397;
+        this.ca = false;
+        this.pathLength = 0;
+        this.keyUsages = List.of(KeyUsage.digitalSignature);
+        this.extendedKeyUsages = List.of(ExtendedKeyUsage.clientAuth);
+    }
+
+    @When("the RA operator requests issuance of a TLS client certificate for browser end-entity subject {string}")
+    public void raOperatorRequestsTlsClientCertificateForBrowserEndEntity(String browserClientSubject) {
+        Instant notBefore = Instant.parse("2026-01-01T00:00:00Z");
+        Instant notAfter = notBefore.plusSeconds((long) validityDays * 24 * 60 * 60);
+
+        byte[] spkiDer;
+        try {
+            spkiDer = endEntityKeyPair.getPublic().getEncoded();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to encode end-entity public key", e);
+        }
+
+        CertificateProfileId browserClientProfileId =
+                                new CertificateProfileId(
+                        "x509-profile-v1-sha256-1111111111111111111111111111111111111111111111111111111111111111");
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate(browserClientSubject),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(validityDays),
+                keyUsages != null ? keyUsages : List.of(),
+                extendedKeyUsages != null ? extendedKeyUsages : List.of(),
+                new BasicConstraints(ca, pathLength));
+        profileRepository.register(browserClientProfileId, profile);
+
+        this.issuanceRequest = new IssuanceRequest(
+                browserClientProfileId,
+                new SigningKeyReference(INTERMEDIATE_CA_KEY_HANDLE.token()),
+                browserClientSubject,
+                notBefore,
+                notAfter,
+                spkiDer,
+                false);
+
+        this.issuedCertificate = issuancePort.issueEndEntity(
+                issuanceRequest, intermediateCaConstraints, intermediateCaSubject);
+        this.certificateDerBytes = derEncoder.encode(issuanceRequest, profile, issuedCertificate);
+        assertNotNull(certificateDerBytes, "Certificate DER must not be null");
+        assertTrue(certificateDerBytes.length > 0,
+                "Certificate DER must not be empty");
+    }
+
+    @Then("the issued certificate has issuer equal to the intermediate CA subject")
+    public void issuedCertificateHasIssuerEqualToIntermediateCaSubject() {
+        assertEquals(intermediateCaSubject, issuedCertificate.issuer());
+    }
+
+    @Then("the certificate contains basicConstraints with CA:FALSE")
+    public void certificateContainsBasicConstraintsCaFalse() throws Exception {
+        CertificateFactory cf = CertificateFactory.getInstance("X.509");
+        X509Certificate cert = (X509Certificate) cf.generateCertificate(
+                new java.io.ByteArrayInputStream(certificateDerBytes));
+        assertTrue(cert.getBasicConstraints() < 0,
+                "certificate must not be CA:TRUE (expected CA:FALSE)");
+    }
+
+    @Then("the certificate has keyUsages digitalSignature")
+    public void certificateHasKeyUsageDigitalSignature() throws Exception {
+        CertificateFactory cf = CertificateFactory.getInstance("X.509");
+        X509Certificate cert = (X509Certificate) cf.generateCertificate(
+                new java.io.ByteArrayInputStream(certificateDerBytes));
+        boolean[] keyUsage = cert.getKeyUsage();
+        assertNotNull(keyUsage, "KeyUsage must be present");
+        assertTrue(keyUsage[0], "digitalSignature bit must be set");
     }
 
     @When("the RA operator requests issuance of a TLS server certificate")
