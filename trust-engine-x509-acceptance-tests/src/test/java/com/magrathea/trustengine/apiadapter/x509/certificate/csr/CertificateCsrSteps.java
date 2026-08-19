@@ -421,7 +421,8 @@ public class CertificateCsrSteps {
         currentExpectedAlgorithm = "RSA_SHA256";
         // Replace the signature algorithm OID in the DER to make parsing fail.
         // The CSR was built with ECDSA; replace the algorithm identifier
-        // with a bogus OID so the adapter detects UNSUPPORTED_ALGORITHM.
+        // with the real RSA-SHA256 OID 1.2.840.113549.1.1.11; the parser maps
+        // it to UNKNOWN and rejects with UNSUPPORTED_ALGORITHM.
         currentCsrBytes = replaceSignatureAlgorithmInDer(currentCsrBytes, "RSA_SHA256");
     }
 
@@ -783,7 +784,7 @@ public class CertificateCsrSteps {
     }
 
     /**
-     * Replace the signature algorithm OID in a CSR DER with a bogus OID.
+     * Replace the signature algorithm OID in a CSR DER with the real RSA-SHA256 OID.
      * The signature algorithm is the second element of the outer CSR SEQUENCE.
      */
     private byte[] replaceSignatureAlgorithmInDer(byte[] derBytes, String algorithmName) throws Exception {
@@ -796,21 +797,21 @@ public class CertificateCsrSteps {
             if (outerSeq.size() < 3) {
                 return derBytes;
             }
-            // Build a bogus AlgorithmIdentifier with an unsupported OID
-            org.bouncycastle.asn1.ASN1ObjectIdentifier bogusOid =
-                    new org.bouncycastle.asn1.ASN1ObjectIdentifier("1.2.840.113549.1.1.999");
-            AlgorithmIdentifier bogusAlg = new AlgorithmIdentifier(bogusOid);
-            byte[] bogusAlgBytes = bogusAlg.getEncoded();
+            // Build an AlgorithmIdentifier with the real RSA-SHA256 OID
+            org.bouncycastle.asn1.ASN1ObjectIdentifier rsaSha256Oid =
+                    new org.bouncycastle.asn1.ASN1ObjectIdentifier("1.2.840.113549.1.1.11");
+            AlgorithmIdentifier rsaSha256Alg = new AlgorithmIdentifier(rsaSha256Oid);
+            byte[] rsaSha256AlgBytes = rsaSha256Alg.getEncoded();
             byte[] infoBytes = outerSeq.getObjectAt(0).toASN1Primitive().getEncoded();
             byte[] sigBytes = outerSeq.getObjectAt(2).toASN1Primitive().getEncoded();
 
-            // Build outer SEQUENCE with bogus algorithm
+            // Build outer SEQUENCE with the RSA-SHA256 algorithm
             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
             out.write(0x30);
-            int totalLen = infoBytes.length + bogusAlgBytes.length + sigBytes.length;
+            int totalLen = infoBytes.length + rsaSha256AlgBytes.length + sigBytes.length;
             writeDerLength(out, totalLen);
             out.write(infoBytes);
-            out.write(bogusAlgBytes);
+            out.write(rsaSha256AlgBytes);
             out.write(sigBytes);
             return out.toByteArray();
         }

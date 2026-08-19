@@ -17,7 +17,7 @@ Feature: X.509 PKCS#10 CSR parsing and validation
   - Subject must match profile constraints (e.g., allowed OUs, naming patterns) or the CSR is rejected
   - All error paths fail with a typed reason and no certificate template is produced
 
-  @functional-requirement @implemented-and-validated @req-x509-csr-handling-001
+  @functional-requirement @partial @req-x509-csr-handling-001
   Scenario: Parse a valid PKCS#10 CSR and extract subject, public key, attributes
     Given a PEM-encoded PKCS#10 CSR for subject "CN=server.magrathea-pki.test,O=Magrathea PKI"
     And the CSR contains a DER-encoded SubjectPublicKeyInfo with algorithm EC_P256
@@ -80,7 +80,7 @@ Feature: X.509 PKCS#10 CSR parsing and validation
     And the SubjectAlternativeName extension is not critical
     And the ExtendedKeyUsage extension is critical
 
-  @functional-requirement @implemented-and-validated @req-x509-csr-handling-007
+  @functional-requirement @partial @req-x509-csr-handling-007
   Scenario: Form certificate template from CSR and profile
     Given a valid PKCS#10 CSR for subject "CN=webserver.magrathea-pki.test,O=Magrathea PKI"
     And the CSR attributes include SubjectAlternativeName extension DNS "webserver.magrathea-pki.test"
