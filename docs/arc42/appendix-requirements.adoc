@@ -11,13 +11,13 @@ Validation of the current sources found:
 * 19 feature files;
 * 192 repository-unique requirement IDs;
 * 202 Gherkin scenario definitions;
-* 452 expanded Cucumber cases (pickles);
+* 453 expanded Cucumber cases (pickles): 161 regular scenarios + 292 Examples data rows;
 * exactly one effective requirement ID per scenario definition;
 * at least one effective `@functional-requirement` or `@non-functional-requirement` classification per scenario definition;
 * exactly one effective implementation-status tag per scenario definition; and
 * no cross-file requirement-ID collision or mixed status for a requirement ID.
 
-The current requirement-declaration totals are **79 `@implemented-and-validated`, 67 `@partial`, 8 `@not-implemented`, and 14 `@placeholder`**. Expanded-case totals are **269, 136, 8, and 14**, respectively. Scenario-definition status totals are 89, 67, 8, and 14; the difference from requirement totals comes from Rule-level requirement IDs that own multiple scenario definitions.
+The current requirement-declaration totals are **108 `@implemented-and-validated`, 58 `@partial`, 8 `@not-implemented`, 14 `@placeholder`, and 4 `@absent`**. Expanded-case totals are **298, 129, 8, 14, and 4**, respectively. Scenario-definition status totals are 118, 58, 8, 14, and 4; the difference from requirement totals comes from Rule-level requirement IDs that own multiple scenario definitions.
 
 [cols="1,3",options="header"]
 |===
@@ -51,9 +51,11 @@ Post-tag Java 21 root `mvn test` is GREEN across all 22 reactor modules. KMS acc
 
 Under `BL-MAGNONCE-RENAME-20260809-002`, the reconciled `features/kms/key-encryption.feature` (SHA-256 `57f2e05087569bac6d36128436430e67c7ed27e87b45f0e760c776c1f1d5f7a4`) uses the canonical active Nonce Authority v1 term and `NONCAUTH`, `NONCE-AUTHORITY-*`, and `nonce-authority-*` namespace. Its 7 requirement IDs, 7 scenario definitions, 69 expanded cases, classifications, and effective status tags are unchanged. The `REQ-KMS-ENCRYPTION-005` title is reconciled below; former branded representations remain only as explicitly rejected pre-release input. Focused Story-BDD validation passes `005` at 37/37 scenarios and 1369/1369 steps across three consecutive runs and `006` at 1/1 and 10/10. Full KMS is GREEN with 98 domain tests, 679 Surefire executions, and 261 Cucumber scenarios / 4861 steps; root Java 21 `test-compile` is GREEN. Status remains `@partial`: `NonceDirectoryBasename` and `NonceAuthorityStateBasename` plus their JavaSpecs still serialize the former namespace, and link:../dataset/incidents/incident-0009-nonce-directory-basename-serialization-delegation-violation.json[dataset incident 0009] (SHA-256 `5cf4077a5660dacd775e3f0b61e90a245fb142816eec6f06668d8a7fc3e941c0`) records the clean pre-edit `SERIALIZATION_DELEGATION_VIOLATION` stop.
 
+Focused X.509 acceptance run at HEAD 9165e89b (clean worktree): CSR suite (X509CertificateCsrCucumberTest, @implemented-and-validated tag filter) 6 scenarios/38 steps passed incl. REQ-X509-CSR-HANDLING-004 typed UNSUPPORTED_ALGORITHM (RSA-SHA256 OID 1.2.840.113549.1.1.11); issuance suite (X509CertificateIssuanceCucumberTest) 11 scenarios/82 steps passed incl. REQ-X509-CERT-ISSUANCE-011 (subject, issuer, BC CA:FALSE, KU digitalSignature, EKU clientAuth). Log /tmp/focused-x509.log SHA-256 c7d6a2c40b4fc6519ed3671ad18fa6158fe76c7455b18a9090d46a9a3f69dd7e. The tag filter excludes the 2 @partial CSR scenarios REQ-001/REQ-007.
+
 [IMPORTANT]
 ====
-This is aggregate semantic evidence, separate from declared support status. It does not promote the 20 corrected declarations, P0, serialization compliance, production readiness, deployment/e2e, WORM, security certification, regulatory conformity, or compliance. Skipped-test counts also prevent treating the root Maven result as proof that every one of the 452 pickles executed in that run.
+This is aggregate semantic evidence, separate from declared support status. It does not promote the 20 corrected declarations, P0, serialization compliance, production readiness, deployment/e2e, WORM, security certification, regulatory conformity, or compliance. Skipped-test counts also prevent treating the root Maven result as proof that every one of the 453 pickles executed in that run.
 ====
 
 == A.3 Feature Inventory
@@ -129,15 +131,15 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | 23
 | 23
 | 25
-| 3 `@implemented-and-validated`, 10 `@partial`, 10 `@absent`
-| 3 `@implemented-and-validated`, 10 `@partial`, 12 `@absent`
+| 4 `@implemented-and-validated`, 15 `@partial`, 4 `@absent`
+| 4 `@implemented-and-validated`, 17 `@partial`, 4 `@absent`
 
 | link:../../features/x509/ca-hierarchy.feature[`features/x509/ca-hierarchy.feature`]
 | 8
 | 8
 | 8
-| 8 `@partial`
-| 8 `@partial`
+| 8 `@implemented-and-validated`
+| 8 `@implemented-and-validated`
 
 | link:../../features/x509/certificate-distribution.feature[`features/x509/certificate-distribution.feature`]
 | 6
@@ -196,11 +198,11 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | 9 `@implemented-and-validated`
 
 | **Total**
-| **168**
-| **178**
-| **427**
-| **96 implemented / 50 partial / 8 not implemented / 14 placeholder**
-| **286 implemented / 119 partial / 8 not implemented / 14 placeholder**
+| **192**
+| **202**
+| **453**
+| **108 implemented / 58 partial / 8 not implemented / 14 placeholder / 4 absent**
+| **298 implemented / 129 partial / 8 not implemented / 14 placeholder / 4 absent**
 |===
 
 === A.3.1 Area Totals
@@ -352,7 +354,7 @@ UC_KMS_KEY_IMPORT .> UC_KMS_CUSTODY_CONFIG : <<uses>>
 | Registration Authority Operator
 | Manage and list certification-authority hierarchy state.
 | link:../../features/x509/ca-hierarchy.feature[`features/x509/ca-hierarchy.feature`]
-| 8 `@partial`
+| 8 `@implemented-and-validated`
 | [[UC-X509-CERT-DISTRIBUTION]]`UC-X509-CERT-DISTRIBUTION`
 | Relying Party or PKI Client
 | Download certificates and assemble certificate chains.
@@ -362,7 +364,7 @@ UC_KMS_KEY_IMPORT .> UC_KMS_CUSTODY_CONFIG : <<uses>>
 | Certificate Authority Operator
 | Issue certificates under profile and CA constraints.
 | link:../../features/x509/certificate-issuance.feature[`features/x509/certificate-issuance.feature`]
-| 11 `@partial`
+| 11 `@implemented-and-validated`
 | [[UC-X509-PROFILE-INTEGRITY]]`UC-X509-PROFILE-INTEGRITY`
 | Registration Authority Operator
 | Verify profile identity before issuance policy.
@@ -382,7 +384,7 @@ UC_KMS_KEY_IMPORT .> UC_KMS_CUSTODY_CONFIG : <<uses>>
 | Certificate Authority Operator
 | Parse and validate PKCS#10 certification requests.
 | link:../../features/x509/csr-handling.feature[`features/x509/csr-handling.feature`]
-| 8 `@partial`
+| 6 `@implemented-and-validated`, 2 `@partial`
 | [[UC-X509-DEPLOYMENT-POLICY]]`UC-X509-DEPLOYMENT-POLICY`
 | PKI Deployment Operator
 | Govern deployment eligibility with immutable snapshots.
@@ -397,7 +399,7 @@ UC_KMS_KEY_IMPORT .> UC_KMS_CUSTODY_CONFIG : <<uses>>
 
 == A.6 Requirement and Gherkin Scenario Catalogue
 
-Each row is one repository-unique requirement declaration. The scenario-title cell lists every scenario definition that inherits that requirement ID; the definition count and expanded-case count therefore reconcile 201 definitions to 191 requirements and 452 pickles. Validation mode is Story BDD/Cucumber; observed aggregate evidence remains in Section A.2 rather than being converted into a stronger per-requirement status.
+Each row is one repository-unique requirement declaration. The scenario-title cell lists every scenario definition that inherits that requirement ID; the definition count and expanded-case count therefore reconcile 202 definitions to 192 requirements and 453 pickles. Validation mode is Story BDD/Cucumber; observed aggregate evidence remains in Section A.2 rather than being converted into a stronger per-requirement status.
 
 [cols="3,3,2,1,1,2,5",options="header"]
 |===
@@ -1051,6 +1053,190 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | `@placeholder`
 | Define removable-media exchange automation
 
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-001]]`REQ-PLATFORM-WEB-INTERFACE-001`
+| functional + non-functional
+| 1
+| 1
+| `@implemented-and-validated`
+| Adopt the React 19 single-page stack for the web interface
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-002]]`REQ-PLATFORM-WEB-INTERFACE-002`
+| functional
+| 1
+| 1
+| `@implemented-and-validated`
+| Serve the SPA from server-web
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-003]]`REQ-PLATFORM-WEB-INTERFACE-003`
+| functional
+| 1
+| 1
+| `@implemented-and-validated`
+| Resolve the remote API base from client-gui
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-004]]`REQ-PLATFORM-WEB-INTERFACE-004`
+| functional
+| 1
+| 1
+| `@implemented-and-validated`
+| Resolve the local API base from desktop-gui
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-005]]`REQ-PLATFORM-WEB-INTERFACE-005`
+| functional
+| 1
+| 1
+| `@partial`
+| Derive the route map from HAL `_links` in the API root
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-006]]`REQ-PLATFORM-WEB-INTERFACE-006`
+| functional
+| 1
+| 1
+| `@partial`
+| Render the dashboard from the API root
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-007]]`REQ-PLATFORM-WEB-INTERFACE-007`
+| functional + non-functional
+| 1
+| 1
+| `@partial`
+| Show a truthful loading state on every page
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-008]]`REQ-PLATFORM-WEB-INTERFACE-008`
+| functional + non-functional
+| 1
+| 1
+| `@partial`
+| Show a truthful empty state on every page
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-009]]`REQ-PLATFORM-WEB-INTERFACE-009`
+| functional + non-functional
+| 1
+| 1
+| `@partial`
+| Show a truthful error state on every page
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-010]]`REQ-PLATFORM-WEB-INTERFACE-010`
+| functional + non-functional
+| 1
+| 1
+| `@absent`
+| Show a truthful offline state distinct from server errors
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-011]]`REQ-PLATFORM-WEB-INTERFACE-011`
+| functional + non-functional
+| 1
+| 1
+| `@absent`
+| Show a truthful truncated state for long collections
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-012]]`REQ-PLATFORM-WEB-INTERFACE-012`
+| functional + non-functional
+| 1
+| 1
+| `@absent`
+| Pass an axe accessibility scan on every route
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-013]]`REQ-PLATFORM-WEB-INTERFACE-013`
+| functional + non-functional
+| 1
+| 1
+| `@partial`
+| Support keyboard-only navigation on every page
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-014]]`REQ-PLATFORM-WEB-INTERFACE-014`
+| functional + non-functional
+| 1
+| 1
+| `@partial`
+| Provide ARIA labels, visible focus, and a skip link on every page
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-015]]`REQ-PLATFORM-WEB-INTERFACE-015`
+| functional + non-functional
+| 1
+| 1
+| `@absent`
+| Authenticate every API request with a bearer credential exchange
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-016]]`REQ-PLATFORM-WEB-INTERFACE-016`
+| functional + non-functional
+| 1
+| 3
+| `@partial`
+| Layout is responsive at common PKI administrator widths
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-017]]`REQ-PLATFORM-WEB-INTERFACE-017`
+| functional
+| 1
+| 1
+| `@partial`
+| List keys from the keys collection
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-018]]`REQ-PLATFORM-WEB-INTERFACE-018`
+| functional
+| 1
+| 1
+| `@partial`
+| Generate a key with policy eligibility
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-019]]`REQ-PLATFORM-WEB-INTERFACE-019`
+| functional
+| 1
+| 1
+| `@partial`
+| Show key detail from the key record
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-020]]`REQ-PLATFORM-WEB-INTERFACE-020`
+| functional
+| 1
+| 1
+| `@partial`
+| Sign content through the sign relation with an audit record
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-021]]`REQ-PLATFORM-WEB-INTERFACE-021`
+| functional
+| 1
+| 1
+| `@partial`
+| List profiles from the profiles collection
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-022]]`REQ-PLATFORM-WEB-INTERFACE-022`
+| functional
+| 1
+| 1
+| `@partial`
+| Admit a profile through the admit relation
+
+| link:../../features/platform/web-interface.feature[`web-interface.feature`]
+| [[REQ-PLATFORM-WEB-INTERFACE-023]]`REQ-PLATFORM-WEB-INTERFACE-023`
+| functional
+| 1
+| 1
+| `@partial`
+| Evaluate a policy through the evaluate relation
+
 | link:../../features/x509/ca-hierarchy.feature[`ca-hierarchy.feature`]
 | [[REQ-X509-CA-HIERARCHY-001]]`REQ-X509-CA-HIERARCHY-001`
 | functional
@@ -1249,7 +1435,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | 1
 | 1
 | `@implemented-and-validated`
-| Issue a browser TLS client certificate with extendedKeyUsages clientAuth and keyUsages digitalSignature; domain issuance path sealed by javaspec (IssuanceServiceSpec, 313 green); certificate-level KU/EKU-in-DER verification pending at infrastructure-adapter/Cucumber level
+| Issue a browser TLS client certificate with extendedKeyUsages clientAuth and keyUsages digitalSignature; domain issuance path sealed by javaspec (IssuanceServiceSpec, 313 green); DER-level KU digitalSignature + EKU clientAuth + basicConstraints CA:FALSE covered by the focused X.509 acceptance run
 
 | link:../../features/x509/certificate-profile-integrity.feature[`certificate-profile-integrity.feature`]
 | [[REQ-X509-PROFILE-INTEGRITY-001]]`REQ-X509-PROFILE-INTEGRITY-001`
@@ -1763,12 +1949,12 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 |===
 | Check | Result | Evidence
 | Feature-root completeness | PASS | All 19 paths under `features/**` appear in Sections A.3, A.5, and A.6.
-| Stable requirement IDs | PASS | 191 case-insensitively normalized `@REQ-*` IDs; one effective ID per scenario definition; no cross-file collision.
+| Stable requirement IDs | PASS | 192 case-insensitively normalized `@REQ-*` IDs; one effective ID per scenario definition; no cross-file collision.
 | Classification | PASS | Every scenario definition inherits functional, non-functional, or both classifications.
 | Effective status | PASS | Every scenario definition inherits exactly one effective implementation-status tag from the supported set (`@implemented-and-validated`, `@partial`, `@not-implemented`, `@placeholder`, `@absent`).
-| Totals | PASS | 201 scenario definitions and 452 pickles reconcile to declaration totals 82/77/8/14/10 and expanded totals 272/146/8/14/12.
+| Totals | PASS | 202 scenario definitions and 453 pickles reconcile to declaration totals 108/58/8/14/4 and expanded totals 298/129/8/14/4.
 | Serialization correction | PASS | Exactly the 20 named signing-result-v1/Nonce-Authority-v1 declarations remain `@partial`; the renamed story path's GREEN evidence is recorded separately and does not re-promote them.
-| CA hierarchy | PASS | All eight CA-hierarchy requirements remain `@partial`.
+| CA hierarchy | PASS | All eight CA-hierarchy requirements are `@implemented-and-validated`.
 | Observed evidence separation | PASS | The Java 21 root GREEN is recorded independently from declared Gherkin status.
 |===
 
