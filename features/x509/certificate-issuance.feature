@@ -20,7 +20,7 @@ Feature: X.509 certificate issuance workflow
   - Certificate serial number generation, CRL distribution, OCSP responder setup, and certificate distribution are outside this requirement
   - Client certificates for browsers use extendedKeyUsages clientAuth and keyUsages digitalSignature with CA:FALSE basic constraints
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-issuance-001
+  @functional-requirement @partial @req-x509-cert-issuance-001
   Scenario: A root CA issues a self-signed certificate using its own key pair
     Given a root CA key exists with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED
     And the certificate profile "profiles/x509/tls-server-baseline.yaml" passes the integrity gate with profile ID "x509-profile-v1-sha256-d40ed2a8c1f61164e3f540e7623608c9a8797a7ad1a657d4dffbb661cd1999ee"
@@ -33,7 +33,7 @@ Feature: X.509 certificate issuance workflow
     And the certificate is signed with the root CA's KMS-managed key using SHA-256-with-ECDSA
     And the certificate signature verifies against the root CA's public key
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-issuance-002
+  @functional-requirement @partial @req-x509-cert-issuance-002
   Scenario: A root CA issues a certificate to an intermediate CA with CA constraint and path length
     Given a root CA key exists with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED
     And the root CA certificate has basicConstraints CA:TRUE and pathLength 2
@@ -46,7 +46,7 @@ Feature: X.509 certificate issuance workflow
     And the certificate is signed with the root CA's KMS-managed key using SHA-256-with-ECDSA
     And the certificate signature verifies against the root CA's public key
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-issuance-003
+  @functional-requirement @partial @req-x509-cert-issuance-003
   Scenario: An intermediate CA issues a TLS server certificate to an end-entity
     Given an intermediate CA key exists with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED
     And the intermediate CA certificate has basicConstraints CA:TRUE and pathLength 1
@@ -60,7 +60,7 @@ Feature: X.509 certificate issuance workflow
     And the certificate is signed with the intermediate CA's KMS-managed key using SHA-256-with-ECDSA
     And the certificate signature verifies against the intermediate CA's public key
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-issuance-004
+  @functional-requirement @partial @req-x509-cert-issuance-004
   Scenario: Issuance selects certificate fields and extensions from the named profile
     Given the certificate profile "profiles/x509/tls-server-baseline.yaml" has approved fields:
       | field               | value                                          |
@@ -77,7 +77,7 @@ Feature: X.509 certificate issuance workflow
     And the extendedKeyUsages are serverAuth
     And the basicConstraints is CA:FALSE
 
-  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-cert-issuance-005
+  @functional-requirement @non-functional-requirement @partial @req-x509-cert-issuance-005
   Scenario: Key usage in the issued certificate reflects the profile and CA constraints
     Given the certificate profile "profiles/x509/tls-server-baseline.yaml" defines keyUsages digitalSignature, keyEncipherment, and dataEncipherment
     And the issuing CA has an effective constraint that disallows dataEncipherment
@@ -86,7 +86,7 @@ Feature: X.509 certificate issuance workflow
     And dataEncipherment is not included
     And the certificate is not issued with keyUsages that exceed the CA's constraint
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-issuance-006
+  @functional-requirement @partial @req-x509-cert-issuance-006
   Scenario: Issued certificate is signed using the CA's KMS-managed key
     Given an ENABLED CA key exists with algorithm EC_P256 and usages SIGN
     And the certificate template is formed from the approved profile and subject values
@@ -130,7 +130,7 @@ Feature: X.509 certificate issuance workflow
     And no certificate is produced
     And the requested pathLength 1 exceeds the CA's pathLength 0
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-issuance-011
+  @functional-requirement @partial @req-x509-cert-issuance-011
   Scenario: An intermediate CA issues a TLS client certificate to a browser end-entity
     Given an intermediate CA with CA:TRUE basicConstraints and pathLength 1
     And the certificate profile "tls-browser-client" defines basicConstraints CA:FALSE, keyUsages digitalSignature, and extendedKeyUsages clientAuth

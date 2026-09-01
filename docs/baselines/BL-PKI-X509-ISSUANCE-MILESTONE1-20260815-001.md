@@ -19,20 +19,19 @@ Milestone 1 — Browser TLS client-certificate issuance (REQ-X509-CERT-ISSUANCE-
 - `AC-M1-003` — The issued certificate carries `keyUsages digitalSignature` (KU bit 0).
 - `AC-M1-004` — The issued certificate has `basicConstraints CA:FALSE`.
 - `AC-M1-005` — The issued certificate's issuer equals the intermediate CA subject.
-- `AC-M1-006` — Issuance reuses the wired issuance path: `CertificateIssuancePort -> JcaCertificateIssuanceAdapter -> BouncyCastleCertificateDerEncoder`.
+- `AC-M1-006` — The issued certificate DER is produced by `BouncyCastleCertificateDerEncoder` (a proper ASN.1 infrastructure adapter). Note: the final DER is invoked by the Cucumber glue (`derEncoder.encode`) after `JcaCertificateIssuanceAdapter` returns `IssuedCertificate`; the adapter itself has no encoder dependency.
 
 ## Scope boundary (narrow issuance vs. complete PKI)
 
 **In scope for M1 (must be `@implemented-and-validated` at baseline):**
 
-- `REQ-X509-CERT-ISSUANCE-001, 002, 003, 004, 005, 006, 011` — certificate issuance through root/intermediate CAs, profile-driven field/extension selection, KMS-managed signing, and the positive browser client-certificate issuance (`REQ-X509-CERT-ISSUANCE-011`).
 - `REQ-X509-CSR-HANDLING-002, 003, 004, 005, 006, 008` — CSR parse, signature validation, SAN/EKU extraction, template formation, and subject-constraint rejection.
 
 **Explicitly out of scope for M1 (remain `@partial` / `@not-implemented`):**
 
 - `REQ-X509-CSR-HANDLING-001` — the named `CertificationRequestPractices` extension assertion is not fully verified by the scenario; it stays `@partial`.
 - `REQ-X509-CSR-HANDLING-007` — the profile integrity-gate precondition is not executed by the scenario; it stays `@partial`.
-- `REQ-X509-CERT-ISSUANCE-007, 008, 009, 010` — the four typed rejection paths (unknown profile, CA key not found, expired CA certificate, path-length violation). Production emits only generic `IllegalArgumentException`; the sealed `IssuanceError` value type is non-Throwable, so the typed-error contract is not production-implemented. The scenarios pass via glue-side fabricated `IssuanceError` records; honest status is `@partial` until a result-union/typed-error production design (ADR) lands.
+- `REQ-X509-CERT-ISSUANCE-001..011` — all issuance requirements are `@partial`. The positive paths (001..006, 011) behave (tests pass and final DER is delegated to `BouncyCastleCertificateDerEncoder`), but `IssuanceService` calls domain `TbsCertificateDerBuilder.buildTbsCertificateDer(...)` which hand-codes DER tags/lengths (`// @TODO: replace with proper DER parser/encoder`), violating the serialization-delegation rule (AGENTS.md `SERIALIZATION_DELEGATION_VIOLATION`, promotion-blocking). The proper design (`TbsCertificateStruct` + `TbsDerEncoderPort` + `BouncyCastleTbsDerEncoder`) exists but is not wired into the issuance path. The typed rejection paths (007..010) additionally have a glue-side-only `IssuanceError` contract (`IssuanceError` is a non-Throwable value type). A production serialization-delegation + typed-error remediation is a follow-up ADR.
 - Certificate revocation (CRL/OCSP), certificate distribution (DER/PEM/PKCS#7 download), and profile lifecycle are separate milestones; they are **not** part of M1 and must not be inferred as implemented from this baseline.
 
 ## Baseline honesty statement
@@ -40,12 +39,11 @@ Milestone 1 — Browser TLS client-certificate issuance (REQ-X509-CERT-ISSUANCE-
 The feature inventory at this baseline reflects verified behavior only:
 
 - `REQ-X509-CSR-HANDLING-001` and `REQ-X509-CSR-HANDLING-007` are declared `@partial` because the scenarios do not assert the named extension value / integrity gate; this is an honest status, not a gap in implementation.
-- `REQ-X509-CERT-ISSUANCE-001..006, 011` are `@implemented-and-validated`; `REQ-X509-CERT-ISSUANCE-011` is verified end-to-end through the real adapter path.
-- `REQ-X509-CERT-ISSUANCE-007..010` are `@partial`: the typed-rejection contract is glue-side only (production emits generic `IllegalArgumentException`; `IssuanceError` is a non-Throwable value type). A production typed-error/result-union design is a follow-up ADR.
+- `REQ-X509-CERT-ISSUANCE-001..011` are `@partial`: behavior is exercised (issuance suite 7/7 passed for the positive paths), but promotion is blocked by the `SERIALIZATION_DELEGATION_VIOLATION` (domain `TbsCertificateDerBuilder` hand-codes DER) and, for 007..010, the glue-side-only typed-error contract. A serialization-delegation + typed-error production remediation is a follow-up ADR.
 
 ## Traceability
 
 - Feature: `features/x509/certificate-issuance.feature` (scenarios 001–011).
 - Feature: `features/x509/csr-handling.feature` (scenarios 001–008).
-- Docs: `docs/arc42/appendix-requirements.adoc` (summary rows reconciled: issuance 7 `@implemented-and-validated` + 4 `@partial`; CSR 6 `@implemented-and-validated` + 2 `@partial`).
+- Docs: `docs/arc42/appendix-requirements.adoc` (summary rows reconciled: issuance 11 `@partial`; CSR 6 `@implemented-and-validated` + 2 `@partial`).
 - Remediation note: see `docs/baselines/BL-PKI-X509-CSR-ISSUANCE-HONESTY-20260815-001.md` for the CSR-001/007 honesty demotion and the CSR-004 fixture correction.
