@@ -27,7 +27,6 @@ Milestone 1 — Browser TLS client-certificate issuance (REQ-X509-CERT-ISSUANCE-
 
 - `REQ-X509-CERT-ISSUANCE-001, 002, 003, 004, 005, 006, 011` — certificate issuance through root/intermediate CAs, profile-driven field/extension selection, KMS-managed signing, and the positive browser client-certificate issuance (`REQ-X509-CERT-ISSUANCE-011`).
 - `REQ-X509-CSR-HANDLING-002, 003, 004, 005, 006, 008` — CSR parse, signature validation, SAN/EKU extraction, template formation, and subject-constraint rejection.
-- `REQ-X509-CSR-HANDLING-002, 003, 004, 005, 006, 008` — CSR parse, signature validation, SAN/EKU extraction, template formation, and subject-constraint rejection.
 
 **Explicitly out of scope for M1 (remain `@partial` / `@not-implemented`):**
 
