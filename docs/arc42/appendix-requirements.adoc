@@ -17,7 +17,7 @@ Validation of the current sources found:
 * exactly one effective implementation-status tag per scenario definition; and
 * no cross-file requirement-ID collision or mixed status for a requirement ID.
 
-The current requirement-declaration totals are **108 `@implemented-and-validated`, 58 `@partial`, 8 `@not-implemented`, 14 `@placeholder`, and 4 `@absent`**. Expanded-case totals are **298, 129, 8, 14, and 4**, respectively. Scenario-definition status totals are 118, 58, 8, 14, and 4; the difference from requirement totals comes from Rule-level requirement IDs that own multiple scenario definitions.
+The current requirement-declaration totals are **104 `@implemented-and-validated`, 62 `@partial`, 8 `@not-implemented`, 14 `@placeholder`, and 4 `@absent`**. Expanded-case totals are **294, 133, 8, 14, and 4**, respectively. Scenario-definition status totals are 114, 62, 8, 14, and 4; the difference from requirement totals comes from Rule-level requirement IDs that own multiple scenario definitions.
 
 [cols="1,3",options="header"]
 |===
@@ -45,13 +45,13 @@ Under baseline `BL-P0-SEMANTIC-20260808-001`, the exact four-feature status patc
 * signing-result v1 path: `REQ-KMS-KEY-AUDIT-002`, `006` through `017`, and `REQ-KMS-KEY-POLICY-001`;
 * Nonce Authority v1/manual-serialization path: `REQ-KMS-KEY-LIFECYCLE-002`, `008`, and `REQ-KMS-ENCRYPTION-001`, `005`, `006`, `007`. The former branded token remains here only where it is part of the stable baseline or dated evidence wording.
 
-The correction records the specialized serialization-delegation gate honestly. Behavior-backed manual signing-result v1 and Nonce Authority v1 serialization remains noncompliant; semantic compatibility and green tests do not satisfy that gate. All eight `REQ-X509-CA-HIERARCHY-*` declarations remain `@partial`.
+The correction records the specialized serialization-delegation gate honestly. Behavior-backed manual signing-result v1 and Nonce Authority v1 serialization remains noncompliant; semantic compatibility and green tests do not satisfy that gate. All eight `REQ-X509-CA-HIERARCHY-*` declarations were `@partial` at baseline `BL-P0-SEMANTIC-20260808-001`; the current feature declares all eight `@implemented-and-validated` (see A.6 REQ-X509-CA-HIERARCHY-* and the A.7 reconciliation table).
 
 Post-tag Java 21 root `mvn test` is GREEN across all 22 reactor modules. KMS acceptance reports 679 tests, 0 failures, 0 errors, and 418 skipped; X.509 acceptance reports 138 tests, 0 failures, 0 errors, and 46 skipped; web acceptance passes 3/3. Evidence: `/tmp/magrathea-pki-gherkin-status-postchange-jdk21-mvn-test.log`, SHA-256 `eeb20704dd3d8cc9854f18eaa8044baa232519ccb8ca14f2591655e08d033247`.
 
 Under `BL-MAGNONCE-RENAME-20260809-002`, the reconciled `features/kms/key-encryption.feature` (SHA-256 `57f2e05087569bac6d36128436430e67c7ed27e87b45f0e760c776c1f1d5f7a4`) uses the canonical active Nonce Authority v1 term and `NONCAUTH`, `NONCE-AUTHORITY-*`, and `nonce-authority-*` namespace. Its 7 requirement IDs, 7 scenario definitions, 69 expanded cases, classifications, and effective status tags are unchanged. The `REQ-KMS-ENCRYPTION-005` title is reconciled below; former branded representations remain only as explicitly rejected pre-release input. Focused Story-BDD validation passes `005` at 37/37 scenarios and 1369/1369 steps across three consecutive runs and `006` at 1/1 and 10/10. Full KMS is GREEN with 98 domain tests, 679 Surefire executions, and 261 Cucumber scenarios / 4861 steps; root Java 21 `test-compile` is GREEN. Status remains `@partial`: `NonceDirectoryBasename` and `NonceAuthorityStateBasename` plus their JavaSpecs still serialize the former namespace, and link:../dataset/incidents/incident-0009-nonce-directory-basename-serialization-delegation-violation.json[dataset incident 0009] (SHA-256 `5cf4077a5660dacd775e3f0b61e90a245fb142816eec6f06668d8a7fc3e941c0`) records the clean pre-edit `SERIALIZATION_DELEGATION_VIOLATION` stop.
 
-Focused X.509 acceptance run at HEAD 9165e89b (clean worktree): CSR suite (X509CertificateCsrCucumberTest, @implemented-and-validated tag filter) 6 scenarios/38 steps passed incl. REQ-X509-CSR-HANDLING-004 typed UNSUPPORTED_ALGORITHM (RSA-SHA256 OID 1.2.840.113549.1.1.11); issuance suite (X509CertificateIssuanceCucumberTest) 11 scenarios/82 steps passed incl. REQ-X509-CERT-ISSUANCE-011 (subject, issuer, BC CA:FALSE, KU digitalSignature, EKU clientAuth). Log /tmp/focused-x509-r3.log SHA-256 1f43c262f2e183be9af81ffb0efe719c07a6d61036115cd05c6b13b94ba0ecf1. The tag filter excludes the 2 @partial CSR scenarios REQ-001/REQ-007.
+Focused X.509 acceptance run at HEAD eccd442e (clean worktree): CSR suite (X509CertificateCsrCucumberTest, @implemented-and-validated tag filter) 6 scenarios/38 steps passed incl. REQ-X509-CSR-HANDLING-004 typed UNSUPPORTED_ALGORITHM (RSA-SHA256 OID 1.2.840.113549.1.1.11); issuance suite (X509CertificateIssuanceCucumberTest) 7 scenarios/60 steps passed incl. REQ-X509-CERT-ISSUANCE-011 browser TLS client certificate (subject, issuer, BC CA:FALSE, KU digitalSignature, EKU clientAuth). Log /tmp/focused-x509-r4.log SHA-256 95fe4e12bd79423cc43601dccc1d26d4e35af81b805e6ed1f8a18d51249becc8. The tag filter excludes the 2 @partial CSR scenarios REQ-001/REQ-007.
 
 [IMPORTANT]
 ====
@@ -152,8 +152,8 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | 11
 | 11
 | 11
-| 11 `@implemented-and-validated`
-| 11 `@implemented-and-validated`
+| 7 `@implemented-and-validated`, 4 `@partial`
+| 7 `@implemented-and-validated`, 4 `@partial`
 
 | link:../../features/x509/certificate-profile-integrity.feature[`features/x509/certificate-profile-integrity.feature`]
 | 15
@@ -201,8 +201,8 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | **192**
 | **202**
 | **453**
-| **108 implemented / 58 partial / 8 not implemented / 14 placeholder / 4 absent**
-| **298 implemented / 129 partial / 8 not implemented / 14 placeholder / 4 absent**
+| **104 implemented / 62 partial / 8 not implemented / 14 placeholder / 4 absent**
+| **294 implemented / 133 partial / 8 not implemented / 14 placeholder / 4 absent**
 |===
 
 === A.3.1 Area Totals
@@ -221,15 +221,15 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | 265
 | 42 `@implemented-and-validated`, 20 `@partial`, 6 `@placeholder`
 | Platform
-| 10
-| 10
-| 20
-| 4 `@implemented-and-validated`, 4 `@partial`, 2 `@placeholder`
+| 33
+| 33
+| 45
+| 8 `@implemented-and-validated`, 19 `@partial`, 2 `@placeholder`, 4 `@absent`
 | X.509
-| 87
-| 87
-| 139
-| 49 `@implemented-and-validated`, 26 `@partial`, 8 `@not-implemented`, 4 `@placeholder`
+| 88
+| 88
+| 140
+| 53 `@implemented-and-validated`, 23 `@partial`, 8 `@not-implemented`, 4 `@placeholder`
 |===
 
 == A.4 Use Case Overview
@@ -364,7 +364,7 @@ UC_KMS_KEY_IMPORT .> UC_KMS_CUSTODY_CONFIG : <<uses>>
 | Certificate Authority Operator
 | Issue certificates under profile and CA constraints.
 | link:../../features/x509/certificate-issuance.feature[`features/x509/certificate-issuance.feature`]
-| 11 `@implemented-and-validated`
+| 7 `@implemented-and-validated`, 4 `@partial`
 | [[UC-X509-PROFILE-INTEGRITY]]`UC-X509-PROFILE-INTEGRITY`
 | Registration Authority Operator
 | Verify profile identity before issuance policy.
@@ -1402,7 +1402,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@implemented-and-validated`
+| `@partial`
 | Reject issuance when the named certificate profile does not exist
 
 | link:../../features/x509/certificate-issuance.feature[`certificate-issuance.feature`]
@@ -1410,7 +1410,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@implemented-and-validated`
+| `@partial`
 | Reject issuance when the CA's signing key is not found in KMS
 
 | link:../../features/x509/certificate-issuance.feature[`certificate-issuance.feature`]
@@ -1418,7 +1418,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@implemented-and-validated`
+| `@partial`
 | Reject issuance when the CA certificate is outside its validity period
 
 | link:../../features/x509/certificate-issuance.feature[`certificate-issuance.feature`]
@@ -1426,7 +1426,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@implemented-and-validated`
+| `@partial`
 | Reject issuance when the requested path length exceeds the CA's constraint
 
 | link:../../features/x509/certificate-issuance.feature[`certificate-issuance.feature`]
@@ -1943,6 +1943,11 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 
 |===
 
+[NOTE]
+====
+REQ-X509-CERT-ISSUANCE-007..010 are `@partial`: the typed-rejection contract is glue-side only (production emits generic `IllegalArgumentException`; `IssuanceError` is a non-Throwable value type). A production typed-error/result-union design is a follow-up ADR.
+====
+
 == A.7 Explicit Reconciliation Checks
 
 [cols="3,1,5",options="header"]
@@ -1952,7 +1957,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | Stable requirement IDs | PASS | 192 case-insensitively normalized `@REQ-*` IDs; one effective ID per scenario definition; no cross-file collision.
 | Classification | PASS | Every scenario definition inherits functional, non-functional, or both classifications.
 | Effective status | PASS | Every scenario definition inherits exactly one effective implementation-status tag from the supported set (`@implemented-and-validated`, `@partial`, `@not-implemented`, `@placeholder`, `@absent`).
-| Totals | PASS | 202 scenario definitions and 453 pickles reconcile to declaration totals 108/58/8/14/4 and expanded totals 298/129/8/14/4.
+| Totals | PASS | 202 scenario definitions and 453 pickles reconcile to declaration totals 104/62/8/14/4 and expanded totals 294/133/8/14/4.
 | Serialization correction | PASS | Exactly the 20 named signing-result-v1/Nonce-Authority-v1 declarations remain `@partial`; the renamed story path's GREEN evidence is recorded separately and does not re-promote them.
 | CA hierarchy | PASS | All eight CA-hierarchy requirements are `@implemented-and-validated`.
 | Observed evidence separation | PASS | The Java 21 root GREEN is recorded independently from declared Gherkin status.
