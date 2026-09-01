@@ -7,7 +7,7 @@ Milestone 1 — Browser TLS client-certificate issuance (REQ-X509-CERT-ISSUANCE-
 - **Baseline ID:** `BL-PKI-X509-ISSUANCE-MILESTONE1-20260815-001`
 - **Milestone:** M1 — narrow browser TLS client-certificate issuance through an intermediate CA
 - **Baseline date:** 2026-08-15
-- **Baseline commit (Git object ID):** `c59e1902` (tree `b71a2485fb6107f5e546f53e699f6fb8bd3b201d`) — the pinned delivered revision after the reviewer-driven demotion.
+- **Baseline commit (Git object ID):** `bfdb4729` (tree `ad90e602e8c2e0097fdc635456a4d96b62a671e1`) — the pinned delivered revision after the reviewer-driven demotion.
 - **Baseline feature-file fingerprints (Git blob object IDs at pinned commit):**
   - `features/x509/certificate-issuance.feature` → `2f9386fc43658d8697a3f32e440afedd5907b0e4`
   - `features/x509/csr-handling.feature` → `4259bfac470f14cb39d157a204ffec01b2ec8514`
