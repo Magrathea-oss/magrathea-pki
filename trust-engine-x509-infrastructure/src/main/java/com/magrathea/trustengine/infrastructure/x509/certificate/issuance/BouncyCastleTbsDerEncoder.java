@@ -66,7 +66,7 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
             tbsFields.add(new DLTaggedObject(true, 0, new DERSequence(versionWrapper)));
 
             // Serial number
-            BigInteger serial = struct.serial().serial();
+            BigInteger serial = struct.serial();
             tbsFields.add(new org.bouncycastle.asn1.ASN1Integer(serial));
 
             // Signature algorithm — SHA-256-with-ECDSA (OID 1.2.840.10045.4.3.2)
@@ -76,7 +76,7 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
             tbsFields.add(new DERSequence(algId));
 
             // Issuer Name
-            X500Name issuerName = new X500Name(struct.issuer().toString());
+            X500Name issuerName = new X500Name(struct.issuer());
             tbsFields.add(issuerName);
 
             // Validity

@@ -7,7 +7,10 @@ import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.KeyUsageIntersector;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
 import com.magrathea.trustengine.x509.certificate.issuance.SubjectExpander;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsCertificateStruct;
 import com.magrathea.trustengine.x509.certificate.issuance.ValidityComputer;
+
+import java.math.BigInteger;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -364,5 +367,48 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
 
         IssuedCertificate result = IssuanceService.selfIssueRoot(request, profile, signingService);
         shouldEqual(result.subject(), "CN=EKU Test CA,O=Test");
+    }
+
+    public void it_builds_tbs_struct_from_request_profile_and_issuer() {
+        // Given a profile defining CA:TRUE basic constraints, key usages, and
+        // extended key usages, and an issuance request with subject, validity,
+        // and subjectPublicKey
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate("CN=www.example.test,O=Example PKI"),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(397),
+                List.of(KeyUsage.digitalSignature, KeyUsage.keyEncipherment),
+                List.of(ExtendedKeyUsage.serverAuth),
+                new BasicConstraints(true, 0));
+        IssuanceRequest request = new IssuanceRequest(
+                PROFILE_ID, CA_KEY_HANDLE, "CN=www.example.test,O=Example PKI",
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2027-02-01T00:00:00Z"),
+                new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00},
+                false);
+
+        // When building the TBS certificate struct from request, profile, and issuer DN
+        TbsCertificateStruct tbs = IssuanceService.buildTbsStruct(request, profile, ROOT_CA_SUBJECT);
+
+        // Then the pure value carrier carries the issuer DN, placeholder serial, subject,
+        // validity, SPKI, and the profile's extension set
+        shouldEqual(tbs.issuer(), ROOT_CA_SUBJECT);
+        shouldEqual(tbs.serial(), BigInteger.ONE);
+        shouldEqual(tbs.subject(), request.subject());
+        shouldEqual(tbs.notBefore(), request.notBefore());
+        shouldEqual(tbs.notAfter(), request.notAfter());
+        shouldEqual(tbs.subjectPublicKeyInfo(), request.subjectPublicKey());
+        shouldEqual(tbs.extensions().size(), 3);
+        shouldEqual(tbs.extensions().get(0).oid(), "2.5.29.19");
+        shouldEqual(tbs.extensions().get(0).critical(), true);
+        shouldEqual(tbs.extensions().get(1).oid(), "2.5.29.15");
+        shouldEqual(tbs.extensions().get(1).critical(), true);
+        shouldEqual(tbs.extensions().get(2).oid(), "2.5.29.37");
+        shouldEqual(tbs.extensions().get(2).critical(), false);
     }
 }

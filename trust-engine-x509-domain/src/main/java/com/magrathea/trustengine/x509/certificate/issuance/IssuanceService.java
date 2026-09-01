@@ -2,6 +2,11 @@ package com.magrathea.trustengine.x509.certificate.issuance;
 
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
+
+import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+
 /** Orchestration service for certificate issuance. */
 public final class IssuanceService {
     public static IssuedCertificate selfIssueRoot(
@@ -42,6 +47,30 @@ public final class IssuanceService {
         return new IssuedCertificate(request.profileId(), request.caKeyReference(),
                 request.subject(), caSubject, tbsCertDer, sig,
                 profile.basicConstraints(), request.notBefore(), request.notAfter());
+    }
+    public static TbsCertificateStruct buildTbsStruct(
+            IssuanceRequest request, CertificateProfile profile, String issuer) {
+        return new TbsCertificateStruct(
+                issuer,
+                BigInteger.ONE,
+                request.subject(),
+                request.notBefore(),
+                request.notAfter(),
+                request.subjectPublicKey(),
+                extensionsFromProfile(profile));
+    }
+    private static List<ExtensionSpec> extensionsFromProfile(CertificateProfile profile) {
+        List<ExtensionSpec> extensions = new ArrayList<>();
+        if (profile.basicConstraints().ca()) {
+            extensions.add(new ExtensionSpec("2.5.29.19", true, new byte[0]));
+        }
+        if (!profile.keyUsages().isEmpty()) {
+            extensions.add(new ExtensionSpec("2.5.29.15", true, new byte[0]));
+        }
+        if (!profile.extendedKeyUsages().isEmpty()) {
+            extensions.add(new ExtensionSpec("2.5.29.37", false, new byte[0]));
+        }
+        return List.copyOf(extensions);
     }
     private IssuanceService() {}
 }
