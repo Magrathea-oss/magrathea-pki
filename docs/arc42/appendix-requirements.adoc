@@ -1242,7 +1242,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@partial`
+| `@implemented-and-validated`
 | Create a root CA with self-signed certificate and key pair
 
 | link:../../features/x509/ca-hierarchy.feature[`ca-hierarchy.feature`]
@@ -1250,7 +1250,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@partial`
+| `@implemented-and-validated`
 | Create an intermediate CA under a root CA
 
 | link:../../features/x509/ca-hierarchy.feature[`ca-hierarchy.feature`]
@@ -1258,7 +1258,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@partial`
+| `@implemented-and-validated`
 | List CA hierarchy showing root and intermediates
 
 | link:../../features/x509/ca-hierarchy.feature[`ca-hierarchy.feature`]
@@ -1266,7 +1266,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@partial`
+| `@implemented-and-validated`
 | Get CA by subject DN
 
 | link:../../features/x509/ca-hierarchy.feature[`ca-hierarchy.feature`]
@@ -1274,7 +1274,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@partial`
+| `@implemented-and-validated`
 | Reject creating intermediate CA under a non-CA certificate
 
 | link:../../features/x509/ca-hierarchy.feature[`ca-hierarchy.feature`]
@@ -1282,7 +1282,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@partial`
+| `@implemented-and-validated`
 | Reject creating intermediate CA when root CA certificate is expired
 
 | link:../../features/x509/ca-hierarchy.feature[`ca-hierarchy.feature`]
@@ -1290,7 +1290,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@partial`
+| `@implemented-and-validated`
 | Cross-certificate between two root CAs (mesh trust)
 
 | link:../../features/x509/ca-hierarchy.feature[`ca-hierarchy.feature`]
@@ -1298,7 +1298,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@partial`
+| `@implemented-and-validated`
 | CA certificate renewal (re-sign with same key before expiry)
 
 | link:../../features/x509/certificate-distribution.feature[`certificate-distribution.feature`]

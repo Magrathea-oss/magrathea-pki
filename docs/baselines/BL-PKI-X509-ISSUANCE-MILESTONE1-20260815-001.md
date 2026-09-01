@@ -47,5 +47,5 @@ The feature inventory at this baseline reflects verified behavior only:
 
 - Feature: `features/x509/certificate-issuance.feature` (scenarios 001–011).
 - Feature: `features/x509/csr-handling.feature` (scenarios 001–008).
-- Docs: `docs/arc42/appendix-requirements.adoc` (summary rows reconciled: issuance 11 implemented; CSR 6 implemented + 2 partial).
+- Docs: `docs/arc42/appendix-requirements.adoc` (summary rows reconciled: issuance 7 `@implemented-and-validated` + 4 `@partial`; CSR 6 `@implemented-and-validated` + 2 `@partial`).
 - Remediation note: see `docs/baselines/BL-PKI-X509-CSR-ISSUANCE-HONESTY-20260815-001.md` for the CSR-001/007 honesty demotion and the CSR-004 fixture correction.
