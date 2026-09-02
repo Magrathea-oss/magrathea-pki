@@ -13,6 +13,7 @@ import com.magrathea.trustengine.x509.ca.hierarchy.CrossCertificationRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -40,6 +41,11 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                     0x02, 0x21, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+
+    // Test-only stand-in for the TbsDerEncoder port (ADR 0020): returns marker
+    // DER bytes; real DER encoding is wired by infrastructure adapters.
+    private static final TbsDerEncoder TBS_DER_ENCODER =
+            struct -> new byte[]{0x5A, 0x5A};
 
     // ---- createRootCa ----
 
@@ -69,7 +75,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
         CaIdentity identity = new CaIdentity(ROOT_CA_SUBJECT, CaType.ROOT);
 
         CaHierarchyService.createRootCa(identity, profile, CA_KEY_HANDLE,
-                PROFILE_ID, SIGNING_SERVICE, repository);
+                PROFILE_ID, TBS_DER_ENCODER, SIGNING_SERVICE, repository);
 
         // Verify the root CA entry was stored
         Optional<CaEntry> stored = repository.findByIdentity(identity);
@@ -123,7 +129,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
 
         CaHierarchyService.createIntermediateCa(
                 intermediateIdentity, intermediateProfile, intermediateSigningKeyReference,
-                PROFILE_ID, rootIdentity, SIGNING_SERVICE, repository);
+                PROFILE_ID, rootIdentity, TBS_DER_ENCODER, SIGNING_SERVICE, repository);
 
         Optional<CaEntry> stored = repository.findByIdentity(intermediateIdentity);
         shouldEqual(stored.isPresent(), true);
@@ -355,7 +361,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
 
         CaHierarchyError error = CaHierarchyService.createIntermediateCa(
                 intermediateIdentity, profile, intermediateSigningKeyReference,
-                PROFILE_ID, rootIdentity, SIGNING_SERVICE, repository);
+                PROFILE_ID, rootIdentity, TBS_DER_ENCODER, SIGNING_SERVICE, repository);
 
         shouldEqual(error instanceof CaHierarchyError.ParentIsNotCa, true);
         CaHierarchyError.ParentIsNotCa parentError = (CaHierarchyError.ParentIsNotCa) error;
@@ -407,7 +413,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
 
         CaHierarchyError error = CaHierarchyService.createIntermediateCa(
                 intermediateIdentity, profile, intermediateSigningKeyReference,
-                PROFILE_ID, rootIdentity, SIGNING_SERVICE, repository);
+                PROFILE_ID, rootIdentity, TBS_DER_ENCODER, SIGNING_SERVICE, repository);
 
         shouldEqual(error instanceof CaHierarchyError.ParentIsNotCa, true);
         CaHierarchyError.ParentIsNotCa parentError = (CaHierarchyError.ParentIsNotCa) error;
@@ -460,7 +466,7 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
 
         CaHierarchyError error = CaHierarchyService.createIntermediateCa(
                 intermediateIdentity, profile, intermediateSigningKeyReference,
-                PROFILE_ID, rootIdentity, SIGNING_SERVICE, repository);
+                PROFILE_ID, rootIdentity, TBS_DER_ENCODER, SIGNING_SERVICE, repository);
 
         shouldEqual(error instanceof CaHierarchyError.ParentCertificateExpired, true);
         CaHierarchyError.ParentCertificateExpired expiredError =

@@ -7,6 +7,7 @@ import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.KeyUsageIntersector;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
 import com.magrathea.trustengine.x509.certificate.issuance.SubjectExpander;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
 import com.magrathea.trustengine.x509.certificate.issuance.TbsCertificateStruct;
 import com.magrathea.trustengine.x509.certificate.issuance.ValidityComputer;
 
@@ -49,7 +50,8 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
         SigningService signingService = (keyReference, tbsCertDer, algorithm) ->
                 new byte[]{0x30, 0x45, 0x02, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x21, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
-        IssuedCertificate result = IssuanceService.selfIssueRoot(request, profile, signingService);
+        IssuedCertificate result = IssuanceService.selfIssueRoot(request, profile,
+                struct -> new byte[]{0x5A, 0x5A}, signingService);
 
         shouldEqual(result.subject(), ROOT_CA_SUBJECT);
         shouldEqual(result.issuer(), ROOT_CA_SUBJECT);
@@ -81,7 +83,8 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
                 new byte[]{0x30, 0x45, 0x02, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x21, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
         IssuedCertificate result = IssuanceService.issueIntermediate(
-                request, profile, caConstraints, ROOT_CA_SUBJECT, signingService);
+                request, profile, caConstraints, ROOT_CA_SUBJECT,
+                struct -> new byte[]{0x5A, 0x5A}, signingService);
 
         shouldEqual(result.subject(), intermediateSubject);
         shouldEqual(result.issuer(), ROOT_CA_SUBJECT);
@@ -113,13 +116,13 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
                 new byte[]{0x30, 0x45, 0x02, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x21, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
         IssuedCertificate result = IssuanceService.issueEndEntity(
-                request, profile, caConstraints, ROOT_CA_SUBJECT, signingService);
+                request, profile, caConstraints, ROOT_CA_SUBJECT,
+                struct -> new byte[]{0x5A, 0x5A}, signingService);
 
         shouldEqual(result.subject(), endEntitySubject);
         shouldEqual(result.issuer(), ROOT_CA_SUBJECT);
-        // Domain carries DER via flagged TbsCertificateDerBuilder (known serialization-delegation debt,
-// @TODO: replace with proper DER parser/encoder per AGENTS.md). Certificate-level
-// KU/EKU-in-DER verification belongs to the infrastructure adapter scope.
+        // TBS DER encoding is delegated to the injected TbsDerEncoder port (ADR 0020);
+// Certificate-level KU/EKU-in-DER verification belongs to the infrastructure adapter scope.
     }
     public void it_intermediate_ca_issues_tls_client_certificate() {
         // Intermediate CA has CA:TRUE, pathLength 1
@@ -148,16 +151,16 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
                 new byte[]{0x30, 0x45, 0x02, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x21, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
         IssuedCertificate result = IssuanceService.issueEndEntity(
-                request, profile, caConstraints, intermediateSubject, signingService);
+                request, profile, caConstraints, intermediateSubject,
+                struct -> new byte[]{0x5A, 0x5A}, signingService);
 
         shouldEqual(result.subject(), endEntitySubject);
         shouldEqual(result.issuer(), intermediateSubject);
         shouldEqual(result.basicConstraints(), new BasicConstraints(false, 0));
         shouldContain(profile.keyUsages(), KeyUsage.digitalSignature);
         shouldContain(profile.extendedKeyUsages(), ExtendedKeyUsage.clientAuth);
-        // Domain carries DER via flagged TbsCertificateDerBuilder (known serialization-delegation debt,
-// @TODO: replace with proper DER parser/encoder per AGENTS.md). Certificate-level
-// KU/EKU-in-DER verification belongs to the infrastructure adapter scope.
+        // TBS DER encoding is delegated to the injected TbsDerEncoder port (ADR 0020);
+// Certificate-level KU/EKU-in-DER verification belongs to the infrastructure adapter scope.
     }
 
     public void it_expands_subject_template_variables() {
@@ -232,7 +235,8 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
 
         // When issuing as root, it throws because request is not self-issued
         try {
-            IssuanceService.selfIssueRoot(request, profile, signingService);
+            IssuanceService.selfIssueRoot(request, profile,
+                    struct -> new byte[]{0x5A, 0x5A}, signingService);
             throw new AssertionError("Expected IllegalArgumentException for non-self-issued request");
         } catch (IllegalArgumentException expected) {
             shouldEqual(expected.getMessage(), "selfIssueRoot requires a self-issued request");
@@ -264,7 +268,8 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
 
         // When issuing intermediate with pathLength exceeding CA's, it throws
         try {
-            IssuanceService.issueIntermediate(request, profile, caConstraints, ROOT_CA_SUBJECT, signingService);
+            IssuanceService.issueIntermediate(request, profile, caConstraints, ROOT_CA_SUBJECT,
+                    struct -> new byte[]{0x5A, 0x5A}, signingService);
             throw new AssertionError("Expected IllegalArgumentException for pathLength violation");
         } catch (IllegalArgumentException expected) {
             shouldContain(expected.getMessage(), "pathLength");
@@ -296,7 +301,8 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
 
         // When issuing end-entity with CA:FALSE, it throws
         try {
-            IssuanceService.issueEndEntity(request, profile, caConstraints, ROOT_CA_SUBJECT, signingService);
+            IssuanceService.issueEndEntity(request, profile, caConstraints, ROOT_CA_SUBJECT,
+                    struct -> new byte[]{0x5A, 0x5A}, signingService);
             throw new AssertionError("Expected IllegalArgumentException for CA:FALSE constraint");
         } catch (IllegalArgumentException expected) {
             shouldEqual(expected.getMessage(), "Issuing CA must have CA:TRUE basic constraint");
@@ -336,7 +342,8 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
                 true);
         SigningService signingService = (keyReference, tbsCertDer, algorithm) -> new byte[]{0x01, 0x02, 0x03};
 
-        IssuedCertificate result = IssuanceService.selfIssueRoot(request, profile, signingService);
+        IssuedCertificate result = IssuanceService.selfIssueRoot(request, profile,
+                struct -> new byte[]{0x5A, 0x5A}, signingService);
         shouldEqual(result.subject(), "CN=All Usage CA,O=Test");
     }
 
@@ -365,7 +372,8 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
                 true);
         SigningService signingService = (keyReference, tbsCertDer, algorithm) -> new byte[]{0x01, 0x02, 0x03};
 
-        IssuedCertificate result = IssuanceService.selfIssueRoot(request, profile, signingService);
+        IssuedCertificate result = IssuanceService.selfIssueRoot(request, profile,
+                struct -> new byte[]{0x5A, 0x5A}, signingService);
         shouldEqual(result.subject(), "CN=EKU Test CA,O=Test");
     }
 
@@ -410,5 +418,55 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
         shouldEqual(tbs.extensions().get(1).critical(), true);
         shouldEqual(tbs.extensions().get(2).oid(), "2.5.29.37");
         shouldEqual(tbs.extensions().get(2).critical(), false);
+    }
+
+    public void it_delegates_tbs_der_encoding_to_the_injected_tbs_der_encoder() {
+        // Given a self-issued root request, a capturing TbsDerEncoder port, and
+        // a signing service that records the DER it is asked to sign
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate("CN=Magrathea Root CA 2026,O=Magrathea PKI"),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(3650),
+                List.of(KeyUsage.keyCertSign, KeyUsage.cRLSign),
+                List.of(),
+                new BasicConstraints(true, 2));
+        byte[] subjectPublicKey = new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+        IssuanceRequest request = new IssuanceRequest(
+                PROFILE_ID, CA_KEY_HANDLE, ROOT_CA_SUBJECT,
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2036-01-01T00:00:00Z"),
+                subjectPublicKey, true);
+        byte[] markerTbsDer = new byte[]{0x5A, 0x5A};
+        TbsCertificateStruct[] encodedStruct = new TbsCertificateStruct[1];
+        TbsDerEncoder tbsDerEncoder = struct -> {
+            encodedStruct[0] = struct;
+            return markerTbsDer;
+        };
+        byte[][] signedTbsDer = new byte[1][];
+        SigningService signingService = (keyReference, tbsCertDer, algorithm) -> {
+            signedTbsDer[0] = tbsCertDer;
+            return new byte[]{0x01, 0x02, 0x03};
+        };
+
+        // When issuing the self-issued root through the delegation path
+        IssuedCertificate result = IssuanceService.selfIssueRoot(
+                request, profile, tbsDerEncoder, signingService);
+
+        // Then the encoder port produced the DER that was signed and carried,
+        // and the encoder received the pure struct built by the domain
+        shouldEqual(result.tbsCertDer(), markerTbsDer);
+        shouldEqual(signedTbsDer[0], markerTbsDer);
+        shouldEqual(encodedStruct[0].issuer(), ROOT_CA_SUBJECT);
+        shouldEqual(encodedStruct[0].serial(), BigInteger.ONE);
+        shouldEqual(encodedStruct[0].subject(), ROOT_CA_SUBJECT);
+        shouldEqual(encodedStruct[0].notBefore(), request.notBefore());
+        shouldEqual(encodedStruct[0].notAfter(), request.notAfter());
+        shouldEqual(encodedStruct[0].subjectPublicKeyInfo(), subjectPublicKey);
+        shouldEqual(encodedStruct[0].extensions().size(), 2);
     }
 }

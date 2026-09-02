@@ -5,6 +5,7 @@ import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
 import com.magrathea.trustengine.x509.certificate.issuance.ValidityComputer;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -20,6 +21,7 @@ public class CaHierarchyService {
             CertificateProfile profile,
             SigningKeyReference caKeyReference,
             CertificateProfileId profileId,
+            TbsDerEncoder tbsDerEncoder,
             SigningService signingService,
             CaHierarchyRepository repository) {
         // Validate the identity is a root CA
@@ -41,7 +43,8 @@ public class CaHierarchyService {
                 now, notAfter, publicKey, true);
 
         // Self-issue the root CA certificate
-        IssuedCertificate certificate = IssuanceService.selfIssueRoot(request, profile, signingService);
+        IssuedCertificate certificate = IssuanceService.selfIssueRoot(
+                request, profile, tbsDerEncoder, signingService);
 
         // Create CA entry and store
         CaEntry entry = new CaEntry(identity, certificate, List.of());
@@ -54,6 +57,7 @@ public class CaHierarchyService {
             SigningKeyReference caKeyReference,
             CertificateProfileId profileId,
             CaIdentity parentIdentity,
+            TbsDerEncoder tbsDerEncoder,
             SigningService signingService,
             CaHierarchyRepository repository) {
         // Validate the parent CA entry exists
@@ -89,7 +93,7 @@ public class CaHierarchyService {
         // Issue the intermediate CA certificate
         IssuedCertificate certificate = IssuanceService.issueIntermediate(
                 request, profile, profile.basicConstraints(),
-                parentIdentity.subject(), signingService);
+                parentIdentity.subject(), tbsDerEncoder, signingService);
 
         // Create CA entry and store
         CaEntry entry = new CaEntry(identity, certificate, List.of());
