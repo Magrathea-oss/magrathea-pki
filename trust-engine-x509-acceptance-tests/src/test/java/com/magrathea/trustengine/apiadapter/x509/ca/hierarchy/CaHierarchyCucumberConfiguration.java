@@ -8,9 +8,13 @@ import com.magrathea.trustengine.application.x509.ca.hierarchy.CrossCertifyUseCa
 import com.magrathea.trustengine.application.x509.ca.hierarchy.FindCaUseCase;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.ListHierarchyUseCase;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.RenewCaCertificateUseCase;
+import com.magrathea.trustengine.application.x509.certificate.issuance.TbsDerEncoderPort;
 import com.magrathea.trustengine.infrastructure.x509.ca.hierarchy.inmemory.InMemoryCaHierarchyRepository;
+import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.BouncyCastleTbsDerEncoder;
+import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.SynchronousTbsDerEncoderAdapter;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import io.cucumber.spring.CucumberContextConfiguration;
@@ -102,13 +106,31 @@ public class CaHierarchyCucumberConfiguration {
         }
 
         /**
+         * BC-backed TBS DER encoder port (infrastructure, ADR 0016 §5).
+         */
+        @Bean
+        TbsDerEncoderPort bouncyCastleTbsDerEncoder() {
+            return new BouncyCastleTbsDerEncoder();
+        }
+
+        /**
+         * Synchronous TBS DER encoder adapter satisfying the pure domain
+         * {@link TbsDerEncoder} port over {@link TbsDerEncoderPort}.
+         */
+        @Bean
+        TbsDerEncoder synchronousTbsDerEncoder(TbsDerEncoderPort tbsDerEncoderPort) {
+            return new SynchronousTbsDerEncoderAdapter(tbsDerEncoderPort);
+        }
+
+        /**
          * Inbound port: cross-certify use case.
          */
         @Bean
         CaHierarchyManagementPort crossCertifyUseCase(
+                TbsDerEncoder tbsDerEncoder,
                 SigningService signingService,
                 CaHierarchyRepository repository) {
-            return new CrossCertifyUseCase(signingService, repository);
+            return new CrossCertifyUseCase(tbsDerEncoder, signingService, repository);
         }
 
         /**

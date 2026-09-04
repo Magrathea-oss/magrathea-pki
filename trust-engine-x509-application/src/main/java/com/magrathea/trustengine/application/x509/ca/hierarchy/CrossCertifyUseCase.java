@@ -7,6 +7,7 @@ import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
 import com.magrathea.trustengine.x509.certificate.issuance.ValidityComputer;
 import java.time.Instant;
 import java.util.Objects;
@@ -22,11 +23,14 @@ import java.util.Objects;
 public final class CrossCertifyUseCase implements CaHierarchyManagementPort {
 
     private final SigningService signingService;
+    private final TbsDerEncoder tbsDerEncoder;
     private final CaHierarchyRepository repository;
 
     public CrossCertifyUseCase(
+            TbsDerEncoder tbsDerEncoder,
             SigningService signingService,
             CaHierarchyRepository repository) {
+        this.tbsDerEncoder = Objects.requireNonNull(tbsDerEncoder, "tbsDerEncoder must not be null");
         this.signingService = Objects.requireNonNull(signingService, "signingService must not be null");
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
     }
@@ -87,6 +91,7 @@ public final class CrossCertifyUseCase implements CaHierarchyManagementPort {
                     command.profile(),
                     command.profile().basicConstraints(),
                     command.firstIdentity().subject(),
+                    tbsDerEncoder,
                     signingService);
 
             // Build cross-certificate request from second CA to first CA
@@ -107,6 +112,7 @@ public final class CrossCertifyUseCase implements CaHierarchyManagementPort {
                     command.profile(),
                     command.profile().basicConstraints(),
                     command.secondIdentity().subject(),
+                    tbsDerEncoder,
                     signingService);
 
             return new CrossCertifyResult.Success(firstToSecond, secondToFirst);
