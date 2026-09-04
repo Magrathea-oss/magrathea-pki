@@ -7,6 +7,7 @@ import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
 import java.util.Objects;
 
 /**
@@ -21,12 +22,15 @@ import java.util.Objects;
 public final class RenewCaCertificateUseCase implements CaHierarchyManagementPort {
 
     private final SigningService signingService;
+    private final TbsDerEncoder tbsDerEncoder;
     private final CaHierarchyRepository repository;
 
     public RenewCaCertificateUseCase(
+            TbsDerEncoder tbsDerEncoder,
             SigningService signingService,
             CaHierarchyRepository repository) {
         this.signingService = Objects.requireNonNull(signingService, "signingService must not be null");
+        this.tbsDerEncoder = Objects.requireNonNull(tbsDerEncoder, "tbsDerEncoder must not be null");
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
     }
 
@@ -88,13 +92,14 @@ public final class RenewCaCertificateUseCase implements CaHierarchyManagementPor
             IssuedCertificate renewedCert;
             if (selfIssued) {
                 renewedCert = IssuanceService.selfIssueRoot(
-                        request, command.profile(), signingService);
+                        request, command.profile(), tbsDerEncoder, signingService);
             } else {
                 renewedCert = IssuanceService.issueEndEntity(
                         request,
                         command.profile(),
                         command.profile().basicConstraints(),
                         currentCert.issuer(),
+                        tbsDerEncoder,
                         signingService);
             }
 

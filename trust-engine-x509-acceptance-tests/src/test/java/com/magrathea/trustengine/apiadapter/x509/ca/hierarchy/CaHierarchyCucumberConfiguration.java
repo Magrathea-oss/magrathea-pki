@@ -138,9 +138,10 @@ public class CaHierarchyCucumberConfiguration {
          */
         @Bean
         CaHierarchyManagementPort renewCaCertificateUseCase(
+                TbsDerEncoder tbsDerEncoder,
                 SigningService signingService,
                 CaHierarchyRepository repository) {
-            return new RenewCaCertificateUseCase(signingService, repository);
+            return new RenewCaCertificateUseCase(tbsDerEncoder, signingService, repository);
         }
     }
 }
