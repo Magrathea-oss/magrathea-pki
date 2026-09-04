@@ -3,12 +3,16 @@ package com.magrathea.trustengine.apiadapter.x509.certificate.issuance;
 import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateDerEncoder;
 import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateIssuancePort;
 import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateIssuanceUseCase;
+import com.magrathea.trustengine.application.x509.certificate.issuance.TbsDerEncoderPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileRepositoryPort;
 import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.BouncyCastleCertificateDerEncoder;
+import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.BouncyCastleTbsDerEncoder;
 import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.JcaCertificateIssuanceAdapter;
+import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.SynchronousTbsDerEncoderAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -106,20 +110,32 @@ public class CertificateIssuanceCucumberConfiguration {
         }
 
         @Bean
+        TbsDerEncoderPort bouncyCastleTbsDerEncoder() {
+            return new BouncyCastleTbsDerEncoder();
+        }
+
+        @Bean
+        TbsDerEncoder synchronousTbsDerEncoder(TbsDerEncoderPort tbsDerEncoderPort) {
+            return new SynchronousTbsDerEncoderAdapter(tbsDerEncoderPort);
+        }
+
+        @Bean
         @Primary
         CertificateIssuancePort jcaCertificateIssuanceAdapter(
                 CertificateProfileRepositoryPort profileRepository,
+                TbsDerEncoder tbsDerEncoder,
                 SigningService signingService) {
             return new JcaCertificateIssuanceAdapter(
-                    profileRepository, signingService);
+                    profileRepository, tbsDerEncoder, signingService);
         }
 
         @Bean
         CertificateIssuanceUseCase certificateIssuanceUseCase(
                 CertificateProfileRepositoryPort profileRepository,
+                TbsDerEncoder tbsDerEncoder,
                 SigningService signingService) {
             return new CertificateIssuanceUseCase(
-                    profileRepository, signingService);
+                    profileRepository, tbsDerEncoder, signingService);
         }
     }
 

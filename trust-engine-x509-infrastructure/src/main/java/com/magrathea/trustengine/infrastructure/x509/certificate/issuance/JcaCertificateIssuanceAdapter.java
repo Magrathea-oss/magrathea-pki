@@ -6,6 +6,7 @@ import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceService;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -22,12 +23,15 @@ import java.util.Objects;
  */
 public final class JcaCertificateIssuanceAdapter implements CertificateIssuancePort {
     private final CertificateProfileRepositoryPort profileRepository;
+    private final TbsDerEncoder tbsDerEncoder;
     private final SigningService signingService;
 
     public JcaCertificateIssuanceAdapter(
             CertificateProfileRepositoryPort profileRepository,
+            TbsDerEncoder tbsDerEncoder,
             SigningService signingService) {
         this.profileRepository = Objects.requireNonNull(profileRepository, "profileRepository must not be null");
+        this.tbsDerEncoder = Objects.requireNonNull(tbsDerEncoder, "tbsDerEncoder must not be null");
         this.signingService = Objects.requireNonNull(signingService, "signingService must not be null");
     }
 
@@ -37,7 +41,7 @@ public final class JcaCertificateIssuanceAdapter implements CertificateIssuanceP
 
         CertificateProfile profile = resolveProfile(request.profileId());
 
-        return IssuanceService.selfIssueRoot(request, profile, signingService);
+        return IssuanceService.selfIssueRoot(request, profile, tbsDerEncoder, signingService);
     }
 
     @Override
@@ -52,7 +56,7 @@ public final class JcaCertificateIssuanceAdapter implements CertificateIssuanceP
         CertificateProfile profile = resolveProfile(request.profileId());
 
         return IssuanceService.issueIntermediate(
-                request, profile, caConstraints, caSubject, signingService);
+                request, profile, caConstraints, caSubject, tbsDerEncoder, signingService);
     }
 
     @Override
@@ -73,7 +77,7 @@ public final class JcaCertificateIssuanceAdapter implements CertificateIssuanceP
         }
 
         return IssuanceService.issueEndEntity(
-                request, profile, caConstraints, caSubject, signingService);
+                request, profile, caConstraints, caSubject, tbsDerEncoder, signingService);
     }
 
     private CertificateProfile resolveProfile(CertificateProfileId profileId) {
