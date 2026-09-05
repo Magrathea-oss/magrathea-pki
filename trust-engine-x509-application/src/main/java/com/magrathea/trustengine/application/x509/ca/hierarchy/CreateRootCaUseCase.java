@@ -4,6 +4,7 @@ import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyService;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
 import java.util.Objects;
 
 /**
@@ -16,12 +17,15 @@ import java.util.Objects;
  */
 public final class CreateRootCaUseCase implements CaHierarchyManagementPort {
 
+    private final TbsDerEncoder tbsDerEncoder;
     private final SigningService signingService;
     private final CaHierarchyRepository repository;
 
     public CreateRootCaUseCase(
+            TbsDerEncoder tbsDerEncoder,
             SigningService signingService,
             CaHierarchyRepository repository) {
+        this.tbsDerEncoder = Objects.requireNonNull(tbsDerEncoder, "tbsDerEncoder must not be null");
         this.signingService = Objects.requireNonNull(signingService, "signingService must not be null");
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
     }
@@ -36,6 +40,7 @@ public final class CreateRootCaUseCase implements CaHierarchyManagementPort {
                     command.profile(),
                     new SigningKeyReference(command.caKeyHandle().token()),
                     command.profileId(),
+                    tbsDerEncoder,
                     signingService,
                     repository);
 

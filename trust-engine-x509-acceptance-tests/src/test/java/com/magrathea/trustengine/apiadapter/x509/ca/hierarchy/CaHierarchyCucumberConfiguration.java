@@ -71,22 +71,30 @@ public class CaHierarchyCucumberConfiguration {
 
         /**
          * Inbound port: create root CA use case.
+         * <p>
+         * Wires the synchronous TBS DER encoder (ADR 0020 Stage 3) ahead of
+         * signing so TBS certificate DER is encoded before signature computation.
          */
         @Bean
         CaHierarchyManagementPort createRootCaUseCase(
+                TbsDerEncoder tbsDerEncoder,
                 SigningService signingService,
                 CaHierarchyRepository repository) {
-            return new CreateRootCaUseCase(signingService, repository);
+            return new CreateRootCaUseCase(tbsDerEncoder, signingService, repository);
         }
 
         /**
          * Inbound port: create intermediate CA use case.
+         * <p>
+         * Wires the synchronous TBS DER encoder (ADR 0020 Stage 3) ahead of
+         * signing so TBS certificate DER is encoded before signature computation.
          */
         @Bean
         CaHierarchyManagementPort createIntermediateCaUseCase(
+                TbsDerEncoder tbsDerEncoder,
                 SigningService signingService,
                 CaHierarchyRepository repository) {
-            return new CreateIntermediateCaUseCase(signingService, repository);
+            return new CreateIntermediateCaUseCase(tbsDerEncoder, signingService, repository);
         }
 
         /**
