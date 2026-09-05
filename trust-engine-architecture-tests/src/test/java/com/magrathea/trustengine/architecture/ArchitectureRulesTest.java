@@ -30,10 +30,10 @@ public class ArchitectureRulesTest {
     private static final String INFRASTRUCTURE = "com.magrathea.trustengine.infrastructure..";
     private static final String API_ADAPTER = "com.magrathea.trustengine.api..";
 
-    // Legacy writers (ADR 0016, actionable debt): x509 domain classes that may
+    // Legacy writer (ADR 0016, actionable debt): x509 domain class that may
     // still use java.io / StringBuilder until migrated to infrastructure.
     private static final String JAVA_IO_LEGACY =
-            ".*CertificateDistributionService|.*TbsCertificateDerBuilder";
+            ".*CertificateDistributionService";
     private static final String STRING_BUILDER_LEGACY =
             ".*CrlService|.*OcspService|.*CertificateDistributionService|.*DeploymentPolicySnapshotDiff";
 
@@ -69,7 +69,7 @@ public class ArchitectureRulesTest {
             .and().haveNameNotMatching(JAVA_IO_LEGACY)
             .should().dependOnClassesThat().resideInAPackage("java.io..")
             .because("x509/KMS domain must not depend on java.io; legacy writers "
-                    + "CertificateDistributionService/TbsCertificateDerBuilder are actionable debt");
+                    + "CertificateDistributionService is actionable debt");
 
     @ArchTest
     static final ArchRule domain_no_string_builder_legacy = noClasses()
