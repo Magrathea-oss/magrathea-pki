@@ -11,6 +11,7 @@ import com.magrathea.trustengine.x509.ca.hierarchy.CaType;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaCertificateRenewalRequest;
 import com.magrathea.trustengine.x509.ca.hierarchy.CrossCertificationRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsCertificateStruct;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
 import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
@@ -22,6 +23,7 @@ import com.magrathea.trustengine.x509.profile.SubjectPublicKeyProfile;
 import com.magrathea.trustengine.x509.profile.SubjectTemplate;
 import com.magrathea.trustengine.x509.profile.ValidityDays;
 
+import java.math.BigInteger;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -97,7 +99,10 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                 CA_KEY_HANDLE,
                 ROOT_CA_SUBJECT,
                 ROOT_CA_SUBJECT,
-                new byte[]{0x30, 0x00},
+                new TbsCertificateStruct(ROOT_CA_SUBJECT, BigInteger.ONE, ROOT_CA_SUBJECT,
+                        now.minus(1, ChronoUnit.DAYS),
+                        now.plus(3650, ChronoUnit.DAYS),
+                        new byte[]{0x04, 0x00}, List.of()),
                 new byte[]{0x30, 0x45},
                 caConstraint,
                 now.minus(1, ChronoUnit.DAYS),
@@ -149,7 +154,10 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                         CA_KEY_HANDLE,
                         ROOT_CA_SUBJECT,
                         ROOT_CA_SUBJECT,
-                        new byte[]{0x30, 0x00},
+                        new TbsCertificateStruct(ROOT_CA_SUBJECT, BigInteger.ONE, ROOT_CA_SUBJECT,
+                                now.minus(1, ChronoUnit.DAYS),
+                                now.plus(3650, ChronoUnit.DAYS),
+                                new byte[]{0x04, 0x00}, List.of()),
                         new byte[]{0x30, 0x45},
                         caConstraint,
                         now.minus(1, ChronoUnit.DAYS),
@@ -162,7 +170,11 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                         new SigningKeyReference("intermediate-ca-key-001"),
                         "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI",
                         ROOT_CA_SUBJECT,
-                        new byte[]{0x30, 0x00},
+                        new TbsCertificateStruct(ROOT_CA_SUBJECT, BigInteger.ONE,
+                                "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI",
+                                now.minus(1, ChronoUnit.DAYS),
+                                now.plus(3650, ChronoUnit.DAYS),
+                                new byte[]{0x04, 0x00}, List.of()),
                         new byte[]{0x30, 0x45},
                         caConstraint,
                         now.minus(1, ChronoUnit.DAYS),
@@ -203,7 +215,11 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                         new SigningKeyReference("intermediate-ca-key-001"),
                         subject,
                         ROOT_CA_SUBJECT,
-                        new byte[]{0x30, 0x00},
+                        new TbsCertificateStruct(ROOT_CA_SUBJECT, BigInteger.ONE,
+                                subject,
+                                now.minus(1, ChronoUnit.DAYS),
+                                now.plus(1825, ChronoUnit.DAYS),
+                                new byte[]{0x04, 0x00}, List.of()),
                         new byte[]{0x30, 0x45},
                         caConstraint,
                         now.minus(1, ChronoUnit.DAYS),
@@ -257,7 +273,11 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                         CA_KEY_HANDLE,
                         identity.subject(),
                         identity.subject(),
-                        new byte[]{0x30, 0x00},
+                        new TbsCertificateStruct(identity.subject(), BigInteger.ONE,
+                                identity.subject(),
+                                now.minus(1, java.time.temporal.ChronoUnit.DAYS),
+                                now.plus(3650, java.time.temporal.ChronoUnit.DAYS),
+                                new byte[]{0x04, 0x00}, List.of()),
                         new byte[]{0x30, 0x45},
                         caConstraint,
                         now.minus(1, java.time.temporal.ChronoUnit.DAYS),
@@ -286,7 +306,10 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                 CA_KEY_HANDLE,
                 subject,
                 subject,
-                new byte[]{0x30, 0x00},
+                new TbsCertificateStruct(subject, BigInteger.ONE, subject,
+                        now.minus(1, ChronoUnit.DAYS),
+                        now.plus(3650, ChronoUnit.DAYS),
+                        new byte[]{0x04, 0x00}, List.of()),
                 new byte[]{0x30, 0x45},
                 caConstraint,
                 now.minus(1, ChronoUnit.DAYS),
@@ -346,7 +369,11 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                         CA_KEY_HANDLE,
                         identity.subject(),
                         identity.subject(),
-                        new byte[]{0x30, 0x00},
+                        new TbsCertificateStruct(identity.subject(), BigInteger.ONE,
+                                identity.subject(),
+                                now.minus(1, ChronoUnit.DAYS),
+                                now.plus(3650, ChronoUnit.DAYS),
+                                new byte[]{0x04, 0x00}, List.of()),
                         new byte[]{0x30, 0x45},
                         nonCaConstraint,
                         now.minus(1, ChronoUnit.DAYS),
@@ -390,7 +417,10 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                 CA_KEY_HANDLE,
                 ROOT_CA_SUBJECT,
                 ROOT_CA_SUBJECT,
-                new byte[]{0x30, 0x00},
+                new TbsCertificateStruct(ROOT_CA_SUBJECT, BigInteger.ONE, ROOT_CA_SUBJECT,
+                        now.minus(1, ChronoUnit.DAYS),
+                        now.plus(3650, ChronoUnit.DAYS),
+                        new byte[]{0x04, 0x00}, List.of()),
                 new byte[]{0x30, 0x45},
                 nonCaConstraint,
                 now.minus(1, ChronoUnit.DAYS),
@@ -443,7 +473,10 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                 CA_KEY_HANDLE,
                 ROOT_CA_SUBJECT,
                 ROOT_CA_SUBJECT,
-                new byte[]{0x30, 0x00},
+                new TbsCertificateStruct(ROOT_CA_SUBJECT, BigInteger.ONE, ROOT_CA_SUBJECT,
+                        expiredNotAfter.minus(3650, ChronoUnit.DAYS),
+                        expiredNotAfter,
+                        new byte[]{0x04, 0x00}, List.of()),
                 new byte[]{0x30, 0x45},
                 caConstraint,
                 expiredNotAfter.minus(3650, ChronoUnit.DAYS),

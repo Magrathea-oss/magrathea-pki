@@ -457,9 +457,10 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
         IssuedCertificate result = IssuanceService.selfIssueRoot(
                 request, profile, tbsDerEncoder, signingService);
 
-        // Then the encoder port produced the DER that was signed and carried,
-        // and the encoder received the pure struct built by the domain
-        shouldEqual(result.tbsCertDer(), markerTbsDer);
+        // Then the encoder port produced the DER that was signed (the DER
+        // bytes are no longer carried by the certificate carrier), and the
+        // encoder received the pure struct built by the domain
+        shouldEqual(signedTbsDer[0], markerTbsDer);
         shouldEqual(signedTbsDer[0], markerTbsDer);
         shouldEqual(encodedStruct[0].issuer(), ROOT_CA_SUBJECT);
         shouldEqual(encodedStruct[0].serial(), BigInteger.ONE);
@@ -468,5 +469,44 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
         shouldEqual(encodedStruct[0].notAfter(), request.notAfter());
         shouldEqual(encodedStruct[0].subjectPublicKeyInfo(), subjectPublicKey);
         shouldEqual(encodedStruct[0].extensions().size(), 2);
+    }
+
+    public void it_carries_the_pure_tbs_struct_rather_than_der_bytes() {
+        // Given a self-issued root request and a capturing TbsDerEncoder port
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate("CN=Magrathea Root CA 2026,O=Magrathea PKI"),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(3650),
+                List.of(KeyUsage.keyCertSign, KeyUsage.cRLSign),
+                List.of(),
+                new BasicConstraints(true, 2));
+        byte[] subjectPublicKey = new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+        IssuanceRequest request = new IssuanceRequest(
+                PROFILE_ID, CA_KEY_HANDLE, ROOT_CA_SUBJECT,
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2036-01-01T00:00:00Z"),
+                subjectPublicKey, true);
+        TbsCertificateStruct[] encodedStruct = new TbsCertificateStruct[1];
+        TbsDerEncoder tbsDerEncoder = struct -> {
+            encodedStruct[0] = struct;
+            return new byte[]{0x5A, 0x5A};
+        };
+        SigningService signingService = (keyReference, tbsCertDer, algorithm) ->
+                new byte[]{0x01, 0x02, 0x03};
+
+        // When issuing the self-issued root through the delegation path
+        IssuedCertificate result = IssuanceService.selfIssueRoot(
+                request, profile, tbsDerEncoder, signingService);
+
+        // Then the certificate carrier holds the pure TBS struct that the encoder
+        // received, rather than the encoded DER bytes
+        shouldEqual(result.tbsStruct(), encodedStruct[0]);
+        shouldEqual(result.tbsStruct().issuer(), ROOT_CA_SUBJECT);
+        shouldEqual(result.tbsStruct().serial(), BigInteger.ONE);
     }
 }

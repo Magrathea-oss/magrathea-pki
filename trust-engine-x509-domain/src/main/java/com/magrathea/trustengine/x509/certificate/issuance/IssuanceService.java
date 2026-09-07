@@ -16,10 +16,11 @@ public final class IssuanceService {
             SigningService signingService) {
         if (!request.selfIssued())
             throw new IllegalArgumentException("selfIssueRoot requires a self-issued request");
-        byte[] tbsCertDer = tbsDerEncoder.encodeTbsDer(buildTbsStruct(request, profile, request.subject()));
+        TbsCertificateStruct tbsStruct = buildTbsStruct(request, profile, request.subject());
+        byte[] tbsCertDer = tbsDerEncoder.encodeTbsDer(tbsStruct);
         byte[] sig = signingService.sign(request.caKeyReference(), tbsCertDer, "SHA-256-with-ECDSA");
         return new IssuedCertificate(request.profileId(), request.caKeyReference(),
-                request.subject(), request.subject(), tbsCertDer, sig,
+                request.subject(), request.subject(), tbsStruct, sig,
                 profile.basicConstraints(), request.notBefore(), request.notAfter());
     }
     public static IssuedCertificate issueIntermediate(
@@ -31,10 +32,11 @@ public final class IssuanceService {
         if (rpl > cpl)
             throw new IllegalArgumentException(
                     "Requested pathLength " + rpl + " exceeds CA pathLength " + cpl);
-        byte[] tbsCertDer = tbsDerEncoder.encodeTbsDer(buildTbsStruct(request, profile, caSubject));
+        TbsCertificateStruct tbsStruct = buildTbsStruct(request, profile, caSubject);
+        byte[] tbsCertDer = tbsDerEncoder.encodeTbsDer(tbsStruct);
         byte[] sig = signingService.sign(request.caKeyReference(), tbsCertDer, "SHA-256-with-ECDSA");
         return new IssuedCertificate(request.profileId(), request.caKeyReference(),
-                request.subject(), caSubject, tbsCertDer, sig,
+                request.subject(), caSubject, tbsStruct, sig,
                 profile.basicConstraints(), request.notBefore(), request.notAfter());
     }
     public static IssuedCertificate issueEndEntity(
@@ -43,10 +45,11 @@ public final class IssuanceService {
             TbsDerEncoder tbsDerEncoder, SigningService signingService) {
         if (!caConstraints.ca())
             throw new IllegalArgumentException("Issuing CA must have CA:TRUE basic constraint");
-        byte[] tbsCertDer = tbsDerEncoder.encodeTbsDer(buildTbsStruct(request, profile, caSubject));
+        TbsCertificateStruct tbsStruct = buildTbsStruct(request, profile, caSubject);
+        byte[] tbsCertDer = tbsDerEncoder.encodeTbsDer(tbsStruct);
         byte[] sig = signingService.sign(request.caKeyReference(), tbsCertDer, "SHA-256-with-ECDSA");
         return new IssuedCertificate(request.profileId(), request.caKeyReference(),
-                request.subject(), caSubject, tbsCertDer, sig,
+                request.subject(), caSubject, tbsStruct, sig,
                 profile.basicConstraints(), request.notBefore(), request.notAfter());
     }
     public static TbsCertificateStruct buildTbsStruct(
