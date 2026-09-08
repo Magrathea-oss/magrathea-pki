@@ -8,3 +8,6 @@
 target/
 .telemetry/
 .multi-agent-telemetry/
+
+# Scratch workflow evidence (untracked; durable evidence goes to handoffs/)
+/artifacts
