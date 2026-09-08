@@ -31,6 +31,7 @@ import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaIdentity;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaType;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsCertificateStruct;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
@@ -43,6 +44,7 @@ import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.math.BigInteger;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -199,6 +201,18 @@ public class CertificateCaHierarchySteps {
     // Scenario 002: Create intermediate CA under a root CA
     // -------------------------------------------------------------------------
 
+    private static TbsCertificateStruct minimalTbsStruct(String issuer, String subject) {
+        // glue-side minimal fixture, not production DER
+        return new TbsCertificateStruct(
+                issuer,
+                BigInteger.ONE,
+                subject,
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2036-01-01T00:00:00Z"),
+                new byte[]{0x04, 0x00},
+                List.of());
+    }
+
     @Given("a root CA exists with certificate subject {string}")
     public void rootCaExistsWithSubject(String subject) {
         // Pre-store a root CA in the repository
@@ -208,7 +222,7 @@ public class CertificateCaHierarchySteps {
                 new SigningKeyReference(ROOT_CA_KEY.token()),
                 subject,
                 subject,
-                new byte[]{0x30, 0x45},
+                minimalTbsStruct(subject, subject),
                 new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 2),
                 Instant.parse("2026-01-01T00:00:00Z"),
@@ -304,7 +318,7 @@ public class CertificateCaHierarchySteps {
                 new SigningKeyReference(ROOT_CA_KEY.token()),
                 subject,
                 subject,
-                new byte[]{0x30, 0x45},
+                minimalTbsStruct(subject, subject),
                 new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 2),
                 Instant.parse("2026-01-01T00:00:00Z"),
@@ -323,7 +337,7 @@ public class CertificateCaHierarchySteps {
                 new SigningKeyReference(INTERMEDIATE_CA_KEY.token()),
                 subject,
                 currentRootIdentity.subject(),
-                new byte[]{0x30, 0x45},
+                minimalTbsStruct(currentRootIdentity.subject(), subject),
                 new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 1),
                 Instant.parse("2026-01-01T00:00:00Z"),
@@ -340,7 +354,7 @@ public class CertificateCaHierarchySteps {
                 new SigningKeyReference(INTERMEDIATE_CA_KEY.token()),
                 subject,
                 currentRootIdentity.subject(),
-                new byte[]{0x30, 0x45},
+                minimalTbsStruct(currentRootIdentity.subject(), subject),
                 new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 1),
                 Instant.parse("2026-01-01T00:00:00Z"),
@@ -457,7 +471,7 @@ public class CertificateCaHierarchySteps {
                 new SigningKeyReference(INTERMEDIATE_CA_KEY.token()),
                 subject,
                 currentRootIdentity.subject(),
-                new byte[]{0x30, 0x45},
+                minimalTbsStruct(currentRootIdentity.subject(), subject),
                 new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 1),
                 Instant.parse("2026-01-01T00:00:00Z"),
@@ -481,7 +495,7 @@ public class CertificateCaHierarchySteps {
                 parentCert.caKeyReference(),
                 parentCert.subject(),
                 parentCert.issuer(),
-                parentCert.tbsCertDer(),
+                parentCert.tbsStruct(),
                 parentCert.signature(),
                 new BasicConstraints(false, 0),
                 parentCert.notBefore(),
@@ -542,7 +556,7 @@ public class CertificateCaHierarchySteps {
                 parentCert.caKeyReference(),
                 parentCert.subject(),
                 parentCert.issuer(),
-                parentCert.tbsCertDer(),
+                parentCert.tbsStruct(),
                 parentCert.signature(),
                 parentCert.basicConstraints(),
                 Instant.parse("2020-01-01T00:00:00Z"),
@@ -564,7 +578,7 @@ public class CertificateCaHierarchySteps {
                 new SigningKeyReference(ROOT_CA_KEY.token()),
                 subject,
                 subject,
-                new byte[]{0x30, 0x45},
+                minimalTbsStruct(subject, subject),
                 new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 2),
                 Instant.parse("2026-01-01T00:00:00Z"),
@@ -582,7 +596,7 @@ public class CertificateCaHierarchySteps {
                 new SigningKeyReference(PARTNER_ROOT_CA_KEY.token()),
                 subject,
                 subject,
-                new byte[]{0x30, 0x45},
+                minimalTbsStruct(subject, subject),
                 new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 2),
                 Instant.parse("2026-01-01T00:00:00Z"),

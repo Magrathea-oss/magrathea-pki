@@ -14,6 +14,7 @@ import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceError;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsCertificateStruct;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
@@ -32,6 +33,7 @@ import java.security.KeyPair;
 import java.security.PublicKey;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
+import java.math.BigInteger;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.EnumSet;
@@ -293,7 +295,7 @@ public class CertificateIssuanceSteps {
 
         this.issuedCertificate = issuancePort.issue(issuanceRequest);
         assertNotNull(issuedCertificate, "IssuedCertificate must not be null");
-        System.out.println("[DEBUG] tbsCertDer hash: " + java.util.Arrays.hashCode(issuedCertificate.tbsCertDer()));
+        System.out.println("[DEBUG] issued tbs SPKI hash: " + java.util.Arrays.hashCode(issuedCertificate.tbsStruct().subjectPublicKeyInfo()));
         System.out.println("[DEBUG] signature hash: " + java.util.Arrays.hashCode(issuedCertificate.signature()));
         // Encode DER separately — reuse profile from above
         this.certificateDerBytes = derEncoder.encode(issuanceRequest, profile, issuedCertificate);
@@ -627,20 +629,7 @@ public class CertificateIssuanceSteps {
         System.out.println("[DEBUG] verifyRootCa: tbs length=" + tbs.length + " sig length=" + sig.length);
         System.out.println("[DEBUG] verifyRootCa: tbs hash=" + java.util.Arrays.hashCode(tbs));
         System.out.println("[DEBUG] verifyRootCa: sig hash=" + java.util.Arrays.hashCode(sig));
-        System.out.println("[DEBUG] verifyRootCa: issued tbs hash=" + java.util.Arrays.hashCode(issuedCertificate.tbsCertDer()));
         System.out.println("[DEBUG] verifyRootCa: issued sig hash=" + java.util.Arrays.hashCode(issuedCertificate.signature()));
-        System.out.println("[DEBUG] verifyRootCa: tbs match=" + java.util.Arrays.equals(issuedCertificate.tbsCertDer(), tbs));
-        if (!java.util.Arrays.equals(issuedCertificate.tbsCertDer(), tbs)) {
-            int minLen = Math.min(issuedCertificate.tbsCertDer().length, tbs.length);
-            for (int i = 0; i < minLen; i++) {
-                if (issuedCertificate.tbsCertDer()[i] != tbs[i]) {
-                    System.out.println("[DEBUG] DIFF at byte " + i + ": orig=0x" + Integer.toHexString(issuedCertificate.tbsCertDer()[i] & 0xFF) + " java=0x" + Integer.toHexString(tbs[i] & 0xFF));
-                }
-            }
-            if (issuedCertificate.tbsCertDer().length != tbs.length) {
-                System.out.println("[DEBUG] LEN diff: orig=" + issuedCertificate.tbsCertDer().length + " java=" + tbs.length);
-            }
-        }
 
         PublicKey publicKey = testEcKey.keyPair().getPublic();
         cert.verify(publicKey);
@@ -839,7 +828,14 @@ public class CertificateIssuanceSteps {
                 caKeyReference,
                 expandedSubject,
                 expandedSubject,
-                tbsCertDer,
+                new TbsCertificateStruct(
+                        CertificateIssuanceCucumberConfiguration.ROOT_CA_SUBJECT,
+                        BigInteger.ONE,
+                        expandedSubject,
+                        computedNotBefore,
+                        computedNotAfter,
+                        testEcKey.keyPair().getPublic().getEncoded(),
+                        List.of()),
                 signatureBytes,
                 new BasicConstraints(false, 0),
                 computedNotBefore,

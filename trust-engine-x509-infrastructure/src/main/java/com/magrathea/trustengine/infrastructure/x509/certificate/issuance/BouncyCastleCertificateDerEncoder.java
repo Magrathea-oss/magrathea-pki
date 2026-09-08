@@ -3,6 +3,7 @@ package com.magrathea.trustengine.infrastructure.x509.certificate.issuance;
 import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateDerEncoder;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
+import com.magrathea.trustengine.x509.certificate.issuance.TbsCertificateStruct;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 
 import org.bouncycastle.asn1.ASN1EncodableVector;
@@ -39,21 +40,25 @@ public final class BouncyCastleCertificateDerEncoder implements CertificateDerEn
         Objects.requireNonNull(certificate, "certificate must not be null");
 
         try {
-            return buildCertificateDer(certificate.tbsCertDer(), certificate.signature());
+            return buildCertificateDer(certificate.tbsStruct(), certificate.signature());
         } catch (IOException e) {
             throw new RuntimeException("Failed to encode certificate DER", e);
         }
     }
 
-    private byte[] buildCertificateDer(byte[] tbsCertDer, byte[] signature) throws IOException {
+    private byte[] buildCertificateDer(TbsCertificateStruct tbsStruct, byte[] signature)
+            throws IOException {
         // Build the Certificate SEQUENCE using BouncyCastle ASN.1 primitives:
         //   SEQUENCE {
-        //     TBSCertificate (already encoded),
+        //     TBSCertificate (assembled from the structured fields),
         //     AlgorithmIdentifier { SHA-256-with-ECDSA },
         //     BIT STRING signature
         //   }
 
         ASN1EncodableVector certFields = new ASN1EncodableVector();
+
+        // Canonical TBS DER from the structured fields (shared encoder shape)
+        byte[] tbsCertDer = BouncyCastleTbsDerEncoder.buildTbsDer(tbsStruct);
 
         // Parse the TBS DER bytes as an ASN1Primitive to include in the sequence
         try (ASN1InputStream tbsIn = new ASN1InputStream(tbsCertDer)) {

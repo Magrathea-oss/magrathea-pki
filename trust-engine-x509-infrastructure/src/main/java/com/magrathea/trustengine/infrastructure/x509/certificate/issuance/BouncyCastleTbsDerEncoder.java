@@ -45,7 +45,12 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
         return Mono.fromCallable(() -> buildTbsDer(struct));
     }
 
-    private byte[] buildTbsDer(TbsCertificateStruct struct) {
+    /**
+     * Deterministic TBSCertificate DER assembly shared with the certificate
+     * DER encoder so a single canonical encoding shape backs both the signing
+     * input and the final X.509 Certificate SEQUENCE.
+     */
+    public static byte[] buildTbsDer(TbsCertificateStruct struct) {
         try {
             // Build TBSCertificate using BouncyCastle ASN.1 primitives.
             // The TBSCertificate SEQUENCE contains:
