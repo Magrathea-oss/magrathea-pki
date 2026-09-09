@@ -18,6 +18,7 @@ import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
+import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
 import com.magrathea.trustengine.x509.profile.KeyUsage;
 import com.magrathea.trustengine.x509.profile.SubjectPublicKeyProfile;
 import com.magrathea.trustengine.x509.profile.SubjectTemplate;
@@ -44,10 +45,20 @@ public class CaHierarchyServiceSpec extends CaHierarchyServiceSpecSupport {
                     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
-    // Test-only stand-in for the TbsDerEncoder port (ADR 0020): returns marker
-    // DER bytes; real DER encoding is wired by infrastructure adapters.
-    private static final TbsDerEncoder TBS_DER_ENCODER =
-            struct -> new byte[]{0x5A, 0x5A};
+    // Test-only concrete stand-in for the TbsDerEncoder port (ADR 0020): the
+    // domain interface now declares four encoding methods, so a SAM lambda no
+    // longer satisfies it. This double returns marker DER bytes for each;
+    // real DER encoding is wired by infrastructure adapters.
+    private static final TbsDerEncoder TBS_DER_ENCODER = new TbsDerEncoder() {
+        public byte[] encodeTbsDer(TbsCertificateStruct struct) { return new byte[]{0x5A, 0x5A}; }
+        public byte[] encodeBasicConstraints(boolean ca, int pathLength) {
+            return new byte[]{0x30, 0x03, 0x01, 0x01, (byte) (ca ? 0xFF : 0x00)};
+        }
+        public byte[] encodeKeyUsage(List<KeyUsage> keyUsages) { return new byte[]{0x30, 0x00}; }
+        public byte[] encodeExtendedKeyUsage(List<ExtendedKeyUsage> extendedKeyUsages) {
+            return new byte[]{0x30, 0x00};
+        }
+    };
 
     // ---- createRootCa ----
 

@@ -66,9 +66,7 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
             ASN1EncodableVector tbsFields = new ASN1EncodableVector();
 
             // Version [0] EXPLICIT INTEGER v3 (2)
-            ASN1EncodableVector versionWrapper = new ASN1EncodableVector();
-            versionWrapper.add(new org.bouncycastle.asn1.ASN1Integer(2));
-            tbsFields.add(new DLTaggedObject(true, 0, new DERSequence(versionWrapper)));
+            tbsFields.add(new DLTaggedObject(true, 0, new org.bouncycastle.asn1.ASN1Integer(2)));
 
             // Serial number
             BigInteger serial = struct.serial();
@@ -113,9 +111,7 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
                 }
                 Extensions bcExtensions = new Extensions(bcExts);
 
-                ASN1EncodableVector extWrapper = new ASN1EncodableVector();
-                extWrapper.add(bcExtensions);
-                tbsFields.add(new DLTaggedObject(true, 3, new DERSequence(extWrapper)));
+                tbsFields.add(new DLTaggedObject(true, 3, bcExtensions));
             }
 
             // Wrap everything in SEQUENCE → TBSCertificate
