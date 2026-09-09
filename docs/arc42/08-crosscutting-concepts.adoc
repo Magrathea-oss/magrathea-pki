@@ -253,7 +253,7 @@ Golden canonical-JSON bytes, digest, and content-addressed profile IDs are uncha
 
 The following protocol-serialization sites remain in the X.509 domain and stay open as follow-up (`actionable`):
 
-* `TbsCertificateDerBuilder` — DER TBS certificate construction;
+* `TbsCertificateDerBuilder` — DER TBS certificate construction; *(superseded by ADR 0020 — removed; issuance TBS DER delegated to infrastructure adapters.)*
 * `CsrParser` — DER CSR parsing;
 * `CrlService` — CRL payload construction;
 * `OcspService` — OCSP response construction;

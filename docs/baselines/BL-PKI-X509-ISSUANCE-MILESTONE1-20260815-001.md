@@ -32,6 +32,8 @@ Milestone 1 — Browser TLS client-certificate issuance (REQ-X509-CERT-ISSUANCE-
 - `REQ-X509-CSR-HANDLING-001` — the named `CertificationRequestPractices` extension assertion is not fully verified by the scenario; it stays `@partial`.
 - `REQ-X509-CSR-HANDLING-007` — the profile integrity-gate precondition is not executed by the scenario; it stays `@partial`.
 - `REQ-X509-CERT-ISSUANCE-001..011` — all issuance requirements are `@partial`. The positive paths (001..006, 011) behave (tests pass and final DER is delegated to `BouncyCastleCertificateDerEncoder`), but `IssuanceService` calls domain `TbsCertificateDerBuilder.buildTbsCertificateDer(...)` which hand-codes DER tags/lengths (`// @TODO: replace with proper DER parser/encoder`), violating the serialization-delegation rule (AGENTS.md `SERIALIZATION_DELEGATION_VIOLATION`, promotion-blocking). The proper design (`TbsCertificateStruct` + `TbsDerEncoderPort` + `BouncyCastleTbsDerEncoder`) exists but is not wired into the issuance path. The typed rejection paths (007..010) additionally have a glue-side-only `IssuanceError` contract (`IssuanceError` is a non-Throwable value type). A production serialization-delegation + typed-error remediation is a follow-up ADR.
+
+> **Note (superseded by ADR 0020):** `TbsCertificateDerBuilder` was removed; issuance TBS DER is delegated to infrastructure adapters per ADR 0020.
 - Certificate revocation (CRL/OCSP), certificate distribution (DER/PEM/PKCS#7 download), and profile lifecycle are separate milestones; they are **not** part of M1 and must not be inferred as implemented from this baseline.
 
 ## Baseline honesty statement
@@ -40,6 +42,8 @@ The feature inventory at this baseline reflects verified behavior only:
 
 - `REQ-X509-CSR-HANDLING-001` and `REQ-X509-CSR-HANDLING-007` are declared `@partial` because the scenarios do not assert the named extension value / integrity gate; this is an honest status, not a gap in implementation.
 - `REQ-X509-CERT-ISSUANCE-001..011` are `@partial`: behavior is exercised (issuance suite 7/7 passed for the positive paths), but promotion is blocked by the `SERIALIZATION_DELEGATION_VIOLATION` (domain `TbsCertificateDerBuilder` hand-codes DER) and, for 007..010, the glue-side-only typed-error contract. A serialization-delegation + typed-error production remediation is a follow-up ADR.
+
+> **Note (superseded by ADR 0020):** `TbsCertificateDerBuilder` was removed; issuance TBS DER is delegated to infrastructure adapters per ADR 0020.
 
 ## Traceability
 

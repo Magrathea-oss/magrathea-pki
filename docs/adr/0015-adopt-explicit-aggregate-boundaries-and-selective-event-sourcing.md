@@ -216,6 +216,8 @@ The following observations are factual at the checked snapshot:
 
 Representative current domain serialization and byte-array sites, already within ADR 0014's purity scope, include [`AuditEnvelope`](../../trust-engine-kms-domain/src/main/java/com/magrathea/trustengine/kms/encryption/AuditEnvelope.java), [`CsrParser`](../../trust-engine-x509-domain/src/main/java/com/magrathea/trustengine/x509/certificate/csr/CsrParser.java), and [`TbsCertificateDerBuilder`](../../trust-engine-x509-domain/src/main/java/com/magrathea/trustengine/x509/certificate/issuance/TbsCertificateDerBuilder.java). Their presence is evidence that the phase-7 gate is open, not an implementation-complete serialization boundary.
 
+> **Note (superseded by ADR 0020):** `TbsCertificateDerBuilder` was removed; issuance TBS DER is delegated to infrastructure adapters per ADR 0020.
+
 [ARC42 chapter 9](../arc42/09-architecture-decisions.adoc) was re-read for this decision. Its implementation summaries cite earlier commits and are `needs-review` against the current red snapshot. Updating that index belongs to the ARC42 owner and is deliberately outside this ADR artifact.
 
 ## Related Requirements

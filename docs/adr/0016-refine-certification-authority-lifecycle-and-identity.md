@@ -133,6 +133,8 @@ TBS DER building and CSR parsing are infrastructure concerns and must move to sp
 
 Existing `TbsCertificateDerBuilder` and `CsrParser` sites in `trust-engine-x509-domain` are identified as phase-7 migration targets and are not evidence of a compliant serialization boundary.
 
+> **Note (superseded by ADR 0020):** `TbsCertificateDerBuilder` was removed; issuance TBS DER is delegated to infrastructure adapters per ADR 0020.
+
 ## Consequences
 
 Positive consequences:
@@ -149,6 +151,8 @@ Negative consequences and trade-offs:
 * `CaKeyGenerationId` as an entity inside the aggregate adds per-generation lifecycle logic to the fold. This is justified by the traceability requirement but adds implementation cost.
 * POP verification requires an application-layer orchestration step before activation. The aggregate cannot be activated in a single command; provisioning must be a multi-step process.
 * Serialization delegation requires migrating existing `TbsCertificateDerBuilder` and `CsrParser` code to infrastructure adapters, which is a non-trivial refactoring (ADR 0015 phase 7).
+
+> **Note (superseded by ADR 0020):** `TbsCertificateDerBuilder` was removed; issuance TBS DER is delegated to infrastructure adapters per ADR 0020.
 
 ## Alternatives Considered
 
@@ -195,6 +199,8 @@ Evidence was gathered on 2026-08-01 at commit `6e065280f09f6d46181f80019635aed72
 * No `CaId`, `CaKeyGenerationId`, `CaStatus`, `CaCreated`, `CaActivated`, `CaInitialCertificateAttached`, or `CertificationAuthority` types exist in the codebase.
 * The existing `CaHierarchy` record, `CaEntry` record, `IssuedCertificate` record, and `IssuanceService` class do not implement the identity, lifecycle, events, or POP rules selected here.
 * `TbsCertificateDerBuilder` and `CsrParser` remain in domain code with hand-coded DER byte manipulation, violating serialization delegation.
+
+> **Note (superseded by ADR 0020):** `TbsCertificateDerBuilder` was removed; issuance TBS DER is delegated to infrastructure adapters per ADR 0020.
 * `trust-engine-x509-domain/pom.xml:20-24` depends directly on KMS domain, violating ADR 0015's ACL rule. This is an ADR 0015 phase-2 blocker that must be resolved before phase 3 implementation.
 
 ### Domain-expert audit

@@ -11,6 +11,8 @@ Initial intent: enforce the architecture rules that Phase 1 (ADR 0015 ACL) and P
   3. domain_framework_purity: domain must not depend on `org.springframework..`.
   4. domain_serialization_library_purity: domain must not depend on the REAL serialization libraries the project uses — `tools.jackson..` (Jackson 3), `org.snakeyaml..` (SnakeYAML Engine), `org.bouncycastle..` (BC).
   5. domain_no_java_io_legacy: `java.io..` forbidden in domain except 3 known legacy writers (CsrParser, CertificateDistributionService, TbsCertificateDerBuilder).
+
+> **Note (superseded by ADR 0020):** `TbsCertificateDerBuilder` was removed; issuance TBS DER is delegated to infrastructure adapters per ADR 0020.
   6. domain_no_string_builder_legacy: `java.lang.StringBuilder` forbidden except 5 known legacy writers (CrlService, OcspService, CsrParser, CertificateDistributionService, DeploymentPolicySnapshotDiff).
   7. domain_no_upper_layer: domain must not depend on application/infrastructure/api.
   8. application_no_infrastructure_or_api: application must not depend on infrastructure/api.

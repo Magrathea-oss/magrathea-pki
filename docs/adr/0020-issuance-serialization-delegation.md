@@ -4,7 +4,7 @@
 
 Accepted.
 
-Decision lifecycle status: `Accepted` — the issuance serialization refactor is wired and semantically validated. Evidence snapshot (commit b82d6733): the domain `TbsDerEncoder` port (`trust-engine-x509-domain`, `com.magrathea.trustengine.x509.certificate.issuance`) declares `encodeTbsDer(TbsCertificateStruct)`, `encodeBasicConstraints(boolean,int)`, `encodeKeyUsage(List<KeyUsage>)`, and `encodeExtendedKeyUsage(List<ExtendedKeyUsage>)`; `IssuanceService` injects a `TbsDerEncoder`, builds a pure `TbsCertificateStruct` via `buildTbsStruct`, calls `tbsDerEncoder.encodeTbsDer(tbsStruct)`, and returns `IssuedCertificate` carrying `TbsCertificateStruct` (not `byte[] tbsCertDer`). `TbsCertificateDerBuilder` is fully removed (no references). The application `TbsDerEncoderPort` (`trust-engine-x509-application`) declares `Mono<byte[]> encodeTbsDer(TbsCertificateStruct)` plus the three extension-value methods; infrastructure `BouncyCastleTbsDerEncoder` (`trust-engine-x509-infrastructure`) implements the port using BC ASN.1 primitives (`DERSequence`, `X500Name`, `Extension`, `ASN1OutputStream`, `ASN1ObjectIdentifier`, `DLTaggedObject`, `ASN1Integer`, `ASN1EncodableVector`); `SynchronousTbsDerEncoderAdapter` bridges the domain `TbsDerEncoder` to the reactive port. `BouncyCastleCertificateDerEncoder` consumes `certificate.tbsStruct()` and builds TBS DER via `BouncyCastleTbsDerEncoder.buildTbsDer(tbsStruct)`. Semantic validation: 9 issuance scenarios `@implemented-and-validated` pass (68 steps); REQ-X509-CERT-ISSUANCE-004/005 remain `@partial`. Full reactor BUILD SUCCESS (140 tests, 0 failures). No deployed-e2e/production/certification/compliance claim is made.
+Decision lifecycle status: `Accepted` — the issuance serialization refactor is wired and semantically validated. Evidence snapshot (commit b82d6733): the domain `TbsDerEncoder` port (`trust-engine-x509-domain`, `com.magrathea.trustengine.x509.certificate.issuance`) declares `encodeTbsDer(TbsCertificateStruct)`, `encodeBasicConstraints(boolean,int)`, `encodeKeyUsage(List<KeyUsage>)`, and `encodeExtendedKeyUsage(List<ExtendedKeyUsage>)`; `IssuanceService` injects a `TbsDerEncoder`, builds a pure `TbsCertificateStruct` via `buildTbsStruct`, calls `tbsDerEncoder.encodeTbsDer(tbsStruct)`, and returns `IssuedCertificate` carrying `TbsCertificateStruct` (not `byte[] tbsCertDer`). `TbsCertificateDerBuilder` is fully removed (no references). The application `TbsDerEncoderPort` (`trust-engine-x509-application`) declares `Mono<byte[]> encodeTbsDer(TbsCertificateStruct)` plus the three extension-value methods; infrastructure `BouncyCastleTbsDerEncoder` (`trust-engine-x509-infrastructure`) implements the port using BC ASN.1 primitives (`DERSequence`, `X500Name`, `Extension`, `ASN1OutputStream`, `ASN1ObjectIdentifier`, `DLTaggedObject`, `ASN1Integer`, `ASN1EncodableVector`); `SynchronousTbsDerEncoderAdapter` bridges the domain `TbsDerEncoder` to the reactive port. `BouncyCastleCertificateDerEncoder` consumes `certificate.tbsStruct()` and builds TBS DER via `BouncyCastleTbsDerEncoder.buildTbsDer(tbsStruct)`. Semantic validation: 4 issuance scenarios `@implemented-and-validated` pass (REQ-X509-CERT-ISSUANCE-001/002/003/011, 39 steps); REQ-006..010 remain `@partial` (glue-side fabrication — the typed rejection paths and the KMS-signing scenario exercise glue-constructed IssuanceError/hand-written DER, not the production path); REQ-004/005 remain `@partial`. Full reactor BUILD SUCCESS (140 tests, 0 failures). No deployed-e2e/production/certification/compliance claim is made.
 
 ## Context
 
@@ -31,7 +31,7 @@ Refactor the issuance path so the pure domain produces structured data, not wire
 
 2. **Application layer encodes via the existing ports.** (Implemented) The application use case delegates TBS DER encoding to `TbsDerEncoderPort` / `BouncyCastleTbsDerEncoder`, signs via the `SigningService` port, and encodes the final certificate via `CertificateDerEncoder` / `BouncyCastleCertificateDerEncoder`. This wires the existing ADR 0016 §5 design into the issuance path.
 
-3. **The inbound adapter/glue observes the production path.** (Implemented) Adapter behavior is exercised through Gherkin scenarios against the wired path; no glue-side fabrication of DER or signature output is permitted.
+3. **The inbound adapter/glue observes the production path.** (Implemented) Adapter behavior is exercised through Gherkin scenarios against the wired path; no glue-side fabrication of DER or signature output is permitted. **Reconciliation note:** the production path is validated for REQ-001/002/003/011, while REQ-006..010 still exercise glue-side fabrication and remain `@partial`; the fabrication is not claimed absent.
 
 4. **Remove the hand-coded path.** (Implemented) `TbsCertificateDerBuilder` is fully removed from the domain (no references); no `byte[] tbsCertDer` hand-encoding remains in domain source.
 
@@ -41,12 +41,12 @@ Positive:
 
 - `trust-engine-x509-domain` regains domain purity: no BouncyCastle imports, no hand-coded DER, no `byte[] tbsCertDer` hand-encoding. `TbsCertificateDerBuilder` is fully removed. This satisfies the AGENTS.md serialization-delegation rule and the `SERIALIZATION_DELEGATION_VIOLATION` gate.
 - The `TbsDerEncoderPort` / `BouncyCastleTbsDerEncoder` and `CertificateDerEncoder` / `BouncyCastleCertificateDerEncoder` adapters are now the active issuance serialization boundary; `SynchronousTbsDerEncoderAdapter` bridges the domain `TbsDerEncoder` to the reactive port.
-- Issuance requirements REQ-X509-CERT-ISSUANCE-001..003 and 006..011 are now `@implemented-and-validated` (9 issuance scenarios pass at 68 steps); REQ-X509-CERT-ISSUANCE-004/005 remain `@partial`.
+- Issuance requirements REQ-X509-CERT-ISSUANCE-001/002/003/011 are now `@implemented-and-validated` (4 issuance scenarios pass at 39 steps); REQ-004/005 and 006..010 remain `@partial` (006..010: glue-side fabrication — typed rejection paths and the KMS-signing scenario exercise glue-constructed IssuanceError/hand-written DER, not the production path).
 
 Negative and trade-offs:
 
 - The refactor changed the `IssuedCertificate` carrier shape, so `IssuanceServiceSpec` and the final `CertificateDerEncoder`/`BouncyCastleCertificateDerEncoder` wiring were updated in the same slice; the final certificate encoder now consumes `certificate.tbsStruct()` and builds TBS DER via `BouncyCastleTbsDerEncoder.buildTbsDer(tbsStruct)`.
-- The reactive application chain must preserve natural cardinality (`Mono`/`Flux`) and must not call `.block()`/`.subscribe()`; the inbound runtime boundary subscribes.
+- The reactive application chain must preserve natural cardinality (`Mono`/`Flux`) and must not call `.block()`/`.subscribe()`; the inbound runtime boundary subscribes. The `SynchronousTbsDerEncoderAdapter` `.block()` calls (`encodeTbsDer` plus the three extension-value methods) are confined to the infrastructure boundary (authorized synchronous bridge per ADR 0020 consequence) — NOT in the reactive application chain, which must not call `.block()`/`.subscribe()` (see the reactive cardinality constraint above).
 - The typed-error contract (`IssuanceError` result-union) is a separate follow-up and is not part of this ADR.
 
 ## Alternatives Considered
@@ -63,7 +63,7 @@ Negative and trade-offs:
 
 ## Related Requirements
 
-Wired path implemented: REQ-X509-CERT-ISSUANCE-001..003 and 006..011 are now `@implemented-and-validated`; REQ-X509-CERT-ISSUANCE-004/005 remain `@partial` (profile field/extension selection and key-usage reflection are separate follow-ups). The executable requirement is:
+Wired path implemented: REQ-X509-CERT-ISSUANCE-001/002/003/011 are now `@implemented-and-validated`; REQ-004/005 and 006..010 remain `@partial` (004/005: profile field/extension selection and key-usage reflection follow-ups; 006..010: glue-side fabrication — typed rejection paths and the KMS-signing scenario exercise glue-constructed IssuanceError/hand-written DER, not the production path). The executable requirement is:
 
 * [Certificate issuance](../../features/x509/certificate-issuance.feature)
 
@@ -80,4 +80,4 @@ Verified at the current snapshot (commit b82d6733):
 * Infrastructure `BouncyCastleTbsDerEncoder` (`trust-engine-x509-infrastructure`) implements `TbsDerEncoderPort` using BC ASN.1 primitives (`DERSequence`, `X500Name`, `Extension`, `ASN1OutputStream`, `ASN1ObjectIdentifier`, `DLTaggedObject`, `ASN1Integer`, `ASN1EncodableVector`); `SynchronousTbsDerEncoderAdapter` bridges the domain `TbsDerEncoder` to the reactive port.
 * `BouncyCastleCertificateDerEncoder` consumes `certificate.tbsStruct()` and builds TBS DER via `BouncyCastleTbsDerEncoder.buildTbsDer(tbsStruct)`.
 
-Semantic validation: 9 issuance scenarios `@implemented-and-validated` pass (68 steps); REQ-X509-CERT-ISSUANCE-004/005 remain `@partial`. Full reactor BUILD SUCCESS (140 tests, 0 failures).
+Semantic validation: 4 issuance scenarios `@implemented-and-validated` pass (REQ-X509-CERT-ISSUANCE-001/002/003/011, 39 steps); REQ-006..010 remain `@partial` (glue-side fabrication — the typed rejection paths and the KMS-signing scenario exercise glue-constructed IssuanceError/hand-written DER, not the production path); REQ-004/005 remain `@partial`. Full reactor BUILD SUCCESS (140 tests, 0 failures).

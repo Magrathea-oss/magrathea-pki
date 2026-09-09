@@ -86,7 +86,7 @@ Feature: X.509 certificate issuance workflow
     And dataEncipherment is not included
     And the certificate is not issued with keyUsages that exceed the CA's constraint
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-issuance-006
+  @functional-requirement @partial @req-x509-cert-issuance-006
   Scenario: Issued certificate is signed using the CA's KMS-managed key
     Given an ENABLED CA key exists with algorithm EC_P256 and usages SIGN
     And the certificate template is formed from the approved profile and subject values
@@ -96,7 +96,7 @@ Feature: X.509 certificate issuance workflow
     And that signature is placed in the issued certificate's signature field
     And verification of the certificate against the CA's public key using SHA-256-with-ECDSA is VALID
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-issuance-007
+  @functional-requirement @partial @req-x509-cert-issuance-007
   Scenario: Reject issuance when the named certificate profile does not exist
     Given the certificate profile "profiles/x509/unknown-profile.yaml" does not exist in the profile manifest
     When the RA operator requests issuance using profile "profiles/x509/unknown-profile.yaml"
@@ -104,7 +104,7 @@ Feature: X.509 certificate issuance workflow
     And no certificate is produced
     And no signing operation is attempted
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-issuance-008
+  @functional-requirement @partial @req-x509-cert-issuance-008
   Scenario: Reject issuance when the CA's signing key is not found in KMS
     Given the CA certificate references a key handle that does not correspond to any existing ENABLED key in KMS
     And the certificate profile "profiles/x509/tls-server-baseline.yaml" passes the integrity gate
@@ -112,7 +112,7 @@ Feature: X.509 certificate issuance workflow
     Then issuance is rejected with a typed ca-key-not-found error
     And no certificate is produced
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-issuance-009
+  @functional-requirement @partial @req-x509-cert-issuance-009
   Scenario: Reject issuance when the CA certificate is outside its validity period
     Given a CA certificate with notBefore "2025-01-01T00:00:00Z" and notAfter "2026-01-01T00:00:00Z"
     And the current evaluation instant is "2026-07-24T12:00:00Z"
@@ -121,7 +121,7 @@ Feature: X.509 certificate issuance workflow
     Then issuance is rejected with a typed expired-ca-certificate error
     And no certificate is produced
 
-  @functional-requirement @implemented-and-validated @req-x509-cert-issuance-010
+  @functional-requirement @partial @req-x509-cert-issuance-010
   Scenario: Reject issuance when the requested path length exceeds the CA's constraint
     Given a root CA certificate with basicConstraints CA:TRUE and pathLength 0
     And the certificate profile "profiles/x509/intermediate-ca.yaml" defines basicConstraints.ca true and pathLength 1
