@@ -258,8 +258,23 @@ Status: confirmed/planned terms from Chapter 1, repository policy, C4 model, and
 
 | Canonical-JSON delegation
 | implementation-informed
-| The repository serialization-delegation rule applied to X.509 `CertificateProfile` identity: the domain record carries no wire-format production; canonical JSON is produced through `CertificateProfileEncoderPort`/`JacksonCertificateProfileEncoder`, and content-addressed identity is derived via `CertificateProfileIdentity.derivedFrom(String)` in `SnakeYamlCertificateProfileAdmissionAdapter`. This resolves the ADR 0017 `SERIALIZATION_DELEGATION_VIOLATION` for canonical JSON only. Remaining domain protocol-serialization sites (`TbsCertificateDerBuilder`, `CsrParser`, `CrlService`, `OcspService`, `CertificateDistributionService`) remain open follow-ups.
+| The repository serialization-delegation rule applied to X.509 `CertificateProfile` identity: the domain record carries no wire-format production; canonical JSON is produced through `CertificateProfileEncoderPort`/`JacksonCertificateProfileEncoder`, and content-addressed identity is derived via `CertificateProfileIdentity.derivedFrom(String)` in `SnakeYamlCertificateProfileAdmissionAdapter`. This resolves the ADR 0017 `SERIALIZATION_DELEGATION_VIOLATION` for canonical JSON only. Remaining domain protocol-serialization sites (`CsrParser`, `CrlService`, `OcspService`, `CertificateDistributionService`) remain open follow-ups (TBS DER issuance is resolved by ADR 0020).
 | ADR 0017, ADR 0014/0015, `trust-engine-x509-*`, repository serialization-delegation policy
+
+| `TbsDerEncoder` (domain port)
+| implementation-informed
+| Domain port in `trust-engine-x509-domain` that encodes a `TbsCertificateStruct` into DER (`encodeTbsDer`) and provides extension-value DER methods (`encodeBasicConstraints`, `encodeKeyUsage`, `encodeExtendedKeyUsage`). `IssuanceService` injects it and delegates TBS DER encoding, so the domain no longer hand-codes wire bytes.
+| ADR 0020, `trust-engine-x509-domain`, issuance feature
+
+| `TbsCertificateStruct`
+| implementation-informed
+| Pure domain record carrying `CaId issuer`, `CertificateId serial`, `subject`, `notBefore`/`notAfter`, `byte[] subjectPublicKeyInfo`, and `List<ExtensionSpec> extensions`. `IssuedCertificate` carries this struct instead of `byte[] tbsCertDer`, keeping wire-format production out of the domain.
+| ADR 0020, `IssuedCertificate`, `IssuanceService`, issuance feature
+
+| TBS DER delegation
+| implementation-informed
+| The repository serialization-delegation rule applied to X.509 issuance: the domain produces the structured `TbsCertificateStruct`; the application `TbsDerEncoderPort` and infrastructure `BouncyCastleTbsDerEncoder`/`SynchronousTbsDerEncoderAdapter` encode it using BouncyCastle ASN.1 primitives (`DERSequence`, `X500Name`, `Extension`, `ASN1OutputStream`); `BouncyCastleCertificateDerEncoder` consumes `tbsStruct()`. The hand-coded `TbsCertificateDerBuilder` is removed. Resolves the ADR 0020 `SERIALIZATION_DELEGATION_VIOLATION` for issuance TBS DER.
+| ADR 0020, ADR 0016 §5, `trust-engine-x509-*`, repository serialization-delegation policy
 
 | Governed publication state
 | confirmed design / planned
