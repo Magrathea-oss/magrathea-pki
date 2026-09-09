@@ -3,8 +3,12 @@ package com.magrathea.trustengine.infrastructure.x509.certificate.issuance;
 import com.magrathea.trustengine.application.x509.certificate.issuance.TbsDerEncoderPort;
 import com.magrathea.trustengine.x509.certificate.issuance.ExtensionSpec;
 import com.magrathea.trustengine.x509.certificate.issuance.TbsCertificateStruct;
+import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
+import com.magrathea.trustengine.x509.profile.KeyUsage;
 
+import org.bouncycastle.asn1.ASN1Boolean;
 import org.bouncycastle.asn1.ASN1EncodableVector;
+import org.bouncycastle.asn1.ASN1Integer;
 import org.bouncycastle.asn1.ASN1InputStream;
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
 import org.bouncycastle.asn1.ASN1OutputStream;
@@ -43,6 +47,23 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
     public Mono<byte[]> encodeTbsDer(TbsCertificateStruct struct) {
         Objects.requireNonNull(struct, "struct must not be null");
         return Mono.fromCallable(() -> buildTbsDer(struct));
+    }
+
+    @Override
+    public Mono<byte[]> encodeBasicConstraints(boolean ca, int pathLength) {
+        return Mono.fromCallable(() -> buildBasicConstraintsDer(ca, pathLength));
+    }
+
+    @Override
+    public Mono<byte[]> encodeKeyUsage(List<KeyUsage> keyUsages) {
+        Objects.requireNonNull(keyUsages, "keyUsages must not be null");
+        return Mono.fromCallable(() -> buildKeyUsageDer(keyUsages));
+    }
+
+    @Override
+    public Mono<byte[]> encodeExtendedKeyUsage(List<ExtendedKeyUsage> extendedKeyUsages) {
+        Objects.requireNonNull(extendedKeyUsages, "extendedKeyUsages must not be null");
+        return Mono.fromCallable(() -> buildExtendedKeyUsageDer(extendedKeyUsages));
     }
 
     /**
@@ -132,6 +153,86 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
 
         } catch (IOException e) {
             throw new RuntimeException("Failed to encode TBS DER", e);
+        }
+    }
+
+    /**
+     * Encode the BasicConstraints extension value as a DER SEQUENCE of
+     * { cA BOOLEAN, pathLenConstraint INTEGER OPTIONAL }.
+     */
+    public static byte[] buildBasicConstraintsDer(boolean ca, int pathLength) {
+        ASN1EncodableVector v = new ASN1EncodableVector();
+        v.add(ASN1Boolean.getInstance(ca));
+        if (pathLength > 0) {
+            v.add(new ASN1Integer(pathLength));
+        }
+        return encodeToDer(new DERSequence(v));
+    }
+
+    /**
+     * Encode the KeyUsage extension value as a DER BIT STRING with the
+     * RFC 5280 bit positions for each requested usage.
+     */
+    public static byte[] buildKeyUsageDer(List<KeyUsage> keyUsages) {
+        int mask = 0;
+        for (KeyUsage usage : keyUsages) {
+            mask |= bitFor(usage);
+        }
+        return encodeToDer(new DERBitString(mask));
+    }
+
+    /**
+     * Encode the ExtendedKeyUsage extension value as a DER SEQUENCE of
+     * ASN.1 OBJECT IDENTIFIERs, one per requested purpose.
+     */
+    public static byte[] buildExtendedKeyUsageDer(List<ExtendedKeyUsage> extendedKeyUsages) {
+        ASN1EncodableVector v = new ASN1EncodableVector();
+        for (ExtendedKeyUsage eku : extendedKeyUsages) {
+            v.add(new ASN1ObjectIdentifier(oidFor(eku)));
+        }
+        return encodeToDer(new DERSequence(v));
+    }
+
+    private static int bitFor(KeyUsage usage) {
+        switch (usage) {
+            case digitalSignature: return 0x80;
+            case contentCommitment: return 0x40;
+            case keyEncipherment: return 0x20;
+            case dataEncipherment: return 0x10;
+            case keyAgreement: return 0x08;
+            case keyCertSign: return 0x04;
+            case cRLSign: return 0x02;
+            case encipherOnly: return 0x01;
+            case decipherOnly: return 0x8000;
+            default: throw new IllegalArgumentException("Unsupported key usage: " + usage);
+        }
+    }
+
+    private static String oidFor(ExtendedKeyUsage eku) {
+        switch (eku) {
+            case serverAuth: return "1.3.6.1.5.5.7.3.1";
+            case clientAuth: return "1.3.6.1.5.5.7.3.2";
+            case codeSigning: return "1.3.6.1.5.5.7.3.3";
+            case emailProtection: return "1.3.6.1.5.5.7.3.4";
+            case timeStamping: return "1.3.6.1.5.5.7.3.8";
+            case ocspSigning: return "1.3.6.1.5.5.7.3.9";
+            case anyExtendedKeyUsage: return "2.5.29.37.0";
+            default: throw new IllegalArgumentException("Unsupported extended key usage: " + eku);
+        }
+    }
+
+    private static byte[] encodeToDer(ASN1Primitive primitive) {
+        try {
+            ByteArrayOutputStream out = new ByteArrayOutputStream(256);
+            ASN1OutputStream asn1Out = ASN1OutputStream.create(out);
+            try {
+                asn1Out.writeObject(primitive);
+            } finally {
+                asn1Out.close();
+            }
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to encode DER", e);
         }
     }
 }
