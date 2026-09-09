@@ -11,3 +11,5 @@ target/
 
 # Scratch workflow evidence (untracked; durable evidence goes to handoffs/)
 /artifacts
+# Scratch reconciliation notes (untracked; durable evidence goes to handoffs/)
+docs/arc42/.*reconciliation*
