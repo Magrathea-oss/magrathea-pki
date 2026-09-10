@@ -47,6 +47,11 @@ import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
 import com.magrathea.trustengine.x509.certificate.issuance.SubjectExpander;
 import com.magrathea.trustengine.x509.certificate.issuance.ValidityComputer;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
+import org.bouncycastle.asn1.ASN1Boolean;
+import org.bouncycastle.asn1.ASN1InputStream;
+import org.bouncycastle.asn1.ASN1Primitive;
+import org.bouncycastle.asn1.ASN1Sequence;
+import org.bouncycastle.asn1.DEROctetString;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class CertificateIssuanceSteps {
@@ -428,8 +433,7 @@ public class CertificateIssuanceSteps {
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         X509Certificate cert = (X509Certificate) cf.generateCertificate(
                 new java.io.ByteArrayInputStream(certificateDerBytes));
-        assertTrue(cert.getBasicConstraints() < 0,
-                "certificate must not be CA:TRUE (expected CA:FALSE)");
+        assertBasicConstraintsExtensionCaFalse(cert);
     }
 
     @Then("the certificate has keyUsages digitalSignature")
@@ -530,9 +534,34 @@ public class CertificateIssuanceSteps {
         CertificateFactory cf = CertificateFactory.getInstance("X.509");
         X509Certificate cert = (X509Certificate) cf.generateCertificate(
                 new java.io.ByteArrayInputStream(certificateDerBytes));
+        assertBasicConstraintsExtensionCaFalse(cert);
+    }
 
-        assertEquals(-1, cert.getBasicConstraints(),
-                "Certificate must have CA:FALSE basic constraint");
+    private static void assertBasicConstraintsExtensionCaFalse(X509Certificate cert)
+            throws Exception {
+        // The basicConstraints extension (OID 2.5.29.19) must be present and critical.
+        byte[] extValue = cert.getExtensionValue("2.5.29.19");
+        assertNotNull(extValue, "basicConstraints extension (2.5.29.19) must be present");
+        assertTrue(cert.getCriticalExtensionOIDs() != null
+                        && cert.getCriticalExtensionOIDs().contains("2.5.29.19"),
+                "basicConstraints extension must be critical");
+
+        // Parse the DER-encoded extension value (SEQUENCE of { cA BOOLEAN, pathLenConstraint INTEGER OPTIONAL })
+        // and assert the explicit cA BOOLEAN is FALSE. getExtensionValue returns the OCTET STRING wrapper,
+        // so unwrap it before reading the inner BasicConstraints SEQUENCE.
+        try (ASN1InputStream in = new ASN1InputStream(extValue)) {
+            ASN1Primitive prim = in.readObject();
+            assertNotNull(prim, "basicConstraints extension value must be DER-encoded");
+            if (prim instanceof DEROctetString) {
+                try (ASN1InputStream inner = new ASN1InputStream(((DEROctetString) prim).getOctets())) {
+                    prim = inner.readObject();
+                }
+            }
+            ASN1Sequence seq = ASN1Sequence.getInstance(prim);
+            ASN1Boolean ca = ASN1Boolean.getInstance(seq.getObjectAt(0));
+            assertNotNull(ca, "cA BOOLEAN must be present");
+            assertFalse(ca.isTrue(), "cA must be FALSE (CA:FALSE)");
+        }
     }
 
     @Then("the certificate has keyUsages {word} and {word}")
