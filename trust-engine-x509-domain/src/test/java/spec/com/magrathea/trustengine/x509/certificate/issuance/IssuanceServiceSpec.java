@@ -458,6 +458,63 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
         shouldEqual(tbs.extensions().get(0).value(), basicConstraintsDer);
     }
 
+    public void it_always_emits_basic_constraints_for_ca_false() {
+        // Given an end-entity profile with CA:FALSE basic constraints, key usages,
+        // and extended key usages, and a capturing encoder that records the
+        // encodeBasicConstraints call
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate("CN=www.example.test,O=Example PKI"),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(397),
+                List.of(KeyUsage.digitalSignature, KeyUsage.keyEncipherment),
+                List.of(ExtendedKeyUsage.serverAuth),
+                new BasicConstraints(false, 0));
+        IssuanceRequest request = new IssuanceRequest(
+                PROFILE_ID, CA_KEY_HANDLE, "CN=www.example.test,O=Example PKI",
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2027-02-01T00:00:00Z"),
+                new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
+                false);
+        boolean[] called = new boolean[1];
+        boolean[] recordedCa = new boolean[1];
+        int[] recordedPathLength = new int[1];
+        TbsDerEncoder encoder = new TbsDerEncoder() {
+            public byte[] encodeTbsDer(TbsCertificateStruct struct) { return new byte[]{0x5A, 0x5A}; }
+            public byte[] encodeBasicConstraints(boolean ca, int pathLength) {
+                called[0] = true;
+                recordedCa[0] = ca;
+                recordedPathLength[0] = pathLength;
+                return new byte[]{0x30, 0x03, 0x01, 0x01, (byte) (ca ? 0xFF : 0x00)};
+            }
+            public byte[] encodeKeyUsage(List<KeyUsage> keyUsages) { return new byte[]{0x30, 0x00}; }
+            public byte[] encodeExtendedKeyUsage(List<ExtendedKeyUsage> extendedKeyUsages) {
+                return new byte[]{0x30, 0x00};
+            }
+        };
+
+        // When building the TBS struct for a CA:FALSE end-entity profile
+        TbsCertificateStruct tbs = IssuanceService.buildTbsStruct(
+                request, profile, ROOT_CA_SUBJECT, encoder);
+
+        // Then the basicConstraints extension is always emitted, even for CA:FALSE,
+        // and the encoder receives the CA:FALSE value with pathLength 0
+        shouldEqual(tbs.extensions().size(), 3);
+        shouldEqual(tbs.extensions().get(0).oid(), "2.5.29.19");
+        shouldEqual(tbs.extensions().get(0).critical(), true);
+        shouldEqual(called[0], true);
+        shouldEqual(recordedCa[0], false);
+        shouldEqual(recordedPathLength[0], 0);
+    }
+
     public void it_delegates_tbs_der_encoding_to_the_injected_tbs_der_encoder() {
         // Given a self-issued root request, a capturing TbsDerEncoder port, and
         // a signing service that records the DER it is asked to sign

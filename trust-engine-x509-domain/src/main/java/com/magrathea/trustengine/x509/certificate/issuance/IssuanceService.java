@@ -69,12 +69,10 @@ public final class IssuanceService {
     private static List<ExtensionSpec> extensionsFromProfile(
             CertificateProfile profile, TbsDerEncoder encoder) {
         List<ExtensionSpec> extensions = new ArrayList<>();
-        if (profile.basicConstraints().ca()) {
-            extensions.add(new ExtensionSpec("2.5.29.19", true,
-                    encoder.encodeBasicConstraints(
-                            profile.basicConstraints().ca(),
-                            profile.basicConstraints().pathLength())));
-        }
+        extensions.add(new ExtensionSpec("2.5.29.19", true,
+                encoder.encodeBasicConstraints(
+                        profile.basicConstraints().ca(),
+                        profile.basicConstraints().pathLength())));
         if (!profile.keyUsages().isEmpty()) {
             extensions.add(new ExtensionSpec("2.5.29.15", true,
                     encoder.encodeKeyUsage(profile.keyUsages())));
