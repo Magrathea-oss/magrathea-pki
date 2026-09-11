@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateDerEncoder;
 import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateIssuancePort;
 import com.magrathea.trustengine.application.x509.certificate.issuance.IssuedCertificateWithDer;
 import com.magrathea.trustengine.kms.key.KeyHandle;
@@ -135,7 +134,6 @@ public class CertificateIssuanceSteps {
     private byte[] certificateSignature;
     private byte[] tbsCertDer;
     private SigningKeyReference caKeyReference;
-    private CertificateDerEncoder derEncoder;
 
     @Autowired
     public CertificateIssuanceSteps(
@@ -144,19 +142,16 @@ public class CertificateIssuanceSteps {
             CertificateIssuanceCucumberConfiguration.TestEcKey testEcKey,
             KeyPair intermediateCaKeyPair,
             KeyPair endEntityKeyPair,
-            CertificateIssuanceCucumberConfiguration.TestProfileRepository profileRepository,
-            CertificateDerEncoder derEncoder) {
+            CertificateIssuanceCucumberConfiguration.TestProfileRepository profileRepository) {
         this.issuancePort = issuancePort;
         this.signingService = signingService;
         this.testEcKey = testEcKey;
         this.intermediateCaKeyPair = intermediateCaKeyPair;
         this.endEntityKeyPair = endEntityKeyPair;
         this.profileRepository = profileRepository;
-        this.derEncoder = derEncoder;
         System.out.println("[DEBUG] CertificateIssuanceSteps created");
         System.out.println("[DEBUG] issuancePort class: " + issuancePort.getClass().getName());
         System.out.println("[DEBUG] signingService class: " + signingService.getClass().getName());
-        System.out.println("[DEBUG] derEncoder class: " + derEncoder.getClass().getName());
         System.out.println("[DEBUG] testEcKey.keyPair().hashCode(): " + System.identityHashCode(testEcKey.keyPair()));
     }
 
@@ -298,12 +293,12 @@ public class CertificateIssuanceSteps {
                 spkiDer,
                 true);
 
-        this.issuedCertificate = issuancePort.issue(issuanceRequest);
+        IssuedCertificateWithDer result = issuancePort.issue(issuanceRequest);
+        this.issuedCertificate = result.certificate();
+        this.certificateDerBytes = result.certificateDer();
         assertNotNull(issuedCertificate, "IssuedCertificate must not be null");
         System.out.println("[DEBUG] issued tbs SPKI hash: " + java.util.Arrays.hashCode(issuedCertificate.tbsStruct().subjectPublicKeyInfo()));
         System.out.println("[DEBUG] signature hash: " + java.util.Arrays.hashCode(issuedCertificate.signature()));
-        // Encode DER separately — reuse profile from above
-        this.certificateDerBytes = derEncoder.encode(issuanceRequest, profile, issuedCertificate);
         assertNotNull(certificateDerBytes, "Certificate DER must not be null");
         assertTrue(certificateDerBytes.length > 0,
                 "Certificate DER must not be empty");
@@ -355,11 +350,11 @@ public class CertificateIssuanceSteps {
                 spkiDer,
                 false);
 
-        this.issuedCertificate = issuancePort.issueIntermediate(
+        IssuedCertificateWithDer result = issuancePort.issueIntermediate(
                 issuanceRequest, rootCaConstraints, rootCaSubject);
+        this.issuedCertificate = result.certificate();
+        this.certificateDerBytes = result.certificateDer();
         assertNotNull(issuedCertificate, "IssuedCertificate must not be null");
-        // Encode DER separately — reuse profile from above
-        this.certificateDerBytes = derEncoder.encode(issuanceRequest, profile, issuedCertificate);
         assertNotNull(certificateDerBytes, "Certificate DER must not be null");
         assertTrue(certificateDerBytes.length > 0,
                 "Certificate DER must not be empty");
@@ -415,9 +410,10 @@ public class CertificateIssuanceSteps {
                 spkiDer,
                 false);
 
-        this.issuedCertificate = issuancePort.issueEndEntity(
+        IssuedCertificateWithDer result = issuancePort.issueEndEntity(
                 issuanceRequest, intermediateCaConstraints, intermediateCaSubject);
-        this.certificateDerBytes = derEncoder.encode(issuanceRequest, profile, issuedCertificate);
+        this.issuedCertificate = result.certificate();
+        this.certificateDerBytes = result.certificateDer();
         assertNotNull(certificateDerBytes, "Certificate DER must not be null");
         assertTrue(certificateDerBytes.length > 0,
                 "Certificate DER must not be empty");
@@ -477,11 +473,11 @@ public class CertificateIssuanceSteps {
                 spkiDer,
                 false);
 
-        this.issuedCertificate = issuancePort.issueEndEntity(
+        IssuedCertificateWithDer result = issuancePort.issueEndEntity(
                 issuanceRequest, intermediateCaConstraints, intermediateCaSubject);
+        this.issuedCertificate = result.certificate();
+        this.certificateDerBytes = result.certificateDer();
         assertNotNull(issuedCertificate, "IssuedCertificate must not be null");
-        // Encode DER separately — reuse profile from above
-        this.certificateDerBytes = derEncoder.encode(issuanceRequest, profile, issuedCertificate);
         assertNotNull(certificateDerBytes, "Certificate DER must not be null");
         assertTrue(certificateDerBytes.length > 0,
                 "Certificate DER must not be empty");

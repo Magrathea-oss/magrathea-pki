@@ -13,9 +13,12 @@ import java.util.Objects;
 
 /**
  * Use case that orchestrates certificate issuance by resolving the certificate
- * profile and delegating signing to the domain {@link IssuanceService}.
+ * profile, delegating signing to the domain {@link IssuanceService}, and DER-encoding
+ * the issued certificate through {@link CertificateDerEncoder}.
  *
- * <p>Callers that need DER encoding use {@link CertificateDerEncoder} separately.
+ * <p>The use case returns an {@link IssuedCertificateWithDer} wrapper that pairs the
+ * domain {@link IssuedCertificate} with its DER-encoded byte array, so callers do
+ * not need to DER-encode separately.
  *
  * <p>Traceability: UC-X509-CERT-ISSUANCE; feature
  * {@code features/x509/certificate-issuance.feature}; ARC42 requirements appendix,
@@ -25,27 +28,32 @@ public final class CertificateIssuanceUseCase implements CertificateIssuancePort
     private final CertificateProfileRepositoryPort profileRepository;
     private final TbsDerEncoder tbsDerEncoder;
     private final SigningService signingService;
+    private final CertificateDerEncoder certificateDerEncoder;
 
     public CertificateIssuanceUseCase(
             CertificateProfileRepositoryPort profileRepository,
             TbsDerEncoder tbsDerEncoder,
-            SigningService signingService) {
+            SigningService signingService,
+            CertificateDerEncoder certificateDerEncoder) {
         this.profileRepository = Objects.requireNonNull(profileRepository, "profileRepository must not be null");
         this.tbsDerEncoder = Objects.requireNonNull(tbsDerEncoder, "tbsDerEncoder must not be null");
         this.signingService = Objects.requireNonNull(signingService, "signingService must not be null");
+        this.certificateDerEncoder = Objects.requireNonNull(certificateDerEncoder, "certificateDerEncoder must not be null");
     }
 
     @Override
-    public IssuedCertificate issue(IssuanceRequest request) {
+    public IssuedCertificateWithDer issue(IssuanceRequest request) {
         Objects.requireNonNull(request, "request must not be null");
 
         CertificateProfile profile = resolveProfile(request.profileId());
 
-        return IssuanceService.selfIssueRoot(request, profile, tbsDerEncoder, signingService);
+        IssuedCertificate issued = IssuanceService.selfIssueRoot(request, profile, tbsDerEncoder, signingService);
+        byte[] der = certificateDerEncoder.encode(request, profile, issued);
+        return new IssuedCertificateWithDer(issued, der);
     }
 
     @Override
-    public IssuedCertificate issueIntermediate(
+    public IssuedCertificateWithDer issueIntermediate(
             IssuanceRequest request,
             BasicConstraints caConstraints,
             String caSubject) {
@@ -55,12 +63,14 @@ public final class CertificateIssuanceUseCase implements CertificateIssuancePort
 
         CertificateProfile profile = resolveProfile(request.profileId());
 
-        return IssuanceService.issueIntermediate(
+        IssuedCertificate issued = IssuanceService.issueIntermediate(
                 request, profile, caConstraints, caSubject, tbsDerEncoder, signingService);
+        byte[] der = certificateDerEncoder.encode(request, profile, issued);
+        return new IssuedCertificateWithDer(issued, der);
     }
 
     @Override
-    public IssuedCertificate issueEndEntity(
+    public IssuedCertificateWithDer issueEndEntity(
             IssuanceRequest request,
             BasicConstraints caConstraints,
             String caSubject) {
@@ -76,8 +86,10 @@ public final class CertificateIssuanceUseCase implements CertificateIssuancePort
                     "Issuing CA must have CA:TRUE basic constraint");
         }
 
-        return IssuanceService.issueEndEntity(
+        IssuedCertificate issued = IssuanceService.issueEndEntity(
                 request, profile, caConstraints, caSubject, tbsDerEncoder, signingService);
+        byte[] der = certificateDerEncoder.encode(request, profile, issued);
+        return new IssuedCertificateWithDer(issued, der);
     }
 
     private CertificateProfile resolveProfile(CertificateProfileId profileId) {

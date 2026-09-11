@@ -122,20 +122,18 @@ public class CertificateIssuanceCucumberConfiguration {
         @Bean
         @Primary
         CertificateIssuancePort jcaCertificateIssuanceAdapter(
-                CertificateProfileRepositoryPort profileRepository,
-                TbsDerEncoder tbsDerEncoder,
-                SigningService signingService) {
-            return new JcaCertificateIssuanceAdapter(
-                    profileRepository, tbsDerEncoder, signingService);
+                CertificateIssuanceUseCase certificateIssuanceUseCase) {
+            return new JcaCertificateIssuanceAdapter(certificateIssuanceUseCase);
         }
 
         @Bean
         CertificateIssuanceUseCase certificateIssuanceUseCase(
                 CertificateProfileRepositoryPort profileRepository,
                 TbsDerEncoder tbsDerEncoder,
-                SigningService signingService) {
+                SigningService signingService,
+                CertificateDerEncoder certificateDerEncoder) {
             return new CertificateIssuanceUseCase(
-                    profileRepository, tbsDerEncoder, signingService);
+                    profileRepository, tbsDerEncoder, signingService, certificateDerEncoder);
         }
     }
 
