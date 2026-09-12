@@ -7,6 +7,9 @@ import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.KeyUsageIntersector;
 import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
 import com.magrathea.trustengine.x509.certificate.issuance.SubjectExpander;
+import com.magrathea.trustengine.x509.certificate.issuance.ExtensionValue.BasicConstraintsValue;
+import com.magrathea.trustengine.x509.certificate.issuance.ExtensionValue.KeyUsageValue;
+import com.magrathea.trustengine.x509.certificate.issuance.ExtensionValue.ExtendedKeyUsageValue;
 import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
 import com.magrathea.trustengine.x509.certificate.issuance.TbsCertificateStruct;
 import com.magrathea.trustengine.x509.certificate.issuance.ValidityComputer;
@@ -402,7 +405,7 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
 
         // When building the TBS certificate struct from request, profile, and issuer DN
         TbsCertificateStruct tbs = IssuanceService.buildTbsStruct(
-                request, profile, ROOT_CA_SUBJECT, new MarkerTbsDerEncoder());
+                request, profile, ROOT_CA_SUBJECT);
 
         // Then the pure value carrier carries the issuer DN, placeholder serial, subject,
         // validity, SPKI, and the profile's extension set
@@ -421,8 +424,51 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
         shouldEqual(tbs.extensions().get(2).critical(), false);
     }
 
-    public void it_delegates_basic_constraints_der_to_the_injected_encoder() {
-        // Given a profile with CA:TRUE basic constraints and a capturing encoder
+    public void it_builds_semantic_extension_specs() {
+        // Given a profile defining CA:TRUE basic constraints, key usages, and
+        // extended key usages, and an issuance request with subject, validity,
+        // and subjectPublicKey
+        CertificateProfile profile = new CertificateProfile(
+                new SubjectTemplate("CN=www.example.test,O=Example PKI"),
+                List.of(SubjectPublicKeyProfile.EC_P256),
+                new ValidityDays(397),
+                List.of(KeyUsage.digitalSignature, KeyUsage.keyEncipherment),
+                List.of(ExtendedKeyUsage.serverAuth),
+                new BasicConstraints(true, 0));
+        IssuanceRequest request = new IssuanceRequest(
+                PROFILE_ID, CA_KEY_HANDLE, "CN=www.example.test,O=Example PKI",
+                Instant.parse("2026-01-01T00:00:00Z"),
+                Instant.parse("2027-02-01T00:00:00Z"),
+                new byte[]{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+                        0x00, 0x00, 0x00, 0x00, 0x00},
+                false);
+
+        // When building the TBS certificate struct from request, profile, and issuer DN
+        TbsCertificateStruct tbs = IssuanceService.buildTbsStruct(
+                request, profile, ROOT_CA_SUBJECT);
+
+        // Then the extension specifications carry semantic extension values rather
+        // than raw DER bytes (RQR-DOMAIN-PURITY-001)
+        shouldEqual(tbs.extensions().size(), 3);
+        shouldEqual(tbs.extensions().get(0).oid(), "2.5.29.19");
+        shouldEqual(tbs.extensions().get(0).critical(), true);
+        shouldEqual(tbs.extensions().get(0).value(), new BasicConstraintsValue(true, 0));
+        shouldEqual(tbs.extensions().get(1).oid(), "2.5.29.15");
+        shouldEqual(tbs.extensions().get(1).critical(), true);
+        shouldEqual(tbs.extensions().get(1).value(), new KeyUsageValue(List.of(
+                KeyUsage.digitalSignature, KeyUsage.keyEncipherment)));
+        shouldEqual(tbs.extensions().get(2).oid(), "2.5.29.37");
+        shouldEqual(tbs.extensions().get(2).critical(), false);
+        shouldEqual(tbs.extensions().get(2).value(), new ExtendedKeyUsageValue(List.of(
+                ExtendedKeyUsage.serverAuth)));
+    }
+
+    public void it_builds_semantic_basic_constraints_extension() {
+        // Given a profile with CA:TRUE basic constraints, pathLength 2
         CertificateProfile profile = new CertificateProfile(
                 new SubjectTemplate("CN=Magrathea Root CA 2026,O=Magrathea PKI"),
                 List.of(SubjectPublicKeyProfile.EC_P256),
@@ -441,27 +487,20 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
                         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                         0x00, 0x00, 0x00, 0x00, 0x00},
                 true);
-        byte[] basicConstraintsDer = new byte[]{0x30, 0x03, 0x01, 0x01, (byte) 0xFF};
-        TbsDerEncoder encoder = new TbsDerEncoder() {
-            public byte[] encodeTbsDer(TbsCertificateStruct struct) { return new byte[]{0x5A, 0x5A}; }
-            public byte[] encodeBasicConstraints(boolean ca, int pathLength) { return basicConstraintsDer; }
-            public byte[] encodeKeyUsage(List<KeyUsage> keyUsages) { return new byte[]{0x30, 0x00}; }
-            public byte[] encodeExtendedKeyUsage(List<ExtendedKeyUsage> extendedKeyUsages) { return new byte[]{0x30, 0x00}; }
-        };
 
-        // When building the TBS struct with the injected encoder
-        TbsCertificateStruct tbs = IssuanceService.buildTbsStruct(request, profile, ROOT_CA_SUBJECT, encoder);
+        // When building the TBS struct from request, profile, and issuer DN
+        TbsCertificateStruct tbs = IssuanceService.buildTbsStruct(
+                request, profile, ROOT_CA_SUBJECT);
 
-        // Then the basicConstraints extension carries the DER bytes produced by the encoder
+        // Then the basicConstraints extension carries the semantic CA:TRUE, pathLength 2 value
         shouldEqual(tbs.extensions().get(0).oid(), "2.5.29.19");
         shouldEqual(tbs.extensions().get(0).critical(), true);
-        shouldEqual(tbs.extensions().get(0).value(), basicConstraintsDer);
+        shouldEqual(tbs.extensions().get(0).value(), new BasicConstraintsValue(true, 2));
     }
 
     public void it_always_emits_basic_constraints_for_ca_false() {
         // Given an end-entity profile with CA:FALSE basic constraints, key usages,
-        // and extended key usages, and a capturing encoder that records the
-        // encodeBasicConstraints call
+        // and extended key usages
         CertificateProfile profile = new CertificateProfile(
                 new SubjectTemplate("CN=www.example.test,O=Example PKI"),
                 List.of(SubjectPublicKeyProfile.EC_P256),
@@ -484,35 +523,17 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
                         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
                         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00},
                 false);
-        boolean[] called = new boolean[1];
-        boolean[] recordedCa = new boolean[1];
-        int[] recordedPathLength = new int[1];
-        TbsDerEncoder encoder = new TbsDerEncoder() {
-            public byte[] encodeTbsDer(TbsCertificateStruct struct) { return new byte[]{0x5A, 0x5A}; }
-            public byte[] encodeBasicConstraints(boolean ca, int pathLength) {
-                called[0] = true;
-                recordedCa[0] = ca;
-                recordedPathLength[0] = pathLength;
-                return new byte[]{0x30, 0x03, 0x01, 0x01, (byte) (ca ? 0xFF : 0x00)};
-            }
-            public byte[] encodeKeyUsage(List<KeyUsage> keyUsages) { return new byte[]{0x30, 0x00}; }
-            public byte[] encodeExtendedKeyUsage(List<ExtendedKeyUsage> extendedKeyUsages) {
-                return new byte[]{0x30, 0x00};
-            }
-        };
 
         // When building the TBS struct for a CA:FALSE end-entity profile
         TbsCertificateStruct tbs = IssuanceService.buildTbsStruct(
-                request, profile, ROOT_CA_SUBJECT, encoder);
+                request, profile, ROOT_CA_SUBJECT);
 
         // Then the basicConstraints extension is always emitted, even for CA:FALSE,
-        // and the encoder receives the CA:FALSE value with pathLength 0
+        // carrying the semantic CA:FALSE, pathLength 0 value
         shouldEqual(tbs.extensions().size(), 3);
         shouldEqual(tbs.extensions().get(0).oid(), "2.5.29.19");
         shouldEqual(tbs.extensions().get(0).critical(), true);
-        shouldEqual(called[0], true);
-        shouldEqual(recordedCa[0], false);
-        shouldEqual(recordedPathLength[0], 0);
+        shouldEqual(tbs.extensions().get(0).value(), new BasicConstraintsValue(false, 0));
     }
 
     public void it_delegates_tbs_der_encoding_to_the_injected_tbs_der_encoder() {
@@ -542,13 +563,6 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
             public byte[] encodeTbsDer(TbsCertificateStruct struct) {
                 encodedStruct[0] = struct;
                 return markerTbsDer;
-            }
-            public byte[] encodeBasicConstraints(boolean ca, int pathLength) {
-                return new byte[]{0x30, 0x03, 0x01, 0x01, (byte) (ca ? 0xFF : 0x00)};
-            }
-            public byte[] encodeKeyUsage(List<KeyUsage> keyUsages) { return new byte[]{0x30, 0x00}; }
-            public byte[] encodeExtendedKeyUsage(List<ExtendedKeyUsage> extendedKeyUsages) {
-                return new byte[]{0x30, 0x00};
             }
         };
         byte[][] signedTbsDer = new byte[1][];
@@ -601,13 +615,6 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
                 encodedStruct[0] = struct;
                 return new byte[]{0x5A, 0x5A};
             }
-            public byte[] encodeBasicConstraints(boolean ca, int pathLength) {
-                return new byte[]{0x30, 0x03, 0x01, 0x01, (byte) (ca ? 0xFF : 0x00)};
-            }
-            public byte[] encodeKeyUsage(List<KeyUsage> keyUsages) { return new byte[]{0x30, 0x00}; }
-            public byte[] encodeExtendedKeyUsage(List<ExtendedKeyUsage> extendedKeyUsages) {
-                return new byte[]{0x30, 0x00};
-            }
         };
         SigningService signingService = (keyReference, tbsCertDer, algorithm) ->
                 new byte[]{0x01, 0x02, 0x03};
@@ -624,16 +631,9 @@ public class IssuanceServiceSpec extends IssuanceServiceSpecSupport {
     }
 
     // Test-only concrete stand-in for the TbsDerEncoder port (ADR 0020): the
-    // domain interface now declares four encoding methods, so a SAM lambda no
-    // longer satisfies it. This double returns marker DER bytes for each.
+    // domain interface declares a single encodeTbsDer method, so a SAM lambda
+    // would satisfy it. This double returns marker DER bytes.
     private static final class MarkerTbsDerEncoder implements TbsDerEncoder {
         public byte[] encodeTbsDer(TbsCertificateStruct struct) { return new byte[]{0x5A, 0x5A}; }
-        public byte[] encodeBasicConstraints(boolean ca, int pathLength) {
-            return new byte[]{0x30, 0x03, 0x01, 0x01, (byte) (ca ? 0xFF : 0x00)};
-        }
-        public byte[] encodeKeyUsage(List<KeyUsage> keyUsages) { return new byte[]{0x30, 0x00}; }
-        public byte[] encodeExtendedKeyUsage(List<ExtendedKeyUsage> extendedKeyUsages) {
-            return new byte[]{0x30, 0x00};
-        }
     }
 }
