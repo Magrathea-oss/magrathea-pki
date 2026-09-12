@@ -2,6 +2,7 @@ package com.magrathea.trustengine.infrastructure.x509.certificate.issuance;
 
 import com.magrathea.trustengine.application.x509.certificate.issuance.TbsDerEncoderPort;
 import com.magrathea.trustengine.x509.certificate.issuance.ExtensionSpec;
+import com.magrathea.trustengine.x509.certificate.issuance.ExtensionValue;
 import com.magrathea.trustengine.x509.certificate.issuance.TbsCertificateStruct;
 import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
 import com.magrathea.trustengine.x509.profile.KeyUsage;
@@ -39,6 +40,10 @@ import java.util.Objects;
  * ({@link DERSequence}, {@link X500Name}, {@link Extension}) rather than
  * manual DER tag writing, per ADR 0016 §5.
  *
+ * <p>Encodes the semantic {@link ExtensionValue} carried by each
+ * {@link ExtensionSpec} into DER extension values; the domain carries
+ * semantic extension data and never hand-codes wire-format bytes (ADR 0020).
+ *
  * <p>Traceability: ADR 0016 §5 — serialization delegation to infrastructure.
  */
 public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
@@ -47,23 +52,6 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
     public Mono<byte[]> encodeTbsDer(TbsCertificateStruct struct) {
         Objects.requireNonNull(struct, "struct must not be null");
         return Mono.fromCallable(() -> buildTbsDer(struct));
-    }
-
-    @Override
-    public Mono<byte[]> encodeBasicConstraints(boolean ca, int pathLength) {
-        return Mono.fromCallable(() -> buildBasicConstraintsDer(ca, pathLength));
-    }
-
-    @Override
-    public Mono<byte[]> encodeKeyUsage(List<KeyUsage> keyUsages) {
-        Objects.requireNonNull(keyUsages, "keyUsages must not be null");
-        return Mono.fromCallable(() -> buildKeyUsageDer(keyUsages));
-    }
-
-    @Override
-    public Mono<byte[]> encodeExtendedKeyUsage(List<ExtendedKeyUsage> extendedKeyUsages) {
-        Objects.requireNonNull(extendedKeyUsages, "extendedKeyUsages must not be null");
-        return Mono.fromCallable(() -> buildExtendedKeyUsageDer(extendedKeyUsages));
     }
 
     /**
@@ -125,10 +113,18 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
                 Extension[] bcExts = new Extension[extSpecs.size()];
                 for (int i = 0; i < extSpecs.size(); i++) {
                     ExtensionSpec spec = extSpecs.get(i);
+                    byte[] derValue = switch (spec.value()) {
+                        case ExtensionValue.BasicConstraintsValue bc ->
+                                buildBasicConstraintsDer(bc.ca(), bc.pathLength());
+                        case ExtensionValue.KeyUsageValue ku ->
+                                buildKeyUsageDer(ku.keyUsages());
+                        case ExtensionValue.ExtendedKeyUsageValue eku ->
+                                buildExtendedKeyUsageDer(eku.extendedKeyUsages());
+                    };
                     bcExts[i] = new Extension(
                             new ASN1ObjectIdentifier(spec.oid()),
                             spec.critical(),
-                            new DEROctetString(spec.value()));
+                            new DEROctetString(derValue));
                 }
                 Extensions bcExtensions = new Extensions(bcExts);
 
@@ -160,7 +156,7 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
      * Encode the BasicConstraints extension value as a DER SEQUENCE of
      * { cA BOOLEAN, pathLenConstraint INTEGER OPTIONAL }.
      */
-    public static byte[] buildBasicConstraintsDer(boolean ca, int pathLength) {
+    private static byte[] buildBasicConstraintsDer(boolean ca, int pathLength) {
         ASN1EncodableVector v = new ASN1EncodableVector();
         v.add(ASN1Boolean.getInstance(ca));
         if (pathLength > 0) {
@@ -173,7 +169,7 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
      * Encode the KeyUsage extension value as a DER BIT STRING with the
      * RFC 5280 bit positions for each requested usage.
      */
-    public static byte[] buildKeyUsageDer(List<KeyUsage> keyUsages) {
+    private static byte[] buildKeyUsageDer(List<KeyUsage> keyUsages) {
         int mask = 0;
         for (KeyUsage usage : keyUsages) {
             mask |= bitFor(usage);
@@ -185,7 +181,7 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
      * Encode the ExtendedKeyUsage extension value as a DER SEQUENCE of
      * ASN.1 OBJECT IDENTIFIERs, one per requested purpose.
      */
-    public static byte[] buildExtendedKeyUsageDer(List<ExtendedKeyUsage> extendedKeyUsages) {
+    private static byte[] buildExtendedKeyUsageDer(List<ExtendedKeyUsage> extendedKeyUsages) {
         ASN1EncodableVector v = new ASN1EncodableVector();
         for (ExtendedKeyUsage eku : extendedKeyUsages) {
             v.add(new ASN1ObjectIdentifier(oidFor(eku)));

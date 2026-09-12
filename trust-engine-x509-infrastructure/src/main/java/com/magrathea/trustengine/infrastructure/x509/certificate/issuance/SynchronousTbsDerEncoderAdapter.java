@@ -3,10 +3,7 @@ package com.magrathea.trustengine.infrastructure.x509.certificate.issuance;
 import com.magrathea.trustengine.application.x509.certificate.issuance.TbsDerEncoderPort;
 import com.magrathea.trustengine.x509.certificate.issuance.TbsCertificateStruct;
 import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
-import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
-import com.magrathea.trustengine.x509.profile.KeyUsage;
 
-import java.util.List;
 import java.util.Objects;
 
 /**
@@ -34,25 +31,5 @@ public final class SynchronousTbsDerEncoderAdapter implements TbsDerEncoder {
         Objects.requireNonNull(struct, "struct must not be null");
         // Authorized blocking bridge inside the infrastructure boundary only.
         return port.encodeTbsDer(struct).block();
-    }
-
-    @Override
-    public byte[] encodeBasicConstraints(boolean ca, int pathLength) {
-        // Authorized blocking bridge inside the infrastructure boundary only.
-        return port.encodeBasicConstraints(ca, pathLength).block();
-    }
-
-    @Override
-    public byte[] encodeKeyUsage(List<KeyUsage> keyUsages) {
-        Objects.requireNonNull(keyUsages, "keyUsages must not be null");
-        // Authorized blocking bridge inside the infrastructure boundary only.
-        return port.encodeKeyUsage(keyUsages).block();
-    }
-
-    @Override
-    public byte[] encodeExtendedKeyUsage(List<ExtendedKeyUsage> extendedKeyUsages) {
-        Objects.requireNonNull(extendedKeyUsages, "extendedKeyUsages must not be null");
-        // Authorized blocking bridge inside the infrastructure boundary only.
-        return port.encodeExtendedKeyUsage(extendedKeyUsages).block();
     }
 }
