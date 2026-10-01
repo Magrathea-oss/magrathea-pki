@@ -48,6 +48,7 @@ import com.magrathea.trustengine.x509.certificate.issuance.ValidityComputer;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import org.bouncycastle.asn1.ASN1Boolean;
 import org.bouncycastle.asn1.ASN1InputStream;
+import org.bouncycastle.asn1.ASN1Integer;
 import org.bouncycastle.asn1.ASN1Primitive;
 import org.bouncycastle.asn1.ASN1Sequence;
 import org.bouncycastle.asn1.DEROctetString;
@@ -523,6 +524,40 @@ public class CertificateIssuanceSteps {
         int actualPathLength = cert.getBasicConstraints();
         assertEquals(expectedPathLength, actualPathLength,
                 "Path length must match expected value");
+    }
+
+    @Then("the basicConstraints extension carries an explicit pathLenConstraint integer of {int}")
+    public void basicConstraintsExtensionCarriesExplicitPathLenConstraint(int expectedPathLength)
+            throws Exception {
+        CertificateFactory cf = CertificateFactory.getInstance("X.509");
+        X509Certificate cert = (X509Certificate) cf.generateCertificate(
+                new java.io.ByteArrayInputStream(certificateDerBytes));
+
+        // RFC 5280 6.1.6.2: an absent pathLenConstraint means "no path limit". A CA certificate
+        // whose profile pins a path length must therefore carry the constraint as an explicit
+        // INTEGER, zero included.
+        byte[] extValue = cert.getExtensionValue("2.5.29.19");
+        assertNotNull(extValue, "basicConstraints extension (2.5.29.19) must be present");
+
+        try (ASN1InputStream in = new ASN1InputStream(extValue)) {
+            ASN1Primitive prim = in.readObject();
+            if (prim instanceof DEROctetString) {
+                try (ASN1InputStream inner = new ASN1InputStream(((DEROctetString) prim).getOctets())) {
+                    prim = inner.readObject();
+                }
+            }
+            ASN1Sequence seq = ASN1Sequence.getInstance(prim);
+            assertTrue(ASN1Boolean.getInstance(seq.getObjectAt(0)).isTrue(),
+                    "cA must be TRUE (CA:TRUE)");
+            assertEquals(2, seq.size(),
+                    "pathLenConstraint INTEGER must be explicitly present for CA:TRUE; an "
+                            + "omitted constraint means 'no path limit' (RFC 5280 6.1.6.2). "
+                            + "Encoded extension: "
+                            + java.util.Arrays.toString(seq.getEncoded()));
+            BigInteger actual = ASN1Integer.getInstance(seq.getObjectAt(1)).getValue();
+            assertEquals(BigInteger.valueOf(expectedPathLength), actual,
+                    "pathLenConstraint INTEGER must equal the profile path length");
+        }
     }
 
     @Then("the issued certificate has basicConstraints with CA:FALSE")

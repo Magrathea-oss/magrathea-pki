@@ -1,0 +1,25 @@
+521:  ✘ Then the basicConstraints extension carries an explicit pathLenConstraint integer of 0      # com.magrathea.trustengine.apiadapter.x509.certificate.issuance.CertificateIssuanceSteps.basicConstraintsExtensionCarriesExplicitPathLenConstraint(int)
+522:        org.opentest4j.AssertionFailedError: pathLenConstraint INTEGER must be explicitly present for CA:TRUE; an omitted constraint means 'no path limit' (RFC 5280 6.1.6.2). Encoded extension: [48, 3, 1, 1, -1] ==> expected: <2> but was: <1>
+535:       org.opentest4j.AssertionFailedError: pathLenConstraint INTEGER must be explicitly present for CA:TRUE; an omitted constraint means 'no path limit' (RFC 5280 6.1.6.2). Encoded extension: [48, 3, 1, 1, -1] ==> expected: <2> but was: <1>
+556:[ERROR] Tests run: 12, Failures: 1, Errors: 0, Skipped: 7, Time elapsed: 1.159 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+557:[ERROR] com.magrathea.trustengine.apiadapter.x509.certificate.issuance.X509CertificateIssuanceCucumberTest.A root CA issues a subordinate CA certificate whose path length is zero -- Time elapsed: 0.012 s <<< FAILURE!
+558:org.opentest4j.AssertionFailedError: pathLenConstraint INTEGER must be explicitly present for CA:TRUE; an omitted constraint means 'no path limit' (RFC 5280 6.1.6.2). Encoded extension: [48, 3, 1, 1, -1] ==> expected: <2> but was: <1>
+562:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.200 s -- in com.magrathea.trustengine.apiadapter.x509.certificate.issuance.X509CertificateIssuanceCucumberTest
+574:[ERROR] Failures: 
+575:[ERROR]   X509CertificateIssuanceCucumberTest.A root CA issues a subordinate CA certificate whose path length is zero pathLenConstraint INTEGER must be explicitly present for CA:TRUE; an omitted constraint means 'no path limit' (RFC 5280 6.1.6.2). Encoded extension: [48, 3, 1, 1, -1] ==> expected: <2> but was: <1>
+577:[ERROR] Tests run: 12, Failures: 1, Errors: 0, Skipped: 7
+590:[INFO] BUILD FAILURE
+595:[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project trust-engine-x509-acceptance-tests: There are test failures.
+596:[ERROR] 
+597:[ERROR] See /home/paperboy/workspace/projects/magrathea/pki/trust-engine-x509-acceptance-tests/target/surefire-reports for the individual test results.
+598:[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+599:[ERROR] -> [Help 1]
+600:[ERROR] 
+601:[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+602:[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+603:[ERROR] 
+604:[ERROR] For more information about the errors and possible solutions, please read the following articles:
+605:[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+606:[ERROR] 
+607:[ERROR] After correcting the problems, you can resume the build with the command
+608:[ERROR]   mvn <args> -rf :trust-engine-x509-acceptance-tests

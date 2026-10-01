@@ -1,0 +1,28 @@
+{
+  "kind": "StorySliceManifest",
+  "schemaVersion": "story-slice-manifest-v1",
+  "sliceId": "M1-S1-x509-pathlen-zero",
+  "language": "java",
+  "requirementId": "REQ-X509-CERT-ISSUANCE-012",
+  "scenarioId": "REQ-X509-CERT-ISSUANCE-012#root-ca-issues-a-subordinate-ca-certificate-whose-path-length-is-zero",
+  "expandedCaseCount": 1,
+  "featurePath": "features/x509/certificate-issuance.feature",
+  "featureSha256": "592f7f88084344a4dd78fc799b294ddeb35364321dbd6256c7bcdc37db2c531b",
+  "gherkinReceipt": ".tmp/evidence-m0-20260929-1506/gherkin-receipt-012.json",
+  "analyzerJson": ".tmp/evidence-m0-20260929-1506/analyzer-issuance-012.json",
+  "stepInventory": {
+    "exactReuse": 8,
+    "newRequired": 1,
+    "ambiguous": 0,
+    "newStepExpression": "the basicConstraints extension carries an explicit pathLenConstraint integer of {int}",
+    "newStepLocation": "trust-engine-x509-acceptance-tests/src/test/java/com/magrathea/trustengine/apiadapter/x509/certificate/issuance/CertificateIssuanceSteps.java"
+  },
+  "productionLocation": "trust-engine-x509-infrastructure/.../BouncyCastleTbsDerEncoder.java encodeBasicConstraints (pathLenConstraint presence)",
+  "budget": { "maxRules": 1, "maxExamplesRows": 0, "maxExpandedCases": 1, "maxChangedFiles": 8, "maxNewSteps": 4 },
+  "focusedVerification": {
+    "command": "mvn -B -pl trust-engine-x509-acceptance-tests -am test -Dtest=X509CertificateIssuanceCucumberTest -Dsurefire.failIfNoSpecifiedTests=false -Dcucumber.filter.tags=@req-x509-cert-issuance-012",
+    "expectedRedFailure": "explicit pathLenConstraint INTEGER 0 absent from the DER basicConstraints extension"
+  },
+  "moduleVerification": "mvn -B -pl trust-engine-x509-acceptance-tests -am test",
+  "domainBoundary": "BasicConstraints(true, 0) is already valid domain behavior and no pure domain rule is missing; the defect is infrastructure serialization, so no spec-driven handoff is required."
+}

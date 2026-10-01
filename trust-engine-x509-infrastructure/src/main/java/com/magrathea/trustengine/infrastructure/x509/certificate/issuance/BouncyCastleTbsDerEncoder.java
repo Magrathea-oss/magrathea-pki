@@ -155,11 +155,16 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
     /**
      * Encode the BasicConstraints extension value as a DER SEQUENCE of
      * { cA BOOLEAN, pathLenConstraint INTEGER OPTIONAL }.
+     *
+     * <p>RFC 5280 section 6.1.6.2 makes pathLenConstraint OPTIONAL only in the sense that its
+     * absence means "no path limit" and is permitted only when cA is FALSE. A CA:TRUE certificate
+     * must therefore carry the profile's path length as an explicit INTEGER, zero included; the
+     * domain invariant guarantees a non-negative path length.</p>
      */
     private static byte[] buildBasicConstraintsDer(boolean ca, int pathLength) {
         ASN1EncodableVector v = new ASN1EncodableVector();
         v.add(ASN1Boolean.getInstance(ca));
-        if (pathLength > 0) {
+        if (ca) {
             v.add(new ASN1Integer(pathLength));
         }
         return encodeToDer(new DERSequence(v));

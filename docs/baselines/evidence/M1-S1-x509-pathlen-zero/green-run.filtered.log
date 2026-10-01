@@ -1,0 +1,5 @@
+529:  ✔ Then the basicConstraints extension carries an explicit pathLenConstraint integer of 0      # com.magrathea.trustengine.apiadapter.x509.certificate.issuance.CertificateIssuanceSteps.basicConstraintsExtensionCarriesExplicitPathLenConstraint(int)
+554:[WARNING] Tests run: 12, Failures: 0, Errors: 0, Skipped: 7, Time elapsed: 1.150 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+555:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.193 s -- in com.magrathea.trustengine.apiadapter.x509.certificate.issuance.X509CertificateIssuanceCucumberTest
+567:[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 7
+583:[INFO] BUILD SUCCESS

@@ -1,0 +1,23 @@
+{
+  "kind": "GherkinReceipt",
+  "schemaVersion": "gherkin-receipt-v1",
+  "requirementId": "REQ-X509-CERT-ISSUANCE-012",
+  "featurePath": "features/x509/certificate-issuance.feature",
+  "featureSha256": "592f7f88084344a4dd78fc799b294ddeb35364321dbd6256c7bcdc37db2c531b",
+  "scenarioName": "A root CA issues a subordinate CA certificate whose path length is zero",
+  "scenarioId": "REQ-X509-CERT-ISSUANCE-012#root-ca-issues-a-subordinate-ca-certificate-whose-path-length-is-zero",
+  "analyzerScenarioId": "UNTAGGED#a-root-ca-issues-a-subordinate-ca-certificate-whose-path-length-is-zero",
+  "line": 146,
+  "expandedCaseCount": 1,
+  "businessRule": "A CA certificate whose profile sets pathLength 0 must encode an explicit pathLenConstraint INTEGER of zero; RFC 5280 permits omitting pathLenConstraint only to mean 'no path limit', which for CA:TRUE would silently widen the trust path. Registered as baseline defect D-005.",
+  "examplesProvenance": "No Examples table. One canonical scenario derived from baseline receipt docs/baselines/BL-PKI-M0-REPRODUCIBLE-BASELINE-20260930-001.md defect D-005 and RFC 5280 section 6.1.6 pathLenConstraint semantics.",
+  "statusAtAdmission": "@partial",
+  "promotionTarget": "@implemented-and-validated",
+  "promotionCondition": "Same-slice V-green evidence from the existing X509CertificateIssuanceCucumberTest runner",
+  "runnerReuse": "trust-engine-x509-acceptance-tests/.../X509CertificateIssuanceCucumberTest.java (no slice-local runner, no duplicate feature text)",
+  "featureRulesEdit": "One additional feature-level Rule bullet states the pathLenConstraint encoding requirement (runner-neutral, no step text).",
+  "observations": [
+    "The analyzer derives UNTAGGED scenario ids for this feature because its requirement tags are lowercase (@req-*) while the contract mandates @REQ-*; recorded as a repository convention inconsistency, not repaired in this slice.",
+    "The analyzer classifies the new Then step as EXACT_REUSE only because an unrelated catch-all regex @Then(\"^(?!...)(.+)$\") exists in the nonceallocation005 glue root; that definition is not visible to the issuance runner, so the honest classification is NEW_REQUIRED."
+  ]
+}

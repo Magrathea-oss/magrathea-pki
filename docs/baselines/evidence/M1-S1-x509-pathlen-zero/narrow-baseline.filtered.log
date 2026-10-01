@@ -1,0 +1,21 @@
+548:[ERROR] Tests run: 12, Failures: 0, Errors: 1, Skipped: 7, Time elapsed: 1.152 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+549:[ERROR] com.magrathea.trustengine.apiadapter.x509.certificate.issuance.X509CertificateIssuanceCucumberTest.A root CA issues a subordinate CA certificate whose path length is zero -- Time elapsed: 0.020 s <<< ERROR!
+562:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.194 s -- in com.magrathea.trustengine.apiadapter.x509.certificate.issuance.X509CertificateIssuanceCucumberTest
+574:[ERROR] Errors: 
+575:[ERROR]   X509CertificateIssuanceCucumberTest.A root CA issues a subordinate CA certificate whose path length is zero » UndefinedStep The step 'the basicConstraints extension carries an explicit pathLenConstraint integer of 0' is undefined.
+585:[ERROR] Tests run: 12, Failures: 0, Errors: 1, Skipped: 7
+598:[INFO] BUILD FAILURE
+603:[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project trust-engine-x509-acceptance-tests: 
+604:[ERROR] 
+605:[ERROR] See /home/paperboy/workspace/projects/magrathea/pki/trust-engine-x509-acceptance-tests/target/surefire-reports for the individual test results.
+606:[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+607:[ERROR] -> [Help 1]
+608:[ERROR] 
+609:[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+610:[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+611:[ERROR] 
+612:[ERROR] For more information about the errors and possible solutions, please read the following articles:
+613:[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+614:[ERROR] 
+615:[ERROR] After correcting the problems, you can resume the build with the command
+616:[ERROR]   mvn <args> -rf :trust-engine-x509-acceptance-tests

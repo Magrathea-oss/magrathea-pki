@@ -19,6 +19,7 @@ Feature: X.509 certificate issuance workflow
   - All error paths fail with a typed reason and no certificate is produced
   - Certificate serial number generation, CRL distribution, OCSP responder setup, and certificate distribution are outside this requirement
   - Client certificates for browsers use extendedKeyUsages clientAuth and keyUsages digitalSignature with CA:FALSE basic constraints
+  - A CA certificate whose profile sets pathLength 0 encodes an explicit pathLenConstraint of zero; omitting the constraint would silently mean "no path limit" and must never be produced for CA:TRUE
 
   @functional-requirement @implemented-and-validated @req-x509-cert-issuance-001
   Scenario: A root CA issues a self-signed certificate using its own key pair
@@ -140,3 +141,15 @@ Feature: X.509 certificate issuance workflow
     And the certificate contains basicConstraints with CA:FALSE
     And the certificate has keyUsages digitalSignature
     And the certificate has extendedKeyUsages clientAuth
+
+  @functional-requirement @implemented-and-validated @req-x509-cert-issuance-012
+  Scenario: A root CA issues a subordinate CA certificate whose path length is zero
+    Given a root CA key exists with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED
+    And the root CA certificate has basicConstraints CA:TRUE and pathLength 0
+    And the certificate profile "profiles/x509/intermediate-ca.yaml" passes the integrity gate
+    And the profile defines validityDays 1825, basicConstraints.ca true, and pathLength 0
+    And the intermediate CA's public key is available as a DER-encoded SPKI
+    When the RA operator requests issuance of an intermediate CA certificate
+    Then the basicConstraints extension carries an explicit pathLenConstraint integer of 0
+    And the issued certificate has basicConstraints with CA:TRUE and pathLength 0
+    And the certificate signature verifies against the root CA's public key

@@ -1,0 +1,4 @@
+521:[WARNING] Tests run: 12, Failures: 0, Errors: 0, Skipped: 8, Time elapsed: 1.122 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+522:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.158 s -- in com.magrathea.trustengine.apiadapter.x509.certificate.issuance.X509CertificateIssuanceCucumberTest
+534:[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 8
+550:[INFO] BUILD SUCCESS
