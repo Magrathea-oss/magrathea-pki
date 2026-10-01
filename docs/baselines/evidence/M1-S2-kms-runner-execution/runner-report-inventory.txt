@@ -1,0 +1,3 @@
+trust-engine-kms-acceptance-tests: @Suite runners=33 surefire reports=33 dormant=0 []
+trust-engine-web-acceptance-tests: @Suite runners=1 surefire reports=1 dormant=0 []
+trust-engine-x509-acceptance-tests: @Suite runners=9 surefire reports=9 dormant=0 []

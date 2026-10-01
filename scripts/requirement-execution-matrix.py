@@ -239,6 +239,15 @@ def main():
         print(d)
     print(f"count={len(defects)}")
 
+    # A runner class that compiles but never executes is invisible unless the Surefire report is
+    # checked explicitly. Baseline defect D-003: seven @Suite runners produced no report because the
+    # module's include pattern matched only one naming form.
+    print("\n== defects: dormant runner classes (declared @Suite, no Surefire report) ==")
+    dormant = sorted({r["cls"] for r in runners if r["cls"] not in results})
+    for c in dormant:
+        print(f"  {c}")
+    print(f"count={len(dormant)}")
+
     print("\n== scenario rows ==")
     for r in rows:
         print(f"{r[0]:<46} {r[1][:32]:<33} {r[2]:<27} {r[3]:<13} cases={r[4]:<3} {r[5]}")

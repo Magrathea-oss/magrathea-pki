@@ -1,0 +1,933 @@
+[INFO] Scanning for projects...
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Build Order:
+[INFO] 
+[INFO] Magrathea PKI Trust Engine                                         [pom]
+[INFO] Trust Engine KMS Domain                                            [jar]
+[INFO] Trust Engine KMS Application                                       [jar]
+[INFO] Trust Engine KMS Infrastructure                                    [jar]
+[INFO] Trust Engine KMS Repository                                        [jar]
+[INFO] Trust Engine KMS Journal — Event Sourcing                          [jar]
+[INFO] Trust Engine KMS Acceptance Tests                                  [jar]
+[INFO] 
+[INFO] ---------------------< com.magrathea:trust-engine >---------------------
+[INFO] Building Magrathea PKI Trust Engine 1.0.0-SNAPSHOT                 [1/7]
+[INFO]   from pom.xml
+[INFO] --------------------------------[ pom ]---------------------------------
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:check (pmd-check)'
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:pmd (pmd)'
+[INFO] 
+[INFO] --- jacoco:0.8.13:prepare-agent (jacoco-prepare) @ trust-engine ---
+[INFO] argLine set to -javaagent:/home/paperboy/.m2/repository/org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime.jar=destfile=/home/paperboy/workspace/projects/magrathea/pki/target/jacoco.exec
+[INFO] 
+[INFO] >>> spotbugs:4.9.6.0:check (spotbugs-check) > :spotbugs @ trust-engine >>>
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:spotbugs (spotbugs) @ trust-engine ---
+[INFO] No files found to run spotbugs, check compile phase has been run
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.9.6.0:spotbugs report goal
+[INFO] 
+[INFO] <<< spotbugs:4.9.6.0:check (spotbugs-check) < :spotbugs @ trust-engine <<<
+[INFO] 
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:check (spotbugs-check) @ trust-engine ---
+[INFO] 
+[INFO] >>> pmd:3.28.0:check (pmd-check) > :pmd @ trust-engine >>>
+[INFO] 
+[INFO] --- pmd:3.28.0:pmd (pmd) @ trust-engine ---
+[INFO] Skipping org.apache.maven.plugins:maven-pmd-plugin:3.28.0:pmd report goal
+[INFO] 
+[INFO] <<< pmd:3.28.0:check (pmd-check) < :pmd @ trust-engine <<<
+[INFO] 
+[INFO] 
+[INFO] --- pmd:3.28.0:check (pmd-check) @ trust-engine ---
+[INFO] 
+[INFO] --- jacoco:0.8.13:report (jacoco-report) @ trust-engine ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] ---------------< com.magrathea:trust-engine-kms-domain >----------------
+[INFO] Building Trust Engine KMS Domain 1.0.0-SNAPSHOT                    [2/7]
+[INFO]   from trust-engine-kms-domain/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:check (pmd-check)'
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:pmd (pmd)'
+[INFO] 
+[INFO] --- jacoco:0.8.13:prepare-agent (jacoco-prepare) @ trust-engine-kms-domain ---
+[INFO] argLine set to -javaagent:/home/paperboy/.m2/repository/org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime.jar=destfile=/home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-domain/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ trust-engine-kms-domain ---
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-domain/src/main/resources
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-domain/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ trust-engine-kms-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] >>> spotbugs:4.9.6.0:check (spotbugs-check) > :spotbugs @ trust-engine-kms-domain >>>
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:spotbugs (spotbugs) @ trust-engine-kms-domain ---
+[INFO] Fork Value is true
+[INFO] Done SpotBugs Analysis....
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.9.6.0:spotbugs report goal
+[INFO] 
+[INFO] <<< spotbugs:4.9.6.0:check (spotbugs-check) < :spotbugs @ trust-engine-kms-domain <<<
+[INFO] 
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:check (spotbugs-check) @ trust-engine-kms-domain ---
+[INFO] BugInstance size is 0
+[INFO] Error size is 0
+[INFO] No errors/warnings found
+[INFO] 
+[INFO] >>> pmd:3.28.0:check (pmd-check) > :pmd @ trust-engine-kms-domain >>>
+[INFO] 
+[INFO] --- pmd:3.28.0:pmd (pmd) @ trust-engine-kms-domain ---
+[WARNING] Unable to locate Source XRef to link to -- DISABLED
+[WARNING] Unable to locate Source XRef to link to -- DISABLED
+[INFO] PMD version: 7.17.0
+[INFO] Rendering content with org.apache.maven.skins:maven-fluido-skin:jar:2.0.0-M9 skin
+[INFO] 
+[INFO] <<< pmd:3.28.0:check (pmd-check) < :pmd @ trust-engine-kms-domain <<<
+[INFO] 
+[INFO] 
+[INFO] --- pmd:3.28.0:check (pmd-check) @ trust-engine-kms-domain ---
+[WARNING] PMD 7.17.0 has found 329 violations. For more details see: /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-domain/target/pmd.xml
+[INFO] 
+[INFO] --- javaspec:1.0.0-RC4:generate (generate-javaspec-support) @ trust-engine-kms-domain ---
+[INFO] javaspec: generated support for 52 specification(s) in /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-domain/target/generated-sources/javaspec.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ trust-engine-kms-domain ---
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-domain/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ trust-engine-kms-domain ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ trust-engine-kms-domain ---
+[INFO] 
+[INFO] --- jacoco:0.8.13:report (jacoco-report) @ trust-engine-kms-domain ---
+[INFO] Loading execution data file /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-domain/target/jacoco.exec
+[INFO] Analyzed bundle 'Trust Engine KMS Domain' with 98 classes
+[INFO] 
+[INFO] -------------< com.magrathea:trust-engine-kms-application >-------------
+[INFO] Building Trust Engine KMS Application 1.0.0-SNAPSHOT               [3/7]
+[INFO]   from trust-engine-kms-application/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:check (pmd-check)'
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:pmd (pmd)'
+[INFO] 
+[INFO] --- jacoco:0.8.13:prepare-agent (jacoco-prepare) @ trust-engine-kms-application ---
+[INFO] argLine set to -javaagent:/home/paperboy/.m2/repository/org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime.jar=destfile=/home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-application/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ trust-engine-kms-application ---
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-application/src/main/resources
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-application/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ trust-engine-kms-application ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] >>> spotbugs:4.9.6.0:check (spotbugs-check) > :spotbugs @ trust-engine-kms-application >>>
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:spotbugs (spotbugs) @ trust-engine-kms-application ---
+[INFO] Fork Value is true
+[INFO] Done SpotBugs Analysis....
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.9.6.0:spotbugs report goal
+[INFO] 
+[INFO] <<< spotbugs:4.9.6.0:check (spotbugs-check) < :spotbugs @ trust-engine-kms-application <<<
+[INFO] 
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:check (spotbugs-check) @ trust-engine-kms-application ---
+[INFO] BugInstance size is 0
+[INFO] Error size is 0
+[INFO] No errors/warnings found
+[INFO] 
+[INFO] >>> pmd:3.28.0:check (pmd-check) > :pmd @ trust-engine-kms-application >>>
+[INFO] 
+[INFO] --- pmd:3.28.0:pmd (pmd) @ trust-engine-kms-application ---
+[WARNING] Unable to locate Source XRef to link to -- DISABLED
+[WARNING] Unable to locate Source XRef to link to -- DISABLED
+[INFO] PMD version: 7.17.0
+[INFO] Rendering content with org.apache.maven.skins:maven-fluido-skin:jar:2.0.0-M9 skin
+[INFO] 
+[INFO] <<< pmd:3.28.0:check (pmd-check) < :pmd @ trust-engine-kms-application <<<
+[INFO] 
+[INFO] 
+[INFO] --- pmd:3.28.0:check (pmd-check) @ trust-engine-kms-application ---
+[WARNING] PMD 7.17.0 has found 879 violations. For more details see: /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-application/target/pmd.xml
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ trust-engine-kms-application ---
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-application/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ trust-engine-kms-application ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ trust-engine-kms-application ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jacoco:0.8.13:report (jacoco-report) @ trust-engine-kms-application ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] -----------< com.magrathea:trust-engine-kms-infrastructure >------------
+[INFO] Building Trust Engine KMS Infrastructure 1.0.0-SNAPSHOT            [4/7]
+[INFO]   from trust-engine-kms-infrastructure/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:check (pmd-check)'
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:pmd (pmd)'
+[INFO] 
+[INFO] --- jacoco:0.8.13:prepare-agent (jacoco-prepare) @ trust-engine-kms-infrastructure ---
+[INFO] argLine set to -javaagent:/home/paperboy/.m2/repository/org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime.jar=destfile=/home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-infrastructure/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ trust-engine-kms-infrastructure ---
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-infrastructure/src/main/resources
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-infrastructure/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ trust-engine-kms-infrastructure ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] >>> spotbugs:4.9.6.0:check (spotbugs-check) > :spotbugs @ trust-engine-kms-infrastructure >>>
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:spotbugs (spotbugs) @ trust-engine-kms-infrastructure ---
+[INFO] Fork Value is true
+[INFO] Done SpotBugs Analysis....
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.9.6.0:spotbugs report goal
+[INFO] 
+[INFO] <<< spotbugs:4.9.6.0:check (spotbugs-check) < :spotbugs @ trust-engine-kms-infrastructure <<<
+[INFO] 
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:check (spotbugs-check) @ trust-engine-kms-infrastructure ---
+[INFO] BugInstance size is 0
+[INFO] Error size is 0
+[INFO] No errors/warnings found
+[INFO] 
+[INFO] >>> pmd:3.28.0:check (pmd-check) > :pmd @ trust-engine-kms-infrastructure >>>
+[INFO] 
+[INFO] --- pmd:3.28.0:pmd (pmd) @ trust-engine-kms-infrastructure ---
+[WARNING] Unable to locate Source XRef to link to -- DISABLED
+[WARNING] Unable to locate Source XRef to link to -- DISABLED
+[INFO] PMD version: 7.17.0
+[INFO] Rendering content with org.apache.maven.skins:maven-fluido-skin:jar:2.0.0-M9 skin
+[INFO] 
+[INFO] <<< pmd:3.28.0:check (pmd-check) < :pmd @ trust-engine-kms-infrastructure <<<
+[INFO] 
+[INFO] 
+[INFO] --- pmd:3.28.0:check (pmd-check) @ trust-engine-kms-infrastructure ---
+[WARNING] PMD 7.17.0 has found 3168 violations. For more details see: /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-infrastructure/target/pmd.xml
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ trust-engine-kms-infrastructure ---
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-infrastructure/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ trust-engine-kms-infrastructure ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ trust-engine-kms-infrastructure ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jacoco:0.8.13:report (jacoco-report) @ trust-engine-kms-infrastructure ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] -------------< com.magrathea:trust-engine-kms-repository >--------------
+[INFO] Building Trust Engine KMS Repository 1.0.0-SNAPSHOT                [5/7]
+[INFO]   from trust-engine-kms-repository/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:check (pmd-check)'
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:pmd (pmd)'
+[INFO] 
+[INFO] --- jacoco:0.8.13:prepare-agent (jacoco-prepare) @ trust-engine-kms-repository ---
+[INFO] argLine set to -javaagent:/home/paperboy/.m2/repository/org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime.jar=destfile=/home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-repository/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ trust-engine-kms-repository ---
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-repository/src/main/resources
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-repository/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ trust-engine-kms-repository ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] >>> spotbugs:4.9.6.0:check (spotbugs-check) > :spotbugs @ trust-engine-kms-repository >>>
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:spotbugs (spotbugs) @ trust-engine-kms-repository ---
+[INFO] Fork Value is true
+[INFO] Done SpotBugs Analysis....
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.9.6.0:spotbugs report goal
+[INFO] 
+[INFO] <<< spotbugs:4.9.6.0:check (spotbugs-check) < :spotbugs @ trust-engine-kms-repository <<<
+[INFO] 
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:check (spotbugs-check) @ trust-engine-kms-repository ---
+[INFO] BugInstance size is 0
+[INFO] Error size is 0
+[INFO] No errors/warnings found
+[INFO] 
+[INFO] >>> pmd:3.28.0:check (pmd-check) > :pmd @ trust-engine-kms-repository >>>
+[INFO] 
+[INFO] --- pmd:3.28.0:pmd (pmd) @ trust-engine-kms-repository ---
+[WARNING] Unable to locate Source XRef to link to -- DISABLED
+[WARNING] Unable to locate Source XRef to link to -- DISABLED
+[INFO] PMD version: 7.17.0
+[INFO] Rendering content with org.apache.maven.skins:maven-fluido-skin:jar:2.0.0-M9 skin
+[INFO] 
+[INFO] <<< pmd:3.28.0:check (pmd-check) < :pmd @ trust-engine-kms-repository <<<
+[INFO] 
+[INFO] 
+[INFO] --- pmd:3.28.0:check (pmd-check) @ trust-engine-kms-repository ---
+[WARNING] PMD 7.17.0 has found 2 violations. For more details see: /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-repository/target/pmd.xml
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ trust-engine-kms-repository ---
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-repository/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ trust-engine-kms-repository ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ trust-engine-kms-repository ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jacoco:0.8.13:report (jacoco-report) @ trust-engine-kms-repository ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] -------------< com.magrathea:trust-engine-kms-journal-es >--------------
+[INFO] Building Trust Engine KMS Journal — Event Sourcing 1.0.0-SNAPSHOT  [6/7]
+[INFO]   from trust-engine-kms-journal-es/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:check (pmd-check)'
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:pmd (pmd)'
+[INFO] 
+[INFO] --- jacoco:0.8.13:prepare-agent (jacoco-prepare) @ trust-engine-kms-journal-es ---
+[INFO] argLine set to -javaagent:/home/paperboy/.m2/repository/org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime.jar=destfile=/home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-journal-es/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ trust-engine-kms-journal-es ---
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-journal-es/src/main/resources
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-journal-es/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ trust-engine-kms-journal-es ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] >>> spotbugs:4.9.6.0:check (spotbugs-check) > :spotbugs @ trust-engine-kms-journal-es >>>
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:spotbugs (spotbugs) @ trust-engine-kms-journal-es ---
+[INFO] Fork Value is true
+[INFO] Done SpotBugs Analysis....
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.9.6.0:spotbugs report goal
+[INFO] 
+[INFO] <<< spotbugs:4.9.6.0:check (spotbugs-check) < :spotbugs @ trust-engine-kms-journal-es <<<
+[INFO] 
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:check (spotbugs-check) @ trust-engine-kms-journal-es ---
+[INFO] BugInstance size is 0
+[INFO] Error size is 0
+[INFO] No errors/warnings found
+[INFO] 
+[INFO] >>> pmd:3.28.0:check (pmd-check) > :pmd @ trust-engine-kms-journal-es >>>
+[INFO] 
+[INFO] --- pmd:3.28.0:pmd (pmd) @ trust-engine-kms-journal-es ---
+[WARNING] Unable to locate Source XRef to link to -- DISABLED
+[WARNING] Unable to locate Source XRef to link to -- DISABLED
+[INFO] PMD version: 7.17.0
+[INFO] Rendering content with org.apache.maven.skins:maven-fluido-skin:jar:2.0.0-M9 skin
+[INFO] 
+[INFO] <<< pmd:3.28.0:check (pmd-check) < :pmd @ trust-engine-kms-journal-es <<<
+[INFO] 
+[INFO] 
+[INFO] --- pmd:3.28.0:check (pmd-check) @ trust-engine-kms-journal-es ---
+[WARNING] PMD 7.17.0 has found 498 violations. For more details see: /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-journal-es/target/pmd.xml
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ trust-engine-kms-journal-es ---
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-journal-es/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ trust-engine-kms-journal-es ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ trust-engine-kms-journal-es ---
+[INFO] No tests to run.
+[INFO] 
+[INFO] --- jacoco:0.8.13:report (jacoco-report) @ trust-engine-kms-journal-es ---
+[INFO] Skipping JaCoCo execution due to missing execution data file.
+[INFO] 
+[INFO] ----------< com.magrathea:trust-engine-kms-acceptance-tests >-----------
+[INFO] Building Trust Engine KMS Acceptance Tests 1.0.0-SNAPSHOT          [7/7]
+[INFO]   from trust-engine-kms-acceptance-tests/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:check (pmd-check)'
+[WARNING] Parameter 'printFailingRules' is unknown for plugin 'maven-pmd-plugin:3.28.0:pmd (pmd)'
+[INFO] 
+[INFO] --- jacoco:0.8.13:prepare-agent (jacoco-prepare) @ trust-engine-kms-acceptance-tests ---
+[INFO] argLine set to -javaagent:/home/paperboy/.m2/repository/org/jacoco/org.jacoco.agent/0.8.13/org.jacoco.agent-0.8.13-runtime.jar=destfile=/home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-acceptance-tests/target/jacoco.exec
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ trust-engine-kms-acceptance-tests ---
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-acceptance-tests/src/main/resources
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-acceptance-tests/src/main/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ trust-engine-kms-acceptance-tests ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] >>> spotbugs:4.9.6.0:check (spotbugs-check) > :spotbugs @ trust-engine-kms-acceptance-tests >>>
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:spotbugs (spotbugs) @ trust-engine-kms-acceptance-tests ---
+[INFO] No files found to run spotbugs, check compile phase has been run
+[INFO] Skipping com.github.spotbugs:spotbugs-maven-plugin:4.9.6.0:spotbugs report goal
+[INFO] 
+[INFO] <<< spotbugs:4.9.6.0:check (spotbugs-check) < :spotbugs @ trust-engine-kms-acceptance-tests <<<
+[INFO] 
+[INFO] 
+[INFO] --- spotbugs:4.9.6.0:check (spotbugs-check) @ trust-engine-kms-acceptance-tests ---
+[INFO] 
+[INFO] >>> pmd:3.28.0:check (pmd-check) > :pmd @ trust-engine-kms-acceptance-tests >>>
+[INFO] 
+[INFO] --- pmd:3.28.0:pmd (pmd) @ trust-engine-kms-acceptance-tests ---
+[INFO] PMD version: 7.17.0
+[WARNING] No files to analyze. Check input paths and exclude parameters, use --debug to see file collection traces.
+[INFO] Rendering content with org.apache.maven.skins:maven-fluido-skin:jar:2.0.0-M9 skin
+[INFO] 
+[INFO] <<< pmd:3.28.0:check (pmd-check) < :pmd @ trust-engine-kms-acceptance-tests <<<
+[INFO] 
+[INFO] 
+[INFO] --- pmd:3.28.0:check (pmd-check) @ trust-engine-kms-acceptance-tests ---
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ trust-engine-kms-acceptance-tests ---
+[INFO] skip non existing resourceDirectory /home/paperboy/workspace/projects/magrathea/pki/trust-engine-kms-acceptance-tests/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ trust-engine-kms-acceptance-tests ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 105 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ trust-engine-kms-acceptance-tests ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+ott 01, 2026 9:27:25 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'junit-platform-suite' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditSelectedScenario).
+ott 01, 2026 9:27:25 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'junit-platform-suite' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.KmsAesLifecycleBoundariesSelectedScenario).
+ott 01, 2026 9:27:25 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'junit-platform-suite' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSelectedScenario).
+ott 01, 2026 9:27:25 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'junit-platform-suite' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalKeyUnavailableSelectedScenario).
+ott 01, 2026 9:27:25 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'junit-platform-suite' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.KmsSigningResultReplayUnavailableSelectedScenario).
+ott 01, 2026 9:27:25 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'junit-platform-suite' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodyCrashCucumber).
+ott 01, 2026 9:27:25 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'junit-platform-suite' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextDestructionAssuranceCucumber).
+[INFO] Running com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditSelectedScenario
+[INFO] Running io.cucumber.junit.platform.engine.CucumberTestEngine
+Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/home/paperboy/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.10/byte-buddy-agent-1.18.10.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+
+@kms @key-encryption @adr-0006 @functional-requirement @non-functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-007
+Scenario Outline: Withhold AES operation output until terminal key-use audit is durable                                                                                                                       # ../features/kms/key-encryption.feature:249
+  ✔ Given authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "a successful ENCRYPT provider result"                               # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.operationIsPermitted(java.lang.String)
+  ✔ When KMS applies the terminal audit release boundary                                                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.kmsAppliesTerminalAuditBoundary()
+  ✔ Then the MAGRAEAD envelope is released only after the terminal boundary succeeds                                                                                                                          # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.callerOutcome(java.lang.String)
+  ✔ And durable KEY_USED_FOR_ENCRYPT precedes envelope release                                                                                                                                                # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.auditOutcome(java.lang.String)
+  ✔ And the consumed nonce reservation remains committed                                                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.retryOrReplayOutcome(java.lang.String)
+  ✔ And the terminal event is a key-audit frame version 4 while the existing 8-byte format-1 outbox header and frame versions 1 through 3 remain byte-for-byte unchanged                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.frameCompatibilityIsPreserved()
+  ✔ And KEY_USED_FOR_ENCRYPT has operation ENCRYPT and KEY_USED_FOR_DECRYPT has operation DECRYPT                                                                                                             # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.eventAndOperationArePaired()
+  ✔ And frame version 4 uses a separate typed key-use event without adding nullable destruction fields to KeyAuditEvent                                                                                       # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUseEventIsSeparatelyTyped()
+  ✔ And each version-4 terminal key-use event payload contains exactly these minimal fields:                                                                                                                  # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUsePayloadIsMinimal(io.cucumber.datatable.DataTable)
+      | field     | exact value                                |
+      | handle    | exact opaque KeyHandle                     |
+      | caller    | caller identity                            |
+      | operation | ENCRYPT or DECRYPT matching the event type |
+      | scheme    | AES_256_GCM                                |
+      | outcome   | SUCCESS                                    |
+      | timestamp | event timestamp                            |
+  ✔ And no terminal key-use event contains plaintext, ciphertext, envelope, nonce, tag, secret key, provider detail, exception, credential, transport identifier, AEAD operation identity, or replay identity # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.forbiddenFieldsAreAbsent()
+  ✔ And PolicyEvaluationId remains only configured-policy evaluation and denial identity                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.policyEvaluationIdentityRemainsPolicyOnly()
+
+@kms @key-encryption @adr-0006 @functional-requirement @non-functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-007
+Scenario Outline: Withhold AES operation output until terminal key-use audit is durable                                                                                                                       # ../features/kms/key-encryption.feature:250
+  ✔ Given authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "a successful DECRYPT with final authentication"                     # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.operationIsPermitted(java.lang.String)
+  ✔ When KMS applies the terminal audit release boundary                                                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.kmsAppliesTerminalAuditBoundary()
+  ✔ Then the complete plaintext is released only after the terminal boundary succeeds                                                                                                                         # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.callerOutcome(java.lang.String)
+  ✔ And durable KEY_USED_FOR_DECRYPT precedes plaintext release                                                                                                                                               # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.auditOutcome(java.lang.String)
+  ✔ And the valid envelope is not marked as consumed                                                                                                                                                          # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.retryOrReplayOutcome(java.lang.String)
+  ✔ And the terminal event is a key-audit frame version 4 while the existing 8-byte format-1 outbox header and frame versions 1 through 3 remain byte-for-byte unchanged                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.frameCompatibilityIsPreserved()
+  ✔ And KEY_USED_FOR_ENCRYPT has operation ENCRYPT and KEY_USED_FOR_DECRYPT has operation DECRYPT                                                                                                             # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.eventAndOperationArePaired()
+  ✔ And frame version 4 uses a separate typed key-use event without adding nullable destruction fields to KeyAuditEvent                                                                                       # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUseEventIsSeparatelyTyped()
+  ✔ And each version-4 terminal key-use event payload contains exactly these minimal fields:                                                                                                                  # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUsePayloadIsMinimal(io.cucumber.datatable.DataTable)
+      | field     | exact value                                |
+      | handle    | exact opaque KeyHandle                     |
+      | caller    | caller identity                            |
+      | operation | ENCRYPT or DECRYPT matching the event type |
+      | scheme    | AES_256_GCM                                |
+      | outcome   | SUCCESS                                    |
+      | timestamp | event timestamp                            |
+  ✔ And no terminal key-use event contains plaintext, ciphertext, envelope, nonce, tag, secret key, provider detail, exception, credential, transport identifier, AEAD operation identity, or replay identity # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.forbiddenFieldsAreAbsent()
+  ✔ And PolicyEvaluationId remains only configured-policy evaluation and denial identity                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.policyEvaluationIdentityRemainsPolicyOnly()
+
+@kms @key-encryption @adr-0006 @functional-requirement @non-functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-007
+Scenario Outline: Withhold AES operation output until terminal key-use audit is durable                                                                                                                       # ../features/kms/key-encryption.feature:251
+  ✔ Given authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "KEY_USED_FOR_ENCRYPT cannot be durably committed"                   # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.operationIsPermitted(java.lang.String)
+  ✔ When KMS applies the terminal audit release boundary                                                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.kmsAppliesTerminalAuditBoundary()
+  ✔ Then exactly ENCRYPTION_AUDIT_COMMIT_FAILURE is returned and the envelope is withheld                                                                                                                     # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.callerOutcome(java.lang.String)
+  ✔ And no encryption success is reported without the required durable terminal event                                                                                                                         # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.auditOutcome(java.lang.String)
+  ✔ And the already reserved nonce remains burned                                                                                                                                                             # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.retryOrReplayOutcome(java.lang.String)
+  ✔ And the terminal event is a key-audit frame version 4 while the existing 8-byte format-1 outbox header and frame versions 1 through 3 remain byte-for-byte unchanged                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.frameCompatibilityIsPreserved()
+  ✔ And KEY_USED_FOR_ENCRYPT has operation ENCRYPT and KEY_USED_FOR_DECRYPT has operation DECRYPT                                                                                                             # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.eventAndOperationArePaired()
+  ✔ And frame version 4 uses a separate typed key-use event without adding nullable destruction fields to KeyAuditEvent                                                                                       # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUseEventIsSeparatelyTyped()
+  ✔ And each version-4 terminal key-use event payload contains exactly these minimal fields:                                                                                                                  # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUsePayloadIsMinimal(io.cucumber.datatable.DataTable)
+      | field     | exact value                                |
+      | handle    | exact opaque KeyHandle                     |
+      | caller    | caller identity                            |
+      | operation | ENCRYPT or DECRYPT matching the event type |
+      | scheme    | AES_256_GCM                                |
+      | outcome   | SUCCESS                                    |
+      | timestamp | event timestamp                            |
+  ✔ And no terminal key-use event contains plaintext, ciphertext, envelope, nonce, tag, secret key, provider detail, exception, credential, transport identifier, AEAD operation identity, or replay identity # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.forbiddenFieldsAreAbsent()
+  ✔ And PolicyEvaluationId remains only configured-policy evaluation and denial identity                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.policyEvaluationIdentityRemainsPolicyOnly()
+
+@kms @key-encryption @adr-0006 @functional-requirement @non-functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-007
+Scenario Outline: Withhold AES operation output until terminal key-use audit is durable                                                                                                                       # ../features/kms/key-encryption.feature:252
+  ✔ Given authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "KEY_USED_FOR_DECRYPT cannot be durably committed"                   # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.operationIsPermitted(java.lang.String)
+  ✔ When KMS applies the terminal audit release boundary                                                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.kmsAppliesTerminalAuditBoundary()
+  ✔ Then exactly DECRYPTION_AUDIT_COMMIT_FAILURE is returned and all plaintext is withheld                                                                                                                    # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.callerOutcome(java.lang.String)
+  ✔ And no decryption success is reported without the required durable terminal event                                                                                                                         # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.auditOutcome(java.lang.String)
+  ✔ And retry requires fresh authorization, lifecycle, intrinsic usage, configured policy, provider, and audit work                                                                                           # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.retryOrReplayOutcome(java.lang.String)
+  ✔ And the terminal event is a key-audit frame version 4 while the existing 8-byte format-1 outbox header and frame versions 1 through 3 remain byte-for-byte unchanged                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.frameCompatibilityIsPreserved()
+  ✔ And KEY_USED_FOR_ENCRYPT has operation ENCRYPT and KEY_USED_FOR_DECRYPT has operation DECRYPT                                                                                                             # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.eventAndOperationArePaired()
+  ✔ And frame version 4 uses a separate typed key-use event without adding nullable destruction fields to KeyAuditEvent                                                                                       # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUseEventIsSeparatelyTyped()
+  ✔ And each version-4 terminal key-use event payload contains exactly these minimal fields:                                                                                                                  # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUsePayloadIsMinimal(io.cucumber.datatable.DataTable)
+      | field     | exact value                                |
+      | handle    | exact opaque KeyHandle                     |
+      | caller    | caller identity                            |
+      | operation | ENCRYPT or DECRYPT matching the event type |
+      | scheme    | AES_256_GCM                                |
+      | outcome   | SUCCESS                                    |
+      | timestamp | event timestamp                            |
+  ✔ And no terminal key-use event contains plaintext, ciphertext, envelope, nonce, tag, secret key, provider detail, exception, credential, transport identifier, AEAD operation identity, or replay identity # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.forbiddenFieldsAreAbsent()
+  ✔ And PolicyEvaluationId remains only configured-policy evaluation and denial identity                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.policyEvaluationIdentityRemainsPolicyOnly()
+
+@kms @key-encryption @adr-0006 @functional-requirement @non-functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-007
+Scenario Outline: Withhold AES operation output until terminal key-use audit is durable                                                                                                                       # ../features/kms/key-encryption.feature:253
+  ✔ Given authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "ENCRYPT is retried after response loss"                             # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.operationIsPermitted(java.lang.String)
+  ✔ When KMS applies the terminal audit release boundary                                                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.kmsAppliesTerminalAuditBoundary()
+  ✔ Then the retry is a new operation and may return a different valid envelope                                                                                                                               # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.callerOutcome(java.lang.String)
+  ✔ And a new successful operation requires its own terminal KEY_USED_FOR_ENCRYPT commitment                                                                                                                  # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.auditOutcome(java.lang.String)
+  ✔ And the retry consumes a new durable nonce reservation and receives no exact-result replay or idempotency                                                                                                 # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.retryOrReplayOutcome(java.lang.String)
+  ✔ And the terminal event is a key-audit frame version 4 while the existing 8-byte format-1 outbox header and frame versions 1 through 3 remain byte-for-byte unchanged                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.frameCompatibilityIsPreserved()
+  ✔ And KEY_USED_FOR_ENCRYPT has operation ENCRYPT and KEY_USED_FOR_DECRYPT has operation DECRYPT                                                                                                             # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.eventAndOperationArePaired()
+  ✔ And frame version 4 uses a separate typed key-use event without adding nullable destruction fields to KeyAuditEvent                                                                                       # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUseEventIsSeparatelyTyped()
+  ✔ And each version-4 terminal key-use event payload contains exactly these minimal fields:                                                                                                                  # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUsePayloadIsMinimal(io.cucumber.datatable.DataTable)
+      | field     | exact value                                |
+      | handle    | exact opaque KeyHandle                     |
+      | caller    | caller identity                            |
+      | operation | ENCRYPT or DECRYPT matching the event type |
+      | scheme    | AES_256_GCM                                |
+      | outcome   | SUCCESS                                    |
+      | timestamp | event timestamp                            |
+  ✔ And no terminal key-use event contains plaintext, ciphertext, envelope, nonce, tag, secret key, provider detail, exception, credential, transport identifier, AEAD operation identity, or replay identity # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.forbiddenFieldsAreAbsent()
+  ✔ And PolicyEvaluationId remains only configured-policy evaluation and denial identity                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.policyEvaluationIdentityRemainsPolicyOnly()
+
+@kms @key-encryption @adr-0006 @functional-requirement @non-functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-007
+Scenario Outline: Withhold AES operation output until terminal key-use audit is durable                                                                                                                       # ../features/kms/key-encryption.feature:254
+  ✔ Given authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "DECRYPT is retried with the same valid envelope"                    # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.operationIsPermitted(java.lang.String)
+  ✔ When KMS applies the terminal audit release boundary                                                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.kmsAppliesTerminalAuditBoundary()
+  ✔ Then the retry is a fresh admission that may return the same authenticated plaintext                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.callerOutcome(java.lang.String)
+  ✔ And a new successful operation requires its own terminal KEY_USED_FOR_DECRYPT commitment                                                                                                                  # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.auditOutcome(java.lang.String)
+  ✔ And no exact-result replay or operation idempotency is implied                                                                                                                                            # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.retryOrReplayOutcome(java.lang.String)
+  ✔ And the terminal event is a key-audit frame version 4 while the existing 8-byte format-1 outbox header and frame versions 1 through 3 remain byte-for-byte unchanged                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.frameCompatibilityIsPreserved()
+  ✔ And KEY_USED_FOR_ENCRYPT has operation ENCRYPT and KEY_USED_FOR_DECRYPT has operation DECRYPT                                                                                                             # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.eventAndOperationArePaired()
+  ✔ And frame version 4 uses a separate typed key-use event without adding nullable destruction fields to KeyAuditEvent                                                                                       # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUseEventIsSeparatelyTyped()
+  ✔ And each version-4 terminal key-use event payload contains exactly these minimal fields:                                                                                                                  # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUsePayloadIsMinimal(io.cucumber.datatable.DataTable)
+      | field     | exact value                                |
+      | handle    | exact opaque KeyHandle                     |
+      | caller    | caller identity                            |
+      | operation | ENCRYPT or DECRYPT matching the event type |
+      | scheme    | AES_256_GCM                                |
+      | outcome   | SUCCESS                                    |
+      | timestamp | event timestamp                            |
+  ✔ And no terminal key-use event contains plaintext, ciphertext, envelope, nonce, tag, secret key, provider detail, exception, credential, transport identifier, AEAD operation identity, or replay identity # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.forbiddenFieldsAreAbsent()
+  ✔ And PolicyEvaluationId remains only configured-policy evaluation and denial identity                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.policyEvaluationIdentityRemainsPolicyOnly()
+
+@kms @key-encryption @adr-0006 @functional-requirement @non-functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-007
+Scenario Outline: Withhold AES operation output until terminal key-use audit is durable                                                                                                                       # ../features/kms/key-encryption.feature:255
+  ✔ Given authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "the same valid envelope is submitted again after success"           # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.operationIsPermitted(java.lang.String)
+  ✔ When KMS applies the terminal audit release boundary                                                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.kmsAppliesTerminalAuditBoundary()
+  ✔ Then the request is freshly admitted and may decrypt successfully again                                                                                                                                   # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.callerOutcome(java.lang.String)
+  ✔ And every successful decryption independently requires terminal KEY_USED_FOR_DECRYPT before plaintext release                                                                                             # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.auditOutcome(java.lang.String)
+  ✔ And successful GCM authentication provides no KMS-level valid-envelope anti-replay                                                                                                                        # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.retryOrReplayOutcome(java.lang.String)
+  ✔ And the terminal event is a key-audit frame version 4 while the existing 8-byte format-1 outbox header and frame versions 1 through 3 remain byte-for-byte unchanged                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.frameCompatibilityIsPreserved()
+  ✔ And KEY_USED_FOR_ENCRYPT has operation ENCRYPT and KEY_USED_FOR_DECRYPT has operation DECRYPT                                                                                                             # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.eventAndOperationArePaired()
+  ✔ And frame version 4 uses a separate typed key-use event without adding nullable destruction fields to KeyAuditEvent                                                                                       # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUseEventIsSeparatelyTyped()
+  ✔ And each version-4 terminal key-use event payload contains exactly these minimal fields:                                                                                                                  # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.keyUsePayloadIsMinimal(io.cucumber.datatable.DataTable)
+      | field     | exact value                                |
+      | handle    | exact opaque KeyHandle                     |
+      | caller    | caller identity                            |
+      | operation | ENCRYPT or DECRYPT matching the event type |
+      | scheme    | AES_256_GCM                                |
+      | outcome   | SUCCESS                                    |
+      | timestamp | event timestamp                            |
+  ✔ And no terminal key-use event contains plaintext, ciphertext, envelope, nonce, tag, secret key, provider detail, exception, credential, transport identifier, AEAD operation identity, or replay identity # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.forbiddenFieldsAreAbsent()
+  ✔ And PolicyEvaluationId remains only configured-policy evaluation and denial identity                                                                                                                      # com.magrathea.trustengine.terminalkeyuseaudit.KmsTerminalAesKeyUseAuditSteps.policyEvaluationIdentityRemainsPolicyOnly()
+
+7 scenarios (7 passed)
+84 steps (84 passed)
+0m 1.211s
+ott 01, 2026 9:27:27 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'cucumber' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection.
+[WARNING] Tests run: 69, Failures: 0, Errors: 0, Skipped: 62, Time elapsed: 1.217 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.254 s -- in com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditSelectedScenario
+[INFO] Running com.magrathea.trustengine.apiadapter.kms.KmsAesLifecycleBoundariesSelectedScenario
+[INFO] Running io.cucumber.junit.platform.engine.CucumberTestEngine
+
+@kms @key-lifecycle @adr-0006 @adr-0007 @functional-requirement @non-functional-requirement @partial @adr-0013 @REQ-KMS-KEY-LIFECYCLE-008
+Scenario: Apply lifecycle and exhaustion boundaries to AES keys                                                                                                    # ../features/kms/key-lifecycle.feature:125
+  ✔ Given restricted-local custody contains separate AES_256 keys in ENABLED, DISABLED, DESTROYING, and nonce-exhausted conditions                                 # com.magrathea.trustengine.lifecycle008.KmsAesLifecycleBoundariesSteps.actualSeparateAesKeysExist(int)
+  ✔ And historical MAGRAEAD version 1 envelopes exist for those keys                                                                                               # com.magrathea.trustengine.lifecycle008.KmsAesLifecycleBoundariesSteps.historicalVersionOneEnvelopesExist(int)
+  ✔ When KMS evaluates AES_256_GCM operation and destruction eligibility                                                                                           # com.magrathea.trustengine.lifecycle008.KmsAesLifecycleBoundariesSteps.evaluateOperationAndDestructionEligibility(int)
+  ✔ Then DISABLED blocks both new ENCRYPT and new DECRYPT operations                                                                                               # com.magrathea.trustengine.lifecycle008.KmsAesLifecycleBoundariesSteps.disabledBlocksBothOperations()
+  ✔ And DESTROYING closes admission of both new operations and drains operations admitted before that durable boundary according to ADR 0010                       # com.magrathea.trustengine.lifecycle008.KmsAesLifecycleBoundariesSteps.destroyingClosesAndDrains(java.lang.String)
+  ✔ And restricted-local destruction unlinks the exact 32-byte secret custody object and fsyncs its containing directory before DESTROYED is committed             # com.magrathea.trustengine.lifecycle008.KmsAesLifecycleBoundariesSteps.exactSecretObjectIsDurablyUnlinked(int)
+  ✔ And the terminal tombstone permanently reserves the opaque KeyHandle and retains no secret key, plaintext, ciphertext, envelope, nonce, or authentication tag  # com.magrathea.trustengine.lifecycle008.KmsAesLifecycleBoundariesSteps.tombstoneIsMinimalAndPermanent()
+  ✔ And DESTROYED makes historical envelopes for that key permanently undecryptable unless an independently governed copy exists                                   # com.magrathea.trustengine.lifecycle008.KmsAesLifecycleBoundariesSteps.destroyedEnvelopeIsPermanentlyUndecryptable()
+  ✔ And nonce exhaustion blocks only new ENCRYPT without disabling or destroying the key, resetting its counter, or blocking otherwise eligible historical DECRYPT # com.magrathea.trustengine.lifecycle008.KmsAesLifecycleBoundariesSteps.exhaustionOnlyBlocksNewEncrypt()
+  ✔ And these lifecycle outcomes make no backup, restore, escrow, physical erasure, memory-zeroization, HSM, regulatory, or compliance claim                       # com.magrathea.trustengine.lifecycle008.KmsAesLifecycleBoundariesSteps.lifecycleOutcomesPreserveExplicitNonClaims()
+
+1 scenarios (1 passed)
+11 steps (11 passed)
+0m 0.172s
+ott 01, 2026 9:27:27 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'cucumber' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection.
+[WARNING] Tests run: 8, Failures: 0, Errors: 0, Skipped: 7, Time elapsed: 0.173 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.176 s -- in com.magrathea.trustengine.apiadapter.kms.KmsAesLifecycleBoundariesSelectedScenario
+[INFO] Running com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSelectedScenario
+[INFO] Running io.cucumber.junit.platform.engine.CucumberTestEngine
+
+@kms @key-audit @adr-0006 @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-016
+Scenario Outline: Restart distinguishes failed force acknowledgement from a physically torn result-journal write                                 # ../features/kms/key-audit.feature:274
+  ✔ Given one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value                                     # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.exactAuditedCommand()
+  ✔ And the process stops after complete reservation bytes are written but the reservation force reports failure                                 # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.processStopsAfter(java.lang.String)
+  ✔ And immediately before restart no KEY_SIGNING_INTENT exists and the provider has been invoked 0 times                                        # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.immediatelyBeforeRestart(java.lang.String)
+  ✔ And no terminal audit event is durable and no response has been released                                                                     # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.noTerminalAuditOrResponse()
+  ✔ When both durable stores are reopened and the exact command is retried                                                                       # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.storesReopenAndExactCommandRetries()
+  ✔ Then recovery establishes the unchanged complete reservation durably by re-forcing it, then permits the exact pre-intent command to continue # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.recoveryDisposition(java.lang.String)
+  ✔ And recovery scanning and durability establishment invoke no signing provider                                                                # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.recoveryNeverInvokesProvider()
+  ✔ And the pre-intent exact-command continuation invokes the provider once after KEY_SIGNING_INTENT is durable                                  # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.preIntentContinuationInvokesProviderOnce()
+  ✔ And the total number of signing-provider invocations is 1                                                                                    # com.magrathea.trustengine.apiadapter.kms.KmsSigningRestartRecoverySteps.totalProviderInvocationsIs(int)
+  ✔ And the exact retry returns the exact signature from the one provider invocation                                                             # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.exactRetryReturns(java.lang.String)
+  ✔ And no possibly durable result-journal bytes are truncated, deleted, replaced, or rewritten                                                  # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.possiblyDurableBytesArePreserved()
+  ✔ And the only committed terminal result is the exact successful signature result                                                              # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.onlyCommittedTerminalResult(java.lang.String)
+  ✔ And the only terminal audit event is one matching KEY_USED_FOR_SIGN, committed after and matching that exact terminal result                 # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.onlyMatchingTerminalAudit(java.lang.String)
+
+@kms @key-audit @adr-0006 @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-016
+Scenario Outline: Restart distinguishes failed force acknowledgement from a physically torn result-journal write                                                                                                # ../features/kms/key-audit.feature:275
+  ✔ Given one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value                                                                                                    # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.exactAuditedCommand()
+  ✔ And the process stops after the reservation write is physically torn                                                                                                                                        # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.processStopsAfter(java.lang.String)
+  ✔ And immediately before restart the torn reservation evidence remains, no KEY_SIGNING_INTENT exists, and the provider has been invoked 0 times                                                               # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.immediatelyBeforeRestart(java.lang.String)
+  ✔ And no terminal audit event is durable and no response has been released                                                                                                                                    # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.noTerminalAuditOrResponse()
+  ✔ When both durable stores are reopened and the exact command is retried                                                                                                                                      # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.storesReopenAndExactCommandRetries()
+  ✔ Then recovery uses pre-reserved immutable recovery state to preserve the torn evidence and safely abandon only the uncommitted reservation, then establishes a separate durable reservation for exact retry # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.recoveryDisposition(java.lang.String)
+  ✔ And recovery scanning and durability establishment invoke no signing provider                                                                                                                               # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.recoveryNeverInvokesProvider()
+  ✔ And the pre-intent exact-command continuation invokes the provider once after KEY_SIGNING_INTENT is durable                                                                                                 # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.preIntentContinuationInvokesProviderOnce()
+  ✔ And the total number of signing-provider invocations is 1                                                                                                                                                   # com.magrathea.trustengine.apiadapter.kms.KmsSigningRestartRecoverySteps.totalProviderInvocationsIs(int)
+  ✔ And the exact retry returns the exact signature from the one provider invocation                                                                                                                            # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.exactRetryReturns(java.lang.String)
+  ✔ And no possibly durable result-journal bytes are truncated, deleted, replaced, or rewritten                                                                                                                 # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.possiblyDurableBytesArePreserved()
+  ✔ And the only committed terminal result is the exact successful signature result                                                                                                                             # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.onlyCommittedTerminalResult(java.lang.String)
+  ✔ And the only terminal audit event is one matching KEY_USED_FOR_SIGN, committed after and matching that exact terminal result                                                                                # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.onlyMatchingTerminalAudit(java.lang.String)
+
+@kms @key-audit @adr-0006 @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-016
+Scenario Outline: Restart distinguishes failed force acknowledgement from a physically torn result-journal write                              # ../features/kms/key-audit.feature:276
+  ✔ Given one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value                                  # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.exactAuditedCommand()
+  ✔ And the process stops after complete successful terminal-result bytes are written after one provider invocation but force reports failure # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.processStopsAfter(java.lang.String)
+  ✔ And immediately before restart KEY_SIGNING_INTENT is durable and the provider has been invoked 1 time                                     # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.immediatelyBeforeRestart(java.lang.String)
+  ✔ And no terminal audit event is durable and no response has been released                                                                  # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.noTerminalAuditOrResponse()
+  ✔ When both durable stores are reopened and the exact command is retried                                                                    # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.storesReopenAndExactCommandRetries()
+  ✔ Then recovery validates and re-forces the unchanged exact successful result, then appends the missing KEY_USED_FOR_SIGN                   # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.recoveryDisposition(java.lang.String)
+  ✔ And recovery scanning and durability establishment invoke no signing provider                                                             # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.recoveryNeverInvokesProvider()
+  ✔ And neither recovery nor retry invokes the provider                                                                                       # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.recoveryAndRetryDoNotInvokeProvider()
+  ✔ And the total number of signing-provider invocations is 1                                                                                 # com.magrathea.trustengine.apiadapter.kms.KmsSigningRestartRecoverySteps.totalProviderInvocationsIs(int)
+  ✔ And the exact retry returns the exact signature bytes written before the failed force acknowledgement                                     # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.exactRetryReturns(java.lang.String)
+  ✔ And no possibly durable result-journal bytes are truncated, deleted, replaced, or rewritten                                               # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.possiblyDurableBytesArePreserved()
+  ✔ And the only committed terminal result is the exact successful signature result                                                           # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.onlyCommittedTerminalResult(java.lang.String)
+  ✔ And the only terminal audit event is one matching KEY_USED_FOR_SIGN, committed after and matching that exact terminal result              # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.onlyMatchingTerminalAudit(java.lang.String)
+
+@kms @key-audit @adr-0006 @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-016
+Scenario Outline: Restart distinguishes failed force acknowledgement from a physically torn result-journal write                                              # ../features/kms/key-audit.feature:277
+  ✔ Given one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value                                                  # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.exactAuditedCommand()
+  ✔ And the process stops after the successful terminal-result write is physically torn after one provider invocation                                         # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.processStopsAfter(java.lang.String)
+  ✔ And immediately before restart KEY_SIGNING_INTENT is durable, the torn result evidence remains, and the provider has been invoked 1 time                  # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.immediatelyBeforeRestart(java.lang.String)
+  ✔ And no terminal audit event is durable and no response has been released                                                                                  # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.noTerminalAuditOrResponse()
+  ✔ When both durable stores are reopened and the exact command is retried                                                                                    # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.storesReopenAndExactCommandRetries()
+  ✔ Then recovery preserves the torn evidence, commits SIGNING_OUTCOME_UNCERTAIN in pre-reserved recovery capacity, and appends KEY_SIGNING_OUTCOME_UNCERTAIN # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.recoveryDisposition(java.lang.String)
+  ✔ And recovery scanning and durability establishment invoke no signing provider                                                                             # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.recoveryNeverInvokesProvider()
+  ✔ And neither recovery nor retry invokes the provider                                                                                                       # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.recoveryAndRetryDoNotInvokeProvider()
+  ✔ And the total number of signing-provider invocations is 1                                                                                                 # com.magrathea.trustengine.apiadapter.kms.KmsSigningRestartRecoverySteps.totalProviderInvocationsIs(int)
+  ✔ And the exact retry returns SIGNING_OUTCOME_UNCERTAIN and no signature                                                                                    # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.exactRetryReturns(java.lang.String)
+  ✔ And no possibly durable result-journal bytes are truncated, deleted, replaced, or rewritten                                                               # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.possiblyDurableBytesArePreserved()
+  ✔ And the only committed terminal result is SIGNING_OUTCOME_UNCERTAIN                                                                                       # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.onlyCommittedTerminalResult(java.lang.String)
+  ✔ And the only terminal audit event is one KEY_SIGNING_OUTCOME_UNCERTAIN, committed after and matching that exact terminal result                           # com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSteps.onlyMatchingTerminalAudit(java.lang.String)
+
+4 scenarios (4 passed)
+84 steps (84 passed)
+0m 0.388s
+ott 01, 2026 9:27:27 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'cucumber' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection.
+[WARNING] Tests run: 102, Failures: 0, Errors: 0, Skipped: 98, Time elapsed: 0.389 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.394 s -- in com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSelectedScenario
+[INFO] Running com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalKeyUnavailableSelectedScenario
+[INFO] Running io.cucumber.junit.platform.engine.CucumberTestEngine
+
+@kms @key-audit @adr-0006 @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-013
+Scenario: Missing independent journal key material blocks new audited signing admission                                               # ../features/kms/key-audit.feature:203
+  ✔ Given a new audited signContent command has not been admitted                                                                     # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.newAuditedSignContentCommandHasNotBeenAdmitted()
+  ✔ And the external journal key provider cannot supply at least one required independent AES-256-GCM or request-binding HMAC key     # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.externalJournalKeyProviderRefusesRequiredIndependentMaterial()
+  ✔ And both durable-store byte sequences are recorded                                                                                # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.bothDurableStoreByteSequencesAreRecorded()
+  ✔ When the caller attempts the new audited signContent command                                                                      # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.callerAttemptsNewAuditedSignContentCommand()
+  ✔ Then the stable typed signing error "SIGNING_JOURNAL_KEY_UNAVAILABLE" is returned                                                 # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.stableTypedSigningErrorIsReturned(java.lang.String)
+  ✔ And the error occurs before any durable journal reservation or KEY_SIGNING_INTENT                                                 # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.keyUnavailableErrorPrecedesAdmissionDurability()
+  ✔ And the signing provider is not invoked                                                                                           # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.signingProviderIsNotInvoked()
+  ✔ And both durable stores remain unchanged                                                                                          # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.bothDurableStoresRemainUnchanged()
+  ✔ And the returned error contains no key material, provider credential, provider-specific detail, exception message, or stack trace # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.returnedKeyUnavailableErrorIsSanitized()
+
+1 scenarios (1 passed)
+17 steps (17 passed)
+0m 0.43s
+ott 01, 2026 9:27:27 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'cucumber' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection.
+[WARNING] Tests run: 102, Failures: 0, Errors: 0, Skipped: 101, Time elapsed: 0.044 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.049 s -- in com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalKeyUnavailableSelectedScenario
+[INFO] Running com.magrathea.trustengine.apiadapter.kms.KmsSigningResultReplayUnavailableSelectedScenario
+[INFO] Running io.cucumber.junit.platform.engine.CucumberTestEngine
+
+@kms @key-audit @adr-0006 @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-015
+Scenario: Missing historical decryption key fails exact success replay closed without re-signing                      # ../features/kms/key-audit.feature:239
+  ✔ Given an audited signContent operation has a committed exact successful result and matching KEY_USED_FOR_SIGN     # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.exactSuccessfulAuditedSigningIsCommitted()
+  ✔ And the same authorized caller retries the exact command with the same SigningOperationId                         # com.magrathea.trustengine.apiadapter.kms.KmsSigningResponseLossSteps.sameAuthorizedCallerRetriesAfterReopen()
+  ✔ And the required historical AES-256-GCM decryption key is unavailable from the test external journal key provider # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.historicalReplayKeyIsUnavailable(int)
+  ✔ And both durable-store byte sequences are recorded                                                                # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.bothDurableStoreByteSequencesAreRecorded()
+  ✔ And the test key provider models only the external port boundary and makes no production key-custody claim        # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.keyProviderIsAcceptanceBoundaryOnly()
+  ✔ When the KMS attempts exact result replay                                                                         # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.kmsAttemptsExactResultReplay()
+  ✔ Then the stable typed signing error "SIGNING_RESULT_REPLAY_UNAVAILABLE" is returned                               # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.stableTypedSigningErrorIsReturned(java.lang.String)
+  ✔ And no signature is released                                                                                      # com.magrathea.trustengine.apiadapter.kms.KmsSigningAuditCommitFailureSteps.noSignatureIsReleased()
+  ✔ And the signing provider is not invoked                                                                           # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.signingProviderIsNotInvoked()
+  ✔ And neither durable store is changed                                                                              # com.magrathea.trustengine.apiadapter.kms.KmsSigningResponseLossSteps.neitherStoreIsChanged()
+  ✔ And the replay-unavailable error grants no permission to re-sign                                                  # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.replayUnavailableDoesNotAuthorizeResigning()
+  ✔ When the exact historical AES-256-GCM key is restored and the exact retry is repeated                             # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.historicalReplayKeyIsRestored(int)
+  ✔ Then the KMS returns signature bytes identical to the original successful result                                  # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.originalSuccessfulSignatureIsReplayed()
+  ✔ And the signing provider remains uninvoked across both retries                                                    # com.magrathea.trustengine.apiadapter.kms.KmsSigningResultJournalSteps.providerRemainsUninvokedAcrossRetries()
+  ✔ And neither durable store is changed                                                                              # com.magrathea.trustengine.apiadapter.kms.KmsSigningResponseLossSteps.neitherStoreIsChanged()
+
+1 scenarios (1 passed)
+23 steps (23 passed)
+0m 0.57s
+ott 01, 2026 9:27:27 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'cucumber' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection.
+[WARNING] Tests run: 102, Failures: 0, Errors: 0, Skipped: 101, Time elapsed: 0.058 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.062 s -- in com.magrathea.trustengine.apiadapter.kms.KmsSigningResultReplayUnavailableSelectedScenario
+[INFO] Running com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodyCrashCucumber
+[INFO] Running io.cucumber.junit.platform.engine.CucumberTestEngine
+
+@kms @restricted-plaintext-custody @adr-0007 @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-012
+Scenario Outline: Recover fail-closed from a crash during ordered key admission                                             # ../features/kms/restricted-plaintext-custody.feature:169
+  ✔ Given restricted plaintext custody has durably committed a generated key and its recovery-index record as PENDING_AUDIT # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.commitGeneratedPendingKeyBeforeCrash()
+  ✔ When the KMS crashes "before the matching KEY_CREATED outbox commit"                                                    # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.crashDuringOrderedAdmission(java.lang.String)
+  ✔ And the KMS restarts and recovers restricted plaintext custody                                                          # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.restartAndRecoverRestrictedCustody()
+  ✔ Then no successful key-generation result has been released                                                              # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.crashReleasedNoSuccess()
+  ✔ And the key recovers in lifecycle state PENDING_AUDIT                                                                   # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.crashedKeyRecoversPending()
+  ✔ And the key is omitted from ordinary key lists and denied to direct client reads and every cryptographic operation      # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.crashedPendingKeyIsUnavailableToClients()
+  ✔ And read-only internal reconciliation reports that a matching KEY_CREATED outbox event "does not exist"                 # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.reconciliationReportsExactMatchingEvent(java.lang.String)
+  ✔ And recovery and reconciliation do not automatically activate, quarantine, or delete the key                            # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.reconciliationLeavesAllDurableEvidenceUnchanged()
+
+@kms @restricted-plaintext-custody @adr-0007 @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-012
+Scenario Outline: Recover fail-closed from a crash during ordered key admission                                             # ../features/kms/restricted-plaintext-custody.feature:170
+  ✔ Given restricted plaintext custody has durably committed a generated key and its recovery-index record as PENDING_AUDIT # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.commitGeneratedPendingKeyBeforeCrash()
+  ✔ When the KMS crashes "after the outbox commit but before activation"                                                    # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.crashDuringOrderedAdmission(java.lang.String)
+  ✔ And the KMS restarts and recovers restricted plaintext custody                                                          # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.restartAndRecoverRestrictedCustody()
+  ✔ Then no successful key-generation result has been released                                                              # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.crashReleasedNoSuccess()
+  ✔ And the key recovers in lifecycle state PENDING_AUDIT                                                                   # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.crashedKeyRecoversPending()
+  ✔ And the key is omitted from ordinary key lists and denied to direct client reads and every cryptographic operation      # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.crashedPendingKeyIsUnavailableToClients()
+  ✔ And read-only internal reconciliation reports that a matching KEY_CREATED outbox event "exists"                         # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.reconciliationReportsExactMatchingEvent(java.lang.String)
+  ✔ And recovery and reconciliation do not automatically activate, quarantine, or delete the key                            # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.reconciliationLeavesAllDurableEvidenceUnchanged()
+
+@kms @restricted-plaintext-custody @adr-0007 @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-012
+Scenario Outline: Recover fail-closed from a crash during ordered key admission                                             # ../features/kms/restricted-plaintext-custody.feature:171
+  ✔ Given restricted plaintext custody has durably committed a generated key and its recovery-index record as PENDING_AUDIT # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.commitGeneratedPendingKeyBeforeCrash()
+  ✔ When the KMS crashes "during the durable ENABLED lifecycle activation"                                                  # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.crashDuringOrderedAdmission(java.lang.String)
+  ✔ And the KMS restarts and recovers restricted plaintext custody                                                          # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.restartAndRecoverRestrictedCustody()
+  ✔ Then no successful key-generation result has been released                                                              # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.crashReleasedNoSuccess()
+  ✔ And the key recovers in lifecycle state PENDING_AUDIT                                                                   # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.crashedKeyRecoversPending()
+  ✔ And the key is omitted from ordinary key lists and denied to direct client reads and every cryptographic operation      # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.crashedPendingKeyIsUnavailableToClients()
+  ✔ And read-only internal reconciliation reports that a matching KEY_CREATED outbox event "exists"                         # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.reconciliationReportsExactMatchingEvent(java.lang.String)
+  ✔ And recovery and reconciliation do not automatically activate, quarantine, or delete the key                            # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodySteps.reconciliationLeavesAllDurableEvidenceUnchanged()
+
+3 scenarios (3 passed)
+45 steps (45 passed)
+0m 0.49s
+ott 01, 2026 9:27:27 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'cucumber' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection.
+[WARNING] Tests run: 45, Failures: 0, Errors: 0, Skipped: 42, Time elapsed: 0.050 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.052 s -- in com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodyCrashCucumber
+[INFO] Running com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextDestructionAssuranceCucumber
+[INFO] Running io.cucumber.junit.platform.engine.CucumberTestEngine
+
+@kms @restricted-plaintext-custody @adr-0007 @non-functional-requirement @implemented-and-validated @adr-0010 @REQ-KMS-PLAINTEXT-CUSTODY-016
+Scenario: Make no physical sanitization claim for restricted plaintext destruction                                                                                                # ../features/kms/restricted-plaintext-custody.feature:231
+  ✔ Given restricted plaintext custody has logically destroyed a key                                                                                                              # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextDestructionAssuranceSteps.restrictedPlaintextCustodyHasLogicallyDestroyedAKey()
+  ✔ And its live private-key path has been durably removed from the provider namespace                                                                                            # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextDestructionAssuranceSteps.livePrivateKeyPathHasBeenDurablyRemoved()
+  ✔ When the KMS reports the achieved destruction assurance                                                                                                                       # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextDestructionAssuranceSteps.kmsReportsAchievedDestructionAssurance()
+  ✔ Then the assurance is limited to logical KMS destruction and provider-scoped namespace removal                                                                                # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextDestructionAssuranceSteps.assuranceIsLimitedToAchievedRestrictedPlaintextOutcomes()
+  ✔ And it does not claim NIST SP 800-88 clear, purge, destroy, or cryptographic erase                                                                                            # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextDestructionAssuranceSteps.noNistSp80088Claims()
+  ✔ And it does not claim NIST SP 800-57 removal of all physical or electronic traces                                                                                             # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextDestructionAssuranceSteps.noNistSp80057AllTracesClaim()
+  ✔ And it does not claim FIPS 140-3 validated zeroization, ETSI conformity, or forensic irrecoverability                                                                         # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextDestructionAssuranceSteps.noFipsEtsiOrForensicClaims()
+  ✔ And it does not claim removal from filesystem journals, remapped or overprovisioned storage cells, snapshots, replicas, backups, escrow, swap, crash dumps, or process memory # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextDestructionAssuranceSteps.noUnmanagedStorageOrMemoryClaims()
+  ✔ And operators are directed to separate media-sanitization and managed-copy disposition policies                                                                               # com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextDestructionAssuranceSteps.operatorsReceiveBoundedDispositionGuidance()
+
+1 scenarios (1 passed)
+16 steps (16 passed)
+0m 0.28s
+ott 01, 2026 9:27:27 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'cucumber' encountered a non-critical issue during test discovery:
+
+(1) [WARNING] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection.
+[WARNING] Tests run: 45, Failures: 0, Errors: 0, Skipped: 44, Time elapsed: 0.029 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextDestructionAssuranceCucumber
+ott 01, 2026 9:27:27 AM org.junit.platform.launcher.core.DiscoveryIssueNotifier logIssues
+AVVERTENZA: TestEngine with ID 'junit-platform-suite' encountered 7 non-critical issues during test discovery:
+
+(1) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditSelectedScenario).
+
+(2) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.KmsAesLifecycleBoundariesSelectedScenario).
+
+(3) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalForceOutcomeSelectedScenario).
+
+(4) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.KmsSigningJournalKeyUnavailableSelectedScenario).
+
+(5) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.KmsSigningResultReplayUnavailableSelectedScenario).
+
+(6) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextCustodyCrashCucumber).
+
+(7) [WARNING] [cucumber] Discovering tests using the cucumber.features property. Other discovery selectors are ignored!
+
+This is a work around for the limited JUnit 5 support in Maven and Gradle. Please request/upvote/sponsor/ect better support for JUnit 5 discovery selectors. For details see: https://github.com/cucumber/cucumber-jvm/pull/2498
+
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.kms.RestrictedPlaintextDestructionAssuranceCucumber).
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 212, Failures: 0, Errors: 0, Skipped: 194
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.13:report (jacoco-report) @ trust-engine-kms-acceptance-tests ---
+[INFO] Skipping JaCoCo execution due to missing classes directory.
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for Magrathea PKI Trust Engine 1.0.0-SNAPSHOT:
+[INFO] 
+[INFO] Magrathea PKI Trust Engine ......................... SUCCESS [  0.663 s]
+[INFO] Trust Engine KMS Domain ............................ SUCCESS [  4.136 s]
+[INFO] Trust Engine KMS Application ....................... SUCCESS [  2.733 s]
+[INFO] Trust Engine KMS Infrastructure .................... SUCCESS [  4.703 s]
+[INFO] Trust Engine KMS Repository ........................ SUCCESS [  0.969 s]
+[INFO] Trust Engine KMS Journal — Event Sourcing .......... SUCCESS [  2.133 s]
+[INFO] Trust Engine KMS Acceptance Tests .................. SUCCESS [  4.547 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  20.059 s
+[INFO] Finished at: 2026-10-01T09:27:27+02:00
+[INFO] ------------------------------------------------------------------------

@@ -71,31 +71,16 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
+                    <!-- Every @Suite Cucumber runner in this module must execute in the default
+                         reactor. Runner classes use three naming forms; a runner whose name is
+                         not listed here would compile and never run, silently hiding its
+                         requirement from the evidence. scripts/requirement-execution-matrix.py
+                         verifies this invariant against the Surefire reports. -->
                     <includes>
                         <include>**/*CucumberTest.java</include>
+                        <include>**/*SelectedScenario.java</include>
+                        <include>**/*Cucumber.java</include>
                     </includes>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <configuration>
-                    <excludes>
-                        <exclude>**/canonicaldecryption/**</exclude>
-                        <exclude>**/canonicalencryption/**</exclude>
-                        <exclude>**/lifecycle008/**</exclude>
-                        <exclude>**/infrastructure/kms/encryption/**</exclude>
-                    </excludes>
-                    <testExcludes>
-                        <testExclude>**/canonicaldecryption/**</testExclude>
-                        <testExclude>**/canonicalencryption/**</testExclude>
-                        <testExclude>**/lifecycle008/**</testExclude>
-                        <testExclude>**/infrastructure/kms/encryption/**</testExclude>
-                        <testExclude>**/decryptionfailure/**</testExclude>
-                        <testExclude>**/nonceallocation/**</testExclude>
-                        <testExclude>**/nonceexhaustion/**</testExclude>
-                        <testExclude>**/infrastructure/kms/**</testExclude>
-                    </testExcludes>
                 </configuration>
             </plugin>
         </plugins>
