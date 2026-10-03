@@ -13,3 +13,5 @@ target/
 /artifacts
 # Scratch reconciliation notes (untracked; durable evidence goes to handoffs/)
 docs/arc42/.*reconciliation*
+# Agent/IDE run traces (local provenance only; not repository content)
+.ide/
