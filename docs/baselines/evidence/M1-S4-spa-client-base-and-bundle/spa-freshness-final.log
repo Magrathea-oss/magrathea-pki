@@ -1,0 +1,5 @@
+PASS: 4 files identical between web-ui/dist and served statics
+  0e749ccad4d9d296  assets/index-CzUQO2QD.css
+  549aa89881fa1362  assets/index-DpXeyAlz.js
+  c1116c7b00d18e95  assets/index-DpXeyAlz.js.map
+  d1d946f9356f2de7  index.html

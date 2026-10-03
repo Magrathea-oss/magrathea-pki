@@ -1,0 +1,13 @@
+
+> @magrathea/web-ui@0.1.0 test:e2e
+> playwright test
+
+
+Running 4 tests using 1 worker
+
+  ✓  1 e2e/web-interface.spec.ts:12:1 › SPA loads and renders main navigation (153ms)
+  ✓  2 e2e/web-interface.spec.ts:24:1 › route map navigates to the keys page (184ms)
+  ✓  3 e2e/web-interface.spec.ts:30:1 › error state is truthful with retry control (REQ-009) (134ms)
+  ✓  4 e2e/web-interface.spec.ts:39:1 › responsive layout keeps navigation reachable (REQ-016) (195ms)
+
+  4 passed (1.4s)

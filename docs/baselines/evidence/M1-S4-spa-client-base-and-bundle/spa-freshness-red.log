@@ -1,0 +1,9 @@
+FAIL: served SPA bundle is stale relative to web-ui/dist
+  missing in statics: assets/index-CzUQO2QD.css
+  missing in statics: assets/index-DpXeyAlz.js
+  missing in statics: assets/index-DpXeyAlz.js.map
+  extra in statics:   assets/index-fkhijsyF.css
+  extra in statics:   assets/index-q6SOemMa.js
+  extra in statics:   assets/index-q6SOemMa.js.map
+  changed:          index.html  dist=d1d946f9356f2de7 static=301f423a20910e6e
+run scripts/sync-spa-bundle

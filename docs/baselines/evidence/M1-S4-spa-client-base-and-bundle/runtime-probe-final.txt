@@ -1,0 +1,8 @@
+port=41565
+health={"groups":["liveness","readiness"],"status":"UP"}
+index served=d1d946f9356f2de7 dist=d1d946f9356f2de7
+asset_status=200 served=549aa89881fa1362 dist=549aa89881fa1362
+css_status=200
+deep_link_keys=200 deep_link_keys_abc=200
+api_kms_keys=404
+index_refs_fresh_asset=1

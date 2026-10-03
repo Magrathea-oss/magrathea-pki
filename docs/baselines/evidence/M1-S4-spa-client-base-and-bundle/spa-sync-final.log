@@ -1,0 +1,18 @@
+
+> @magrathea/web-ui@0.1.0 build
+> tsc -b && vite build
+
+vite v8.1.4 building client environment for production...
+[2Ktransforming...✓ 38 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.41 kB │ gzip:  0.28 kB
+dist/assets/index-CzUQO2QD.css    9.63 kB │ gzip:  2.30 kB
+dist/assets/index-DpXeyAlz.js   251.91 kB │ gzip: 77.97 kB │ map: 1,329.12 kB
+
+✓ built in 193ms
+synced web-ui/dist -> bootstrap-application/src/main/resources/static
+  0e749ccad4d9d296  assets/index-CzUQO2QD.css
+  549aa89881fa1362  assets/index-DpXeyAlz.js
+  c1116c7b00d18e95  assets/index-DpXeyAlz.js.map
+  d1d946f9356f2de7  index.html

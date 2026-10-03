@@ -1,0 +1,9 @@
+SHA-256 of committed evidence bundle:
+8d6c9a3cdf0b961c04ffd189bd707b58438f72b25dff100fe0ad25a7e95c5a18  M1-S4-spa-client-base-and-bundle/full-reactor-after-frontend.filtered.log
+5802eda3e708928fe98e0f0ec5b993b135cc9e6ebd3e146b63134c43af5219fe  M1-S4-spa-client-base-and-bundle/playwright-final.log
+bcded65e597af681f6f85dd16b1b4fdae1b2b2003e836eca2bb0167d3dca2f93  M1-S4-spa-client-base-and-bundle/runtime-probe-final.txt
+3a3fc24e9fd6dd1b38002ac319cf1c2cb4c8d085cd1ef28b42ff31a2a22a6449  M1-S4-spa-client-base-and-bundle/spa-freshness-final.log
+d7c757ada57005468801090b4e19559a49f799b0b35769973d4ebb9f8854f910  M1-S4-spa-client-base-and-bundle/spa-freshness-red.log
+1f73f5b55cb62a6bb9cf14aee2f402c83eba51fb42a03b3484ba2a3c1eb00c26  M1-S4-spa-client-base-and-bundle/spa-sync-final.log
+555b940ae03cda25a6b9f74393ef9aeeb1d135b1d1521349216e89b1f87fad61  M1-S4-spa-client-base-and-bundle/vitest-green.log
+310712dab651ef4639748f7bb74634f862ac0a5d43df293ad9dc8c9dd7469fe1  M1-S4-spa-client-base-and-bundle/vitest-red.log

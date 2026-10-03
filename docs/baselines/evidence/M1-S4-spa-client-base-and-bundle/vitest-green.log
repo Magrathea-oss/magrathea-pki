@@ -1,0 +1,13 @@
+
+> @magrathea/web-ui@0.1.0 test
+> vitest run --run src/api/client.test.ts
+
+
+ RUN  v4.1.10 /home/paperboy/workspace/projects/magrathea/pki/web-ui
+
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  23:21:25
+   Duration  402ms (transform 21ms, setup 32ms, import 15ms, tests 4ms, environment 286ms)
+

@@ -1,0 +1,119 @@
+
+> @magrathea/web-ui@0.1.0 test
+> vitest run --run src/api/client.test.ts
+
+
+ RUN  v4.1.10 /home/paperboy/workspace/projects/magrathea/pki/web-ui
+
+ ❯ src/api/client.test.ts (9 tests | 6 failed) 9ms
+       × keeps the scheme separator of a trailing-slash remote endpoint 3ms
+       × adds exactly one separator when the configured base has no trailing slash 1ms
+       × preserves the scheme when a nested path is requested 0ms
+       × does not double the /api prefix under an absolute base 0ms
+       × follows a path-only href onto the configured base 1ms
+       × follows an absolute href verbatim without mangling its scheme 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/api/client.test.ts > API base resolution > configured absolute base (REQ-PLATFORM-WEB-INTERFACE-003, -004) > keeps the scheme separator of a trailing-slash remote endpoint
+AssertionError: expected 'https:/server.example.test/api/keys' to be 'https://server.example.test/api/keys' // Object.is equality
+
+Expected: "https://server.example.test/api/keys"
+Received: "https:/server.example.test/api/keys"
+
+ ❯ src/api/client.test.ts:82:23
+     80|       setBase('https://server.example.test/api/');
+     81|       await createClient().get<HalResource>('keys');
+     82|       expect(urls[0]).toBe('https://server.example.test/api/keys');
+       |                       ^
+     83|     });
+     84|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  src/api/client.test.ts > API base resolution > configured absolute base (REQ-PLATFORM-WEB-INTERFACE-003, -004) > adds exactly one separator when the configured base has no trailing slash
+AssertionError: expected 'http:/127.0.0.1:1420/apikeys' to be 'http://127.0.0.1:1420/api/keys' // Object.is equality
+
+Expected: "http://127.0.0.1:1420/api/keys"
+Received: "http:/127.0.0.1:1420/apikeys"
+
+ ❯ src/api/client.test.ts:88:23
+     86|       setBase('http://127.0.0.1:1420/api');
+     87|       await createClient().get<HalResource>('keys');
+     88|       expect(urls[0]).toBe('http://127.0.0.1:1420/api/keys');
+       |                       ^
+     89|     });
+     90|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  src/api/client.test.ts > API base resolution > configured absolute base (REQ-PLATFORM-WEB-INTERFACE-003, -004) > preserves the scheme when a nested path is requested
+AssertionError: expected 'https:/server.example.test/api/keys/a…' to be 'https://server.example.test/api/keys/…' // Object.is equality
+
+Expected: "https://server.example.test/api/keys/abc123"
+Received: "https:/server.example.test/api/keys/abc123"
+
+ ❯ src/api/client.test.ts:94:23
+     92|       setBase('https://server.example.test/api/');
+     93|       await createClient().get<HalResource>('keys/abc123');
+     94|       expect(urls[0]).toBe('https://server.example.test/api/keys/abc12…
+       |                       ^
+     95|     });
+     96|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  src/api/client.test.ts > API base resolution > configured absolute base (REQ-PLATFORM-WEB-INTERFACE-003, -004) > does not double the /api prefix under an absolute base
+AssertionError: expected 'https:/server.example.test/api/kms/ke…' to be 'https://server.example.test/api/kms/k…' // Object.is equality
+
+Expected: "https://server.example.test/api/kms/keys"
+Received: "https:/server.example.test/api/kms/keys"
+
+ ❯ src/api/client.test.ts:100:23
+     98|       setBase('https://server.example.test/api/');
+     99|       await createClient().get<HalResource>('/api/kms/keys');
+    100|       expect(urls[0]).toBe('https://server.example.test/api/kms/keys');
+       |                       ^
+    101|     });
+    102|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  src/api/client.test.ts > API base resolution > HATEOAS link following > follows a path-only href onto the configured base
+AssertionError: expected 'https:/server.example.test/api/kms/ke…' to be 'https://server.example.test/api/kms/k…' // Object.is equality
+
+Expected: "https://server.example.test/api/kms/keys/abc123"
+Received: "https:/server.example.test/api/kms/keys/abc123"
+
+ ❯ src/api/client.test.ts:111:23
+    109|       };
+    110|       await createClient().follow(resource, 'self');
+    111|       expect(urls[0]).toBe('https://server.example.test/api/kms/keys/a…
+       |                       ^
+    112|     });
+    113|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  src/api/client.test.ts > API base resolution > HATEOAS link following > follows an absolute href verbatim without mangling its scheme
+AssertionError: expected 'https:/server.example.test/api/kms/ke…' to be 'https://server.example.test/api/kms/k…' // Object.is equality
+
+Expected: "https://server.example.test/api/kms/keys/abc123"
+Received: "https:/server.example.test/api/kms/keys/abc123"
+
+ ❯ src/api/client.test.ts:120:23
+    118|       };
+    119|       await createClient().follow(resource, 'self');
+    120|       expect(urls[0]).toBe('https://server.example.test/api/kms/keys/a…
+       |                       ^
+    121|     });
+    122|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 3 passed (9)
+   Start at  23:21:24
+   Duration  432ms (transform 22ms, setup 31ms, import 16ms, tests 9ms, environment 306ms)
+

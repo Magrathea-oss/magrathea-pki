@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Builds the shared web interface and synchronizes the bundle into the bootstrap application's
+# served statics.
+#
+# The bundle under bootstrap-application/src/main/resources/static is a committed build artifact
+# (ADR 0019). Without this step the boot jar serves an outdated UI and frontend changes silently
+# do not ship — baseline defect D-006. scripts/verify-spa-bundle-freshness re-checks the pair.
+#
+# Usage: scripts/sync-spa-bundle [--skip-build]
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+SKIP_BUILD=0
+if [[ "${1:-}" == "--skip-build" ]]; then
+  SKIP_BUILD=1
+fi
+
+if [[ $SKIP_BUILD -eq 0 ]]; then
+  ( cd web-ui && npm run build )
+fi
+
+DIST=web-ui/dist
+STATIC=bootstrap-application/src/main/resources/static
+
+if [[ ! -f "$DIST/index.html" ]]; then
+  echo "error: $DIST/index.html is missing — run scripts/sync-spa-bundle without --skip-build" >&2
+  exit 2
+fi
+
+rm -rf "$STATIC"
+mkdir -p "$STATIC"
+cp -R "$DIST/." "$STATIC/"
+
+echo "synced $DIST -> $STATIC"
+find "$STATIC" -type f | sort | sed "s|^$STATIC/||" | while read -r f; do
+  printf '  %s  %s\n' "$(sha256sum "$STATIC/$f" | cut -c1-16)" "$f"
+done

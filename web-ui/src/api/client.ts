@@ -30,9 +30,37 @@ export interface ApiClient {
   follow<T extends HalResource>(resource: HalResource, rel: string): Promise<T>;
 }
 
-/** Default API base — overridable at runtime via window.__MAGRATHEA_API_BASE */
+declare global {
+  interface Window {
+    /**
+     * Runtime API base override. A same-origin path (`/api/`) for server-web, an absolute
+     * endpoint for client-gui (remote server-api) or desktop-gui (local API).
+     */
+    __MAGRATHEA_API_BASE?: string;
+  }
+}
+
+/** Default API base — overridable at runtime via `window.__MAGRATHEA_API_BASE`. */
 function apiBase(): string {
-  return (window as any).__MAGRATHEA_API_BASE ?? '/api/';
+  return window.__MAGRATHEA_API_BASE ?? '/api/';
+}
+
+/** A URL carrying its own scheme (`https:`, `http:`) or a protocol-relative reference. */
+const ABSOLUTE_URL = /^(?:[a-z][a-z\d+\-.]*:|\/\/)/i;
+
+/**
+ * Join the configured base and an API path without rewriting URI separators.
+ *
+ * <p>Collapsing every `//` in the joined string — the previous behaviour — turned a configured
+ * absolute endpoint into `https:/host/...`, which never reaches the endpoint the requirement
+ * names (features/platform/web-interface.feature REQ-PLATFORM-WEB-INTERFACE-003 and -004). The
+ * base's trailing slash is normalized once, and a caller-supplied `/api/...` prefix is removed so
+ * the prefix is never doubled.</p>
+ */
+function joinUrl(base: string, path: string): string {
+  const trimmedBase = base.replace(/\/+$/, '');
+  const relative = path.replace(/^\/+/, '').replace(/^api\/+/, '');
+  return relative.length > 0 ? `${trimmedBase}/${relative}` : `${trimmedBase}/`;
 }
 
 async function fetchApi<T extends HalResource>(
@@ -40,12 +68,12 @@ async function fetchApi<T extends HalResource>(
   path: string,
   body?: unknown,
 ): Promise<T> {
-  const url = `${apiBase()}${path.replace(/^\/?api\/?/g, '')}`.replace(/\/+/g, '/');
+  const url = ABSOLUTE_URL.test(path) ? path : joinUrl(apiBase(), path);
 
   const response = await fetch(url, {
     method,
     headers: {
-      'Accept': 'application/hal+json',
+      Accept: 'application/hal+json',
       ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
     },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
@@ -96,9 +124,9 @@ export function createClient(): ApiClient {
       if (!link.href) {
         throw new Error(`HAL link "${rel}" has no href`);
       }
-      // href may be absolute — strip base if needed
-      const path = link.href.replace(apiBase(), '');
-      return fetchApi<T>('GET', path);
+      // An href may be absolute (full endpoint) or a path-only reference such as
+      // /api/kms/keys/<id>; fetchApi resolves either onto the configured base.
+      return fetchApi<T>('GET', link.href);
     },
   };
   return client;

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Fails when the SPA bundle served by the bootstrap application differs from the built web-ui
+# bundle. Committed statics and build output must be byte-identical, otherwise the delivery
+# variant ships an outdated UI (baseline defect D-006).
+#
+# Usage: scripts/verify-spa-bundle-freshness [--build]
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+if [[ "${1:-}" == "--build" ]]; then
+  ( cd web-ui && npm run build )
+fi
+
+python3 - <<'PY'
+import hashlib
+import os
+import sys
+
+DIST = "web-ui/dist"
+STATIC = "bootstrap-application/src/main/resources/static"
+
+
+def tree(root):
+    out = {}
+    for dirpath, _, filenames in os.walk(root):
+        for fn in filenames:
+            p = os.path.join(dirpath, fn)
+            out[os.path.relpath(p, root)] = hashlib.sha256(open(p, "rb").read()).hexdigest()
+    return out
+
+
+for root in (DIST, STATIC):
+    if not os.path.isdir(root):
+        print(f"FAIL: {root} does not exist")
+        sys.exit(2)
+
+d, s = tree(DIST), tree(STATIC)
+missing = sorted(set(d) - set(s))
+extra = sorted(set(s) - set(d))
+changed = sorted(k for k in set(d) & set(s) if d[k] != s[k])
+
+if missing or extra or changed:
+    print("FAIL: served SPA bundle is stale relative to web-ui/dist")
+    for k in missing:
+        print(f"  missing in statics: {k}")
+    for k in extra:
+        print(f"  extra in statics:   {k}")
+    for k in changed:
+        print(f"  changed:          {k}  dist={d[k][:16]} static={s[k][:16]}")
+    print("run scripts/sync-spa-bundle")
+    sys.exit(1)
+
+print(f"PASS: {len(d)} files identical between {DIST} and served statics")
+for k in sorted(d):
+    print(f"  {d[k][:16]}  {k}")
+PY
