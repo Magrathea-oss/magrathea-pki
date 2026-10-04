@@ -1,0 +1,3 @@
+profile-only @partial validation-mode runners (ADR 0022)
+trust-engine-kms-acceptance-tests: 15
+trust-engine-x509-acceptance-tests: 5

@@ -75,7 +75,10 @@
                          reactor. Runner classes use three naming forms; a runner whose name is
                          not listed here would compile and never run, silently hiding its
                          requirement from the evidence. scripts/requirement-execution-matrix.py
-                         verifies this invariant against the Surefire reports. -->
+                         verifies this invariant against the Surefire reports.
+                         **/*PartialScenario.java is deliberately absent: those are the @partial
+                         validation-mode runners of ADR 0022, expected to fail, and they execute
+                         only under -P partial-acceptance. -->
                     <includes>
                         <include>**/*CucumberTest.java</include>
                         <include>**/*SelectedScenario.java</include>
@@ -85,4 +88,24 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>partial-acceptance</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <includes combine.self="override">
+                                <include>**/*PartialScenario.java</include>
+                            </includes>
+                            <testFailureIgnore>true</testFailureIgnore>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

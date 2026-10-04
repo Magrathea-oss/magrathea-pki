@@ -45,6 +45,10 @@ def load_runners():
                 "module": path.split("/")[0],
                 "feature": os.path.normpath(os.path.join(path.split("/")[0], m.group(1))),
                 "tags": tm.group(1) if tm else "",
+                # ADR 0022: @partial validation-mode runners execute only under the
+                # partial-acceptance Maven profile, so they are not part of the default-reactor
+                # evidence and must not be counted as dormant runners.
+                "profile_only": bool(tm) and tm.group(1).replace(" ", "") == "@partial",
             }
         )
     return runners
@@ -170,7 +174,9 @@ def match(expr, tags):
 
 
 def main():
-    runners = load_runners()
+    all_runners = load_runners()
+    profile_only_runners = sorted({r["cls"] for r in all_runners if r.get("profile_only")})
+    runners = [r for r in all_runners if not r.get("profile_only")]
     results = load_results()
     features = sorted(glob.glob("features/**/*.feature", recursive=True))
     summary = collections.Counter()
@@ -247,6 +253,10 @@ def main():
     for c in dormant:
         print(f"  {c}")
     print(f"count={len(dormant)}")
+    print(f"profile-only @partial validation-mode runners (ADR 0022, executed under "
+          f"-P partial-acceptance): {len(profile_only_runners)}")
+    for c in profile_only_runners:
+        print(f"  {c}")
 
     print("\n== scenario rows ==")
     for r in rows:

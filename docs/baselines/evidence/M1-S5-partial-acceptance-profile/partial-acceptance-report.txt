@@ -1,0 +1,53 @@
+== partial-acceptance observations (ADR 0022) ==
+RUNNER                                          PASS  FAIL  UNDEF  ERROR  FILTERED  FEATURE / GLUE
+KmsKeyAuditPartialScenario                        26     0      2      0        74  key-audit.feature / kms
+KmsPolicyDenialAuditPartialScenario                0     0     28      0        74  key-audit.feature / req004
+KmsSigningInitialRequestTimePartialScenario        1     0     27      0        74  key-audit.feature / initialrequesttime
+KmsSigningProcessLockPartialScenario               1     0     27      0        74  key-audit.feature / kmsprocesslock
+KmsAesIntrinsicUsagePartialScenario                0     0     48      0        21  key-encryption.feature / kms
+KmsCanonicalDecryptionPartialScenario              0     0     48      0        21  key-encryption.feature / canonicaldecrypt
+KmsCanonicalEncryptionPartialScenario              3     0     45      0        21  key-encryption.feature / canonicalencryption001
+KmsDecryptionFailurePartialScenario                0     0     48      0        21  key-encryption.feature / decryptionfailure004
+KmsNonceAllocationPartialScenario                 37     0      0     11        21  key-encryption.feature / nonceallocation005
+KmsNonceExhaustionPartialScenario                  1     0     47      0        21  key-encryption.feature / nonceexhaustion006
+KmsTerminalAesKeyUseAuditPartialScenario           7     0     41      0        21  key-encryption.feature / terminalkeyuseaudit
+KmsAesLifecycleBoundariesPartialScenario           1     0      1      0         6  key-lifecycle.feature / lifecycle008
+KmsKeyLifecyclePartialScenario                     1     0      1      0         6  key-lifecycle.feature / kms
+KmsKeyPolicyGatePartialScenario                    0     0      1      0        25  key-policy.feature / req002
+KmsKeyPolicyPartialScenario                        1     0      0      0        25  key-policy.feature / kms
+X509CertificateDistributionPartialScenario         6     0      0      0         0  certificate-distribution.feature / distribution
+X509CertificateIssuancePartialScenario             7     0      0      0         5  certificate-issuance.feature / issuance
+X509CertificateProfileLifecyclePartialScenario     1     0      0      0         8  certificate-profile-lifecycle.feature / x509
+X509CertificateRevocationPartialScenario          10     0      0      0         0  certificate-revocation.feature / revocation
+X509CertificateCsrPartialScenario                  2     0      0      0         6  csr-handling.feature / csr
+TOTAL                                            105     0    364     11       524
+
+== distinct undefined causes ==
+  - The step 'SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHan
+  - The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal t
+  - The step 'a new audited signContent command and two available durable stores' and 15 other step(s) are undefin
+  - The step 'a new audited signContent command has not been admitted' and 6 other step(s) are undefined. You can 
+  - The step 'a new audited signContent command has not been admitted' and 7 other step(s) are undefined. You can 
+  - The step 'a new audited signContent command has not been admitted' and 8 other step(s) are undefined. You can 
+  - The step 'an ENABLED AES_256 key has completed exactly 2^32 hard nonce reservations' and 8 other step(s) are u
+  - The step 'an accepted audited signContent operation has a durable KEY_SIGNING_INTENT' and 8 other step(s) are 
+  - The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and Sign
+  - The step 'an audited signContent operation has a committed exact successful result and matching KEY_USED_FOR_S
+  - The step 'an audited signContent operation has a committed successful result and matching KEY_USED_FOR_SIGN' a
+  - The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and 
+distinct=23
+
+== distinct error causes ==
+  - Cannot invoke "com.magrathea.trustengine.nonceallocation005.NonceAllocationScenarioDriver.substitutedOutcome(S
+distinct=1
+
+== distinct failed causes ==
+distinct=0
+
+== interpretation ==
+UNDEFINED means no existing glue root can execute the @partial pickles: they mix step
+definitions across packages. Registered as D-019. It is an observability gap, not a
+behavior claim.
+PASSED is not a promotion signal. @partial stays authoritative until the production path
+is exercised - see docs/baselines/BL-PKI-X509-ISSUANCE-ADR0020-20260908-001.md on
+glue-side fabrication.

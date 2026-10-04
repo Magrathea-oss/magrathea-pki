@@ -1,0 +1,1035 @@
+113:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in spec.com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventSpec
+115:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.encryption.AesOperationFailureCodeSpec
+117:[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in spec.com.magrathea.trustengine.kms.encryption.AuditEnvelopeSpec
+119:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.encryption.KmsEncryptionSchemeSpec
+121:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.encryption.NonceAuthoritySpec
+123:[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasenameSpec
+125:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.encryption.NonceDirectoryBasenameSpec
+127:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.encryption.NonceFixedFieldSpec
+129:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.encryption.NonceHighWaterSpec
+131:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.key.DestructionOperationIdSpec
+133:[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.key.KeyHandleSpec
+135:[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec
+137:[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec
+139:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.key.KeyOriginSpec
+141:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.key.KmsKeyAlgorithmSpec
+143:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.key.KmsKeyUsageSpec
+145:[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.key.importing.KeyImportAuditEventSpec
+147:[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.key.importing.KeyImportErrorSpec
+149:[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.key.importing.KeyImportRepositorySpec
+151:[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.key.importing.KeyImportRequestSpec
+153:[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.key.importing.KeyImportResultSpec
+155:[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in spec.com.magrathea.trustengine.kms.key.importing.KeyImportServiceSpec
+157:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyDecisionSpec
+159:[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyDenialEventSpec
+161:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyEvaluationIdSpec
+163:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyEvaluatorSpec
+165:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyIdSpec
+167:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyOperationSpec
+169:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyRuleIdSpec
+171:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyRuleSpec
+173:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicySnapshotSpec
+175:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.policy.PolicyVersionSpec
+177:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.Sha256PrehashedDigestSpec
+179:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningAuditEventIdSpec
+181:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningAuditEventTypeSpec
+183:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningFailureResultSpec
+185:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningOperationIdSpec
+187:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.kms.signing.SigningOperationKindSpec
+189:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningOperationStateSpec
+191:[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningRequestBindingSpec
+193:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningRequestFingerprintSpec
+195:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSchemeSpec
+197:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningSuccessResultSpec
+199:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalOutcomeSpec
+201:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningTerminalResultSpec
+203:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.kms.signing.SigningUncertainResultSpec
+205:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.spec.com.magrathea.trustengine.kms.key.KeyMetadataSpecSpec
+209:[INFO] Tests run: 98, Failures: 0, Errors: 0, Skipped: 0
+3718:[ERROR] Tests run: 69, Failures: 0, Errors: 41, Skipped: 21, Time elapsed: 1.692 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+3719:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.1 -- Time elapsed: 0.831 s <<< ERROR!
+3808:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.2 -- Time elapsed: 0.012 s <<< ERROR!
+3897:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.3 -- Time elapsed: 0.008 s <<< ERROR!
+3986:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.1 -- Time elapsed: 0.016 s <<< ERROR!
+4180:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.2 -- Time elapsed: 0.013 s <<< ERROR!
+4374:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.3 -- Time elapsed: 0.012 s <<< ERROR!
+4568:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.4 -- Time elapsed: 0.008 s <<< ERROR!
+4762:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.5 -- Time elapsed: 0.008 s <<< ERROR!
+4956:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.6 -- Time elapsed: 0.010 s <<< ERROR!
+5150:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.7 -- Time elapsed: 0.007 s <<< ERROR!
+5344:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.8 -- Time elapsed: 0.006 s <<< ERROR!
+5538:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.9 -- Time elapsed: 0.006 s <<< ERROR!
+5732:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.10 -- Time elapsed: 0.007 s <<< ERROR!
+5926:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.11 -- Time elapsed: 0.006 s <<< ERROR!
+6120:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.12 -- Time elapsed: 0.006 s <<< ERROR!
+6314:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.13 -- Time elapsed: 0.007 s <<< ERROR!
+6508:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.14 -- Time elapsed: 0.006 s <<< ERROR!
+6702:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.15 -- Time elapsed: 0.007 s <<< ERROR!
+6896:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.16 -- Time elapsed: 0.005 s <<< ERROR!
+7090:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.17 -- Time elapsed: 0.004 s <<< ERROR!
+7284:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.18 -- Time elapsed: 0.007 s <<< ERROR!
+7478:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.19 -- Time elapsed: 0.005 s <<< ERROR!
+7672:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.20 -- Time elapsed: 0.006 s <<< ERROR!
+7866:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.21 -- Time elapsed: 0.007 s <<< ERROR!
+8060:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.22 -- Time elapsed: 0.006 s <<< ERROR!
+8254:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.23 -- Time elapsed: 0.006 s <<< ERROR!
+8448:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.24 -- Time elapsed: 0.005 s <<< ERROR!
+8642:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.25 -- Time elapsed: 0.011 s <<< ERROR!
+8836:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.26 -- Time elapsed: 0.007 s <<< ERROR!
+9030:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.27 -- Time elapsed: 0.005 s <<< ERROR!
+9224:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.28 -- Time elapsed: 0.005 s <<< ERROR!
+9418:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.29 -- Time elapsed: 0.004 s <<< ERROR!
+9612:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.30 -- Time elapsed: 0.005 s <<< ERROR!
+9806:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.31 -- Time elapsed: 0.006 s <<< ERROR!
+10000:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.32 -- Time elapsed: 0.006 s <<< ERROR!
+10194:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.33 -- Time elapsed: 0.005 s <<< ERROR!
+10388:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.34 -- Time elapsed: 0.005 s <<< ERROR!
+10582:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.35 -- Time elapsed: 0.004 s <<< ERROR!
+10776:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.36 -- Time elapsed: 0.004 s <<< ERROR!
+10970:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.37 -- Time elapsed: 0.003 s <<< ERROR!
+11164:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Make nonce exhaustion permanent for encryption without disabling decryption -- Time elapsed: 0.002 s <<< ERROR!
+11217:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.748 s -- in com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario
+14490:[ERROR] Tests run: 69, Failures: 0, Errors: 48, Skipped: 21, Time elapsed: 0.512 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+14491:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.1 -- Time elapsed: 0.125 s <<< ERROR!
+14580:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.2 -- Time elapsed: 0.006 s <<< ERROR!
+14669:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.3 -- Time elapsed: 0.005 s <<< ERROR!
+14758:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.1 -- Time elapsed: 0.009 s <<< ERROR!
+14952:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.2 -- Time elapsed: 0.009 s <<< ERROR!
+15146:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.3 -- Time elapsed: 0.007 s <<< ERROR!
+15340:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.4 -- Time elapsed: 0.008 s <<< ERROR!
+15534:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.5 -- Time elapsed: 0.007 s <<< ERROR!
+15728:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.6 -- Time elapsed: 0.007 s <<< ERROR!
+15922:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.7 -- Time elapsed: 0.006 s <<< ERROR!
+16116:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.8 -- Time elapsed: 0.011 s <<< ERROR!
+16310:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.9 -- Time elapsed: 0.008 s <<< ERROR!
+16504:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.10 -- Time elapsed: 0.010 s <<< ERROR!
+16698:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.11 -- Time elapsed: 0.010 s <<< ERROR!
+16892:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.12 -- Time elapsed: 0.008 s <<< ERROR!
+17086:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.13 -- Time elapsed: 0.006 s <<< ERROR!
+17280:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.14 -- Time elapsed: 0.006 s <<< ERROR!
+17474:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.15 -- Time elapsed: 0.006 s <<< ERROR!
+17668:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.16 -- Time elapsed: 0.006 s <<< ERROR!
+17862:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.17 -- Time elapsed: 0.011 s <<< ERROR!
+18056:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.18 -- Time elapsed: 0.006 s <<< ERROR!
+18250:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.19 -- Time elapsed: 0.006 s <<< ERROR!
+18444:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.20 -- Time elapsed: 0.009 s <<< ERROR!
+18638:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.21 -- Time elapsed: 0.008 s <<< ERROR!
+18832:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.22 -- Time elapsed: 0.007 s <<< ERROR!
+19026:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.23 -- Time elapsed: 0.006 s <<< ERROR!
+19220:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.24 -- Time elapsed: 0.006 s <<< ERROR!
+19414:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.25 -- Time elapsed: 0.007 s <<< ERROR!
+19608:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.26 -- Time elapsed: 0.009 s <<< ERROR!
+19802:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.27 -- Time elapsed: 0.013 s <<< ERROR!
+19996:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.28 -- Time elapsed: 0.007 s <<< ERROR!
+20190:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.29 -- Time elapsed: 0.008 s <<< ERROR!
+20384:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.30 -- Time elapsed: 0.006 s <<< ERROR!
+20578:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.31 -- Time elapsed: 0.006 s <<< ERROR!
+20772:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.32 -- Time elapsed: 0.006 s <<< ERROR!
+20966:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.33 -- Time elapsed: 0.005 s <<< ERROR!
+21160:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.34 -- Time elapsed: 0.006 s <<< ERROR!
+21349:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.35 -- Time elapsed: 0.005 s <<< ERROR!
+21543:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.36 -- Time elapsed: 0.009 s <<< ERROR!
+21737:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.37 -- Time elapsed: 0.006 s <<< ERROR!
+21931:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Make nonce exhaustion permanent for encryption without disabling decryption -- Time elapsed: 0.002 s <<< ERROR!
+21984:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.1 -- Time elapsed: 0.002 s <<< ERROR!
+22053:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.2 -- Time elapsed: 0.003 s <<< ERROR!
+22122:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.3 -- Time elapsed: 0.003 s <<< ERROR!
+22191:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.4 -- Time elapsed: 0.003 s <<< ERROR!
+22260:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.5 -- Time elapsed: 0.002 s <<< ERROR!
+22329:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.6 -- Time elapsed: 0.002 s <<< ERROR!
+22398:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.7 -- Time elapsed: 0.002 s <<< ERROR!
+22467:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.517 s -- in com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario
+22502:[WARNING] Tests run: 26, Failures: 0, Errors: 0, Skipped: 25, Time elapsed: 0.132 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+22503:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.134 s -- in com.magrathea.trustengine.apiadapter.kms.policy.KmsKeyPolicyPartialScenario
+22700:[ERROR] Tests run: 8, Failures: 0, Errors: 1, Skipped: 6, Time elapsed: 0.181 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+22701:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsAesLifecycleBoundariesPartialScenario.Generate an AES-256 secret key through ordered durable admission -- Time elapsed: 0.008 s <<< ERROR!
+22821:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.183 s -- in com.magrathea.trustengine.apiadapter.kms.KmsAesLifecycleBoundariesPartialScenario
+23404:[ERROR] Tests run: 102, Failures: 0, Errors: 2, Skipped: 74, Time elapsed: 0.758 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+23405:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditPartialScenario.One exclusive local process lock covers the whole audited signing protocol -- Time elapsed: 0.003 s <<< ERROR!
+23508:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditPartialScenario.One initial request time binds audited signing without changing retry identity -- Time elapsed: 0.004 s <<< ERROR!
+23576:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.761 s -- in com.magrathea.trustengine.apiadapter.kms.KmsKeyAuditPartialScenario
+23701:[ERROR] Tests run: 8, Failures: 0, Errors: 1, Skipped: 6, Time elapsed: 0.067 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+23702:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecyclePartialScenario.Apply lifecycle and exhaustion boundaries to AES keys -- Time elapsed: 0.004 s <<< ERROR!
+23760:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.068 s -- in com.magrathea.trustengine.apiadapter.kms.KmsKeyLifecyclePartialScenario
+25191:[ERROR] Tests run: 102, Failures: 0, Errors: 28, Skipped: 74, Time elapsed: 0.075 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+25192:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Successful audited content signing commits intent, exact result, and terminal evidence before release -- Time elapsed: 0.008 s <<< ERROR!
+25285:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.A definite provider failure is durably terminal before its typed failure is released -- Time elapsed: 0.002 s <<< ERROR!
+25338:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.1 -- Time elapsed: 0.002 s <<< ERROR!
+25381:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.2 -- Time elapsed: 0.002 s <<< ERROR!
+25424:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.3 -- Time elapsed: 0.002 s <<< ERROR!
+25467:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.4 -- Time elapsed: 0.002 s <<< ERROR!
+25510:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.5 -- Time elapsed: 0.002 s <<< ERROR!
+25553:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.6 -- Time elapsed: 0.002 s <<< ERROR!
+25596:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.7 -- Time elapsed: 0.002 s <<< ERROR!
+25639:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.8 -- Time elapsed: 0.002 s <<< ERROR!
+25682:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.9 -- Time elapsed: 0.001 s <<< ERROR!
+25725:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Response-loss retry replays the exact signature without re-signing -- Time elapsed: 0.002 s <<< ERROR!
+25778:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.1 -- Time elapsed: 0.001 s <<< ERROR!
+25826:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.2 -- Time elapsed: 0.002 s <<< ERROR!
+25874:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.3 -- Time elapsed: 0.001 s <<< ERROR!
+25922:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.4 -- Time elapsed: 0.001 s <<< ERROR!
+25970:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.The restricted signing-result journal encrypts and authenticates bounded replay data -- Time elapsed: 0.002 s <<< ERROR!
+26018:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Result-journal capacity exhaustion prevents provider invocation -- Time elapsed: 0.001 s <<< ERROR!
+26061:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.One exclusive local process lock covers the whole audited signing protocol -- Time elapsed: 0.002 s <<< ERROR!
+26169:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Missing independent journal key material blocks new audited signing admission -- Time elapsed: 0.002 s <<< ERROR!
+26222:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.1 -- Time elapsed: 0.002 s <<< ERROR!
+26310:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.2 -- Time elapsed: 0.002 s <<< ERROR!
+26398:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Missing historical decryption key fails exact success replay closed without re-signing -- Time elapsed: 0.002 s <<< ERROR!
+26476:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.1 -- Time elapsed: 0.002 s <<< ERROR!
+26549:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.2 -- Time elapsed: 0.001 s <<< ERROR!
+26622:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.3 -- Time elapsed: 0.002 s <<< ERROR!
+26695:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.4 -- Time elapsed: 0.002 s <<< ERROR!
+26768:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.One initial request time binds audited signing without changing retry identity -- Time elapsed: 0.002 s <<< ERROR!
+26861:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.079 s -- in com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario
+28160:[ERROR] Tests run: 102, Failures: 0, Errors: 27, Skipped: 74, Time elapsed: 0.322 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+28161:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Successful audited content signing commits intent, exact result, and terminal evidence before release -- Time elapsed: 0.002 s <<< ERROR!
+28254:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.A definite provider failure is durably terminal before its typed failure is released -- Time elapsed: 0 s <<< ERROR!
+28307:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.1 -- Time elapsed: 0.001 s <<< ERROR!
+28350:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.2 -- Time elapsed: 0.001 s <<< ERROR!
+28393:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.3 -- Time elapsed: 0.001 s <<< ERROR!
+28436:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.4 -- Time elapsed: 0 s <<< ERROR!
+28479:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.5 -- Time elapsed: 0.001 s <<< ERROR!
+28522:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.6 -- Time elapsed: 0.001 s <<< ERROR!
+28565:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.7 -- Time elapsed: 0.001 s <<< ERROR!
+28608:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.8 -- Time elapsed: 0.001 s <<< ERROR!
+28651:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.9 -- Time elapsed: 0.001 s <<< ERROR!
+28694:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Response-loss retry replays the exact signature without re-signing -- Time elapsed: 0.001 s <<< ERROR!
+28747:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.1 -- Time elapsed: 0 s <<< ERROR!
+28790:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.2 -- Time elapsed: 0 s <<< ERROR!
+28833:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.3 -- Time elapsed: 0.001 s <<< ERROR!
+28876:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.4 -- Time elapsed: 0.001 s <<< ERROR!
+28919:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.The restricted signing-result journal encrypts and authenticates bounded replay data -- Time elapsed: 0 s <<< ERROR!
+28967:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Result-journal capacity exhaustion prevents provider invocation -- Time elapsed: 0.001 s <<< ERROR!
+29005:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Missing independent journal key material blocks new audited signing admission -- Time elapsed: 0.001 s <<< ERROR!
+29053:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.1 -- Time elapsed: 0.001 s <<< ERROR!
+29141:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.2 -- Time elapsed: 0 s <<< ERROR!
+29229:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Missing historical decryption key fails exact success replay closed without re-signing -- Time elapsed: 0 s <<< ERROR!
+29302:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.1 -- Time elapsed: 0 s <<< ERROR!
+29375:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.2 -- Time elapsed: 0.001 s <<< ERROR!
+29448:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.3 -- Time elapsed: 0.001 s <<< ERROR!
+29521:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.4 -- Time elapsed: 0.001 s <<< ERROR!
+29594:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.One initial request time binds audited signing without changing retry identity -- Time elapsed: 0.001 s <<< ERROR!
+29682:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.326 s -- in com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario
+32961:[ERROR] Tests run: 69, Failures: 0, Errors: 48, Skipped: 21, Time elapsed: 0.183 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+32962:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.1 -- Time elapsed: 0.007 s <<< ERROR!
+33051:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.2 -- Time elapsed: 0.004 s <<< ERROR!
+33140:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.3 -- Time elapsed: 0.003 s <<< ERROR!
+33229:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.1 -- Time elapsed: 0.005 s <<< ERROR!
+33423:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.2 -- Time elapsed: 0.011 s <<< ERROR!
+33617:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.3 -- Time elapsed: 0.005 s <<< ERROR!
+33811:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.4 -- Time elapsed: 0.005 s <<< ERROR!
+34005:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.5 -- Time elapsed: 0.004 s <<< ERROR!
+34199:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.6 -- Time elapsed: 0.004 s <<< ERROR!
+34393:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.7 -- Time elapsed: 0.004 s <<< ERROR!
+34587:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.8 -- Time elapsed: 0.004 s <<< ERROR!
+34781:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.9 -- Time elapsed: 0.004 s <<< ERROR!
+34975:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.10 -- Time elapsed: 0.003 s <<< ERROR!
+35169:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.11 -- Time elapsed: 0.002 s <<< ERROR!
+35363:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.12 -- Time elapsed: 0.003 s <<< ERROR!
+35557:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.13 -- Time elapsed: 0.004 s <<< ERROR!
+35751:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.14 -- Time elapsed: 0.003 s <<< ERROR!
+35945:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.15 -- Time elapsed: 0.003 s <<< ERROR!
+36139:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.16 -- Time elapsed: 0.003 s <<< ERROR!
+36333:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.17 -- Time elapsed: 0.003 s <<< ERROR!
+36527:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.18 -- Time elapsed: 0.003 s <<< ERROR!
+36721:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.19 -- Time elapsed: 0.003 s <<< ERROR!
+36915:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.20 -- Time elapsed: 0.003 s <<< ERROR!
+37109:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.21 -- Time elapsed: 0.003 s <<< ERROR!
+37303:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.22 -- Time elapsed: 0.003 s <<< ERROR!
+37497:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.23 -- Time elapsed: 0.003 s <<< ERROR!
+37691:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.24 -- Time elapsed: 0.003 s <<< ERROR!
+37885:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.25 -- Time elapsed: 0.003 s <<< ERROR!
+38079:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.26 -- Time elapsed: 0.003 s <<< ERROR!
+38273:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.27 -- Time elapsed: 0.003 s <<< ERROR!
+38467:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.28 -- Time elapsed: 0.003 s <<< ERROR!
+38661:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.29 -- Time elapsed: 0.003 s <<< ERROR!
+38855:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.30 -- Time elapsed: 0.003 s <<< ERROR!
+39049:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.31 -- Time elapsed: 0.003 s <<< ERROR!
+39243:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.32 -- Time elapsed: 0.003 s <<< ERROR!
+39437:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.33 -- Time elapsed: 0.005 s <<< ERROR!
+39631:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.34 -- Time elapsed: 0.004 s <<< ERROR!
+39825:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.35 -- Time elapsed: 0.003 s <<< ERROR!
+40019:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.36 -- Time elapsed: 0.003 s <<< ERROR!
+40213:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.37 -- Time elapsed: 0.004 s <<< ERROR!
+40407:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Make nonce exhaustion permanent for encryption without disabling decryption -- Time elapsed: 0.001 s <<< ERROR!
+40460:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.1 -- Time elapsed: 0.002 s <<< ERROR!
+40529:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.2 -- Time elapsed: 0.001 s <<< ERROR!
+40598:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.3 -- Time elapsed: 0.002 s <<< ERROR!
+40667:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.4 -- Time elapsed: 0.002 s <<< ERROR!
+40736:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.5 -- Time elapsed: 0.001 s <<< ERROR!
+40805:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.6 -- Time elapsed: 0.001 s <<< ERROR!
+40874:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.7 -- Time elapsed: 0.001 s <<< ERROR!
+40943:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.186 s -- in com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario
+44123:[ERROR] Tests run: 69, Failures: 0, Errors: 45, Skipped: 21, Time elapsed: 0.423 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+44124:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.1 -- Time elapsed: 0.004 s <<< ERROR!
+44318:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.2 -- Time elapsed: 0.003 s <<< ERROR!
+44512:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.3 -- Time elapsed: 0.003 s <<< ERROR!
+44706:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.4 -- Time elapsed: 0.005 s <<< ERROR!
+44900:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.5 -- Time elapsed: 0.003 s <<< ERROR!
+45094:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.6 -- Time elapsed: 0.004 s <<< ERROR!
+45288:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.7 -- Time elapsed: 0.003 s <<< ERROR!
+45482:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.8 -- Time elapsed: 0.003 s <<< ERROR!
+45676:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.9 -- Time elapsed: 0.004 s <<< ERROR!
+45870:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.10 -- Time elapsed: 0.003 s <<< ERROR!
+46064:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.11 -- Time elapsed: 0.005 s <<< ERROR!
+46258:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.12 -- Time elapsed: 0.004 s <<< ERROR!
+46452:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.13 -- Time elapsed: 0.003 s <<< ERROR!
+46646:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.14 -- Time elapsed: 0.003 s <<< ERROR!
+46840:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.15 -- Time elapsed: 0.003 s <<< ERROR!
+47034:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.16 -- Time elapsed: 0.003 s <<< ERROR!
+47228:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.17 -- Time elapsed: 0.004 s <<< ERROR!
+47422:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.18 -- Time elapsed: 0.004 s <<< ERROR!
+47616:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.19 -- Time elapsed: 0.003 s <<< ERROR!
+47810:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.20 -- Time elapsed: 0.003 s <<< ERROR!
+48004:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.21 -- Time elapsed: 0.003 s <<< ERROR!
+48198:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.22 -- Time elapsed: 0.003 s <<< ERROR!
+48392:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.23 -- Time elapsed: 0.004 s <<< ERROR!
+48586:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.24 -- Time elapsed: 0.003 s <<< ERROR!
+48780:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.25 -- Time elapsed: 0.003 s <<< ERROR!
+48974:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.26 -- Time elapsed: 0.004 s <<< ERROR!
+49168:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.27 -- Time elapsed: 0.004 s <<< ERROR!
+49362:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.28 -- Time elapsed: 0.003 s <<< ERROR!
+49556:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.29 -- Time elapsed: 0.003 s <<< ERROR!
+49750:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.30 -- Time elapsed: 0.003 s <<< ERROR!
+49944:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.31 -- Time elapsed: 0.003 s <<< ERROR!
+50138:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.32 -- Time elapsed: 0.004 s <<< ERROR!
+50332:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.33 -- Time elapsed: 0.003 s <<< ERROR!
+50526:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.34 -- Time elapsed: 0.004 s <<< ERROR!
+50720:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.35 -- Time elapsed: 0.003 s <<< ERROR!
+50914:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.36 -- Time elapsed: 0.003 s <<< ERROR!
+51108:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.37 -- Time elapsed: 0.004 s <<< ERROR!
+51302:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Make nonce exhaustion permanent for encryption without disabling decryption -- Time elapsed: 0.001 s <<< ERROR!
+51355:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.1 -- Time elapsed: 0.002 s <<< ERROR!
+51424:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.2 -- Time elapsed: 0.002 s <<< ERROR!
+51493:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.3 -- Time elapsed: 0.001 s <<< ERROR!
+51562:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.4 -- Time elapsed: 0.002 s <<< ERROR!
+51631:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.5 -- Time elapsed: 0.001 s <<< ERROR!
+51700:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.6 -- Time elapsed: 0.002 s <<< ERROR!
+51769:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.7 -- Time elapsed: 0.001 s <<< ERROR!
+51838:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.425 s -- in com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario
+55117:[ERROR] Tests run: 69, Failures: 0, Errors: 48, Skipped: 21, Time elapsed: 0.213 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+55118:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.1 -- Time elapsed: 0.006 s <<< ERROR!
+55207:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.2 -- Time elapsed: 0.002 s <<< ERROR!
+55296:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.3 -- Time elapsed: 0.002 s <<< ERROR!
+55385:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.1 -- Time elapsed: 0.004 s <<< ERROR!
+55579:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.2 -- Time elapsed: 0.004 s <<< ERROR!
+55773:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.3 -- Time elapsed: 0.003 s <<< ERROR!
+55967:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.4 -- Time elapsed: 0.003 s <<< ERROR!
+56161:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.5 -- Time elapsed: 0.003 s <<< ERROR!
+56355:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.6 -- Time elapsed: 0.003 s <<< ERROR!
+56549:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.7 -- Time elapsed: 0.003 s <<< ERROR!
+56743:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.8 -- Time elapsed: 0.004 s <<< ERROR!
+56937:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.9 -- Time elapsed: 0.003 s <<< ERROR!
+57131:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.10 -- Time elapsed: 0.003 s <<< ERROR!
+57325:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.11 -- Time elapsed: 0.004 s <<< ERROR!
+57519:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.12 -- Time elapsed: 0.004 s <<< ERROR!
+57713:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.13 -- Time elapsed: 0.005 s <<< ERROR!
+57907:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.14 -- Time elapsed: 0.004 s <<< ERROR!
+58101:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.15 -- Time elapsed: 0.003 s <<< ERROR!
+58295:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.16 -- Time elapsed: 0.003 s <<< ERROR!
+58489:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.17 -- Time elapsed: 0.003 s <<< ERROR!
+58683:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.18 -- Time elapsed: 0.003 s <<< ERROR!
+58877:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.19 -- Time elapsed: 0.004 s <<< ERROR!
+59071:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.20 -- Time elapsed: 0.004 s <<< ERROR!
+59265:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.21 -- Time elapsed: 0.004 s <<< ERROR!
+59459:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.22 -- Time elapsed: 0.004 s <<< ERROR!
+59653:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.23 -- Time elapsed: 0.003 s <<< ERROR!
+59847:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.24 -- Time elapsed: 0.004 s <<< ERROR!
+60041:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.25 -- Time elapsed: 0.004 s <<< ERROR!
+60235:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.26 -- Time elapsed: 0.003 s <<< ERROR!
+60429:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.27 -- Time elapsed: 0.003 s <<< ERROR!
+60623:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.28 -- Time elapsed: 0.003 s <<< ERROR!
+60817:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.29 -- Time elapsed: 0.003 s <<< ERROR!
+61011:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.30 -- Time elapsed: 0.005 s <<< ERROR!
+61205:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.31 -- Time elapsed: 0.006 s <<< ERROR!
+61399:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.32 -- Time elapsed: 0.003 s <<< ERROR!
+61593:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.33 -- Time elapsed: 0.003 s <<< ERROR!
+61787:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.34 -- Time elapsed: 0.003 s <<< ERROR!
+61981:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.35 -- Time elapsed: 0.003 s <<< ERROR!
+62175:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.36 -- Time elapsed: 0.005 s <<< ERROR!
+62369:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.37 -- Time elapsed: 0.004 s <<< ERROR!
+62563:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Make nonce exhaustion permanent for encryption without disabling decryption -- Time elapsed: 0.002 s <<< ERROR!
+62616:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.1 -- Time elapsed: 0.002 s <<< ERROR!
+62685:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.2 -- Time elapsed: 0.002 s <<< ERROR!
+62754:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.3 -- Time elapsed: 0.001 s <<< ERROR!
+62823:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.4 -- Time elapsed: 0.002 s <<< ERROR!
+62892:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.5 -- Time elapsed: 0.001 s <<< ERROR!
+62961:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.6 -- Time elapsed: 0.001 s <<< ERROR!
+63030:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.7 -- Time elapsed: 0.001 s <<< ERROR!
+63099:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.215 s -- in com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario
+64415:[ERROR] Tests run: 102, Failures: 0, Errors: 27, Skipped: 74, Time elapsed: 0.087 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+64416:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Successful audited content signing commits intent, exact result, and terminal evidence before release -- Time elapsed: 0.005 s <<< ERROR!
+64504:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.A definite provider failure is durably terminal before its typed failure is released -- Time elapsed: 0.001 s <<< ERROR!
+64557:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.1 -- Time elapsed: 0.001 s <<< ERROR!
+64600:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.2 -- Time elapsed: 0.001 s <<< ERROR!
+64643:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.3 -- Time elapsed: 0.001 s <<< ERROR!
+64686:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.4 -- Time elapsed: 0.001 s <<< ERROR!
+64729:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.5 -- Time elapsed: 0.001 s <<< ERROR!
+64772:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.6 -- Time elapsed: 0.001 s <<< ERROR!
+64815:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.7 -- Time elapsed: 0.001 s <<< ERROR!
+64858:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.8 -- Time elapsed: 0.001 s <<< ERROR!
+64901:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.9 -- Time elapsed: 0.001 s <<< ERROR!
+64944:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Response-loss retry replays the exact signature without re-signing -- Time elapsed: 0.001 s <<< ERROR!
+64987:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.1 -- Time elapsed: 0.001 s <<< ERROR!
+65025:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.2 -- Time elapsed: 0.002 s <<< ERROR!
+65063:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.3 -- Time elapsed: 0.001 s <<< ERROR!
+65101:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.4 -- Time elapsed: 0.002 s <<< ERROR!
+65139:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.The restricted signing-result journal encrypts and authenticates bounded replay data -- Time elapsed: 0.002 s <<< ERROR!
+65187:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Result-journal capacity exhaustion prevents provider invocation -- Time elapsed: 0.001 s <<< ERROR!
+65220:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.One exclusive local process lock covers the whole audited signing protocol -- Time elapsed: 0.002 s <<< ERROR!
+65323:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Missing independent journal key material blocks new audited signing admission -- Time elapsed: 0.001 s <<< ERROR!
+65366:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.1 -- Time elapsed: 0.001 s <<< ERROR!
+65454:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.2 -- Time elapsed: 0.001 s <<< ERROR!
+65542:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Missing historical decryption key fails exact success replay closed without re-signing -- Time elapsed: 0.002 s <<< ERROR!
+65605:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.1 -- Time elapsed: 0.002 s <<< ERROR!
+65678:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.2 -- Time elapsed: 0.002 s <<< ERROR!
+65751:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.3 -- Time elapsed: 0.001 s <<< ERROR!
+65824:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.4 -- Time elapsed: 0.001 s <<< ERROR!
+65897:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.090 s -- in com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario
+68061:[ERROR] Tests run: 69, Failures: 0, Errors: 11, Skipped: 21, Time elapsed: 1.520 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+68062:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.1 -- Time elapsed: 0.008 s <<< ERROR!
+68067:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.2 -- Time elapsed: 0.001 s <<< ERROR!
+68072:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.3 -- Time elapsed: 0.002 s <<< ERROR!
+68077:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Make nonce exhaustion permanent for encryption without disabling decryption -- Time elapsed: 0.001 s <<< ERROR!
+68082:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.1 -- Time elapsed: 0.001 s <<< ERROR!
+68087:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.2 -- Time elapsed: 0.001 s <<< ERROR!
+68092:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.3 -- Time elapsed: 0.001 s <<< ERROR!
+68097:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.4 -- Time elapsed: 0.001 s <<< ERROR!
+68102:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.5 -- Time elapsed: 0 s <<< ERROR!
+68107:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.6 -- Time elapsed: 0 s <<< ERROR!
+68112:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.7 -- Time elapsed: 0.001 s <<< ERROR!
+68117:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.521 s -- in com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario
+71341:[ERROR] Tests run: 69, Failures: 0, Errors: 47, Skipped: 21, Time elapsed: 0.176 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+71342:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.1 -- Time elapsed: 0.004 s <<< ERROR!
+71431:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.2 -- Time elapsed: 0.001 s <<< ERROR!
+71520:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.3 -- Time elapsed: 0.002 s <<< ERROR!
+71609:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.1 -- Time elapsed: 0.003 s <<< ERROR!
+71803:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.2 -- Time elapsed: 0.003 s <<< ERROR!
+71997:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.3 -- Time elapsed: 0.003 s <<< ERROR!
+72191:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.4 -- Time elapsed: 0.003 s <<< ERROR!
+72385:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.5 -- Time elapsed: 0.003 s <<< ERROR!
+72579:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.6 -- Time elapsed: 0.003 s <<< ERROR!
+72773:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.7 -- Time elapsed: 0.002 s <<< ERROR!
+72967:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.8 -- Time elapsed: 0.002 s <<< ERROR!
+73161:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.9 -- Time elapsed: 0.003 s <<< ERROR!
+73355:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.10 -- Time elapsed: 0.003 s <<< ERROR!
+73549:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.11 -- Time elapsed: 0.003 s <<< ERROR!
+73743:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.12 -- Time elapsed: 0.003 s <<< ERROR!
+73937:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.13 -- Time elapsed: 0.002 s <<< ERROR!
+74131:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.14 -- Time elapsed: 0.002 s <<< ERROR!
+74325:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.15 -- Time elapsed: 0.002 s <<< ERROR!
+74519:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.16 -- Time elapsed: 0.002 s <<< ERROR!
+74713:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.17 -- Time elapsed: 0.005 s <<< ERROR!
+74907:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.18 -- Time elapsed: 0.005 s <<< ERROR!
+75101:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.19 -- Time elapsed: 0.004 s <<< ERROR!
+75295:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.20 -- Time elapsed: 0.004 s <<< ERROR!
+75489:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.21 -- Time elapsed: 0.003 s <<< ERROR!
+75683:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.22 -- Time elapsed: 0.003 s <<< ERROR!
+75877:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.23 -- Time elapsed: 0.002 s <<< ERROR!
+76071:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.24 -- Time elapsed: 0.002 s <<< ERROR!
+76265:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.25 -- Time elapsed: 0.002 s <<< ERROR!
+76459:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.26 -- Time elapsed: 0.003 s <<< ERROR!
+76653:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.27 -- Time elapsed: 0.002 s <<< ERROR!
+76847:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.28 -- Time elapsed: 0.003 s <<< ERROR!
+77041:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.29 -- Time elapsed: 0.003 s <<< ERROR!
+77235:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.30 -- Time elapsed: 0.003 s <<< ERROR!
+77429:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.31 -- Time elapsed: 0.003 s <<< ERROR!
+77623:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.32 -- Time elapsed: 0.003 s <<< ERROR!
+77817:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.33 -- Time elapsed: 0.004 s <<< ERROR!
+78011:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.34 -- Time elapsed: 0.003 s <<< ERROR!
+78205:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.35 -- Time elapsed: 0.002 s <<< ERROR!
+78399:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.36 -- Time elapsed: 0.004 s <<< ERROR!
+78593:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.37 -- Time elapsed: 0.003 s <<< ERROR!
+78787:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.1 -- Time elapsed: 0.002 s <<< ERROR!
+78856:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.2 -- Time elapsed: 0.001 s <<< ERROR!
+78925:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.3 -- Time elapsed: 0.001 s <<< ERROR!
+78994:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.4 -- Time elapsed: 0.001 s <<< ERROR!
+79063:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.5 -- Time elapsed: 0.001 s <<< ERROR!
+79132:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.6 -- Time elapsed: 0.001 s <<< ERROR!
+79201:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.7 -- Time elapsed: 0.001 s <<< ERROR!
+79270:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.178 s -- in com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario
+79389:[ERROR] Tests run: 26, Failures: 0, Errors: 1, Skipped: 25, Time elapsed: 0.011 s <<< FAILURE! -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+79390:[ERROR] com.magrathea.trustengine.req002.KmsKeyPolicyGatePartialScenario.Explicitly allow original-content signing without allowing prehashed signing -- Time elapsed: 0.006 s <<< ERROR!
+79464:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.014 s -- in com.magrathea.trustengine.req002.KmsKeyPolicyGatePartialScenario
+79560:[ERROR] Errors: 
+79561:[ERROR]   KmsAesLifecycleBoundariesPartialScenario.Generate an AES-256 secret key through ordered durable admission » UndefinedStep The step 'caller "data-service" is authenticated and authorized to generate a key' and 19 other step(s) are undefined.
+79677:[ERROR]   KmsKeyAuditPartialScenario.One exclusive local process lock covers the whole audited signing protocol » UndefinedStep The step 'independent KMS processes A and B target the same new encrypted signing-result journal and new durable local audit outbox' and 18 other step(s) are undefined.
+79776:[ERROR]   KmsKeyAuditPartialScenario.One initial request time binds audited signing without changing retry identity » UndefinedStep The step 'the injected application clock returns "2026-07-15T10:15:30Z" for initial admission and "2026-07-15T10:15:31Z" for completion' and 11 other step(s) are undefined.
+79840:[ERROR]   KmsKeyLifecyclePartialScenario.Apply lifecycle and exhaustion boundaries to AES keys » UndefinedStep The step 'restricted-local custody contains separate AES_256 keys in ENABLED, DISABLED, DESTROYING, and nonce-exhausted conditions' and 9 other step(s) are undefined.
+79894:[ERROR]   KmsPolicyDenialAuditPartialScenario.A definite provider failure is durably terminal before its typed failure is released » UndefinedStep The step 'an accepted audited signContent operation has a durable KEY_SIGNING_INTENT' and 8 other step(s) are undefined.
+79943:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.1
+79944:[ERROR]   Run 1: KmsPolicyDenialAuditPartialScenario.Example #1.1 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+79983:[ERROR]   Run 2: KmsPolicyDenialAuditPartialScenario.Example #1.1 » UndefinedStep The step 'SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result' and 7 other step(s) are undefined.
+80027:[ERROR]   Run 3: KmsPolicyDenialAuditPartialScenario.Example #1.1 » UndefinedStep The step 'a new audited signContent command and two available durable stores' and 15 other step(s) are undefined.
+80111:[ERROR]   Run 4: KmsPolicyDenialAuditPartialScenario.Example #1.1 » UndefinedStep The step 'one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value' and 12 other step(s) are undefined.
+80189:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.2
+80190:[ERROR]   Run 1: KmsPolicyDenialAuditPartialScenario.Example #1.2 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+80229:[ERROR]   Run 2: KmsPolicyDenialAuditPartialScenario.Example #1.2 » UndefinedStep The step 'SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result' and 7 other step(s) are undefined.
+80273:[ERROR]   Run 3: KmsPolicyDenialAuditPartialScenario.Example #1.2 » UndefinedStep The step 'a new audited signContent command and two available durable stores' and 15 other step(s) are undefined.
+80357:[ERROR]   Run 4: KmsPolicyDenialAuditPartialScenario.Example #1.2 » UndefinedStep The step 'one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value' and 12 other step(s) are undefined.
+80435:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.3
+80436:[ERROR]   Run 1: KmsPolicyDenialAuditPartialScenario.Example #1.3 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+80475:[ERROR]   Run 2: KmsPolicyDenialAuditPartialScenario.Example #1.3 » UndefinedStep The step 'SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result' and 7 other step(s) are undefined.
+80519:[ERROR]   Run 3: KmsPolicyDenialAuditPartialScenario.Example #1.3 » UndefinedStep The step 'one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value' and 12 other step(s) are undefined.
+80596:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.4
+80597:[ERROR]   Run 1: KmsPolicyDenialAuditPartialScenario.Example #1.4 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+80636:[ERROR]   Run 2: KmsPolicyDenialAuditPartialScenario.Example #1.4 » UndefinedStep The step 'SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result' and 7 other step(s) are undefined.
+80680:[ERROR]   Run 3: KmsPolicyDenialAuditPartialScenario.Example #1.4 » UndefinedStep The step 'one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value' and 12 other step(s) are undefined.
+80756:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.5
+80757:[ERROR]   Run 1: KmsPolicyDenialAuditPartialScenario.Example #1.5 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+80802:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.6
+80803:[ERROR]   Run 1: KmsPolicyDenialAuditPartialScenario.Example #1.6 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+80848:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.7
+80849:[ERROR]   Run 1: KmsPolicyDenialAuditPartialScenario.Example #1.7 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+80893:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.8
+80894:[ERROR]   Run 1: KmsPolicyDenialAuditPartialScenario.Example #1.8 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+80937:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsPolicyDenialAuditPartialScenario.Example #1.9
+80938:[ERROR]   Run 1: KmsPolicyDenialAuditPartialScenario.Example #1.9 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+80981:[ERROR]   KmsPolicyDenialAuditPartialScenario.Missing historical decryption key fails exact success replay closed without re-signing » UndefinedStep The step 'an audited signContent operation has a committed exact successful result and matching KEY_USED_FOR_SIGN' and 14 other step(s) are undefined.
+81055:[ERROR]   KmsPolicyDenialAuditPartialScenario.Missing independent journal key material blocks new audited signing admission » UndefinedStep The step 'a new audited signContent command has not been admitted' and 8 other step(s) are undefined.
+81104:[ERROR]   KmsPolicyDenialAuditPartialScenario.One exclusive local process lock covers the whole audited signing protocol » UndefinedStep The step 'independent KMS processes A and B target the same new encrypted signing-result journal and new durable local audit outbox' and 19 other step(s) are undefined.
+81208:[ERROR]   KmsPolicyDenialAuditPartialScenario.One initial request time binds audited signing without changing retry identity » UndefinedStep The step 'the injected application clock returns "2026-07-15T10:15:30Z" for initial admission and "2026-07-15T10:15:31Z" for completion' and 17 other step(s) are undefined.
+81297:[ERROR]   KmsPolicyDenialAuditPartialScenario.Response-loss retry replays the exact signature without re-signing » UndefinedStep The step 'an audited signContent operation has a committed successful result and matching KEY_USED_FOR_SIGN' and 8 other step(s) are undefined.
+81346:[ERROR]   KmsPolicyDenialAuditPartialScenario.Result-journal capacity exhaustion prevents provider invocation » UndefinedStep The step 'the encrypted signing-result journal cannot reserve the bounded terminal-result capacity for a new SigningOperationId' and 6 other step(s) are undefined.
+81385:[ERROR]   KmsPolicyDenialAuditPartialScenario.Successful audited content signing commits intent, exact result, and terminal evidence before release » UndefinedStep The step 'caller identity "certificate-service" is supplied by the trusted inbound application context' and 16 other step(s) are undefined.
+81474:[ERROR]   KmsPolicyDenialAuditPartialScenario.The restricted signing-result journal encrypts and authenticates bounded replay data » UndefinedStep The step 'independent encryption and request-binding keys are supplied outside the journal, outbox, and custody directories' and 7 other step(s) are undefined.
+81518:[ERROR]   KmsSigningProcessLockPartialScenario.A definite provider failure is durably terminal before its typed failure is released » UndefinedStep The step 'an accepted audited signContent operation has a durable KEY_SIGNING_INTENT' and 8 other step(s) are undefined.
+81567:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.1
+81568:[ERROR]   Run 1: KmsSigningProcessLockPartialScenario.Example #1.1 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+81607:[ERROR]   Run 2: KmsSigningProcessLockPartialScenario.Example #1.1 » UndefinedStep The step 'SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result' and 6 other step(s) are undefined.
+81646:[ERROR]   Run 3: KmsSigningProcessLockPartialScenario.Example #1.1 » UndefinedStep The step 'a new audited signContent command and two available durable stores' and 15 other step(s) are undefined.
+81730:[ERROR]   Run 4: KmsSigningProcessLockPartialScenario.Example #1.1 » UndefinedStep The step 'one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value' and 12 other step(s) are undefined.
+81808:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.2
+81809:[ERROR]   Run 1: KmsSigningProcessLockPartialScenario.Example #1.2 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+81848:[ERROR]   Run 2: KmsSigningProcessLockPartialScenario.Example #1.2 » UndefinedStep The step 'SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result' and 6 other step(s) are undefined.
+81887:[ERROR]   Run 3: KmsSigningProcessLockPartialScenario.Example #1.2 » UndefinedStep The step 'a new audited signContent command and two available durable stores' and 15 other step(s) are undefined.
+81971:[ERROR]   Run 4: KmsSigningProcessLockPartialScenario.Example #1.2 » UndefinedStep The step 'one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value' and 12 other step(s) are undefined.
+82049:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.3
+82050:[ERROR]   Run 1: KmsSigningProcessLockPartialScenario.Example #1.3 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+82089:[ERROR]   Run 2: KmsSigningProcessLockPartialScenario.Example #1.3 » UndefinedStep The step 'SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result' and 6 other step(s) are undefined.
+82128:[ERROR]   Run 3: KmsSigningProcessLockPartialScenario.Example #1.3 » UndefinedStep The step 'one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value' and 12 other step(s) are undefined.
+82205:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.4
+82206:[ERROR]   Run 1: KmsSigningProcessLockPartialScenario.Example #1.4 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+82245:[ERROR]   Run 2: KmsSigningProcessLockPartialScenario.Example #1.4 » UndefinedStep The step 'SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result' and 6 other step(s) are undefined.
+82284:[ERROR]   Run 3: KmsSigningProcessLockPartialScenario.Example #1.4 » UndefinedStep The step 'one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value' and 12 other step(s) are undefined.
+82360:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.5
+82361:[ERROR]   Run 1: KmsSigningProcessLockPartialScenario.Example #1.5 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+82406:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.6
+82407:[ERROR]   Run 1: KmsSigningProcessLockPartialScenario.Example #1.6 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+82452:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.7
+82453:[ERROR]   Run 1: KmsSigningProcessLockPartialScenario.Example #1.7 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+82497:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.8
+82498:[ERROR]   Run 1: KmsSigningProcessLockPartialScenario.Example #1.8 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+82541:[ERROR] com.magrathea.trustengine.apiadapter.kms.KmsSigningProcessLockPartialScenario.Example #1.9
+82542:[ERROR]   Run 1: KmsSigningProcessLockPartialScenario.Example #1.9 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+82585:[ERROR]   KmsSigningProcessLockPartialScenario.Missing historical decryption key fails exact success replay closed without re-signing » UndefinedStep The step 'an audited signContent operation has a committed exact successful result and matching KEY_USED_FOR_SIGN' and 13 other step(s) are undefined.
+82654:[ERROR]   KmsSigningProcessLockPartialScenario.Missing independent journal key material blocks new audited signing admission » UndefinedStep The step 'a new audited signContent command has not been admitted' and 7 other step(s) are undefined.
+82698:[ERROR]   KmsSigningProcessLockPartialScenario.One initial request time binds audited signing without changing retry identity » UndefinedStep The step 'the injected application clock returns "2026-07-15T10:15:30Z" for initial admission and "2026-07-15T10:15:31Z" for completion' and 16 other step(s) are undefined.
+82782:[ERROR]   KmsSigningProcessLockPartialScenario.Response-loss retry replays the exact signature without re-signing » UndefinedStep The step 'an audited signContent operation has a committed successful result and matching KEY_USED_FOR_SIGN' and 8 other step(s) are undefined.
+82831:[ERROR]   KmsSigningProcessLockPartialScenario.Result-journal capacity exhaustion prevents provider invocation » UndefinedStep The step 'the encrypted signing-result journal cannot reserve the bounded terminal-result capacity for a new SigningOperationId' and 5 other step(s) are undefined.
+82865:[ERROR]   KmsSigningProcessLockPartialScenario.Successful audited content signing commits intent, exact result, and terminal evidence before release » UndefinedStep The step 'caller identity "certificate-service" is supplied by the trusted inbound application context' and 16 other step(s) are undefined.
+82954:[ERROR]   KmsSigningProcessLockPartialScenario.The restricted signing-result journal encrypts and authenticates bounded replay data » UndefinedStep The step 'independent encryption and request-binding keys are supplied outside the journal, outbox, and custody directories' and 7 other step(s) are undefined.
+82998:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.1
+82999:[ERROR]   Run 1: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.1 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+83086:[ERROR]   Run 4: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.1 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+83278:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.10
+83280:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.10 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+83471:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.11
+83473:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.11 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+83664:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.12
+83666:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.12 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+83857:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.13
+83859:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.13 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+84050:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.14
+84052:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.14 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+84243:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.15
+84245:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.15 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+84436:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.16
+84438:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.16 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+84629:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.17
+84631:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.17 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+84822:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.18
+84824:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.18 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+85015:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.19 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+85205:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.2
+85206:[ERROR]   Run 1: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.2 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+85293:[ERROR]   Run 4: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.2 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+85485:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.20 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+85675:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.21 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+85865:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.22 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+86055:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.23 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+86245:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.24 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+86435:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.25 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+86625:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.26 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+86815:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.27 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+87005:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.28 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+87195:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.29 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+87385:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.3
+87386:[ERROR]   Run 1: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.3 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+87472:[ERROR]   Run 3: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.3 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+87664:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.30 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+87854:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.31 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+88044:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.32 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+88234:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.33 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+88424:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.34 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+88614:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.35 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+88804:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.36 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+88994:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Example #1.37 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+89184:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.4
+89186:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.4 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+89378:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.5
+89380:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.5 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+89572:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.6
+89574:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.6 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+89766:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.7
+89768:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.7 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+89960:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.8
+89962:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.8 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+90153:[ERROR] com.magrathea.trustengine.apiadapter.kms.encryption.KmsTerminalAesKeyUseAuditPartialScenario.Example #1.9
+90155:[ERROR]   Run 2: KmsTerminalAesKeyUseAuditPartialScenario.Example #1.9 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+90346:[ERROR]   KmsTerminalAesKeyUseAuditPartialScenario.Make nonce exhaustion permanent for encryption without disabling decryption » UndefinedStep The step 'an ENABLED AES_256 key has completed exactly 2^32 hard nonce reservations' and 8 other step(s) are undefined.
+90395:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.1
+90396:[ERROR]   Run 1: KmsAesIntrinsicUsagePartialScenario.Example #1.1 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+90483:[ERROR]   Run 4: KmsAesIntrinsicUsagePartialScenario.Example #1.1 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+90673:[ERROR]   Run 5: KmsAesIntrinsicUsagePartialScenario.Example #1.1 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "a successful ENCRYPT provider result"' and 10 other step(s) are undefined.
+90739:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.10
+90741:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.10 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+90932:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.11
+90934:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.11 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+91125:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.12
+91127:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.12 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+91318:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.13
+91320:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.13 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+91511:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.14
+91513:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.14 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+91704:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.15
+91706:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.15 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+91897:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.16
+91899:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.16 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+92090:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.17
+92092:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.17 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+92283:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.18
+92285:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.18 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+92476:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.19 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+92666:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.2
+92667:[ERROR]   Run 1: KmsAesIntrinsicUsagePartialScenario.Example #1.2 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+92754:[ERROR]   Run 4: KmsAesIntrinsicUsagePartialScenario.Example #1.2 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+92944:[ERROR]   Run 5: KmsAesIntrinsicUsagePartialScenario.Example #1.2 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "a successful DECRYPT with final authentication"' and 10 other step(s) are undefined.
+93010:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.20 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+93200:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.21 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+93390:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.22 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+93580:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.23 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+93770:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.24 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+93960:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.25 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+94150:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.26 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+94340:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.27 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+94530:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.28 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+94720:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.29 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+94910:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.3
+94911:[ERROR]   Run 1: KmsAesIntrinsicUsagePartialScenario.Example #1.3 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+94997:[ERROR]   Run 3: KmsAesIntrinsicUsagePartialScenario.Example #1.3 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+95187:[ERROR]   Run 4: KmsAesIntrinsicUsagePartialScenario.Example #1.3 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "KEY_USED_FOR_ENCRYPT cannot be durably committed"' and 10 other step(s) are undefined.
+95253:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.30 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+95443:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.31 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+95633:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.32 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+95823:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.33 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+96013:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.34 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 34 other step(s) are undefined.
+96198:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.35 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+96388:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.36 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+96578:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Example #1.37 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+96768:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.4
+96770:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.4 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+96960:[ERROR]   Run 3: KmsAesIntrinsicUsagePartialScenario.Example #1.4 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "KEY_USED_FOR_DECRYPT cannot be durably committed"' and 10 other step(s) are undefined.
+97026:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.5
+97028:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.5 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+97218:[ERROR]   Run 3: KmsAesIntrinsicUsagePartialScenario.Example #1.5 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "ENCRYPT is retried after response loss"' and 10 other step(s) are undefined.
+97284:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.6
+97286:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.6 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+97476:[ERROR]   Run 3: KmsAesIntrinsicUsagePartialScenario.Example #1.6 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "DECRYPT is retried with the same valid envelope"' and 10 other step(s) are undefined.
+97542:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.7
+97544:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.7 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+97734:[ERROR]   Run 3: KmsAesIntrinsicUsagePartialScenario.Example #1.7 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "the same valid envelope is submitted again after success"' and 10 other step(s) are undefined.
+97800:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.8
+97802:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.8 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+97993:[ERROR] com.magrathea.trustengine.apiadapter.kms.policy.KmsAesIntrinsicUsagePartialScenario.Example #1.9
+97995:[ERROR]   Run 2: KmsAesIntrinsicUsagePartialScenario.Example #1.9 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+98186:[ERROR]   KmsAesIntrinsicUsagePartialScenario.Make nonce exhaustion permanent for encryption without disabling decryption » UndefinedStep The step 'an ENABLED AES_256 key has completed exactly 2^32 hard nonce reservations' and 8 other step(s) are undefined.
+98235:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.1
+98236:[ERROR]   Run 1: KmsCanonicalDecryptionPartialScenario.Example #1.1 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+98323:[ERROR]   Run 4: KmsCanonicalDecryptionPartialScenario.Example #1.1 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+98513:[ERROR]   Run 5: KmsCanonicalDecryptionPartialScenario.Example #1.1 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "a successful ENCRYPT provider result"' and 10 other step(s) are undefined.
+98579:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.10
+98581:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.10 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+98772:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.11
+98774:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.11 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+98965:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.12
+98967:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.12 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+99158:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.13
+99160:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.13 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+99351:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.14
+99353:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.14 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+99544:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.15
+99546:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.15 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+99737:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.16
+99739:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.16 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+99930:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.17
+99932:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.17 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+100123:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.18
+100125:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.18 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+100316:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.19 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+100506:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.2
+100507:[ERROR]   Run 1: KmsCanonicalDecryptionPartialScenario.Example #1.2 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+100594:[ERROR]   Run 4: KmsCanonicalDecryptionPartialScenario.Example #1.2 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+100784:[ERROR]   Run 5: KmsCanonicalDecryptionPartialScenario.Example #1.2 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "a successful DECRYPT with final authentication"' and 10 other step(s) are undefined.
+100850:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.20 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+101040:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.21 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+101230:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.22 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+101420:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.23 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+101610:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.24 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+101800:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.25 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+101990:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.26 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+102180:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.27 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+102370:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.28 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+102560:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.29 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+102750:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.3
+102751:[ERROR]   Run 1: KmsCanonicalDecryptionPartialScenario.Example #1.3 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+102837:[ERROR]   Run 3: KmsCanonicalDecryptionPartialScenario.Example #1.3 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+103027:[ERROR]   Run 4: KmsCanonicalDecryptionPartialScenario.Example #1.3 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "KEY_USED_FOR_ENCRYPT cannot be durably committed"' and 10 other step(s) are undefined.
+103093:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.30 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+103283:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.31 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+103473:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.32 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+103663:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.33 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+103853:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.34 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+104043:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.35 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+104233:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.36 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+104423:[ERROR]   KmsCanonicalDecryptionPartialScenario.Example #1.37 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+104613:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.4
+104615:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.4 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+104805:[ERROR]   Run 3: KmsCanonicalDecryptionPartialScenario.Example #1.4 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "KEY_USED_FOR_DECRYPT cannot be durably committed"' and 10 other step(s) are undefined.
+104871:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.5
+104873:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.5 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+105063:[ERROR]   Run 3: KmsCanonicalDecryptionPartialScenario.Example #1.5 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "ENCRYPT is retried after response loss"' and 10 other step(s) are undefined.
+105129:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.6
+105131:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.6 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+105321:[ERROR]   Run 3: KmsCanonicalDecryptionPartialScenario.Example #1.6 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "DECRYPT is retried with the same valid envelope"' and 10 other step(s) are undefined.
+105387:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.7
+105389:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.7 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+105579:[ERROR]   Run 3: KmsCanonicalDecryptionPartialScenario.Example #1.7 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "the same valid envelope is submitted again after success"' and 10 other step(s) are undefined.
+105645:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.8
+105647:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.8 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+105838:[ERROR] com.magrathea.trustengine.canonicaldecrypt.KmsCanonicalDecryptionPartialScenario.Example #1.9
+105840:[ERROR]   Run 2: KmsCanonicalDecryptionPartialScenario.Example #1.9 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+106031:[ERROR]   KmsCanonicalDecryptionPartialScenario.Make nonce exhaustion permanent for encryption without disabling decryption » UndefinedStep The step 'an ENABLED AES_256 key has completed exactly 2^32 hard nonce reservations' and 8 other step(s) are undefined.
+106080:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.1
+106084:[ERROR]   Run 4: KmsCanonicalEncryptionPartialScenario.Example #1.1 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+106274:[ERROR]   Run 5: KmsCanonicalEncryptionPartialScenario.Example #1.1 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "a successful ENCRYPT provider result"' and 10 other step(s) are undefined.
+106340:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.10
+106342:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.10 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+106533:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.11
+106535:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.11 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+106726:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.12
+106728:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.12 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+106919:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.13
+106921:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.13 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+107112:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.14
+107114:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.14 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+107305:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.15
+107307:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.15 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+107498:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.16
+107500:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.16 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+107691:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.17
+107693:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.17 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+107884:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.18
+107886:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.18 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+108077:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.19 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+108267:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.2
+108271:[ERROR]   Run 4: KmsCanonicalEncryptionPartialScenario.Example #1.2 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+108461:[ERROR]   Run 5: KmsCanonicalEncryptionPartialScenario.Example #1.2 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "a successful DECRYPT with final authentication"' and 10 other step(s) are undefined.
+108527:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.20 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+108717:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.21 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+108907:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.22 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+109097:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.23 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+109287:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.24 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+109477:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.25 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+109667:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.26 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+109857:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.27 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+110047:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.28 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+110237:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.29 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+110427:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.3
+110430:[ERROR]   Run 3: KmsCanonicalEncryptionPartialScenario.Example #1.3 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+110620:[ERROR]   Run 4: KmsCanonicalEncryptionPartialScenario.Example #1.3 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "KEY_USED_FOR_ENCRYPT cannot be durably committed"' and 10 other step(s) are undefined.
+110686:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.30 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+110876:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.31 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+111066:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.32 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+111256:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.33 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+111446:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.34 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+111636:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.35 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+111826:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.36 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+112016:[ERROR]   KmsCanonicalEncryptionPartialScenario.Example #1.37 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+112206:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.4
+112208:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.4 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+112398:[ERROR]   Run 3: KmsCanonicalEncryptionPartialScenario.Example #1.4 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "KEY_USED_FOR_DECRYPT cannot be durably committed"' and 10 other step(s) are undefined.
+112464:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.5
+112466:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.5 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+112656:[ERROR]   Run 3: KmsCanonicalEncryptionPartialScenario.Example #1.5 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "ENCRYPT is retried after response loss"' and 10 other step(s) are undefined.
+112722:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.6
+112724:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.6 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+112914:[ERROR]   Run 3: KmsCanonicalEncryptionPartialScenario.Example #1.6 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "DECRYPT is retried with the same valid envelope"' and 10 other step(s) are undefined.
+112980:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.7
+112982:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.7 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+113172:[ERROR]   Run 3: KmsCanonicalEncryptionPartialScenario.Example #1.7 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "the same valid envelope is submitted again after success"' and 10 other step(s) are undefined.
+113238:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.8
+113240:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.8 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+113431:[ERROR] com.magrathea.trustengine.canonicalencryption001.KmsCanonicalEncryptionPartialScenario.Example #1.9
+113433:[ERROR]   Run 2: KmsCanonicalEncryptionPartialScenario.Example #1.9 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+113624:[ERROR]   KmsCanonicalEncryptionPartialScenario.Make nonce exhaustion permanent for encryption without disabling decryption » UndefinedStep The step 'an ENABLED AES_256 key has completed exactly 2^32 hard nonce reservations' and 8 other step(s) are undefined.
+113673:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.1
+113674:[ERROR]   Run 1: KmsDecryptionFailurePartialScenario.Example #1.1 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+113761:[ERROR]   Run 4: KmsDecryptionFailurePartialScenario.Example #1.1 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+113951:[ERROR]   Run 5: KmsDecryptionFailurePartialScenario.Example #1.1 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "a successful ENCRYPT provider result"' and 10 other step(s) are undefined.
+114017:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.10
+114019:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.10 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+114210:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.11
+114212:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.11 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+114403:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.12
+114405:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.12 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+114596:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.13
+114598:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.13 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+114789:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.14
+114791:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.14 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+114982:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.15
+114984:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.15 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+115175:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.16
+115177:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.16 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+115368:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.17
+115370:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.17 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+115561:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.18
+115563:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.18 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+115754:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.19 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+115944:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.2
+115945:[ERROR]   Run 1: KmsDecryptionFailurePartialScenario.Example #1.2 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+116032:[ERROR]   Run 4: KmsDecryptionFailurePartialScenario.Example #1.2 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+116222:[ERROR]   Run 5: KmsDecryptionFailurePartialScenario.Example #1.2 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "a successful DECRYPT with final authentication"' and 10 other step(s) are undefined.
+116288:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.20 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+116478:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.21 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+116668:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.22 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+116858:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.23 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+117048:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.24 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+117238:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.25 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+117428:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.26 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+117618:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.27 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+117808:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.28 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+117998:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.29 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+118188:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.3
+118189:[ERROR]   Run 1: KmsDecryptionFailurePartialScenario.Example #1.3 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+118275:[ERROR]   Run 3: KmsDecryptionFailurePartialScenario.Example #1.3 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+118465:[ERROR]   Run 4: KmsDecryptionFailurePartialScenario.Example #1.3 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "KEY_USED_FOR_ENCRYPT cannot be durably committed"' and 10 other step(s) are undefined.
+118531:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.30 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+118721:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.31 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+118911:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.32 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+119101:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.33 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+119291:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.34 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+119481:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.35 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+119671:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.36 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+119861:[ERROR]   KmsDecryptionFailurePartialScenario.Example #1.37 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+120051:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.4
+120053:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.4 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+120243:[ERROR]   Run 3: KmsDecryptionFailurePartialScenario.Example #1.4 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "KEY_USED_FOR_DECRYPT cannot be durably committed"' and 10 other step(s) are undefined.
+120309:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.5
+120311:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.5 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+120501:[ERROR]   Run 3: KmsDecryptionFailurePartialScenario.Example #1.5 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "ENCRYPT is retried after response loss"' and 10 other step(s) are undefined.
+120567:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.6
+120569:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.6 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+120759:[ERROR]   Run 3: KmsDecryptionFailurePartialScenario.Example #1.6 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "DECRYPT is retried with the same valid envelope"' and 10 other step(s) are undefined.
+120825:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.7
+120827:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.7 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+121017:[ERROR]   Run 3: KmsDecryptionFailurePartialScenario.Example #1.7 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "the same valid envelope is submitted again after success"' and 10 other step(s) are undefined.
+121083:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.8
+121085:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.8 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+121276:[ERROR] com.magrathea.trustengine.decryptionfailure004.KmsDecryptionFailurePartialScenario.Example #1.9
+121278:[ERROR]   Run 2: KmsDecryptionFailurePartialScenario.Example #1.9 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+121469:[ERROR]   KmsDecryptionFailurePartialScenario.Make nonce exhaustion permanent for encryption without disabling decryption » UndefinedStep The step 'an ENABLED AES_256 key has completed exactly 2^32 hard nonce reservations' and 8 other step(s) are undefined.
+121518:[ERROR]   KmsSigningInitialRequestTimePartialScenario.A definite provider failure is durably terminal before its typed failure is released » UndefinedStep The step 'an accepted audited signContent operation has a durable KEY_SIGNING_INTENT' and 8 other step(s) are undefined.
+121567:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.1
+121568:[ERROR]   Run 1: KmsSigningInitialRequestTimePartialScenario.Example #1.1 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+121607:[ERROR]   Run 2: KmsSigningInitialRequestTimePartialScenario.Example #1.1 » UndefinedStep The step 'SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result' and 5 other step(s) are undefined.
+121641:[ERROR]   Run 3: KmsSigningInitialRequestTimePartialScenario.Example #1.1 » UndefinedStep The step 'a new audited signContent command and two available durable stores' and 15 other step(s) are undefined.
+121725:[ERROR]   Run 4: KmsSigningInitialRequestTimePartialScenario.Example #1.1 » UndefinedStep The step 'one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value' and 12 other step(s) are undefined.
+121803:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.2
+121804:[ERROR]   Run 1: KmsSigningInitialRequestTimePartialScenario.Example #1.2 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+121843:[ERROR]   Run 2: KmsSigningInitialRequestTimePartialScenario.Example #1.2 » UndefinedStep The step 'SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result' and 5 other step(s) are undefined.
+121877:[ERROR]   Run 3: KmsSigningInitialRequestTimePartialScenario.Example #1.2 » UndefinedStep The step 'a new audited signContent command and two available durable stores' and 15 other step(s) are undefined.
+121961:[ERROR]   Run 4: KmsSigningInitialRequestTimePartialScenario.Example #1.2 » UndefinedStep The step 'one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value' and 12 other step(s) are undefined.
+122039:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.3
+122040:[ERROR]   Run 1: KmsSigningInitialRequestTimePartialScenario.Example #1.3 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+122079:[ERROR]   Run 2: KmsSigningInitialRequestTimePartialScenario.Example #1.3 » UndefinedStep The step 'SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result' and 5 other step(s) are undefined.
+122113:[ERROR]   Run 3: KmsSigningInitialRequestTimePartialScenario.Example #1.3 » UndefinedStep The step 'one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value' and 12 other step(s) are undefined.
+122190:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.4
+122191:[ERROR]   Run 1: KmsSigningInitialRequestTimePartialScenario.Example #1.4 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+122230:[ERROR]   Run 2: KmsSigningInitialRequestTimePartialScenario.Example #1.4 » UndefinedStep The step 'SigningOperationId "c2lnbmluZy1vcC0wMDAwMQ" is durably bound to caller "certificate-service", KeyHandle "KH-001", SIGN_CONTENT, SHA_256_WITH_ECDSA, and content "hello-world" with a committed terminal result' and 5 other step(s) are undefined.
+122264:[ERROR]   Run 3: KmsSigningInitialRequestTimePartialScenario.Example #1.4 » UndefinedStep The step 'one exact audited signContent command whose provider returns one exact DER-encoded ECDSA-Sig-Value' and 12 other step(s) are undefined.
+122340:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.5
+122341:[ERROR]   Run 1: KmsSigningInitialRequestTimePartialScenario.Example #1.5 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+122386:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.6
+122387:[ERROR]   Run 1: KmsSigningInitialRequestTimePartialScenario.Example #1.6 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+122432:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.7
+122433:[ERROR]   Run 1: KmsSigningInitialRequestTimePartialScenario.Example #1.7 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+122477:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.8
+122478:[ERROR]   Run 1: KmsSigningInitialRequestTimePartialScenario.Example #1.8 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+122521:[ERROR] com.magrathea.trustengine.initialrequesttime.KmsSigningInitialRequestTimePartialScenario.Example #1.9
+122522:[ERROR]   Run 1: KmsSigningInitialRequestTimePartialScenario.Example #1.9 » UndefinedStep The step 'an audited signContent command has the same caller, KeyHandle, content, SHA_256_WITH_ECDSA, and SigningOperationId across retry' and 6 other step(s) are undefined.
+122565:[ERROR]   KmsSigningInitialRequestTimePartialScenario.Missing historical decryption key fails exact success replay closed without re-signing » UndefinedStep The step 'an audited signContent operation has a committed exact successful result and matching KEY_USED_FOR_SIGN' and 10 other step(s) are undefined.
+122624:[ERROR]   KmsSigningInitialRequestTimePartialScenario.Missing independent journal key material blocks new audited signing admission » UndefinedStep The step 'a new audited signContent command has not been admitted' and 6 other step(s) are undefined.
+122663:[ERROR]   KmsSigningInitialRequestTimePartialScenario.One exclusive local process lock covers the whole audited signing protocol » UndefinedStep The step 'independent KMS processes A and B target the same new encrypted signing-result journal and new durable local audit outbox' and 18 other step(s) are undefined.
+122762:[ERROR]   KmsSigningInitialRequestTimePartialScenario.Response-loss retry replays the exact signature without re-signing » UndefinedStep The step 'an audited signContent operation has a committed successful result and matching KEY_USED_FOR_SIGN' and 6 other step(s) are undefined.
+122801:[ERROR]   KmsSigningInitialRequestTimePartialScenario.Result-journal capacity exhaustion prevents provider invocation » UndefinedStep The step 'the encrypted signing-result journal cannot reserve the bounded terminal-result capacity for a new SigningOperationId' and 4 other step(s) are undefined.
+122830:[ERROR]   KmsSigningInitialRequestTimePartialScenario.Successful audited content signing commits intent, exact result, and terminal evidence before release » UndefinedStep The step 'caller identity "certificate-service" is supplied by the trusted inbound application context' and 15 other step(s) are undefined.
+122914:[ERROR]   KmsSigningInitialRequestTimePartialScenario.The restricted signing-result journal encrypts and authenticates bounded replay data » UndefinedStep The step 'independent encryption and request-binding keys are supplied outside the journal, outbox, and custody directories' and 7 other step(s) are undefined.
+122958:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.1
+122959:[ERROR]   Run 1: KmsNonceAllocationPartialScenario.Example #1.1 » NullPointer Cannot invoke "com.magrathea.trustengine.nonceallocation005.NonceAllocationScenarioDriver.substitutedOutcome(String)" because "this.driver" is null
+122963:[ERROR]   Run 5: KmsNonceAllocationPartialScenario.Example #1.1 » NullPointer Cannot invoke "com.magrathea.trustengine.nonceallocation005.NonceAllocationScenarioDriver.substitutedOutcome(String)" because "this.driver" is null
+122965:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.2
+122966:[ERROR]   Run 1: KmsNonceAllocationPartialScenario.Example #1.2 » NullPointer Cannot invoke "com.magrathea.trustengine.nonceallocation005.NonceAllocationScenarioDriver.substitutedOutcome(String)" because "this.driver" is null
+122970:[ERROR]   Run 5: KmsNonceAllocationPartialScenario.Example #1.2 » NullPointer Cannot invoke "com.magrathea.trustengine.nonceallocation005.NonceAllocationScenarioDriver.substitutedOutcome(String)" because "this.driver" is null
+122972:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.3
+122973:[ERROR]   Run 1: KmsNonceAllocationPartialScenario.Example #1.3 » NullPointer Cannot invoke "com.magrathea.trustengine.nonceallocation005.NonceAllocationScenarioDriver.substitutedOutcome(String)" because "this.driver" is null
+122976:[ERROR]   Run 4: KmsNonceAllocationPartialScenario.Example #1.3 » NullPointer Cannot invoke "com.magrathea.trustengine.nonceallocation005.NonceAllocationScenarioDriver.substitutedOutcome(String)" because "this.driver" is null
+122978:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.4
+122981:[ERROR]   Run 3: KmsNonceAllocationPartialScenario.Example #1.4 » NullPointer Cannot invoke "com.magrathea.trustengine.nonceallocation005.NonceAllocationScenarioDriver.substitutedOutcome(String)" because "this.driver" is null
+122983:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.5
+122986:[ERROR]   Run 3: KmsNonceAllocationPartialScenario.Example #1.5 » NullPointer Cannot invoke "com.magrathea.trustengine.nonceallocation005.NonceAllocationScenarioDriver.substitutedOutcome(String)" because "this.driver" is null
+122988:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.6
+122991:[ERROR]   Run 3: KmsNonceAllocationPartialScenario.Example #1.6 » NullPointer Cannot invoke "com.magrathea.trustengine.nonceallocation005.NonceAllocationScenarioDriver.substitutedOutcome(String)" because "this.driver" is null
+122993:[ERROR] com.magrathea.trustengine.nonceallocation005.KmsNonceAllocationPartialScenario.Example #1.7
+122996:[ERROR]   Run 3: KmsNonceAllocationPartialScenario.Example #1.7 » NullPointer Cannot invoke "com.magrathea.trustengine.nonceallocation005.NonceAllocationScenarioDriver.substitutedOutcome(String)" because "this.driver" is null
+122998:[ERROR]   KmsNonceAllocationPartialScenario.Make nonce exhaustion permanent for encryption without disabling decryption » NullPointer Cannot invoke "com.magrathea.trustengine.nonceallocation005.NonceAllocationScenarioDriver.substitutedOutcome(String)" because "this.driver" is null
+122999:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.1
+123000:[ERROR]   Run 1: KmsNonceExhaustionPartialScenario.Example #1.1 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+123087:[ERROR]   Run 4: KmsNonceExhaustionPartialScenario.Example #1.1 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+123277:[ERROR]   Run 5: KmsNonceExhaustionPartialScenario.Example #1.1 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "a successful ENCRYPT provider result"' and 10 other step(s) are undefined.
+123343:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.10
+123345:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.10 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+123536:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.11
+123538:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.11 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+123729:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.12
+123731:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.12 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+123922:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.13
+123924:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.13 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+124115:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.14
+124117:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.14 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+124308:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.15
+124310:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.15 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+124501:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.16
+124503:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.16 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+124694:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.17
+124696:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.17 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+124887:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.18
+124889:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.18 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+125080:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.19 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+125270:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.2
+125271:[ERROR]   Run 1: KmsNonceExhaustionPartialScenario.Example #1.2 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+125358:[ERROR]   Run 4: KmsNonceExhaustionPartialScenario.Example #1.2 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+125548:[ERROR]   Run 5: KmsNonceExhaustionPartialScenario.Example #1.2 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "a successful DECRYPT with final authentication"' and 10 other step(s) are undefined.
+125614:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.20 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+125804:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.21 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+125994:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.22 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+126184:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.23 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+126374:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.24 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+126564:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.25 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+126754:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.26 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+126944:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.27 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+127134:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.28 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+127324:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.29 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+127514:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.3
+127515:[ERROR]   Run 1: KmsNonceExhaustionPartialScenario.Example #1.3 » UndefinedStep The step 'caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage ENCRYPT' and 14 other step(s) are undefined.
+127601:[ERROR]   Run 3: KmsNonceExhaustionPartialScenario.Example #1.3 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+127791:[ERROR]   Run 4: KmsNonceExhaustionPartialScenario.Example #1.3 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "KEY_USED_FOR_ENCRYPT cannot be durably committed"' and 10 other step(s) are undefined.
+127857:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.30 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+128047:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.31 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+128237:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.32 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+128427:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.33 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+128617:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.34 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+128807:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.35 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+128997:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.36 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+129187:[ERROR]   KmsNonceExhaustionPartialScenario.Example #1.37 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+129377:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.4
+129379:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.4 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+129569:[ERROR]   Run 3: KmsNonceExhaustionPartialScenario.Example #1.4 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "KEY_USED_FOR_DECRYPT cannot be durably committed"' and 10 other step(s) are undefined.
+129635:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.5
+129637:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.5 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+129827:[ERROR]   Run 3: KmsNonceExhaustionPartialScenario.Example #1.5 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "ENCRYPT is retried after response loss"' and 10 other step(s) are undefined.
+129893:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.6
+129895:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.6 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+130085:[ERROR]   Run 3: KmsNonceExhaustionPartialScenario.Example #1.6 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "DECRYPT is retried with the same valid envelope"' and 10 other step(s) are undefined.
+130151:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.7
+130153:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.7 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+130343:[ERROR]   Run 3: KmsNonceExhaustionPartialScenario.Example #1.7 » UndefinedStep The step 'authorization, lifecycle, intrinsic usage, configured policy, nonce allocation when applicable, and provider processing permit "the same valid envelope is submitted again after success"' and 10 other step(s) are undefined.
+130409:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.8
+130411:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.8 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+130602:[ERROR] com.magrathea.trustengine.nonceexhaustion006.KmsNonceExhaustionPartialScenario.Example #1.9
+130604:[ERROR]   Run 2: KmsNonceExhaustionPartialScenario.Example #1.9 » UndefinedStep The step 'a canonical KeyHandle has 1 through 255 strict UTF-8 bytes whose strict decode and re-encode equal the original bytes without normalization' and 35 other step(s) are undefined.
+130795:[ERROR]   KmsKeyPolicyGatePartialScenario.Explicitly allow original-content signing without allowing prehashed signing » UndefinedStep The step 'the authorization gate allows the request' and 11 other step(s) are undefined.
+130866:[ERROR] Tests run: 461, Failures: 0, Errors: 292, Skipped: 107
+130868:[ERROR] 
+130938:[INFO] Tests run: 60, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.040 s -- in spec.com.magrathea.trustengine.x509.ca.authority.CertificationAuthoritySpec
+130940:[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.ca.hierarchy.CaCertificateRenewalRequestSpec
+130942:[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.ca.hierarchy.CaEntrySpec
+130944:[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in spec.com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyErrorSpec
+130946:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepositorySpec
+130948:[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyServiceSpec
+130950:[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchySpec
+130952:[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.ca.hierarchy.CaIdentitySpec
+130954:[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.ca.hierarchy.CrossCertificationRequestSpec
+130956:[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.ca.identity.CaIdSpec
+130958:[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in spec.com.magrathea.trustengine.x509.certificate.authority.CertificateSpec
+130960:[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.certificate.authority.CertificateStatusSpec
+130962:[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.certificate.csr.CertificateTemplateServiceSpec
+130964:[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.certificate.csr.CsrValidatorSpec
+130966:[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.certificate.identity.CertificateIdSpec
+130968:[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.certificate.issuance.IssuanceServiceSpec
+130970:[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.certificate.revocation.CrlServiceSpec
+130972:[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.certificate.revocation.OcspServiceSpec
+130974:[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.certificate.revocation.RevocationReasonSpec
+130976:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicyContentAddressedBuilderSpec
+130978:[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicyIdSpec
+130980:[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicySchemaVersionSpec
+130982:[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicySnapshotDiffSpec
+130984:[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicySnapshotRepositorySpec
+130986:[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicySnapshotSpec
+130988:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicyYamlParserSpec
+130990:[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.DiffResultSpec
+130992:[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.EvaluationResultSpec
+130994:[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.PolicyEvaluatorSpec
+130996:[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.PolicyRuleSpec
+130998:[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.ValidatorCatalogSpec
+131000:[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.ValidatorCatalogVersionSpec
+131002:[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.deployment.policy.ValidatorIdSpec
+131004:[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.distribution.CertificateDistributionServiceSpec
+131006:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.profile.BasicConstraintsSpec
+131008:[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.profile.CertificateProfileIdSpec
+131010:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.profile.CertificateProfileIdentitySpec
+131012:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.profile.CertificateProfileIntegrityResultSpec
+131014:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.profile.CertificateProfileLifecycleEventEnvelopeSpec
+131016:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.profile.CertificateProfileLifecycleStateSpec
+131018:[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.profile.CertificateProfileSpec
+131020:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.profile.ExtendedKeyUsageSpec
+131022:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.profile.KeyUsageSpec
+131024:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.profile.SubjectPublicKeyProfileSpec
+131026:[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.profile.SubjectTemplateSpec
+131028:[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.profile.ValidityDaysSpec
+131030:[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.profile.lifecycle.CertificateProfileLifecycleSpec
+131032:[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.profile.lifecycle.ProfileLifecycleIdSpec
+131034:[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReferenceSpec
+131038:[INFO] Tests run: 319, Failures: 0, Errors: 0, Skipped: 0
+131299:[WARNING] Tests run: 8, Failures: 0, Errors: 0, Skipped: 6, Time elapsed: 1.147 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+131300:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.185 s -- in com.magrathea.trustengine.apiadapter.x509.certificate.csr.X509CertificateCsrPartialScenario
+131413:[WARNING] Tests run: 12, Failures: 0, Errors: 0, Skipped: 5, Time elapsed: 0.097 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+131414:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.102 s -- in com.magrathea.trustengine.apiadapter.x509.certificate.issuance.X509CertificateIssuancePartialScenario
+131526:[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.083 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+131527:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.086 s -- in com.magrathea.trustengine.apiadapter.x509.certificate.revocation.X509CertificateRevocationPartialScenario
+131597:[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.056 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+131598:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.058 s -- in com.magrathea.trustengine.apiadapter.x509.distribution.X509CertificateDistributionPartialScenario
+131646:[WARNING] Tests run: 9, Failures: 0, Errors: 0, Skipped: 8, Time elapsed: 0.022 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+131647:[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.024 s -- in com.magrathea.trustengine.apiadapter.x509.X509CertificateProfileLifecyclePartialScenario
+131683:[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 19
+131703:[INFO] BUILD SUCCESS
