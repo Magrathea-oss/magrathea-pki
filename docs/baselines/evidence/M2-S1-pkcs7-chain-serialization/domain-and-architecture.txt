@@ -1,0 +1,12 @@
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in spec.com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyServiceSpec
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.ca.identity.CaIdSpec
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.certificate.identity.CertificateIdSpec
+[INFO] Running spec.com.magrathea.trustengine.x509.distribution.CertificateDistributionServiceSpec
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in spec.com.magrathea.trustengine.x509.distribution.CertificateDistributionServiceSpec
+[INFO] Tests run: 315, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.magrathea.trustengine.architecture.ArchitectureRulesTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.459 s -- in com.magrathea.trustengine.architecture.ArchitectureRulesTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

@@ -7,15 +7,21 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import com.magrathea.trustengine.application.x509.distribution.CertificateDistributionPort;
 import com.magrathea.trustengine.application.x509.distribution.DownloadCertificateCommand;
 import com.magrathea.trustengine.application.x509.distribution.DownloadCertificateResult;
+import com.magrathea.trustengine.application.x509.distribution.ChainFormat;
 import com.magrathea.trustengine.application.x509.distribution.DownloadChainCommand;
+import com.magrathea.trustengine.application.x509.distribution.DownloadChainPort;
 import com.magrathea.trustengine.application.x509.distribution.DownloadChainResult;
+import com.magrathea.trustengine.application.x509.distribution.DownloadCertificatePort;
 import com.magrathea.trustengine.infrastructure.x509.distribution.inmemory.InMemoryCertificateRepository;
 import com.magrathea.trustengine.x509.distribution.CertificateEncoding;
-import com.magrathea.trustengine.x509.distribution.ChainFormat;
 import com.magrathea.trustengine.x509.distribution.DistributionError;
+import org.bouncycastle.asn1.ASN1Primitive;
+import org.bouncycastle.asn1.cms.CMSObjectIdentifiers;
+import org.bouncycastle.asn1.pkcs.ContentInfo;
+import org.bouncycastle.cert.X509CertificateHolder;
+import org.bouncycastle.cms.CMSSignedData;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.When;
 import io.cucumber.java.en.Then;
@@ -28,11 +34,15 @@ import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class CertificateDistributionSteps {
 
-    private final CertificateDistributionPort distributionPort;
+    private final DownloadCertificatePort certificateDownloadPort;
+    private final DownloadChainPort chainDownloadPort;
     private final InMemoryCertificateRepository repository;
 
     // ─── Scenario state ──────────────────────────────────────────
@@ -52,15 +62,16 @@ public class CertificateDistributionSteps {
     private DownloadCertificateResult certResult;
     private DownloadChainResult chainResult;
 
-    // PKCS#7 detection
+    // PKCS#7 output captured for standards-based assertions.
     private byte[] pkcs7Result;
-    private String pkcs7ContentType;
 
     @Autowired
     public CertificateDistributionSteps(
-            CertificateDistributionPort distributionPort,
+            DownloadCertificatePort certificateDownloadPort,
+            DownloadChainPort chainDownloadPort,
             InMemoryCertificateRepository repository) {
-        this.distributionPort = distributionPort;
+        this.certificateDownloadPort = certificateDownloadPort;
+        this.chainDownloadPort = chainDownloadPort;
         this.repository = repository;
     }
 
@@ -159,7 +170,7 @@ public class CertificateDistributionSteps {
     public void relyingPartyRequestsDownloadDer(String serialNumber) {
         DownloadCertificateCommand command = new DownloadCertificateCommand(
                 serialNumber, CertificateEncoding.DER);
-        certResult = distributionPort.downloadCertificate(command);
+        certResult = certificateDownloadPort.downloadCertificate(command);
     }
 
     @Then("the response contains the certificate in DER encoding")
@@ -204,7 +215,7 @@ public class CertificateDistributionSteps {
     public void relyingPartyRequestsDownloadPem(String serialNumber) {
         DownloadCertificateCommand command = new DownloadCertificateCommand(
                 serialNumber, CertificateEncoding.PEM);
-        certResult = distributionPort.downloadCertificate(command);
+        certResult = certificateDownloadPort.downloadCertificate(command);
     }
 
     @Then("the response contains the certificate in PEM encoding")
@@ -297,7 +308,7 @@ public class CertificateDistributionSteps {
     public void relyingPartyRequestsChainAsPemBundle(String serialNumber) {
         DownloadChainCommand command = new DownloadChainCommand(
                 serialNumber, ChainFormat.PEM_BUNDLE);
-        chainResult = distributionPort.downloadChain(command);
+        chainResult = chainDownloadPort.downloadChain(command).block();
     }
 
     @Then("the PEM bundle contains {int} certificates")
@@ -357,33 +368,32 @@ public class CertificateDistributionSteps {
     @Given("the full CA chain is available \\(intermediate CA and root CA)")
     public void fullCaChainAvailable() throws Exception {
         // Create intermediate CA
-        String intermediateSubjectStr = "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI";
-        String intermediateSerialStr = "INTERMEDIATE-CA-SERIAL-002";
-        byte[] intermediateDer = generateCertDer(intermediateSerialStr, intermediateSubjectStr, true);
-        repository.store(intermediateSerialStr, intermediateDer);
-        repository.storeCaCertificate(intermediateSubjectStr, intermediateDer);
-        repository.recordSerialForIdentifier(intermediateSubjectStr, intermediateSerialStr);
+        intermediateSubject = "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI";
+        intermediateSerial = "INTERMEDIATE-CA-SERIAL-002";
+        intermediateCertDer = generateCertDer(intermediateSerial, intermediateSubject, true);
+        repository.store(intermediateSerial, intermediateCertDer);
+        repository.storeCaCertificate(intermediateSubject, intermediateCertDer);
+        repository.recordSerialForIdentifier(intermediateSubject, intermediateSerial);
 
         // Create root CA
-        String rootSubjectStr = "CN=Magrathea Root CA 2026,O=Magrathea PKI";
-        String rootSerialStr = "ROOT-CA-SERIAL-002";
-        byte[] rootDer = generateCertDer(rootSerialStr, rootSubjectStr, true);
-        repository.store(rootSerialStr, rootDer);
-        repository.storeCaCertificate(rootSubjectStr, rootDer);
-        repository.recordSerialForIdentifier(rootSubjectStr, rootSerialStr);
+        rootSubject = "CN=Magrathea Root CA 2026,O=Magrathea PKI";
+        rootSerial = "ROOT-CA-SERIAL-002";
+        rootCertDer = generateCertDer(rootSerial, rootSubject, true);
+        repository.store(rootSerial, rootCertDer);
+        repository.storeCaCertificate(rootSubject, rootCertDer);
+        repository.recordSerialForIdentifier(rootSubject, rootSerial);
 
         // Link: leaf -> intermediate -> root
-        repository.recordIssuer(leafSerial, intermediateSubjectStr);
-        repository.recordIssuer(intermediateSerialStr, rootSubjectStr);
+        repository.recordIssuer(leafSerial, intermediateSubject);
+        repository.recordIssuer(intermediateSerial, rootSubject);
     }
 
     @When("the relying party requests the certificate chain for serial number {string} as PKCS#7 CERTIFICATE-CHAIN PBM")
     public void relyingPartyRequestsChainAsPkcs7(String serialNumber) {
         DownloadChainCommand command = new DownloadChainCommand(
                 serialNumber, ChainFormat.PKCS7_CERTIFICATE_CHAIN);
-        chainResult = distributionPort.downloadChain(command);
+        chainResult = chainDownloadPort.downloadChain(command).block();
         pkcs7Result = null;
-        pkcs7ContentType = null;
     }
 
     @Then("the response contains a PKCS#7 CERTIFICATE-CHAIN PBM")
@@ -400,53 +410,28 @@ public class CertificateDistributionSteps {
     public void pkcs7PbmContainsAllCertificates() throws Exception {
         assertNotNull(pkcs7Result, "PKCS#7 result must be available");
 
-        // Parse the outer ContentInfo SEQUENCE to extract certificates
-        List<byte[]> certs = extractCertificatesFromPkcs7(pkcs7Result);
-        assertTrue(certs.size() >= 3,
-                "PKCS#7 must contain at least 3 certificates, found: " + certs.size());
-
-        // Verify the first certificate is the leaf by checking its subject
-        CertificateFactory cf = CertificateFactory.getInstance("X.509");
-        // The extracted cert bytes include the PKCS#7 SEQUENCE wrapper;
-        // we need to parse just the inner DER certificate.
-        // The wrapper is: 30 len [der] where der starts with 30.
-        // We strip the outer wrapper to get the raw DER certificate.
-        byte[] leafDer = stripPkcs7CertWrapper(certs.get(0));
-        X509Certificate leaf = (X509Certificate) cf.generateCertificate(
-                new java.io.ByteArrayInputStream(leafDer));
-        assertEquals(leafSubject, leaf.getSubjectX500Principal().getName());
-    }
-
-    /**
-     * Strips the PKCS#7 SEQUENCE wrapper from a certificate to get the raw DER.
-     * PKCS#7 wraps each cert as: 30 len [der] where der itself starts with 30.
-     * We extract the inner DER by reading past the outer SEQUENCE tag+length.
-     */
-    private static byte[] stripPkcs7CertWrapper(byte[] wrapped) {
-        // wrapped = 30 len [der]
-        if (wrapped[0] != 0x30) {
-            return wrapped;
-        }
-        int len = readLength(wrapped, 1);
-        int contentStart = skipLength(wrapped, 1);
-        return java.util.Arrays.copyOfRange(wrapped, contentStart, contentStart + len);
+        CMSSignedData signedData = new CMSSignedData(pkcs7Result);
+        Set<org.bouncycastle.asn1.x500.X500Name> subjects = signedData.getCertificates()
+                .getMatches(null).stream()
+                .map(X509CertificateHolder::getSubject)
+                .collect(Collectors.toSet());
+        assertEquals(3, subjects.size(), "PKCS#7 must contain exactly the three chain certificates");
+        assertTrue(subjects.contains(new X509CertificateHolder(leafCertDer).getSubject()),
+                "PKCS#7 must contain the leaf certificate");
+        assertTrue(subjects.contains(new X509CertificateHolder(intermediateCertDer).getSubject()),
+                "PKCS#7 must contain the intermediate CA certificate");
+        assertTrue(subjects.contains(new X509CertificateHolder(rootCertDer).getSubject()),
+                "PKCS#7 must contain the root CA certificate");
     }
 
     @Then("the PKCS#7 PBM content type is {string}")
     public void pkcs7PbmContentTypeIs(String expectedContentType) throws Exception {
         assertNotNull(pkcs7Result, "PKCS#7 result must be available");
 
-        // Parse ContentInfo to extract the content type OID
-        String contentTypeOid = parsePkcs7ContentType(pkcs7Result);
-
-        // Map OID to expected content type string
-        // 1.2.840.113549.1.7.2 = signedData
-        if ("1.2.840.113549.1.7.2".equals(contentTypeOid)) {
-            assertEquals(expectedContentType, "CERTIFICATE-CHAIN",
-                    "Content type OID maps to CERTIFICATE-CHAIN");
-        } else {
-            throw new AssertionError("Unknown content type OID: " + contentTypeOid);
-        }
+        ContentInfo contentInfo = ContentInfo.getInstance(ASN1Primitive.fromByteArray(pkcs7Result));
+        var expectedOid = Map.of("CERTIFICATE-CHAIN", CMSObjectIdentifiers.signedData).get(expectedContentType);
+        assertNotNull(expectedOid, "Unknown certificate-chain content type: " + expectedContentType);
+        assertEquals(expectedOid, contentInfo.getContentType());
     }
 
     // ─── Scenario 5: Unknown cert ────────────────────────────────
@@ -463,7 +448,7 @@ public class CertificateDistributionSteps {
     public void relyingPartyRequestsDownloadUnknown(String serialNumber) {
         DownloadCertificateCommand command = new DownloadCertificateCommand(
                 serialNumber, CertificateEncoding.DER);
-        certResult = distributionPort.downloadCertificate(command);
+        certResult = certificateDownloadPort.downloadCertificate(command);
     }
 
     @Then("the operation fails with a typed reason {string}")
@@ -531,7 +516,7 @@ public class CertificateDistributionSteps {
     public void relyingPartyRequestsChainForSerial(String serialNumber) {
         DownloadChainCommand command = new DownloadChainCommand(
                 serialNumber, ChainFormat.PEM_BUNDLE);
-        chainResult = distributionPort.downloadChain(command);
+        chainResult = chainDownloadPort.downloadChain(command).block();
     }
 
     @Then("no certificate chain is returned")
@@ -854,78 +839,7 @@ public class CertificateDistributionSteps {
         return certs;
     }
 
-    // ─── PKCS#7 helpers ───────────────────────────────────────────
-
-    private static String parsePkcs7ContentType(byte[] pkcs7) {
-        // Minimal PKCS#7 ContentInfo parser
-        // SEQUENCE { OID contentType, [0] EXPLICIT content }
-        if (pkcs7.length < 4) {
-            throw new IllegalArgumentException("PKCS#7 data too short");
-        }
-        if (pkcs7[0] != 0x30) {
-            throw new IllegalArgumentException("Expected SEQUENCE tag (0x30)");
-        }
-        // Skip SEQUENCE tag and length
-        int pos = skipLength(pkcs7, 1);
-        if (pkcs7.length <= pos) {
-            throw new IllegalArgumentException("No OID after SEQUENCE length");
-        }
-        if (pkcs7[pos] != 0x06) {
-            throw new IllegalArgumentException("Expected OID tag (0x06)");
-        }
-        int oidLen = readLength(pkcs7, pos + 1);
-        int oidStart = skipLength(pkcs7, pos + 1);
-        byte[] oidBytes = java.util.Arrays.copyOfRange(pkcs7, oidStart, oidStart + oidLen);
-        return decodeOid(oidBytes);
-    }
-
-    private static List<byte[]> extractCertificatesFromPkcs7(byte[] pkcs7) throws Exception {
-        // Parse: SEQUENCE -> OID -> [0] EXPLICIT -> [0] EXPLICIT SET of certs
-        // The actual PKCS#7 structure from CertificateDistributionService.encodePkcs7 is:
-        //   SEQUENCE { OID, [0] EXPLICIT { [0] EXPLICIT { cert, cert, cert } } }
-        List<byte[]> certs = new ArrayList<>();
-
-        // Outer SEQUENCE
-        int pos = 1; // after tag 0x30
-        pos = skipLength(pkcs7, pos);
-
-        // OID
-        if (pkcs7[pos] != 0x06) {
-            throw new IllegalArgumentException("Expected OID at position " + pos);
-        }
-        int oidLen = readLength(pkcs7, pos + 1);
-        pos = skipLength(pkcs7, pos + 1) + oidLen;
-
-        // [0] EXPLICIT tag (0xA0) — outer content wrapper
-        if (pkcs7[pos] != (byte) 0xA0) {
-            throw new IllegalArgumentException("Expected [0] EXPLICIT tag (0xA0) at position "
-                    + pos + ", got 0x" + Integer.toHexString(pkcs7[pos] & 0xFF));
-        }
-        pos = skipLength(pkcs7, pos + 1);
-
-        // [0] EXPLICIT tag (0xA0) — certificate set wrapper
-        if (pkcs7[pos] != (byte) 0xA0) {
-            throw new IllegalArgumentException("Expected second [0] EXPLICIT tag (0xA0) at position "
-                    + pos + ", got 0x" + Integer.toHexString(pkcs7[pos] & 0xFF));
-        }
-        int setLen = readLength(pkcs7, pos + 1);
-        pos = skipLength(pkcs7, pos + 1);
-        int setEnd = pos + setLen;
-
-        // Inside the SET: expect SEQUENCE for each certificate
-        while (pos < setEnd) {
-            if (pkcs7[pos] != 0x30) {
-                break;
-            }
-            int certLen = readLength(pkcs7, pos + 1);
-            int certEnd = skipLength(pkcs7, pos + 1) + certLen;
-            byte[] certDer = java.util.Arrays.copyOfRange(pkcs7, pos, certEnd);
-            certs.add(certDer);
-            pos = certEnd;
-        }
-
-        return certs;
-    }
+    // PKCS#7 decoding is deliberately delegated to BouncyCastle, the matching standard parser.
 
     /**
      * Skips past the DER length bytes and returns the position after the length.
@@ -961,28 +875,5 @@ public class CertificateDistributionSteps {
         return length;
     }
 
-    private static String decodeOid(byte[] oidBytes) {
-        StringBuilder sb = new StringBuilder();
-        if (oidBytes.length < 1) {
-            throw new IllegalArgumentException("OID too short");
-        }
-        int first = oidBytes[0] & 0xFF;
-        int firstVal = first / 40;
-        int secondVal = first % 40;
-        sb.append(firstVal).append('.').append(secondVal);
 
-        int pos = 1;
-        while (pos < oidBytes.length) {
-            int value = 0;
-            boolean more = true;
-            while (pos < oidBytes.length && more) {
-                int byteVal = oidBytes[pos] & 0xFF;
-                value = (value << 7) | (byteVal & 0x7F);
-                more = (byteVal & 0x80) != 0;
-                pos++;
-            }
-            sb.append('.').append(value);
-        }
-        return sb.toString();
-    }
 }

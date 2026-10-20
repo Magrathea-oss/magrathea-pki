@@ -1,0 +1,20 @@
+TOTAL                                                       203     454
+
+== defects: dormant runner classes (declared @Suite, no Surefire report) ==
+count=0
+profile-only @partial validation-mode runners (ADR 0022, executed under -P partial-acceptance): 20
+  KmsAesIntrinsicUsagePartialScenario
+== summary: declared status vs execution ==
+STATUS                       EXECUTION      count
+absent                       NO-RUNNER      4
+implemented-and-validated    EXECUTED       106
+implemented-and-validated    NO-RUNNER      5
+implemented-and-validated    TAG-EXCLUDED   1
+not-implemented              TAG-EXCLUDED   8
+partial                      EXECUTED       21
+partial                      NO-RUNNER      15
+partial                      TAG-EXCLUDED   29
+placeholder                  NO-RUNNER      2
+placeholder                  TAG-EXCLUDED   12
+
+== runner detail ==

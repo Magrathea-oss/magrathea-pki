@@ -1,0 +1,12 @@
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in spec.com.magrathea.trustengine.kms.key.KeyLifecycleStateSpec
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in spec.com.magrathea.trustengine.kms.key.KeyMetadataSpec
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.062 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in spec.com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyServiceSpec
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in spec.com.magrathea.trustengine.x509.ca.identity.CaIdSpec
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.certificate.identity.CertificateIdSpec
+[WARNING] Tests run: 9, Failures: 0, Errors: 0, Skipped: 8, Time elapsed: 0.023 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.038 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+[INFO] Running com.magrathea.trustengine.architecture.ArchitectureRulesTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.429 s -- in com.magrathea.trustengine.architecture.ArchitectureRulesTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

@@ -1,10 +1,15 @@
 package com.magrathea.trustengine.apiadapter.x509.distribution;
 
-import com.magrathea.trustengine.application.x509.distribution.CertificateDistributionPort;
+import com.magrathea.trustengine.application.x509.distribution.CertificateChainEncoderPort;
+import com.magrathea.trustengine.application.x509.distribution.CertificateChainSourcePort;
+import com.magrathea.trustengine.application.x509.distribution.DownloadCertificatePort;
 import com.magrathea.trustengine.application.x509.distribution.DownloadCertificateUseCase;
+import com.magrathea.trustengine.application.x509.distribution.DownloadChainPort;
 import com.magrathea.trustengine.application.x509.distribution.DownloadChainUseCase;
+import com.magrathea.trustengine.infrastructure.x509.distribution.BouncyCastleCertificateChainEncoderAdapter;
 import com.magrathea.trustengine.infrastructure.x509.distribution.inmemory.InMemoryCertificateRepository;
 import com.magrathea.trustengine.x509.distribution.CertificateDistributionService;
+import com.magrathea.trustengine.x509.distribution.CertificateRepository;
 import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,47 +28,24 @@ public class DistributionCucumberConfiguration {
         }
 
         @Bean
-        CertificateDistributionService certificateDistributionService(
-                InMemoryCertificateRepository repository) {
+        CertificateDistributionService certificateDistributionService(CertificateRepository repository) {
             return new CertificateDistributionService(repository);
         }
 
         @Bean
-        DownloadCertificateUseCase downloadCertificateUseCase(
-                CertificateDistributionService distributionService) {
-            return new DownloadCertificateUseCase(distributionService);
+        DownloadCertificatePort downloadCertificatePort(CertificateDistributionService service) {
+            return new DownloadCertificateUseCase(service);
         }
 
         @Bean
-        DownloadChainUseCase downloadChainUseCase(
-                CertificateDistributionService distributionService) {
-            return new DownloadChainUseCase(distributionService);
+        CertificateChainEncoderPort certificateChainEncoderPort() {
+            return new BouncyCastleCertificateChainEncoderAdapter();
         }
 
-        /**
-         * Primary port bean that delegates to the download-certificate use case.
-         * Marked @Primary so Spring autowiring prefers this composite over the
-         * individual use-case beans.
-         */
         @Bean
-        @org.springframework.context.annotation.Primary
-        CertificateDistributionPort certificateDistributionPort(
-                DownloadCertificateUseCase downloadCert,
-                DownloadChainUseCase downloadChain) {
-            // Return a composite that routes to the correct use case
-            return new CertificateDistributionPort() {
-                @Override
-                public com.magrathea.trustengine.application.x509.distribution.DownloadCertificateResult downloadCertificate(
-                        com.magrathea.trustengine.application.x509.distribution.DownloadCertificateCommand command) {
-                    return downloadCert.downloadCertificate(command);
-                }
-
-                @Override
-                public com.magrathea.trustengine.application.x509.distribution.DownloadChainResult downloadChain(
-                        com.magrathea.trustengine.application.x509.distribution.DownloadChainCommand command) {
-                    return downloadChain.downloadChain(command);
-                }
-            };
+        DownloadChainPort downloadChainPort(
+                CertificateChainSourcePort source, CertificateChainEncoderPort encoder) {
+            return new DownloadChainUseCase(source, encoder);
         }
     }
 }

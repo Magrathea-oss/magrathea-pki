@@ -1,0 +1,8 @@
+Scenario: Download certificate chain as PKCS#7 CERTIFICATE-CHAIN PBM                                                  # ../features/x509/certificate-distribution.feature:51
+  ✔ When the relying party requests the certificate chain for serial number "SER-103" as PKCS#7 CERTIFICATE-CHAIN PBM # com.magrathea.trustengine.apiadapter.x509.distribution.CertificateDistributionSteps.relyingPartyRequestsChainAsPkcs7(java.lang.String)
+  ✔ Then the response contains a PKCS#7 CERTIFICATE-CHAIN PBM                                                         # com.magrathea.trustengine.apiadapter.x509.distribution.CertificateDistributionSteps.responseContainsPkcs7CertificateChainPbm()
+  ✔ And the PKCS#7 PBM contains the leaf certificate, intermediate CA certificate, and root CA certificate            # com.magrathea.trustengine.apiadapter.x509.distribution.CertificateDistributionSteps.pkcs7PbmContainsAllCertificates()
+  ✔ And the PKCS#7 PBM content type is "CERTIFICATE-CHAIN"                                                            # com.magrathea.trustengine.apiadapter.x509.distribution.CertificateDistributionSteps.pkcs7PbmContentTypeIs(java.lang.String)
+[WARNING] Tests run: 6, Failures: 0, Errors: 0, Skipped: 5, Time elapsed: 1.232 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 5
+[INFO] BUILD SUCCESS

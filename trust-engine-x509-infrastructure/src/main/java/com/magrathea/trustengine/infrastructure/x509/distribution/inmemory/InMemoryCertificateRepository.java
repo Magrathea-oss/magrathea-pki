@@ -1,5 +1,6 @@
 package com.magrathea.trustengine.infrastructure.x509.distribution.inmemory;
 
+import com.magrathea.trustengine.application.x509.distribution.CertificateChainSourcePort;
 import com.magrathea.trustengine.x509.distribution.CertificateRepository;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -7,9 +8,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import reactor.core.publisher.Mono;
 
 /**
- * In-memory implementation of {@link CertificateRepository}.
+ * In-memory implementation of the certificate lookup and chain-source ports.
  *
  * <p>Stores certificate DER bytes indexed by serial number, with issuer-chain
  * lookups via parent-serial mapping. This adapter is suitable for testing,
@@ -19,7 +21,7 @@ import java.util.Optional;
  * {@code features/x509/certificate-distribution.feature}; ARC42 requirements appendix,
  * REQ-X509-CERT-DISTRIBUTION-001 through REQ-X509-CERT-DISTRIBUTION-006.
  */
-public final class InMemoryCertificateRepository implements CertificateRepository {
+public final class InMemoryCertificateRepository implements CertificateRepository, CertificateChainSourcePort {
 
     private final Map<String, byte[]> certStore = new HashMap<>();
     private final Map<String, String> issuerBySerial = new HashMap<>();
@@ -93,7 +95,16 @@ public final class InMemoryCertificateRepository implements CertificateRepositor
     }
 
     @Override
-    public Optional<List<byte[]>> findIssuerChain(String serialNumber) {
+    public Mono<byte[]> loadCertificate(String serialNumber) {
+        return Mono.justOrEmpty(findBySerial(serialNumber));
+    }
+
+    @Override
+    public Mono<List<byte[]>> loadIssuerChain(String serialNumber) {
+        return Mono.justOrEmpty(lookupIssuerChain(serialNumber));
+    }
+
+    private Optional<List<byte[]>> lookupIssuerChain(String serialNumber) {
         Objects.requireNonNull(serialNumber, "serialNumber must not be null");
 
         // Find the immediate issuer CA identifier

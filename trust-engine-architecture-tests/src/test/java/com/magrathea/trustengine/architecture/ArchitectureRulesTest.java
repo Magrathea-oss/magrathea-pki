@@ -16,10 +16,9 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
  * {@code com.magrathea.trustengine.infrastructure..}, API adapter =
  * {@code com.magrathea.trustengine.api..}.</p>
  *
- * <p>ArchUnit {@code ignorePattern(...)} was removed before 1.5.0; the legacy
- * writer classes listed in ADR 0016 are therefore excluded via the fluent
- * {@code that().and().haveNameNotMatching(...)} predicate instead, which has
- * the same per-rule semantics.</p>
+ * <p>ArchUnit {@code ignorePattern(...)} was removed before 1.5.0; the remaining
+ * StringBuilder legacy writers are therefore excluded from that single rule via
+ * {@code that().and().haveNameNotMatching(...)}. No {@code java.io} exception remains.</p>
  */
 @AnalyzeClasses(packages = "com.magrathea.trustengine")
 public class ArchitectureRulesTest {
@@ -31,9 +30,7 @@ public class ArchitectureRulesTest {
     private static final String API_ADAPTER = "com.magrathea.trustengine.api..";
 
     // Legacy writer (ADR 0016, actionable debt): x509 domain class that may
-    // still use java.io / StringBuilder until migrated to infrastructure.
-    private static final String JAVA_IO_LEGACY =
-            ".*CertificateDistributionService";
+    // still use StringBuilder until migrated to infrastructure.
     private static final String STRING_BUILDER_LEGACY =
             ".*CrlService|.*OcspService|.*CertificateDistributionService|.*DeploymentPolicySnapshotDiff";
 
@@ -66,10 +63,9 @@ public class ArchitectureRulesTest {
     @ArchTest
     static final ArchRule domain_no_java_io_legacy = noClasses()
             .that().resideInAnyPackage(X509_DOMAIN, KMS_DOMAIN)
-            .and().haveNameNotMatching(JAVA_IO_LEGACY)
             .should().dependOnClassesThat().resideInAPackage("java.io..")
-            .because("x509/KMS domain must not depend on java.io; legacy writers "
-                    + "CertificateDistributionService is actionable debt");
+            .because("x509/KMS domain must not depend on java.io; chain PEM and PKCS#7 encoding "
+                    + "is delegated to application ports and infrastructure adapters");
 
     @ArchTest
     static final ArchRule domain_no_string_builder_legacy = noClasses()

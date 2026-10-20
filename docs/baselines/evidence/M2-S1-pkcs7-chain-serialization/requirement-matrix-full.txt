@@ -1,0 +1,319 @@
+== per-feature inventory ==
+FEATURE                                               scenarios   cases  runners
+features/documentation/user-manual-appendices.feature          3       3        0
+features/kms/key-audit.feature                               27     102        9
+features/kms/key-encryption.feature                           7      69        7
+features/kms/key-import.feature                               6       6        1
+features/kms/key-lifecycle.feature                            8       8        7
+features/kms/key-policy.feature                               6      26        4
+features/kms/key-signing.feature                              7       9        1
+features/kms/restricted-plaintext-custody.feature            17      45        4
+features/platform/product-delivery-variants.feature          10      20        1
+features/platform/web-interface.feature                      23      25        0
+features/x509/ca-hierarchy.feature                            8       8        1
+features/x509/certificate-distribution.feature                6       6        1
+features/x509/certificate-issuance.feature                   12      12        1
+features/x509/certificate-profile-integrity.feature          15      26        1
+features/x509/certificate-profile-lifecycle.feature           9       9        1
+features/x509/certificate-revocation.feature                 10      10        1
+features/x509/csr-handling.feature                            8       8        1
+features/x509/deployment-policy-snapshots.feature            16      53        1
+features/x509/subject-public-key-profile-taxonomy.feature          5       9        1
+TOTAL                                                       203     454
+
+== summary: declared status vs execution ==
+STATUS                       EXECUTION      count
+absent                       NO-RUNNER      4
+implemented-and-validated    EXECUTED       106
+implemented-and-validated    NO-RUNNER      5
+implemented-and-validated    TAG-EXCLUDED   1
+not-implemented              TAG-EXCLUDED   8
+partial                      EXECUTED       21
+partial                      NO-RUNNER      15
+partial                      TAG-EXCLUDED   29
+placeholder                  NO-RUNNER      2
+placeholder                  TAG-EXCLUDED   12
+
+== runner detail ==
+RUNNER                                                exec   skip  total  matched  FEATURE / TAGS
+KmsAesGenerationCucumberTest                             1      7      8        1  key-lifecycle.feature / @REQ-KMS-KEY-LIFECYCLE-002
+KmsAesIntrinsicUsageCucumberTest                         2     67     69        1  key-encryption.feature / @REQ-KMS-ENCRYPTION-003
+KmsAesLifecycleBoundariesSelectedScenario                1      7      8        1  key-lifecycle.feature / @REQ-KMS-KEY-LIFECYCLE-008
+KmsAesPolicyGateCucumberTest                             8     18     26        1  key-policy.feature / @REQ-KMS-KEY-POLICY-006
+KmsCanonicalDecryptionCucumberTest                       1     68     69        1  key-encryption.feature / @REQ-KMS-ENCRYPTION-002
+KmsCanonicalEncryptionCucumberTest                       3     66     69        1  key-encryption.feature / @REQ-KMS-ENCRYPTION-001
+KmsDecryptionFailureCucumberTest                        18     51     69        1  key-encryption.feature / @REQ-KMS-ENCRYPTION-004
+KmsDestroyKeyCucumberTest                                1      7      8        1  key-lifecycle.feature / @REQ-KMS-KEY-LIFECYCLE-007
+KmsDisableKeyCucumberTest                                1      7      8        1  key-lifecycle.feature / @REQ-KMS-KEY-LIFECYCLE-006
+KmsKeyAuditCucumberTest                                 29     73    102       14  key-audit.feature / @REQ-KMS-KEY-AUDIT-001 or @REQ-KMS
+KmsKeyImportCucumberTest                                 3      3      6        3  key-import.feature / @implemented-and-validated
+KmsKeyLifecycleCucumberTest                              1      7      8        1  key-lifecycle.feature / @REQ-KMS-KEY-LIFECYCLE-001
+KmsKeyPolicyCucumberTest                                 1     25     26        1  key-policy.feature / @REQ-KMS-KEY-POLICY-001
+KmsKeyPolicyDenialCucumberTest                           7     19     26        1  key-policy.feature / @REQ-KMS-KEY-POLICY-005
+KmsKeyPolicyGateCucumberTest                             8     18     26        1  key-policy.feature / @REQ-KMS-KEY-POLICY-002
+KmsKeySigningCucumberTest                                9      0      9        7  key-signing.feature / @REQ-KMS-SIGNING-001 or @REQ-KMS-S
+KmsListKeysCucumberTest                                  1      7      8        1  key-lifecycle.feature / @REQ-KMS-KEY-LIFECYCLE-004
+KmsNonceAllocationCucumberTest                          37     32     69        1  key-encryption.feature / @REQ-KMS-ENCRYPTION-005
+KmsNonceExhaustionCucumberTest                           1     68     69        1  key-encryption.feature / @REQ-KMS-ENCRYPTION-006
+KmsPolicyDenialAuditCucumberTest                        71     31    102       11  key-audit.feature / @REQ-KMS-KEY-AUDIT-004
+KmsReadKeyMetadataCucumberTest                           1      7      8        1  key-lifecycle.feature / @REQ-KMS-KEY-LIFECYCLE-005
+KmsSigningInitialRequestTimeCucumberTest                 1    101    102        1  key-audit.feature / @REQ-KMS-KEY-AUDIT-017
+KmsSigningJournalForceOutcomeSelectedScenario            4     98    102        1  key-audit.feature / @REQ-KMS-KEY-AUDIT-016
+KmsSigningJournalKeyUnavailableSelectedScenario          1    101    102        1  key-audit.feature / @REQ-KMS-KEY-AUDIT-013
+KmsSigningProcessLockCucumberTest                        1    101    102        1  key-audit.feature / @REQ-KMS-KEY-AUDIT-012
+KmsSigningResponseLossCucumberTest                       1    101    102        1  key-audit.feature / @REQ-KMS-KEY-AUDIT-008
+KmsSigningRestartRecoveryCucumberTest                    9     93    102        1  key-audit.feature / @REQ-KMS-KEY-AUDIT-007
+KmsSigningResultReplayUnavailableSelectedScenario        1    101    102        1  key-audit.feature / @REQ-KMS-KEY-AUDIT-015
+KmsTerminalAesKeyUseAuditSelectedScenario                7     62     69        1  key-encryption.feature / @REQ-KMS-ENCRYPTION-007
+RestrictedPlaintextCustodyCrashCucumber                  3     42     45        1  restricted-plaintext-custody.feature / @REQ-KMS-PLAINTEXT-CUSTODY-012
+RestrictedPlaintextCustodyCucumberTest                  27     18     45       16  restricted-plaintext-custody.feature / @REQ-KMS-PLAINTEXT-CUSTODY-001 or
+RestrictedPlaintextDestructionAssuranceCucumber          1     44     45        1  restricted-plaintext-custody.feature / @REQ-KMS-PLAINTEXT-CUSTODY-016
+RestrictedPlaintextTypedCustodyMaterialCucumberTest     18     27     45        1  restricted-plaintext-custody.feature / @REQ-KMS-PLAINTEXT-CUSTODY-017
+WebAcceptanceTest                                        3      0      3        3  product-delivery-variants.feature / @web-acceptance
+X509CertificateCaHierarchyCucumberTest                   8      0      8        8  ca-hierarchy.feature /
+X509CertificateCsrCucumberTest                           6      2      8        6  csr-handling.feature / @implemented-and-validated
+X509CertificateDistributionCucumberTest                  0      6      6        0  certificate-distribution.feature / @implemented-and-validated
+X509CertificateIssuanceCucumberTest                      5      7     12        5  certificate-issuance.feature / @implemented-and-validated
+X509CertificateProfileIntegrityCucumberTest             26      0     26       15  certificate-profile-integrity.feature / @implemented-and-validated
+X509CertificateProfileLifecycleCucumberTest              1      8      9        1  certificate-profile-lifecycle.feature / @req-x509-profile-lifecycle-001
+X509CertificateRevocationCucumberTest                    0     10     10        0  certificate-revocation.feature / @implemented-and-validated
+X509DeploymentPolicySnapshotsCucumberTest               49      4     53       12  deployment-policy-snapshots.feature / @implemented-and-validated
+X509SubjectPublicKeyProfileTaxonomyCucumberTest          9      0      9        5  subject-public-key-profile-taxonomy.feature / @implemented-and-validated
+
+== defects: @implemented-and-validated without executed evidence ==
+('features/documentation/user-manual-appendices.feature', 'Plan educational PKI appendices', 'req-user-manual-appendices-001', 'NO-RUNNER')
+('features/platform/product-delivery-variants.feature', 'Keep assurance-specific key-storage integrations inside KMS', 'req-platform-product-delivery-002', 'TAG-EXCLUDED')
+('features/platform/web-interface.feature', 'Adopt the React 19 single-page stack for the web interface', 'req-platform-web-interface-001', 'NO-RUNNER')
+('features/platform/web-interface.feature', 'Serve the SPA from server-web', 'req-platform-web-interface-002', 'NO-RUNNER')
+('features/platform/web-interface.feature', 'Resolve the remote API base from client-gui', 'req-platform-web-interface-003', 'NO-RUNNER')
+('features/platform/web-interface.feature', 'Resolve the local API base from desktop-gui', 'req-platform-web-interface-004', 'NO-RUNNER')
+count=6
+
+== defects: dormant runner classes (declared @Suite, no Surefire report) ==
+count=0
+profile-only @partial validation-mode runners (ADR 0022, executed under -P partial-acceptance): 20
+  KmsAesIntrinsicUsagePartialScenario
+  KmsAesLifecycleBoundariesPartialScenario
+  KmsCanonicalDecryptionPartialScenario
+  KmsCanonicalEncryptionPartialScenario
+  KmsDecryptionFailurePartialScenario
+  KmsKeyAuditPartialScenario
+  KmsKeyLifecyclePartialScenario
+  KmsKeyPolicyGatePartialScenario
+  KmsKeyPolicyPartialScenario
+  KmsNonceAllocationPartialScenario
+  KmsNonceExhaustionPartialScenario
+  KmsPolicyDenialAuditPartialScenario
+  KmsSigningInitialRequestTimePartialScenario
+  KmsSigningProcessLockPartialScenario
+  KmsTerminalAesKeyUseAuditPartialScenario
+  X509CertificateCsrPartialScenario
+  X509CertificateDistributionPartialScenario
+  X509CertificateIssuancePartialScenario
+  X509CertificateProfileLifecyclePartialScenario
+  X509CertificateRevocationPartialScenario
+
+== scenario rows ==
+features/documentation/user-manual-appendices.feature req-user-manual-appendices-001    implemented-and-validated   NO-RUNNER     cases=1
+features/documentation/user-manual-appendices.feature req-user-manual-appendices-002    placeholder                 NO-RUNNER     cases=1
+features/documentation/user-manual-appendices.feature req-user-manual-appendices-003    placeholder                 NO-RUNNER     cases=1
+features/kms/key-audit.feature                 req-kms-key-audit-001             implemented-and-validated   EXECUTED      cases=1   KmsKeyAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-002             partial                     EXECUTED      cases=1   KmsKeyAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-003             implemented-and-validated   EXECUTED      cases=1   KmsKeyAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-005             implemented-and-validated   EXECUTED      cases=1   KmsKeyAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-006             partial                     EXECUTED      cases=1   KmsKeyAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-007             partial                     EXECUTED      cases=9   KmsKeyAuditCucumberTest,KmsSigningRestartRecoveryCucumberTes
+features/kms/key-audit.feature                 req-kms-key-audit-008             partial                     EXECUTED      cases=1   KmsKeyAuditCucumberTest,KmsSigningResponseLossCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-009             partial                     EXECUTED      cases=4   KmsKeyAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-010             partial                     EXECUTED      cases=1   KmsKeyAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-011             partial                     EXECUTED      cases=1   KmsKeyAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-012             partial                     EXECUTED      cases=1   KmsSigningProcessLockCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-013             partial                     EXECUTED      cases=1   KmsKeyAuditCucumberTest,KmsSigningJournalKeyUnavailableSelec
+features/kms/key-audit.feature                 req-kms-key-audit-014             partial                     EXECUTED      cases=2   KmsKeyAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-015             partial                     EXECUTED      cases=1   KmsKeyAuditCucumberTest,KmsSigningResultReplayUnavailableSel
+features/kms/key-audit.feature                 req-kms-key-audit-016             partial                     EXECUTED      cases=4   KmsKeyAuditCucumberTest,KmsSigningJournalForceOutcomeSelecte
+features/kms/key-audit.feature                 req-kms-key-audit-017             partial                     EXECUTED      cases=1   KmsSigningInitialRequestTimeCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-004             implemented-and-validated   EXECUTED      cases=1   KmsPolicyDenialAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-004             implemented-and-validated   EXECUTED      cases=1   KmsPolicyDenialAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-004             implemented-and-validated   EXECUTED      cases=7   KmsPolicyDenialAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-004             implemented-and-validated   EXECUTED      cases=4   KmsPolicyDenialAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-004             implemented-and-validated   EXECUTED      cases=2   KmsPolicyDenialAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-004             implemented-and-validated   EXECUTED      cases=20  KmsPolicyDenialAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-004             implemented-and-validated   EXECUTED      cases=6   KmsPolicyDenialAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-004             implemented-and-validated   EXECUTED      cases=17  KmsPolicyDenialAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-004             implemented-and-validated   EXECUTED      cases=1   KmsPolicyDenialAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-004             implemented-and-validated   EXECUTED      cases=3   KmsPolicyDenialAuditCucumberTest
+features/kms/key-audit.feature                 req-kms-key-audit-004             implemented-and-validated   EXECUTED      cases=9   KmsPolicyDenialAuditCucumberTest
+features/kms/key-encryption.feature            req-kms-encryption-001            partial                     EXECUTED      cases=3   KmsCanonicalEncryptionCucumberTest
+features/kms/key-encryption.feature            req-kms-encryption-002            implemented-and-validated   EXECUTED      cases=1   KmsCanonicalDecryptionCucumberTest
+features/kms/key-encryption.feature            req-kms-encryption-003            implemented-and-validated   EXECUTED      cases=2   KmsAesIntrinsicUsageCucumberTest
+features/kms/key-encryption.feature            req-kms-encryption-004            implemented-and-validated   EXECUTED      cases=18  KmsDecryptionFailureCucumberTest
+features/kms/key-encryption.feature            req-kms-encryption-005            partial                     EXECUTED      cases=37  KmsNonceAllocationCucumberTest
+features/kms/key-encryption.feature            req-kms-encryption-006            partial                     EXECUTED      cases=1   KmsNonceExhaustionCucumberTest
+features/kms/key-encryption.feature            req-kms-encryption-007            partial                     EXECUTED      cases=7   KmsTerminalAesKeyUseAuditSelectedScenario
+features/kms/key-import.feature                req-kms-key-import-001            placeholder                 TAG-EXCLUDED  cases=1
+features/kms/key-import.feature                req-kms-key-import-002            placeholder                 TAG-EXCLUDED  cases=1
+features/kms/key-import.feature                req-kms-key-import-003            implemented-and-validated   EXECUTED      cases=1   KmsKeyImportCucumberTest
+features/kms/key-import.feature                req-kms-key-import-004            implemented-and-validated   EXECUTED      cases=1   KmsKeyImportCucumberTest
+features/kms/key-import.feature                req-kms-key-import-005            implemented-and-validated   EXECUTED      cases=1   KmsKeyImportCucumberTest
+features/kms/key-import.feature                req-kms-key-import-006            placeholder                 TAG-EXCLUDED  cases=1
+features/kms/key-lifecycle.feature             req-kms-key-lifecycle-001         implemented-and-validated   EXECUTED      cases=1   KmsKeyLifecycleCucumberTest
+features/kms/key-lifecycle.feature             req-kms-key-lifecycle-002         partial                     EXECUTED      cases=1   KmsAesGenerationCucumberTest
+features/kms/key-lifecycle.feature             req-kms-key-lifecycle-003         placeholder                 TAG-EXCLUDED  cases=1
+features/kms/key-lifecycle.feature             req-kms-key-lifecycle-004         implemented-and-validated   EXECUTED      cases=1   KmsListKeysCucumberTest
+features/kms/key-lifecycle.feature             req-kms-key-lifecycle-005         implemented-and-validated   EXECUTED      cases=1   KmsReadKeyMetadataCucumberTest
+features/kms/key-lifecycle.feature             req-kms-key-lifecycle-006         implemented-and-validated   EXECUTED      cases=1   KmsDisableKeyCucumberTest
+features/kms/key-lifecycle.feature             req-kms-key-lifecycle-007         implemented-and-validated   EXECUTED      cases=1   KmsDestroyKeyCucumberTest
+features/kms/key-lifecycle.feature             req-kms-key-lifecycle-008         partial                     EXECUTED      cases=1   KmsAesLifecycleBoundariesSelectedScenario
+features/kms/key-policy.feature                req-kms-key-policy-001            partial                     EXECUTED      cases=1   KmsKeyPolicyCucumberTest
+features/kms/key-policy.feature                req-kms-key-policy-002            implemented-and-validated   EXECUTED      cases=8   KmsKeyPolicyGateCucumberTest
+features/kms/key-policy.feature                req-kms-key-policy-003            placeholder                 TAG-EXCLUDED  cases=1
+features/kms/key-policy.feature                req-kms-key-policy-004            placeholder                 TAG-EXCLUDED  cases=1
+features/kms/key-policy.feature                req-kms-key-policy-005            implemented-and-validated   EXECUTED      cases=7   KmsKeyPolicyDenialCucumberTest
+features/kms/key-policy.feature                req-kms-key-policy-006            implemented-and-validated   EXECUTED      cases=8   KmsAesPolicyGateCucumberTest
+features/kms/key-signing.feature               req-kms-signing-001               implemented-and-validated   EXECUTED      cases=1   KmsKeySigningCucumberTest
+features/kms/key-signing.feature               req-kms-signing-002               implemented-and-validated   EXECUTED      cases=1   KmsKeySigningCucumberTest
+features/kms/key-signing.feature               req-kms-signing-003               implemented-and-validated   EXECUTED      cases=1   KmsKeySigningCucumberTest
+features/kms/key-signing.feature               req-kms-signing-004               implemented-and-validated   EXECUTED      cases=1   KmsKeySigningCucumberTest
+features/kms/key-signing.feature               req-kms-signing-005               implemented-and-validated   EXECUTED      cases=3   KmsKeySigningCucumberTest
+features/kms/key-signing.feature               req-kms-signing-006               implemented-and-validated   EXECUTED      cases=1   KmsKeySigningCucumberTest
+features/kms/key-signing.feature               req-kms-signing-007               implemented-and-validated   EXECUTED      cases=1   KmsKeySigningCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-001     implemented-and-validated   EXECUTED      cases=1   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-002     implemented-and-validated   EXECUTED      cases=1   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-003     implemented-and-validated   EXECUTED      cases=1   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-004     implemented-and-validated   EXECUTED      cases=1   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-005     implemented-and-validated   EXECUTED      cases=1   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-006     implemented-and-validated   EXECUTED      cases=1   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-007     implemented-and-validated   EXECUTED      cases=5   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-008     implemented-and-validated   EXECUTED      cases=1   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-009     implemented-and-validated   EXECUTED      cases=1   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-010     implemented-and-validated   EXECUTED      cases=1   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-011     implemented-and-validated   EXECUTED      cases=2   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-012     implemented-and-validated   EXECUTED      cases=3   RestrictedPlaintextCustodyCucumberTest,RestrictedPlaintextCu
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-013     implemented-and-validated   EXECUTED      cases=1   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-014     implemented-and-validated   EXECUTED      cases=5   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-015     implemented-and-validated   EXECUTED      cases=1   RestrictedPlaintextCustodyCucumberTest
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-016     implemented-and-validated   EXECUTED      cases=1   RestrictedPlaintextCustodyCucumberTest,RestrictedPlaintextDe
+features/kms/restricted-plaintext-custody.feature req-kms-plaintext-custody-017     implemented-and-validated   EXECUTED      cases=18  RestrictedPlaintextTypedCustodyMaterialCucumberTest
+features/platform/product-delivery-variants.feature req-platform-product-delivery-00  partial                     TAG-EXCLUDED  cases=1
+features/platform/product-delivery-variants.feature req-platform-product-delivery-00  implemented-and-validated   TAG-EXCLUDED  cases=1
+features/platform/product-delivery-variants.feature req-platform-product-delivery-00  partial                     TAG-EXCLUDED  cases=1
+features/platform/product-delivery-variants.feature req-platform-product-delivery-00  partial                     TAG-EXCLUDED  cases=8
+features/platform/product-delivery-variants.feature req-platform-product-delivery-00  partial                     TAG-EXCLUDED  cases=4
+features/platform/product-delivery-variants.feature req-platform-product-delivery-00  implemented-and-validated   EXECUTED      cases=1   WebAcceptanceTest
+features/platform/product-delivery-variants.feature req-platform-product-delivery-00  implemented-and-validated   EXECUTED      cases=1   WebAcceptanceTest
+features/platform/product-delivery-variants.feature req-platform-product-delivery-00  implemented-and-validated   EXECUTED      cases=1   WebAcceptanceTest
+features/platform/product-delivery-variants.feature req-platform-product-delivery-00  placeholder                 TAG-EXCLUDED  cases=1
+features/platform/product-delivery-variants.feature req-platform-product-delivery-01  placeholder                 TAG-EXCLUDED  cases=1
+features/platform/web-interface.feature        req-platform-web-interface-001    implemented-and-validated   NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-002    implemented-and-validated   NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-003    implemented-and-validated   NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-004    implemented-and-validated   NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-005    partial                     NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-006    partial                     NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-007    partial                     NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-008    partial                     NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-009    partial                     NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-010    absent                      NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-011    absent                      NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-012    absent                      NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-013    partial                     NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-014    partial                     NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-015    absent                      NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-016    partial                     NO-RUNNER     cases=3
+features/platform/web-interface.feature        req-platform-web-interface-017    partial                     NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-018    partial                     NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-019    partial                     NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-020    partial                     NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-021    partial                     NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-022    partial                     NO-RUNNER     cases=1
+features/platform/web-interface.feature        req-platform-web-interface-023    partial                     NO-RUNNER     cases=1
+features/x509/ca-hierarchy.feature             req-x509-ca-hierarchy-001         implemented-and-validated   EXECUTED      cases=1   X509CertificateCaHierarchyCucumberTest
+features/x509/ca-hierarchy.feature             req-x509-ca-hierarchy-002         implemented-and-validated   EXECUTED      cases=1   X509CertificateCaHierarchyCucumberTest
+features/x509/ca-hierarchy.feature             req-x509-ca-hierarchy-003         implemented-and-validated   EXECUTED      cases=1   X509CertificateCaHierarchyCucumberTest
+features/x509/ca-hierarchy.feature             req-x509-ca-hierarchy-004         implemented-and-validated   EXECUTED      cases=1   X509CertificateCaHierarchyCucumberTest
+features/x509/ca-hierarchy.feature             req-x509-ca-hierarchy-005         implemented-and-validated   EXECUTED      cases=1   X509CertificateCaHierarchyCucumberTest
+features/x509/ca-hierarchy.feature             req-x509-ca-hierarchy-006         implemented-and-validated   EXECUTED      cases=1   X509CertificateCaHierarchyCucumberTest
+features/x509/ca-hierarchy.feature             req-x509-ca-hierarchy-007         implemented-and-validated   EXECUTED      cases=1   X509CertificateCaHierarchyCucumberTest
+features/x509/ca-hierarchy.feature             req-x509-ca-hierarchy-008         implemented-and-validated   EXECUTED      cases=1   X509CertificateCaHierarchyCucumberTest
+features/x509/certificate-distribution.feature req-x509-cert-distribution-001    partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-distribution.feature req-x509-cert-distribution-002    partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-distribution.feature req-x509-cert-distribution-003    partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-distribution.feature req-x509-cert-distribution-004    partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-distribution.feature req-x509-cert-distribution-005    partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-distribution.feature req-x509-cert-distribution-006    partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-issuance.feature     req-x509-cert-issuance-001        implemented-and-validated   EXECUTED      cases=1   X509CertificateIssuanceCucumberTest
+features/x509/certificate-issuance.feature     req-x509-cert-issuance-002        implemented-and-validated   EXECUTED      cases=1   X509CertificateIssuanceCucumberTest
+features/x509/certificate-issuance.feature     req-x509-cert-issuance-003        implemented-and-validated   EXECUTED      cases=1   X509CertificateIssuanceCucumberTest
+features/x509/certificate-issuance.feature     req-x509-cert-issuance-004        partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-issuance.feature     req-x509-cert-issuance-005        partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-issuance.feature     req-x509-cert-issuance-006        partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-issuance.feature     req-x509-cert-issuance-007        partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-issuance.feature     req-x509-cert-issuance-008        partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-issuance.feature     req-x509-cert-issuance-009        partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-issuance.feature     req-x509-cert-issuance-010        partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-issuance.feature     req-x509-cert-issuance-011        implemented-and-validated   EXECUTED      cases=1   X509CertificateIssuanceCucumberTest
+features/x509/certificate-issuance.feature     req-x509-cert-issuance-012        implemented-and-validated   EXECUTED      cases=1   X509CertificateIssuanceCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-001    implemented-and-validated   EXECUTED      cases=1   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-002    implemented-and-validated   EXECUTED      cases=1   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-003    implemented-and-validated   EXECUTED      cases=1   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-004    implemented-and-validated   EXECUTED      cases=1   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-005    implemented-and-validated   EXECUTED      cases=1   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-006    implemented-and-validated   EXECUTED      cases=1   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-007    implemented-and-validated   EXECUTED      cases=1   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-008    implemented-and-validated   EXECUTED      cases=3   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-009    implemented-and-validated   EXECUTED      cases=1   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-010    implemented-and-validated   EXECUTED      cases=3   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-011    implemented-and-validated   EXECUTED      cases=4   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-012    implemented-and-validated   EXECUTED      cases=1   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-013    implemented-and-validated   EXECUTED      cases=2   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-014    implemented-and-validated   EXECUTED      cases=4   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-integrity.feature req-x509-profile-integrity-015    implemented-and-validated   EXECUTED      cases=1   X509CertificateProfileIntegrityCucumberTest
+features/x509/certificate-profile-lifecycle.feature req-x509-profile-lifecycle-001    partial                     EXECUTED      cases=1   X509CertificateProfileLifecycleCucumberTest
+features/x509/certificate-profile-lifecycle.feature req-x509-profile-lifecycle-002    not-implemented             TAG-EXCLUDED  cases=1
+features/x509/certificate-profile-lifecycle.feature req-x509-profile-lifecycle-003    not-implemented             TAG-EXCLUDED  cases=1
+features/x509/certificate-profile-lifecycle.feature req-x509-profile-lifecycle-004    not-implemented             TAG-EXCLUDED  cases=1
+features/x509/certificate-profile-lifecycle.feature req-x509-profile-lifecycle-005    not-implemented             TAG-EXCLUDED  cases=1
+features/x509/certificate-profile-lifecycle.feature req-x509-profile-lifecycle-006    not-implemented             TAG-EXCLUDED  cases=1
+features/x509/certificate-profile-lifecycle.feature req-x509-profile-lifecycle-007    not-implemented             TAG-EXCLUDED  cases=1
+features/x509/certificate-profile-lifecycle.feature req-x509-profile-lifecycle-008    not-implemented             TAG-EXCLUDED  cases=1
+features/x509/certificate-profile-lifecycle.feature req-x509-profile-lifecycle-009    not-implemented             TAG-EXCLUDED  cases=1
+features/x509/certificate-revocation.feature   req-x509-cert-revocation-001      partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-revocation.feature   req-x509-cert-revocation-002      partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-revocation.feature   req-x509-cert-revocation-003      partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-revocation.feature   req-x509-cert-revocation-004      partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-revocation.feature   req-x509-cert-revocation-005      partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-revocation.feature   req-x509-cert-revocation-006      partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-revocation.feature   req-x509-cert-revocation-007      partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-revocation.feature   req-x509-cert-revocation-008      partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-revocation.feature   req-x509-cert-revocation-009      partial                     TAG-EXCLUDED  cases=1
+features/x509/certificate-revocation.feature   req-x509-cert-revocation-010      partial                     TAG-EXCLUDED  cases=1
+features/x509/csr-handling.feature             req-x509-csr-handling-001         partial                     TAG-EXCLUDED  cases=1
+features/x509/csr-handling.feature             req-x509-csr-handling-002         implemented-and-validated   EXECUTED      cases=1   X509CertificateCsrCucumberTest
+features/x509/csr-handling.feature             req-x509-csr-handling-003         implemented-and-validated   EXECUTED      cases=1   X509CertificateCsrCucumberTest
+features/x509/csr-handling.feature             req-x509-csr-handling-004         implemented-and-validated   EXECUTED      cases=1   X509CertificateCsrCucumberTest
+features/x509/csr-handling.feature             req-x509-csr-handling-005         implemented-and-validated   EXECUTED      cases=1   X509CertificateCsrCucumberTest
+features/x509/csr-handling.feature             req-x509-csr-handling-006         implemented-and-validated   EXECUTED      cases=1   X509CertificateCsrCucumberTest
+features/x509/csr-handling.feature             req-x509-csr-handling-007         partial                     TAG-EXCLUDED  cases=1
+features/x509/csr-handling.feature             req-x509-csr-handling-008         implemented-and-validated   EXECUTED      cases=1   X509CertificateCsrCucumberTest
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-001    implemented-and-validated   EXECUTED      cases=1   X509DeploymentPolicySnapshotsCucumberTest
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-002    implemented-and-validated   EXECUTED      cases=3   X509DeploymentPolicySnapshotsCucumberTest
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-003    implemented-and-validated   EXECUTED      cases=5   X509DeploymentPolicySnapshotsCucumberTest
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-004    implemented-and-validated   EXECUTED      cases=7   X509DeploymentPolicySnapshotsCucumberTest
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-005    implemented-and-validated   EXECUTED      cases=1   X509DeploymentPolicySnapshotsCucumberTest
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-006    implemented-and-validated   EXECUTED      cases=10  X509DeploymentPolicySnapshotsCucumberTest
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-007    implemented-and-validated   EXECUTED      cases=1   X509DeploymentPolicySnapshotsCucumberTest
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-008    implemented-and-validated   EXECUTED      cases=1   X509DeploymentPolicySnapshotsCucumberTest
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-009    implemented-and-validated   EXECUTED      cases=1   X509DeploymentPolicySnapshotsCucumberTest
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-010    implemented-and-validated   EXECUTED      cases=8   X509DeploymentPolicySnapshotsCucumberTest
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-011    implemented-and-validated   EXECUTED      cases=1   X509DeploymentPolicySnapshotsCucumberTest
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-012    implemented-and-validated   EXECUTED      cases=10  X509DeploymentPolicySnapshotsCucumberTest
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-013    placeholder                 TAG-EXCLUDED  cases=1
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-014    placeholder                 TAG-EXCLUDED  cases=1
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-015    placeholder                 TAG-EXCLUDED  cases=1
+features/x509/deployment-policy-snapshots.feature req-x509-deployment-policy-016    placeholder                 TAG-EXCLUDED  cases=1
+features/x509/subject-public-key-profile-taxonomy.feature req-x509-subject-public-key-prof  implemented-and-validated   EXECUTED      cases=1   X509SubjectPublicKeyProfileTaxonomyCucumberTest
+features/x509/subject-public-key-profile-taxonomy.feature req-x509-subject-public-key-prof  implemented-and-validated   EXECUTED      cases=5   X509SubjectPublicKeyProfileTaxonomyCucumberTest
+features/x509/subject-public-key-profile-taxonomy.feature req-x509-subject-public-key-prof  implemented-and-validated   EXECUTED      cases=1   X509SubjectPublicKeyProfileTaxonomyCucumberTest
+features/x509/subject-public-key-profile-taxonomy.feature req-x509-subject-public-key-prof  implemented-and-validated   EXECUTED      cases=1   X509SubjectPublicKeyProfileTaxonomyCucumberTest
+features/x509/subject-public-key-profile-taxonomy.feature req-x509-subject-public-key-prof  implemented-and-validated   EXECUTED      cases=1   X509SubjectPublicKeyProfileTaxonomyCucumberTest

@@ -1,0 +1,24 @@
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in spec.com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReferenceSpec
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.x509.certificate.csr.X509CertificateCsrPartialScenario).
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.x509.certificate.issuance.X509CertificateIssuancePartialScenario).
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.x509.certificate.revocation.X509CertificateRevocationPartialScenario).
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.x509.distribution.X509CertificateDistributionPartialScenario).
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.x509.X509CertificateProfileLifecyclePartialScenario).
+[INFO] Running com.magrathea.trustengine.apiadapter.x509.certificate.csr.X509CertificateCsrPartialScenario
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.268 s -- in com.magrathea.trustengine.apiadapter.x509.certificate.csr.X509CertificateCsrPartialScenario
+[INFO] Running com.magrathea.trustengine.apiadapter.x509.certificate.issuance.X509CertificateIssuancePartialScenario
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.113 s -- in com.magrathea.trustengine.apiadapter.x509.certificate.issuance.X509CertificateIssuancePartialScenario
+[INFO] Running com.magrathea.trustengine.apiadapter.x509.certificate.revocation.X509CertificateRevocationPartialScenario
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.084 s -- in com.magrathea.trustengine.apiadapter.x509.certificate.revocation.X509CertificateRevocationPartialScenario
+[INFO] Running com.magrathea.trustengine.apiadapter.x509.distribution.X509CertificateDistributionPartialScenario
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.140 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.141 s -- in com.magrathea.trustengine.apiadapter.x509.distribution.X509CertificateDistributionPartialScenario
+[INFO] Running com.magrathea.trustengine.apiadapter.x509.X509CertificateProfileLifecyclePartialScenario
+[INFO] Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.magrathea.trustengine.apiadapter.x509.X509CertificateProfileLifecyclePartialScenario
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.x509.certificate.csr.X509CertificateCsrPartialScenario).
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.x509.certificate.issuance.X509CertificateIssuancePartialScenario).
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.x509.certificate.revocation.X509CertificateRevocationPartialScenario).
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.x509.distribution.X509CertificateDistributionPartialScenario).
+If you are using the JUnit 5 Suite Engine, Platform Launcher API or Console Launcher you should not use this property. Please consult the JUnit 5 documentation on test selection (via @Suite com.magrathea.trustengine.apiadapter.x509.X509CertificateProfileLifecyclePartialScenario).
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 19
+[INFO] BUILD SUCCESS

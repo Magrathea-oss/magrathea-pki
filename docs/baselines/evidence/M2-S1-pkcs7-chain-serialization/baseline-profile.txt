@@ -1,0 +1,4 @@
+Scenario: Download certificate chain as PKCS#7 CERTIFICATE-CHAIN PBM                                                  # ../features/x509/certificate-distribution.feature:51
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.104 s -- in io.cucumber.junit.platform.engine.CucumberTestEngine
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS

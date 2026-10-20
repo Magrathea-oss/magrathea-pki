@@ -1,0 +1,10 @@
+# SHA-256 of evidence files:
+d577e93c41bd2811aecefcb52e0ac1d50e3b28e36d25e2c066951b2376003f93  M2-S1-pkcs7-chain-serialization/baseline-profile.txt
+bb6667e2a1ee408498f78f7f72ac13408a8b7c12684d51dd5cc22ed0b6fb0c8f  M2-S1-pkcs7-chain-serialization/domain-and-architecture.txt
+f4e534dd2ce00f6e9c7cf541eea6484e22e023cf5b58d71b192faf7202f659ed  M2-S1-pkcs7-chain-serialization/focused-green.txt
+d428e60ea9ecfde97f87deac8bbff64255f27cc1c339a9202f1b6948638ad2d1  M2-S1-pkcs7-chain-serialization/full-reactor.txt
+bacb57dac14a6f71dc35f80ccf4273121b8fa7dcecd6017064eff29546424d00  M2-S1-pkcs7-chain-serialization/partial-runner-verify.txt
+e9fc7cf4d2e89459dd3c5f28e2d651e4422ef657818b2f6201771fb2b7be8a7a  M2-S1-pkcs7-chain-serialization/red-observation.txt
+f22833a79b2f5da71881af38ba27ab7f7f0527339144801022606ccbc6fd23f4  M2-S1-pkcs7-chain-serialization/requirement-matrix-full.txt
+246a5a9ea7f2a96010f88fbae44add2818064c0dbb6c492bbdb243cba79481ec  M2-S1-pkcs7-chain-serialization/requirement-matrix-summary.txt
+a9f57aff43065277b3ba3d2530d809e2b5771d1a60ff0af62a8eca66e7a8887a  M2-S1-pkcs7-chain-serialization/x509-partial-profile.txt
