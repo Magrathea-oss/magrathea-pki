@@ -10,12 +10,15 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * Domain, application, and infrastructure beans are wired through component scanning
  * of the bounded-context packages defined in the selected assembly module.
  *
- * @placeholder — no production behavior implemented.
  */
 @SpringBootApplication
 public class MagratheaPKIApplication {
 
     public static void main(String[] args) {
+        if (args.length > 0 && RotateSoftwareWrappingKey.COMMAND.equals(args[0])) {
+            RotateSoftwareWrappingKey.execute(args);
+            return;
+        }
         SpringApplication.run(MagratheaPKIApplication.class, args);
     }
 }

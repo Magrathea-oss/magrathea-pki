@@ -139,7 +139,7 @@ The X.509 Deployment Policy Snapshots feature was implemented at commit [`65259d
 | `ValidatorId` | Grammar `validator-[a-z][a-z0-9-]*[a-z0-9]` |
 | `ValidatorCatalog` | Record aggregating version + validator IDs |
 | `PolicyRule` | Record with action + ValidatorId |
-| `DeploymentPolicySnapshot` | Aggregate root |
+| `DeploymentPolicySnapshot` | Immutable policy snapshot/document, not an aggregate root (ADR 0015) |
 | `EvaluationResult`, `DiffResult` | Value objects |
 | `DeploymentPolicySnapshotDiff` | Domain service comparing two snapshots |
 | `PolicyEvaluator` | Domain service with evaluate() method |
@@ -154,6 +154,8 @@ The X.509 Deployment Policy Snapshots feature was implemented at commit [`65259d
 - `DeploymentPolicyYamlParserSpec`
 - `DeploymentPolicyContentAddressedBuilderSpec`
 - `DeploymentPolicySnapshotDiffSpec`
+
+**Current boundary update (2026-10-20):** the two empty domain skeletons and their type-existence JavaSpecs listed above were removed under [BL-PKI-M2-X509-DEPLOYMENT-POLICY-SKELETON-CLEANUP-20261020-001](../baselines/BL-PKI-M2-X509-DEPLOYMENT-POLICY-SKELETON-CLEANUP-20261020-001.md). YAML admission remains owned by `DeploymentPolicyYamlAdmissionPort` and `SnakeYamlDeploymentPolicyAdmissionAdapter`. `REQ-X509-DEPLOYMENT-POLICY-013` remains `@placeholder`; no canonical snapshot identity builder is implemented.
 
 ### Application (trust-engine-x509-application)
 
@@ -181,7 +183,7 @@ The X.509 Deployment Policy Snapshots feature was implemented at commit [`65259d
 
 | Class | Role |
 |---|---|
-| `X509DeploymentPolicySnapshotsCucumberTest` | Cucumber JUnit 5 suite runner; filtered to `@not-implemented` |
+| `X509DeploymentPolicySnapshotsCucumberTest` | Cucumber JUnit 5 suite runner; filtered to `@implemented-and-validated` |
 | `DeploymentPolicySnapshotsSteps` | Step definitions for all 12 implemented scenarios |
 | `DeploymentPolicySnapshotsCucumberConfiguration` | Spring configuration for Cucumber glue |
 

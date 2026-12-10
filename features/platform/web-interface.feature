@@ -1,4 +1,4 @@
-@platform @web-interface @web-acceptance @adr-0006 @adr-0007
+@platform @web-interface @web-acceptance @adr-0006 @adr-0007 @uc-platform-web-interface
 Feature: Magrathea PKI web interface
 
   Business Need:

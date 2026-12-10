@@ -1,0 +1,23 @@
+# KMS Custody Recovery Index — Strict Text Encoding — 2026-10-21
+
+## Scope and requirement trace
+
+`RecoveryIndexSerializer` now encodes persisted UTF-8 strings with a `CharsetEncoder` configured to report malformed and unmappable input. ASCII fields and the fixed correspondence challenge use strict US-ASCII encoding. The existing UTF-8 decoder already rejected malformed persisted bytes; the ASCII decoder already rejected high-bit bytes. Valid multi-byte metadata text keeps its exact bytes and round-trips through the existing recovery-index field layout. A malformed Java string is rejected before the field length or bytes are written.
+
+Two Gherkin scenarios under implemented `REQ-KMS-PLAINTEXT-CUSTODY-009` cover malformed UTF-16 rejection without partial field mutation and exact multi-byte recovery-index label bytes/round-trip. ArchUnit prohibits replacement-based `String.getBytes(Charset)` in `RecoveryIndexSerializer`. No requirement status changed.
+
+`RecoveryIndexSerializer` is an infrastructure-owned persistence adapter. It is now marked with the repository's TODO for its manually encoded custom binary frame; this strict text slice does not replace the format encoder, alter schema versions or frame bytes for valid input, or close D-008. No custody state, persistence ordering, key lifecycle, or runtime exposure changed.
+
+## RED/GREEN and verification evidence
+
+- **Baseline:** `RestrictedPlaintextCustodyCucumberTest` passed before the new text scenarios: 45 Cucumber cases, 0 failures/errors, 18 skipped; Maven summary 40 tests, 0 failures/errors, 13 skipped. Log: `/tmp/pki-recovery-index-strict-text-baseline-cucumber.log`, SHA-256 `59a2f48a85e5edc9360eba441e25060f5a0fd80f0af02881170366fec51e0280`.
+- **RED behavior:** malformed UTF-16 was replacement-encoded and field bytes were written; the new scenario expected an `IOException` and zero output bytes. One failure among 46 Cucumber cases, 18 skipped. Log: `/tmp/pki-recovery-index-strict-text-red-cucumber.log`, SHA-256 `8d47039ea76b7ad65dd76a5bb90a17a219af282a899621c9f822ab8bad600c76`.
+- **RED architecture:** the new rule found three replacement-encoding calls; 48 rules ran, 1 failed. Log: `/tmp/pki-recovery-index-strict-text-red-architecture.log`, SHA-256 `3412e034a3aaa99ca5e2aa97d6c543cf17016b3a49800dbc4edf36c490505dc1`.
+- **GREEN focused behavior:** `RestrictedPlaintextCustodyCucumberTest` passed both new scenarios; 47 Cucumber cases, 0 failures/errors, 18 skipped; Maven summary 42 tests, 0 failures/errors, 13 skipped. Log: `/tmp/pki-recovery-index-strict-text-final-cucumber.log`, SHA-256 `083afeefda23cdfc2d7a7139840b51c64c9f754efb191acf6fb6170512f3e22f`.
+- **GREEN architecture:** `ArchitectureRulesTest` passed 48/48. Log: `/tmp/pki-recovery-index-strict-text-final-architecture.log`, SHA-256 `ff71d63f180f9a109636bbcecea57cb37c5f67410728e54ea048293bde817421`.
+- **Partial-runner verification:** 22 planned runners, 0 stale or missing. Log: `/tmp/pki-final-partial-runner-verify.log`, SHA-256 `efe9ba75f57761effac35cb58dd6803c692826210229ccc1a3eb88239c26157b`.
+- **Full reactor:** `mvn -B test -DskipITs=false` passed all 23 reactor projects; `ArchitectureRulesTest` passed 48/48. Log: `/tmp/pki-full-maven-20261021-kms-recovery-index-strict-text.log`, SHA-256 `b70183b9c7605c8ef2cedf3fa3e0e97f8f45e39bb64b2be515323f70353391d2`.
+- **Partial acceptance profile:** build succeeded and remains observational: 137 passed, 0 failed, 458 undefined, 16 errors, and 544 filtered. It is not a promotion signal. Maven log: `/tmp/pki-partial-acceptance-20261021-kms-recovery-index-strict-text.log`, SHA-256 `44abe579d4c9ca349558249a31c71a273d953cd0a38cbaf9424fe61e38cb3311`; report: `/tmp/pki-partial-acceptance-report-20261021-kms-recovery-index-strict-text.log`, SHA-256 `984007c8dacee126dd18fe7fa078186dacf9331a5435867ec9a15360c92cee80`.
+- **Source and requirement audit:** no `String.getBytes(...)` call remains in the five inspected KMS serializers/adapters (`NonceCodec`, `NonceAuthoritySerializer`, `RestrictedLocalNonceAuthorityAdapter`, `AuditEnvelopeCodecAdapter`, and `RecoveryIndexSerializer`). The matrix records 20 feature files, 228 scenario definitions, 490 expanded cases, and 22 partial runners; six existing implemented declarations still lack executed evidence and no dormant suite was found. Matrix: `/tmp/pki-requirement-matrix-20261021-kms-utf8-boundaries-final.txt`, SHA-256 `f82598691f17609d647cf9e988741460238ae37b88c939b2e15004dbf8f58e7c`. `git diff --check` passed.
+
+This receipt documents only recovery-index text encoding. It does not claim a general serialization replacement, close D-008, or promote other requirements.

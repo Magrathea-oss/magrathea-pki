@@ -11,6 +11,7 @@ import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 
 import java.math.BigInteger;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CaEntrySpec extends CaEntrySpecSupport {
@@ -42,6 +43,21 @@ public class CaEntrySpec extends CaEntrySpecSupport {
         shouldEqual(entry.identity(), identity);
         shouldEqual(entry.certificate(), certificate);
         shouldEqual(entry.children(), children);
+    }
+
+    public void it_snapshots_children_at_construction() {
+        List<CaEntry> children = new ArrayList<>();
+        CaEntry entry = entry(children);
+
+        children.add(entry(new ArrayList<>()));
+
+        shouldEqual(entry.children().size(), 0);
+    }
+
+    public void it_exposes_children_as_an_immutable_list() {
+        CaEntry entry = entry(new ArrayList<>());
+
+        shouldThrow(UnsupportedOperationException.class).during(() -> entry.children().add(entry));
     }
 
     public void it_rejects_null_identity() {
@@ -95,5 +111,19 @@ public class CaEntrySpec extends CaEntrySpecSupport {
 
         beConstructedWith(identity, certificate, nullChildren);
         shouldThrow(IllegalArgumentException.class).duringInstantiation();
+    }
+
+    private static CaEntry entry(List<CaEntry> children) {
+        CaIdentity identity = new CaIdentity("CN=Test,O=Test", CaType.ROOT);
+        Instant notBefore = Instant.parse("2026-10-23T00:00:00Z");
+        Instant notAfter = Instant.parse("2036-10-23T00:00:00Z");
+        IssuedCertificate certificate = new IssuedCertificate(
+                new CertificateProfileId("x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000"),
+                new SigningKeyReference("ca-key-001"),
+                identity.subject(), identity.subject(),
+                new TbsCertificateStruct(identity.subject(), BigInteger.ONE, identity.subject(),
+                        notBefore, notAfter, new byte[]{0x04, 0x00}, List.of()),
+                new byte[]{0x30, 0x45}, new BasicConstraints(true, 0), notBefore, notAfter);
+        return new CaEntry(identity, certificate, children);
     }
 }

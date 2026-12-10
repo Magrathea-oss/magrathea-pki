@@ -306,7 +306,7 @@ final class CustodyRecoveryIndex {
                     new byte[0],
                     metadata,
                     Optional.of(new RecoveredSecretCustodyContext(
-                            new NonceFixedField(nonceFixedField), initialNextCounter)));
+                            new NonceFixedField(ByteBuffer.wrap(nonceFixedField).getLong()), initialNextCounter)));
             byHandle.put(handle, RecoveryIndexEntry.live(
                     sequence,
                     recovered,

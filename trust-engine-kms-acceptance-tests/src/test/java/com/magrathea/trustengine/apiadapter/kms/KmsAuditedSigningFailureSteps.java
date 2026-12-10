@@ -251,7 +251,7 @@ public class KmsAuditedSigningFailureSteps {
     @Then("no signature is stored or released")
     public void noSignatureIsStoredOrReleased() throws Exception {
         assertFalse(committedOperation.terminalResult()
-                instanceof com.magrathea.trustengine.kms.signing.SigningSuccessResult);
+                instanceof com.magrathea.trustengine.application.kms.signing.SigningSuccessResult);
         assertTrue(events.stream().noneMatch(event ->
                 event.type() == SigningAuditEventType.KEY_USED_FOR_SIGN));
         for (byte[] store : List.of(logicalJournalBytes, outboxBytes)) {
@@ -344,7 +344,7 @@ public class KmsAuditedSigningFailureSteps {
             assertEquals(SigningProviderFailureException.REASON, configuredFailureReason);
             throw new SigningProviderFailureException();
         };
-        return new AuditedSignContentUseCase(
+        return KmsAcceptanceUseCaseFactory.auditedSigning(
                 (caller, handle) -> {
                     assertEquals(CALLER, caller);
                     assertEquals(KEY_HANDLE, handle);

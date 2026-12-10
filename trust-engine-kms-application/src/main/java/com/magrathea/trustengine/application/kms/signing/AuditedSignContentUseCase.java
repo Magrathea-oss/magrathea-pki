@@ -13,7 +13,6 @@ import com.magrathea.trustengine.kms.signing.SigningOperationState;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
 import com.magrathea.trustengine.kms.signing.SigningRequestBindingRelation;
 import com.magrathea.trustengine.kms.signing.SigningScheme;
-import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
 import com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;
 import com.magrathea.trustengine.kms.signing.SigningUncertainResult;
 import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
@@ -52,7 +51,6 @@ import com.magrathea.trustengine.application.kms.audit.SigningUncertainAuditEven
 public final class AuditedSignContentUseCase {
     private final AuditedSigningAuthorizationPort authorization;
     private final RecoverableKeyCustodyPort custody;
-    private final SigningResultJournalKeyProvider journalKeyProvider;
     private final SigningResultJournal journal;
     private final SigningAuditPort audit;
     private final ContentSigningProviderPort signingProvider;
@@ -70,7 +68,8 @@ public final class AuditedSignContentUseCase {
             SigningAuditPort audit,
             ContentSigningProviderPort signingProvider,
             AuditedSigningProtocolLock protocolLock,
-            Clock clock) {
+            Clock clock,
+            SigningRequestFingerprintPort fingerprintPort) {
         this(
                 authorization,
                 custody,
@@ -80,7 +79,8 @@ public final class AuditedSignContentUseCase {
                 signingProvider,
                 protocolLock,
                 clock,
-                AuditedSigningCheckpointPort.NONE);
+                AuditedSigningCheckpointPort.NONE,
+                fingerprintPort);
     }
 
     public AuditedSignContentUseCase(
@@ -92,16 +92,16 @@ public final class AuditedSignContentUseCase {
             ContentSigningProviderPort signingProvider,
             AuditedSigningProtocolLock protocolLock,
             Clock clock,
-            AuditedSigningCheckpointPort checkpointPort) {
+            AuditedSigningCheckpointPort checkpointPort,
+            SigningRequestFingerprintPort fingerprintPort) {
         this.authorization = Objects.requireNonNull(authorization, "authorization");
         this.custody = Objects.requireNonNull(custody, "custody");
-        this.journalKeyProvider = Objects.requireNonNull(journalKeyProvider, "journalKeyProvider");
         this.journal = Objects.requireNonNull(journal, "journal");
         this.audit = Objects.requireNonNull(audit, "audit");
         this.signingProvider = Objects.requireNonNull(signingProvider, "signingProvider");
         this.protocolLock = Objects.requireNonNull(protocolLock, "protocolLock");
         this.clock = Objects.requireNonNull(clock, "clock");
-        this.bindingFactory = new AuditedSigningRequestBindingFactory(this.journalKeyProvider);
+        this.bindingFactory = new AuditedSigningRequestBindingFactory(journalKeyProvider, fingerprintPort);
         this.operationAdmission = new SigningOperationAdmission(this.journal);
         this.checkpointPort = Objects.requireNonNull(checkpointPort, "checkpointPort");
     }
@@ -146,6 +146,12 @@ public final class AuditedSignContentUseCase {
             ContentSigningAlgorithm algorithm,
             byte[] content,
             Runnable newOperationAdmission) {
+        return signContent(authenticatedCallerIdentity, operationId, keyHandle, algorithm, null, content,
+                newOperationAdmission);
+    }
+
+    byte[] signContent(String authenticatedCallerIdentity, SigningOperationId operationId, KeyHandle keyHandle,
+            ContentSigningAlgorithm algorithm, String profileRevision, byte[] content, Runnable newOperationAdmission) {
         String caller = requireCaller(authenticatedCallerIdentity);
         Objects.requireNonNull(operationId, "operationId");
         Objects.requireNonNull(keyHandle, "keyHandle");
@@ -164,6 +170,7 @@ public final class AuditedSignContentUseCase {
                     operationId,
                     keyHandle,
                     exactContent,
+                    profileRevision,
                     exactNewOperationAdmission);
         } finally {
             lease.close();
@@ -175,6 +182,7 @@ public final class AuditedSignContentUseCase {
             SigningOperationId operationId,
             KeyHandle keyHandle,
             byte[] exactContent,
+            String profileRevision,
             Runnable newOperationAdmission) {
         authorization.authorize(caller, keyHandle);
         KeyMetadata metadata = custody.recoverCommitted(keyHandle).metadata();
@@ -183,12 +191,13 @@ public final class AuditedSignContentUseCase {
         String retainedKeyIdentifier =
                 journal.retainedKeyIdentifier(operationId).orElse(null);
         SigningRequestBinding binding = retainedKeyIdentifier == null
-                ? bindingFactory.create(caller, operationId, keyHandle, exactContent)
+                ? bindingFactory.create(caller, operationId, keyHandle, exactContent, profileRevision)
                 : bindingFactory.createForRetainedResult(
                         caller,
                         operationId,
                         keyHandle,
                         exactContent,
+                        profileRevision,
                         retainedKeyIdentifier);
         operationAdmission.rejectConflict(binding);
         byte[] replayedResult = replayCommittedTerminalResult(binding);

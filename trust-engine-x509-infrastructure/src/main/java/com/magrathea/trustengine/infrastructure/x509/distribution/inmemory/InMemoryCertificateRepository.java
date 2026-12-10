@@ -1,7 +1,6 @@
 package com.magrathea.trustengine.infrastructure.x509.distribution.inmemory;
 
 import com.magrathea.trustengine.application.x509.distribution.CertificateChainSourcePort;
-import com.magrathea.trustengine.x509.distribution.CertificateRepository;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -21,7 +20,7 @@ import reactor.core.publisher.Mono;
  * {@code features/x509/certificate-distribution.feature}; ARC42 requirements appendix,
  * REQ-X509-CERT-DISTRIBUTION-001 through REQ-X509-CERT-DISTRIBUTION-006.
  */
-public final class InMemoryCertificateRepository implements CertificateRepository, CertificateChainSourcePort {
+public final class InMemoryCertificateRepository implements CertificateChainSourcePort {
 
     private final Map<String, byte[]> certStore = new HashMap<>();
     private final Map<String, String> issuerBySerial = new HashMap<>();
@@ -88,15 +87,9 @@ public final class InMemoryCertificateRepository implements CertificateRepositor
     }
 
     @Override
-    public Optional<byte[]> findBySerial(String serialNumber) {
-        Objects.requireNonNull(serialNumber, "serialNumber must not be null");
-        byte[] found = certStore.get(serialNumber);
-        return Optional.ofNullable(found);
-    }
-
-    @Override
     public Mono<byte[]> loadCertificate(String serialNumber) {
-        return Mono.justOrEmpty(findBySerial(serialNumber));
+        Objects.requireNonNull(serialNumber, "serialNumber must not be null");
+        return Mono.justOrEmpty(certStore.get(serialNumber));
     }
 
     @Override

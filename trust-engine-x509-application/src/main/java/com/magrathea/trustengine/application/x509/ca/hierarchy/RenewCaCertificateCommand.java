@@ -1,6 +1,6 @@
 package com.magrathea.trustengine.application.x509.ca.hierarchy;
 
-import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaIdentity;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -17,7 +17,8 @@ import java.util.Objects;
  * @param identity       the CA identity to renew
  * @param profile        the certificate profile for the renewed certificate
  * @param profileId      the certificate profile ID
- * @param caKeyHandle    the KMS key handle for the CA's signing key
+ * @param signingKeyReference the opaque PKI-owned reference for the issuing key
+ * @param subjectPublicKeyReference the opaque PKI-owned reference for the CA subject key
  * @param newNotBefore   the new not-before instant
  * @param newNotAfter    the new not-after instant
  */
@@ -25,7 +26,8 @@ public record RenewCaCertificateCommand(
         CaIdentity identity,
         CertificateProfile profile,
         CertificateProfileId profileId,
-        KeyHandle caKeyHandle,
+        SigningKeyReference signingKeyReference,
+        SigningKeyReference subjectPublicKeyReference,
         Instant newNotBefore,
         Instant newNotAfter) {
 
@@ -33,7 +35,8 @@ public record RenewCaCertificateCommand(
         Objects.requireNonNull(identity, "identity must not be null");
         Objects.requireNonNull(profile, "profile must not be null");
         Objects.requireNonNull(profileId, "profileId must not be null");
-        Objects.requireNonNull(caKeyHandle, "caKeyHandle must not be null");
+        Objects.requireNonNull(signingKeyReference, "signingKeyReference must not be null");
+        Objects.requireNonNull(subjectPublicKeyReference, "subjectPublicKeyReference must not be null");
         Objects.requireNonNull(newNotBefore, "newNotBefore must not be null");
         Objects.requireNonNull(newNotAfter, "newNotAfter must not be null");
     }

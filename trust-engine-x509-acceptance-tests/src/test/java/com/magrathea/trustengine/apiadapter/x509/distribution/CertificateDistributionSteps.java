@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
+import com.magrathea.trustengine.application.x509.distribution.CertificateEncoding;
+import com.magrathea.trustengine.application.x509.distribution.DistributionError;
 import com.magrathea.trustengine.application.x509.distribution.DownloadCertificateCommand;
 import com.magrathea.trustengine.application.x509.distribution.DownloadCertificateResult;
 import com.magrathea.trustengine.application.x509.distribution.ChainFormat;
@@ -15,8 +17,6 @@ import com.magrathea.trustengine.application.x509.distribution.DownloadChainPort
 import com.magrathea.trustengine.application.x509.distribution.DownloadChainResult;
 import com.magrathea.trustengine.application.x509.distribution.DownloadCertificatePort;
 import com.magrathea.trustengine.infrastructure.x509.distribution.inmemory.InMemoryCertificateRepository;
-import com.magrathea.trustengine.x509.distribution.CertificateEncoding;
-import com.magrathea.trustengine.x509.distribution.DistributionError;
 import org.bouncycastle.asn1.ASN1Primitive;
 import org.bouncycastle.asn1.cms.CMSObjectIdentifiers;
 import org.bouncycastle.asn1.pkcs.ContentInfo;
@@ -170,7 +170,7 @@ public class CertificateDistributionSteps {
     public void relyingPartyRequestsDownloadDer(String serialNumber) {
         DownloadCertificateCommand command = new DownloadCertificateCommand(
                 serialNumber, CertificateEncoding.DER);
-        certResult = certificateDownloadPort.downloadCertificate(command);
+        certResult = certificateDownloadPort.downloadCertificate(command).block();
     }
 
     @Then("the response contains the certificate in DER encoding")
@@ -215,7 +215,7 @@ public class CertificateDistributionSteps {
     public void relyingPartyRequestsDownloadPem(String serialNumber) {
         DownloadCertificateCommand command = new DownloadCertificateCommand(
                 serialNumber, CertificateEncoding.PEM);
-        certResult = certificateDownloadPort.downloadCertificate(command);
+        certResult = certificateDownloadPort.downloadCertificate(command).block();
     }
 
     @Then("the response contains the certificate in PEM encoding")
@@ -439,8 +439,8 @@ public class CertificateDistributionSteps {
     @Given("no certificate exists with serial number {string}")
     public void noCertificateExists(String serialNumber) {
         this.unknownSerial = serialNumber;
-        // Ensure the repository does NOT contain this serial
-        assertFalse(repository.findBySerial(serialNumber).isPresent(),
+        // Ensure the application source does not return this serial.
+        assertFalse(repository.loadCertificate(serialNumber).hasElement().block(),
                 "Serial " + serialNumber + " must not exist in repository");
     }
 
@@ -448,7 +448,7 @@ public class CertificateDistributionSteps {
     public void relyingPartyRequestsDownloadUnknown(String serialNumber) {
         DownloadCertificateCommand command = new DownloadCertificateCommand(
                 serialNumber, CertificateEncoding.DER);
-        certResult = certificateDownloadPort.downloadCertificate(command);
+        certResult = certificateDownloadPort.downloadCertificate(command).block();
     }
 
     @Then("the operation fails with a typed reason {string}")

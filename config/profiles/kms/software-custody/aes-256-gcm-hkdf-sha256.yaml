@@ -1,0 +1,2 @@
+schemaVersion: kms-encrypted-software-custody-v1
+protectionSuite: AES-256-GCM-HKDF-SHA-256

@@ -18,6 +18,9 @@ public record IssueCertificateCommand(
     public IssueCertificateCommand {
         Objects.requireNonNull(certificateId, "certificateId must not be null");
         Objects.requireNonNull(caId, "caId must not be null");
+        if (!certificateId.issuer().equals(caId)) {
+            throw new IllegalArgumentException("certificateId issuer must match caId");
+        }
         Objects.requireNonNull(caKeyGenerationId, "caKeyGenerationId must not be null");
         Objects.requireNonNull(profileId, "profileId must not be null");
         Objects.requireNonNull(issuedAt, "issuedAt must not be null");

@@ -2,12 +2,13 @@ package com.magrathea.trustengine.infrastructure.kms.nonce;
 
 import com.magrathea.trustengine.kms.encryption.NonceAuthority;
 import com.magrathea.trustengine.infrastructure.kms.encryption.NonceCodec;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename.State;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState.State;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.LinkOption;
 import java.nio.file.OpenOption;
@@ -29,12 +30,9 @@ final class NonceAuthoritySerializer {
     // @TODO: replace with proper FORMAT parser/encoder
     static final int MAX_AUTHORITY_BYTES = 314;
     static final byte[] LEGACY_PATH_DOMAIN = new byte[0];
-    private static final byte[] DIRECTORY_NAME_DOMAIN =
-            "NONCE-AUTHORITY-DIR-V1".getBytes(StandardCharsets.US_ASCII);
-    private static final byte[] FORMER_BRANDED_DIRECTORY_NAME_DOMAIN =
-            "MAGNONCE-DIR-V1".getBytes(StandardCharsets.US_ASCII);
-    private static final byte[] STATE_NAME_DOMAIN =
-            "NONCE-AUTHORITY-STATE-NAME-V1".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] DIRECTORY_NAME_DOMAIN = asciiBytes("NONCE-AUTHORITY-DIR-V1");
+    private static final byte[] FORMER_BRANDED_DIRECTORY_NAME_DOMAIN = asciiBytes("MAGNONCE-DIR-V1");
+    private static final byte[] STATE_NAME_DOMAIN = asciiBytes("NONCE-AUTHORITY-STATE-NAME-V1");
     private static final Pattern CANONICAL_STATE_BASENAME = Pattern.compile(
             "\\Anonce-authority-v1-(OPEN|CLOSED)-([0-9]{10})-"
                     + "([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-"
@@ -58,7 +56,7 @@ final class NonceAuthoritySerializer {
         return NonceCodec.parse(ByteBuffer.wrap(bytes));
     }
 
-    String serializeStateBasename(NonceAuthorityStateBasename basename) throws IOException {
+    String serializeStateBasename(NonceAuthorityState basename) throws IOException {
         if (basename == null) {
             throw invalidStateBasename(null);
         }
@@ -78,7 +76,7 @@ final class NonceAuthoritySerializer {
                 HexFormat.of().formatHex(checksum));
     }
 
-    NonceAuthorityStateBasename parseStateBasename(
+    NonceAuthorityState parseStateBasename(
             NonceAuthority authority, String fileName) throws IOException {
         if (authority == null || fileName == null) {
             throw invalidStateBasename(null);
@@ -88,7 +86,7 @@ final class NonceAuthoritySerializer {
             throw invalidStateBasename(null);
         }
         try {
-            NonceAuthorityStateBasename parsed = new NonceAuthorityStateBasename(
+            NonceAuthorityState parsed = new NonceAuthorityState(
                     authority,
                     State.valueOf(fields.group(1)),
                     Long.parseLong(fields.group(2)),
@@ -106,12 +104,33 @@ final class NonceAuthoritySerializer {
 
     private String serializeDirectoryBasename(
             KeyHandle keyHandle, byte[] domain, String prefix) throws IOException {
-        byte[] handle = Objects.requireNonNull(keyHandle, "keyHandle")
-                .token().getBytes(StandardCharsets.UTF_8);
+        byte[] handle = encodeDirectoryKeyHandle(
+                Objects.requireNonNull(keyHandle, "keyHandle").token());
         byte[] length = ByteBuffer.allocate(Short.BYTES)
                 .putShort((short) handle.length)
                 .array();
         return prefix + HexFormat.of().formatHex(sha256(domain, length, handle)) + ".v1";
+    }
+
+    byte[] encodeDirectoryKeyHandle(String token) throws IOException {
+        byte[] encoded;
+        try {
+            encoded = NonceAuthorityTextEncoder.encode(token, StandardCharsets.UTF_8);
+        } catch (CharacterCodingException malformedText) {
+            throw new IOException("Invalid nonce authority key handle", malformedText);
+        }
+        if (encoded.length < 1 || encoded.length > 255) {
+            throw new IOException("Nonce authority key handle length is outside bounds");
+        }
+        return encoded;
+    }
+
+    private static byte[] asciiBytes(String value) {
+        try {
+            return NonceAuthorityTextEncoder.encode(value, StandardCharsets.US_ASCII);
+        } catch (CharacterCodingException invalidConstant) {
+            throw new ExceptionInInitializerError(invalidConstant);
+        }
     }
 
     /**

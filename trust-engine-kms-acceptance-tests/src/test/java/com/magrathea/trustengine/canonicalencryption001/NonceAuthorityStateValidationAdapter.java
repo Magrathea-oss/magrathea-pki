@@ -2,7 +2,7 @@ package com.magrathea.trustengine.canonicalencryption001;
 
 import com.magrathea.trustengine.infrastructure.kms.encryption.NonceCodec;
 import com.magrathea.trustengine.kms.encryption.NonceAuthority;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.lang.reflect.Constructor;
@@ -25,9 +25,9 @@ final class NonceAuthorityStateValidationAdapter {
         return NonceCodec.parse(ByteBuffer.wrap(encoded));
     }
 
-    static NonceAuthorityStateBasename decode(
+    static NonceAuthorityState decode(
             NonceAuthority authority, String filename) throws IOException {
-        return invoke(DECODE, NonceAuthorityStateBasename.class, authority, filename);
+        return invoke(DECODE, NonceAuthorityState.class, authority, filename);
     }
 
     private static Class<?> loadType() {

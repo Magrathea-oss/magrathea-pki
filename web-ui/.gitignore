@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-pki/
 *.tsbuildinfo
 test-results/
 playwright-report/

@@ -13,6 +13,10 @@ public class SigningOperationIdSpec extends SigningOperationIdSpecSupport {
         shouldBeARecord();
         beConstructedWith(canonicalToken);
         token().shouldReturn(canonicalToken);
+        for (char canonicalTail : new char[]{'A', 'Q', 'g', 'w'}) {
+            String canonicalTailToken = canonicalToken.substring(0, 21) + canonicalTail;
+            shouldEqual(new SigningOperationId(canonicalTailToken).token(), canonicalTailToken);
+        }
 
         SigningOperationId identity = new SigningOperationId(canonicalToken);
         shouldEqual(identity, new SigningOperationId(canonicalToken));

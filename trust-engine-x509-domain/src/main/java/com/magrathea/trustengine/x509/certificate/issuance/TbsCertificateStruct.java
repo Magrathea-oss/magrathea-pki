@@ -21,5 +21,5 @@ public record TbsCertificateStruct(
         Instant notBefore,
         Instant notAfter,
         byte[] subjectPublicKeyInfo,
-        List<ExtensionSpec> extensions) {
+        List<ExtensionValue> extensions) {
 }

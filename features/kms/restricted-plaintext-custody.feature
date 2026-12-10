@@ -124,6 +124,19 @@ Feature: Harden restricted plaintext KMS key custody
     And its recovered metadata is identical, including the original createdAt
     And the incomplete pending file is not listed, read, or used as a key
 
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-009
+  Scenario: Reject malformed UTF-16 before recovery-index field bytes are written
+    Given a custody recovery-index label contains an unpaired high surrogate
+    When infrastructure encodes the bounded recovery-index UTF-8 field
+    Then malformed text is rejected without writing any field bytes
+
+  @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-009
+  Scenario: Preserve exact multi-byte metadata text in the custody recovery index
+    Given a custody recovery-index label contains the exact Unicode value "München-🔐"
+    When infrastructure encodes the bounded recovery-index UTF-8 field
+    Then the recovery-index field contains exactly the original strict UTF-8 bytes
+    And reading the recovery-index field preserves the exact Unicode text
+
   @functional-requirement @non-functional-requirement @implemented-and-validated @REQ-KMS-PLAINTEXT-CUSTODY-010
   Scenario: Report key-generation success only after ordered durable admission
     Given an authenticated caller "certificate-service" requests an EC_P256 signing key

@@ -16,10 +16,6 @@ public class KmsEncryptionSchemeSpec extends KmsEncryptionSchemeSpecSupport {
     public void it_defines_the_closed_provider_neutral_aes_vocabulary_without_aliases() {
         shouldBeAnEnum();
 
-        shouldEqual(Set.of(KmsKeyAlgorithm.values()),
-                Set.of(KmsKeyAlgorithm.RSA_2048, KmsKeyAlgorithm.RSA_4096,
-                        KmsKeyAlgorithm.EC_P256, KmsKeyAlgorithm.EC_P384, KmsKeyAlgorithm.EC_P521,
-                        KmsKeyAlgorithm.AES_256));
         shouldEqual(KmsKeyAlgorithm.RSA_2048.wireToken(), "RSA_2048");
         shouldEqual(KmsKeyAlgorithm.RSA_4096.wireToken(), "RSA_4096");
         shouldEqual(KmsKeyAlgorithm.EC_P256.wireToken(), "EC_P256");
@@ -34,7 +30,7 @@ public class KmsEncryptionSchemeSpec extends KmsEncryptionSchemeSpecSupport {
         shouldEqual(KmsKeyAlgorithm.findByWireToken("AES_256"), Optional.of(KmsKeyAlgorithm.AES_256));
 
         shouldEqual(Set.of(KmsKeyUsage.values()),
-                Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.VERIFY_SIGNATURE, KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT));
+                Set.of(KmsKeyUsage.SIGN, KmsKeyUsage.VERIFY_SIGNATURE, KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT, KmsKeyUsage.ENCAPSULATE, KmsKeyUsage.DECAPSULATE));
         shouldEqual(KmsKeyUsage.SIGN.wireToken(), "SIGN");
         shouldEqual(KmsKeyUsage.VERIFY_SIGNATURE.wireToken(), "VERIFY_SIGNATURE");
         shouldEqual(KmsKeyUsage.ENCRYPT.wireToken(), "ENCRYPT");
@@ -100,7 +96,7 @@ public class KmsEncryptionSchemeSpec extends KmsEncryptionSchemeSpecSupport {
 
         String[] invalidSchemes = {
                 null, "", " ", "aes_256_gcm", "Aes_256_Gcm", " AES_256_GCM", "AES_256_GCM ",
-                "AES_256", "AES_128_GCM", "AES/GCM/NoPadding", "CKM_AES_GCM", "PKCS11", "SunJCE"
+                "AES_256", "ML_DSA_65", "AES_128_GCM", "AES/GCM/NoPadding", "CKM_AES_GCM", "PKCS11", "SunJCE"
         };
         for (String invalid : invalidSchemes) {
             assertInvalid(

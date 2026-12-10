@@ -9,24 +9,39 @@ Feature: Stable X.509 subject public-key profile wire identities
   Rules:
   - An X.509 subject public-key profile is distinct from an issuer signature suite, KMS or provider mechanism, CVC algorithm, SSH algorithm, and content-hash algorithm
   - Every enriched-enum value has an explicit immutable case-sensitive wireToken independent of its Java enum name and ordinal
-  - CertificateProfile v1 continues to admit the exact wire tokens "EC_P256" and "RSA_3072"
+  - CertificateProfile v1 admits only the exact wire tokens listed in the vocabulary scenario
   - Parsing compares the complete wire token and never trims or folds case
   - Algorithm enums contain only stable intrinsic identity facts, never deployment policy, dates, approval state, or compliance evidence
 
   @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-001
-  Scenario: Preserve the existing subject public-key profile wire vocabulary
+  Scenario: Expose the exact subject public-key profile wire vocabulary
     Given the closed X.509 subject public-key profile taxonomy
     When its enriched-enum values are inspected
     Then the complete wire-token vocabulary is:
-      | wireToken |
-      | EC_P256   |
-      | RSA_3072  |
+      | wireToken           |
+      | EC_P256             |
+      | RSA_3072            |
+      | ML_DSA_44           |
+      | ML_DSA_65           |
+      | ML_DSA_87           |
+      | SLH_DSA_SHA2_128S   |
+      | SLH_DSA_SHA2_128F   |
+      | SLH_DSA_SHA2_192S   |
+      | SLH_DSA_SHA2_192F   |
+      | SLH_DSA_SHA2_256S   |
+      | SLH_DSA_SHA2_256F   |
+      | SLH_DSA_SHAKE_128S  |
+      | SLH_DSA_SHAKE_128F  |
+      | SLH_DSA_SHAKE_192S  |
+      | SLH_DSA_SHAKE_192F  |
+      | SLH_DSA_SHAKE_256S  |
+      | SLH_DSA_SHAKE_256F  |
     And each value exposes its wire token as explicit immutable data
     And serialization uses the wire token rather than the Java enum name or ordinal
 
   @functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-002
   Scenario Outline: Reject a subject public-key profile token unless it matches exactly
-    Given the closed X.509 subject public-key profile wire-token vocabulary contains "EC_P256" and "RSA_3072"
+    Given the closed X.509 subject public-key profile taxonomy
     When a CertificateProfile v1 reader parses the YAML string scalar <yamlScalar>
     Then subject public-key profile parsing is rejected
     And the reader does not trim whitespace or fold case before comparison
@@ -38,6 +53,8 @@ Feature: Stable X.509 subject public-key profile wire identities
       | " EC_P256"   |
       | "EC_P256 "   |
       | "RSA_3072\t" |
+      | "ml_dsa_65"  |
+      | " ML_DSA_65" |
 
   @functional-requirement @implemented-and-validated @req-x509-subject-public-key-profile-003
   Scenario: Keep the subject public-key profile nominally isolated

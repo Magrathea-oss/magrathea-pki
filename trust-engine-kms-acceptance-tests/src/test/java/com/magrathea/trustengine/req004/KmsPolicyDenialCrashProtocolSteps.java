@@ -117,6 +117,8 @@ public final class KmsPolicyDenialCrashProtocolSteps {
     private String unsafeState;
     private String boundaryFailure;
     private boolean invalidEventRejected;
+    private boolean adapterAdmissionAttempted;
+    private String invalidCallerIdentity;
     private boolean reopened;
 
     @After
@@ -143,6 +145,19 @@ public final class KmsPolicyDenialCrashProtocolSteps {
                 PolicyAuditEventType.POLICY_DENIED_OPERATION.name(), "event type");
         requireEqual(fields.get("outcome"), PolicyDenialOutcome.DENIED.name(), "outcome");
         canonicalEvent = eventFrom(fields);
+    }
+
+    @Given("the canonical caller identity is exactly 512 strict UTF-8 bytes")
+    public void canonicalCallerIdentityAtUtf8Limit() {
+        canonicalEvent = copyEvent(
+                canonicalEvent.policyEvaluationId(),
+                canonicalEvent.keyHandle(),
+                "é".repeat(256),
+                canonicalEvent.policyOperation(),
+                canonicalEvent.policyId(),
+                canonicalEvent.policyVersion(),
+                canonicalEvent.denyingRuleIds(),
+                canonicalEvent.originalTimestamp());
     }
 
     @Given("a new restricted local policy-denial outbox without external immutable or WORM assurance")
@@ -274,6 +289,20 @@ public final class KmsPolicyDenialCrashProtocolSteps {
                 .filter(event -> event.policyEvaluationId().equals(new PolicyEvaluationId(token)))
                 .count();
         requireEqual(count, 1L, "committed event count");
+    }
+
+    @Then("the committed caller identity remains byte-for-byte unchanged at exactly 512 strict UTF-8 bytes")
+    public void committedCallerIdentityAtUtf8Limit() throws IOException {
+        PolicyDenialEvent committed = adapter.readCommitted().get(0);
+        requireEqual(committed.callerIdentity(), canonicalEvent.callerIdentity(),
+                "committed caller identity");
+        requireEqual(committed.callerIdentity().getBytes(StandardCharsets.UTF_8).length,
+                512, "committed caller identity length");
+        String canonicalIdentity = fieldValue(
+                decodeCanonical(adapter.canonicalSerialization(canonicalEvent.policyEvaluationId())),
+                "callerIdentity");
+        requireEqual(canonicalIdentity, canonicalEvent.callerIdentity(),
+                "canonical caller identity");
     }
 
     @Then("its canonical serialization contains exactly ten unsigned-length-prefixed UTF-8 name and value pairs in this order:")
@@ -940,22 +969,29 @@ public final class KmsPolicyDenialCrashProtocolSteps {
                 "bytes after reopen");
     }
 
-    @Given("^callerIdentity is described as (.+) without embedding that malformed code unit in this feature file$")
-    public void malformedCallerIdentity(String description) throws IOException {
+    @Given("^callerIdentity is described as (.+) without embedding it in this feature file$")
+    public void invalidCallerIdentity(String description) throws IOException {
         createOutbox();
-        String malformed = switch (description) {
+        invalidCallerIdentity = switch (description) {
             case "one unpaired UTF-16 high surrogate" -> new String(new char[] {'\ud800'});
             case "one unpaired UTF-16 low surrogate" -> new String(new char[] {'\udc00'});
             case "a low surrogate followed by a high surrogate in reverse order" ->
                     new String(new char[] {'\udc00', '\ud800'});
-            default -> throw new AssertionError("Unexpected malformed UTF-16 case " + description);
+            case "513 strict UTF-8 bytes" -> "é".repeat(256) + "a";
+            default -> throw new AssertionError("Unexpected caller identity case " + description);
         };
         invalidEventRejected = false;
+        adapterAdmissionAttempted = false;
+    }
+
+    @When("policy-denial event admission attempts strict canonical UTF-8 encoding")
+    public void strictUtf8Admission() {
+        PolicyDenialEvent candidate;
         try {
-            canonicalEvent = copyEvent(
+            candidate = copyEvent(
                     canonicalEvent.policyEvaluationId(),
                     canonicalEvent.keyHandle(),
-                    malformed,
+                    invalidCallerIdentity,
                     canonicalEvent.policyOperation(),
                     canonicalEvent.policyId(),
                     canonicalEvent.policyVersion(),
@@ -963,19 +999,23 @@ public final class KmsPolicyDenialCrashProtocolSteps {
                     canonicalEvent.originalTimestamp());
         } catch (InvalidPolicyDenialEventException failure) {
             invalidEventRejected = true;
+            return;
         }
-    }
-
-    @When("policy-denial event admission attempts strict canonical UTF-8 encoding")
-    public void strictUtf8Admission() {
-        // Construction and the adapter encoder both use REPORT; malformed construction fails first.
+        adapterAdmissionAttempted = true;
+        try {
+            adapter.commitOnce(candidate);
+        } catch (InvalidPolicyDenialEventException | PolicyDenialAuditCommitFailureException failure) {
+            invalidEventRejected = true;
+        }
     }
 
     @Then("the event is rejected as invalid before any allocation, event, or marker write or force")
     public void malformedEventRejectedBeforeMutation() {
-        require(invalidEventRejected, "malformed UTF-16 event was accepted");
-        requireEqual(durability.frameWrites(), recordedWrites, "malformed-event writes");
-        requireEqual(durability.frameForces(), recordedForces, "malformed-event forces");
+        require(invalidEventRejected, "invalid caller identity event was accepted");
+        require(adapterAdmissionAttempted,
+                "caller identity was rejected before infrastructure UTF-8 admission");
+        requireEqual(durability.frameWrites(), recordedWrites, "invalid-event writes");
+        requireEqual(durability.frameForces(), recordedForces, "invalid-event forces");
     }
 
     @Then("no replacement character is substituted into canonical bytes or a canonical-event hash")

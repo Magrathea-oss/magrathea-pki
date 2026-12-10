@@ -4,6 +4,7 @@ import com.magrathea.trustengine.x509.deployment.policy.ValidatorCatalog;
 import com.magrathea.trustengine.x509.deployment.policy.ValidatorCatalogVersion;
 import com.magrathea.trustengine.x509.deployment.policy.ValidatorId;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -18,7 +19,7 @@ public class ValidatorCatalogSpec extends ValidatorCatalogSpecSupport {
         beConstructedWith(version, validators);
 
         version().shouldReturn(version);
-        validators().shouldReturn(validators);
+        validators().shouldReturn(List.copyOf(validators));
     }
 
     public void it_rejects_null_version() {
@@ -47,7 +48,7 @@ public class ValidatorCatalogSpec extends ValidatorCatalogSpecSupport {
         beConstructedWith(version, validators);
 
         version().shouldReturn(version);
-        validators().shouldReturn(validators);
+        validators().shouldReturn(List.copyOf(validators));
     }
 
     public void it_rejects_duplicate_validator_ids() {
@@ -71,7 +72,28 @@ public class ValidatorCatalogSpec extends ValidatorCatalogSpecSupport {
         Set<ValidatorId> validators = Set.of(new ValidatorId("validator-aa"));
 
         beConstructedWith(version, validators);
-        validators().shouldReturn(validators);
+        validators().shouldReturn(List.copyOf(validators));
+    }
+
+    public void it_snapshots_the_validator_collection_at_construction() {
+        ValidatorId id = new ValidatorId("validator-aa");
+        List<ValidatorId> source = new ArrayList<>(List.of(id));
+        ValidatorCatalog catalog = new ValidatorCatalog(
+                new ValidatorCatalogVersion("validator-catalog-v1"), source);
+
+        source.clear();
+
+        shouldEqual(catalog.validators(), List.of(id));
+    }
+
+    public void it_exposes_an_immutable_validator_snapshot() {
+        ValidatorId id = new ValidatorId("validator-aa");
+        ValidatorCatalog catalog = new ValidatorCatalog(
+                new ValidatorCatalogVersion("validator-catalog-v1"), new ArrayList<>(List.of(id)));
+
+        shouldThrow(UnsupportedOperationException.class)
+                .during(() -> catalog.validators().add(new ValidatorId("validator-bb")));
+        shouldEqual(catalog.validators(), List.of(id));
     }
 
     private static void rejects(Runnable construction) {

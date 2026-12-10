@@ -38,7 +38,7 @@ import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
-import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
+import com.magrathea.trustengine.application.kms.signing.SigningSuccessResult;
 import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
 import com.magrathea.trustengine.kms.signing.SigningUncertainResult;
 import io.cucumber.java.After;
@@ -205,7 +205,7 @@ public final class KmsSigningJournalForceOutcomeSteps {
                 journalDirectory, keyProvider, recoveryDurability);
         outbox = new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
         providerInvocationsBeforeRecovery = providerInvocations;
-        recovered = new RecoverAuditedSigningUseCase(
+        recovered = KmsAcceptanceUseCaseFactory.recovery(
                         this::authorize,
                         custody,
                         keyProvider,
@@ -348,7 +348,7 @@ public final class KmsSigningJournalForceOutcomeSteps {
             RestrictedLocalSigningResultJournalAdapter selectedJournal,
             RestrictedLocalSigningAuditOutboxAdapter selectedOutbox,
             Instant currentTime) {
-        return new AuditedSignContentUseCase(
+        return KmsAcceptanceUseCaseFactory.auditedSigning(
                 this::authorize,
                 custody,
                 keyProvider,

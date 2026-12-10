@@ -1,0 +1,7 @@
+subjectTemplate: CN=Staging Client
+publicKeyAlgorithms: [ML_DSA_65]
+validityDays: 2
+keyUsages: [digitalSignature]
+extendedKeyUsages: [clientAuth]
+basicConstraints:
+  ca: false

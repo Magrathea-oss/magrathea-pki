@@ -7,7 +7,6 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -19,13 +18,16 @@ public class SubjectPublicKeyProfileSpec extends SubjectPublicKeyProfileSpecSupp
         Set<String> vocabulary = Arrays.stream(SubjectPublicKeyProfile.values())
                 .map(SubjectPublicKeyProfile::name)
                 .collect(Collectors.toUnmodifiableSet());
-        shouldEqual(vocabulary, Set.of("EC_P256", "RSA_3072"));
-
-        Map<SubjectPublicKeyProfile, String> wireTokens = Arrays.stream(SubjectPublicKeyProfile.values())
-                .collect(Collectors.toUnmodifiableMap(profile -> profile, SubjectPublicKeyProfile::wireToken));
-        shouldEqual(wireTokens, Map.of(
-                SubjectPublicKeyProfile.EC_P256, "EC_P256",
-                SubjectPublicKeyProfile.RSA_3072, "RSA_3072"));
+        shouldEqual(vocabulary, Set.of("EC_P256", "RSA_3072",
+                "ML_DSA_44", "ML_DSA_65", "ML_DSA_87", "SLH_DSA_SHA2_128S", "SLH_DSA_SHA2_128F",
+                "SLH_DSA_SHA2_192S", "SLH_DSA_SHA2_192F", "SLH_DSA_SHA2_256S", "SLH_DSA_SHA2_256F", "SLH_DSA_SHAKE_128S",
+                "SLH_DSA_SHAKE_128F", "SLH_DSA_SHAKE_192S", "SLH_DSA_SHAKE_192F", "SLH_DSA_SHAKE_256S", "SLH_DSA_SHAKE_256F"));
+        for (String token : vocabulary) {
+            var value = Enum.valueOf(SubjectPublicKeyProfile.class, token);
+            shouldEqual(value.wireToken(), token);
+            shouldEqual(SubjectPublicKeyProfile.findByWireToken(token), Optional.of(value));
+        }
+        var mlDsa65 = SubjectPublicKeyProfile.ML_DSA_65;
 
         Field field = SubjectPublicKeyProfile.class.getDeclaredField("wireToken");
         shouldEqual(field.getType(), String.class);
@@ -43,6 +45,8 @@ public class SubjectPublicKeyProfileSpec extends SubjectPublicKeyProfileSpecSupp
                 Optional.of(SubjectPublicKeyProfile.EC_P256));
         shouldEqual(SubjectPublicKeyProfile.findByWireToken("RSA_3072"),
                 Optional.of(SubjectPublicKeyProfile.RSA_3072));
+        shouldEqual(SubjectPublicKeyProfile.findByWireToken("ML_DSA_65"), Optional.of(mlDsa65));
+        shouldEqual(SubjectPublicKeyProfile.findByWireToken("ML-DSA-65"), Optional.empty());
         shouldEqual(SubjectPublicKeyProfile.findByWireToken("ec_p256"), Optional.empty());
         shouldEqual(SubjectPublicKeyProfile.findByWireToken(" EC_P256"), Optional.empty());
         shouldEqual(SubjectPublicKeyProfile.findByWireToken("EC_P256 "), Optional.empty());

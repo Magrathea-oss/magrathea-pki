@@ -27,8 +27,8 @@ import java.util.stream.Collectors;
 
 public class PolicyDenialEventSpec extends PolicyDenialEventSpecSupport {
     private static final String INVALID_EVENT_MESSAGE =
-            "PolicyDenialEvent requires non-null fields, a nonblank caller identity of at "
-                    + "most 512 UTF-8 bytes, and 0 through 64 unique non-null denying rule IDs";
+            "PolicyDenialEvent requires non-null fields, a nonblank caller identity, and "
+                    + "0 through 64 unique non-null denying rule IDs";
 
     /**
      * Accepted ADR 0012; REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature
@@ -144,9 +144,6 @@ public class PolicyDenialEventSpec extends PolicyDenialEventSpecSupport {
                 List.of(), originalTimestamp, null);
         assertInvalid(policyEvaluationId, keyHandle, " \t\n", policyOperation, policyId,
                 policyVersion, List.of(), originalTimestamp, " \t\n");
-        assertInvalid(policyEvaluationId, keyHandle, maximumCallerIdentity + "a", policyOperation,
-                policyId, policyVersion, List.of(), originalTimestamp,
-                maximumCallerIdentity + "a");
         assertInvalid(policyEvaluationId, keyHandle, callerIdentity, null, policyId, policyVersion,
                 List.of(), originalTimestamp, null);
         assertInvalid(policyEvaluationId, keyHandle, callerIdentity, policyOperation, null,
@@ -170,37 +167,25 @@ public class PolicyDenialEventSpec extends PolicyDenialEventSpecSupport {
     /**
      * REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature
      */
-    public void it_rejects_malformed_utf16_caller_identity_before_strict_utf8_sizing() {
+    public void it_preserves_caller_identity_without_calculating_wire_byte_length() {
         Instant originalTimestamp = Instant.parse("2026-07-16T10:15:30.123456789Z");
-        String unpairedHighSurrogate = "\uD800";
-        String unpairedLowSurrogate = "\uDC00";
-        String reversedSurrogateSequence = "\uDC00\uD800";
+        List<String> callerIdentities = List.of(
+                "é".repeat(256) + "a",
+                "\uD800",
+                "\uDC00",
+                "\uDC00\uD800");
 
-        assertInvalidCallerIdentity(unpairedHighSurrogate, originalTimestamp);
-        assertInvalidCallerIdentity(unpairedLowSurrogate, originalTimestamp);
-        assertInvalidCallerIdentity(reversedSurrogateSequence, originalTimestamp);
-
-        String maximumSupplementaryCallerIdentity = "\uD83D\uDE80".repeat(128);
-        shouldEqual(
-                validEvent(maximumSupplementaryCallerIdentity, List.of(), originalTimestamp)
-                        .callerIdentity(),
-                maximumSupplementaryCallerIdentity);
-        assertInvalidCallerIdentity(maximumSupplementaryCallerIdentity + "a", originalTimestamp);
-    }
-
-    private void assertInvalidCallerIdentity(
-            String callerIdentity,
-            Instant originalTimestamp) {
-        assertInvalid(
-                new PolicyEvaluationId("ZXZhbHVhdGlvbi0wMDAwMQ"),
-                new KeyHandle("a2V5LWhhbmRsZS0wMDAwMQ"),
-                callerIdentity,
-                PolicyOperation.SIGN_CONTENT,
-                new PolicyId("cG9saWN5LTAwMDAwMDAwMQ"),
-                new PolicyVersion(1L),
-                List.of(),
-                originalTimestamp,
-                callerIdentity);
+        for (String callerIdentity : callerIdentities) {
+            PolicyDenialEvent event;
+            try {
+                event = validEvent(callerIdentity, List.of(), originalTimestamp);
+            } catch (InvalidPolicyDenialEventException rejectedEncodingConcern) {
+                throw new AssertionError(
+                        "PolicyDenialEvent must not reject caller identity by UTF-8 encoding",
+                        rejectedEncodingConcern);
+            }
+            shouldEqual(event.callerIdentity(), callerIdentity);
+        }
     }
 
     private PolicyDenialEvent validEvent(

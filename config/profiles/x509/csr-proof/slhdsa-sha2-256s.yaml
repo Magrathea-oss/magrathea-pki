@@ -1,0 +1,2 @@
+schemaVersion: x509-csr-proof-v1
+signatureSuite: SLH-DSA-SHA2-256s

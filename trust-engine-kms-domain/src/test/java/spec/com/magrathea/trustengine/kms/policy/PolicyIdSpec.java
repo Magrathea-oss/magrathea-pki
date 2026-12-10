@@ -13,6 +13,10 @@ public class PolicyIdSpec extends PolicyIdSpecSupport {
         shouldBeARecord();
         beConstructedWith(canonicalToken);
         token().shouldReturn(canonicalToken);
+        for (char canonicalTail : new char[]{'A', 'Q', 'g', 'w'}) {
+            String canonicalTailToken = canonicalToken.substring(0, 21) + canonicalTail;
+            shouldEqual(new PolicyId(canonicalTailToken).token(), canonicalTailToken);
+        }
 
         PolicyId identity = new PolicyId(canonicalToken);
         shouldEqual(identity, new PolicyId(canonicalToken));

@@ -1,0 +1,2 @@
+schemaVersion: x509-issuer-signing-v1
+signatureSuite: SLH-DSA-SHAKE-256s

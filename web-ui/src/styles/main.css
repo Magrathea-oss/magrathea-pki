@@ -196,6 +196,10 @@ body {
   margin-bottom: var(--space-sm);
 }
 
+.key-detail dd {
+  overflow-wrap: anywhere;
+}
+
 .result-card {
   margin-top: var(--space-lg);
 }

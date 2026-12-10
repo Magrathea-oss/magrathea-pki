@@ -1,7 +1,8 @@
 package com.magrathea.trustengine.nonceallocation005;
 
 import com.magrathea.trustengine.kms.encryption.NonceAuthority;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState;
+import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -24,7 +25,7 @@ final class NonceAuthoritySerializationValidationAdapter {
     private static final Method PARSE_AUTHORITY = accessibleMethod(
             "parseAuthority", byte[].class);
     private static final Method ENCODE_STATE = accessibleMethod(
-            "serializeStateBasename", NonceAuthorityStateBasename.class);
+            "serializeStateBasename", NonceAuthorityState.class);
     private static final Method PARSE_STATE = accessibleMethod(
             "parseStateBasename", NonceAuthority.class, String.class);
     private static final Method READ_BOUNDED = accessibleMethod("readBounded", Path.class);
@@ -40,13 +41,25 @@ final class NonceAuthoritySerializationValidationAdapter {
         return invoke(PARSE_AUTHORITY, NonceAuthority.class, bytes.clone());
     }
 
-    static String encodeState(NonceAuthorityStateBasename state) throws IOException {
+    static String encodeDirectoryBasename(KeyHandle keyHandle) throws IOException {
+        return invoke(
+                accessibleMethod("serializeDirectoryBasename", KeyHandle.class),
+                String.class,
+                keyHandle);
+    }
+
+    static byte[] encodeDirectoryKeyHandle(String token) throws IOException {
+        return invoke(
+                accessibleMethod("encodeDirectoryKeyHandle", String.class), byte[].class, token);
+    }
+
+    static String encodeState(NonceAuthorityState state) throws IOException {
         return invoke(ENCODE_STATE, String.class, state);
     }
 
-    static NonceAuthorityStateBasename parseState(
+    static NonceAuthorityState parseState(
             NonceAuthority authority, String basename) throws IOException {
-        return invoke(PARSE_STATE, NonceAuthorityStateBasename.class, authority, basename);
+        return invoke(PARSE_STATE, NonceAuthorityState.class, authority, basename);
     }
 
     static byte[] readBounded(Path path) throws IOException {

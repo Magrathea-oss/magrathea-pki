@@ -1,9 +1,15 @@
 package com.magrathea.trustengine.application.kms.lifecycle;
 
+import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KeyOrigin;
 import java.time.Clock;
+import java.util.function.Consumer;
+
+import com.magrathea.trustengine.application.kms.profile.KeyBaseProfile;
+import com.magrathea.trustengine.application.kms.profile.KeyBaseProfileException;
+import com.magrathea.trustengine.kms.key.InvalidKeyMetadataException;
 
 import com.magrathea.trustengine.application.kms.custody.CustodiedKey;
 import com.magrathea.trustengine.application.kms.custody.RecoveredCustodiedKey;
@@ -62,18 +68,49 @@ public final class GenerateKeyUseCase {
 
     public GenerateKeyResult generate(GenerateKeyCommand command) {
         aesNonceAuthorityPublication.requireAvailable(command.algorithm());
-        KeyMetadata pendingAudit = new KeyMetadata(
-                command.algorithm(),
-                command.usages(),
-                command.label(),
-                KeyLifecycleState.PENDING_AUDIT,
-                KeyOrigin.GENERATED,
-                clock.instant());
-        CustodiedKey custodiedKey = custodyPort.generateAndStore(pendingAudit);
-        RecoveredCustodiedKey pendingKey = new RecoveredCustodiedKey(
-                custodiedKey.keyHandle(), custodiedKey.subjectPublicKeyInfo(), pendingAudit);
-        aesNonceAuthorityPublication.initializeIfAes(pendingAudit, custodiedKey);
-        return completePendingAdmission.complete(command.authenticatedCallerIdentity(), pendingKey);
+        return provision(command.authenticatedCallerIdentity(), pendingMetadata(command), handle -> { });
+    }
+
+    boolean canGenerate(KeyBaseProfile profile) {
+        try {
+            checkProfileCapability(profile.algorithm());
+            pendingMetadata(new GenerateKeyCommand("", profile.algorithm(), profile.usages(), ""));
+            return true;
+        } catch (KeyBaseProfileException | InvalidKeyMetadataException
+                | EncryptionNonceAllocationFailureException unavailable) {
+            return false;
+        }
+    }
+
+    GenerateKeyResult generateProfiled(GenerateKeyCommand command, Consumer<KeyHandle> bindProfile) {
+        checkProfileCapability(command.algorithm());
+        KeyMetadata pending;
+        try {
+            pending = pendingMetadata(command);
+        } catch (InvalidKeyMetadataException failure) {
+            throw new KeyBaseProfileException(KeyBaseProfileException.Reason.INCOMPATIBLE_USAGES, failure);
+        }
+        return provision(command.authenticatedCallerIdentity(), pending, bindProfile);
+    }
+
+    private void checkProfileCapability(com.magrathea.trustengine.kms.key.KmsKeyAlgorithm algorithm) {
+        if (!custodyPort.supportsGeneration(algorithm)) {
+            throw new KeyBaseProfileException(KeyBaseProfileException.Reason.UNSUPPORTED_GENERATION);
+        }
+        aesNonceAuthorityPublication.requireAvailable(algorithm);
+    }
+
+    private KeyMetadata pendingMetadata(GenerateKeyCommand command) {
+        return new KeyMetadata(command.algorithm(), command.usages(), command.label(),
+                KeyLifecycleState.PENDING_AUDIT, KeyOrigin.GENERATED, clock.instant());
+    }
+
+    private GenerateKeyResult provision(String caller, KeyMetadata pending, Consumer<KeyHandle> bindProfile) {
+        CustodiedKey custody = custodyPort.generateAndStore(pending);
+        var key = new RecoveredCustodiedKey(custody.keyHandle(), custody.subjectPublicKeyInfo(), pending);
+        aesNonceAuthorityPublication.initializeIfAes(pending, custody);
+        bindProfile.accept(key.keyHandle());
+        return completePendingAdmission.complete(caller, key);
     }
 
     private interface AesNonceAuthorityPublication {

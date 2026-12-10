@@ -15,7 +15,7 @@ import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
-import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodec;
+import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodecAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmEncryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.key.LinuxNoFollowFileDescriptor;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
@@ -316,7 +316,7 @@ public final class CanonicalEncryptionSecurityValidationAdapter {
         CustodyFixture fixture = custodyFixture(root.resolve("raw-descriptor-close"), handle);
         int descriptorsBefore = LinuxDescriptorValidationAdapter.openDescriptorCount();
         byte[] plaintext = "descriptor-close".getBytes(StandardCharsets.UTF_8);
-        byte[] aad = AuditEnvelopeCodec.encodeCanonicalAad(handle, plaintext.length);
+        byte[] aad = new AuditEnvelopeCodecAdapter().canonicalAad(handle, plaintext.length);
         new RestrictedLocalJcaAesGcmEncryptionAdapter(fixture.custody()).encrypt(
                 handle,
                 KmsEncryptionScheme.AES_256_GCM,
@@ -339,7 +339,7 @@ public final class CanonicalEncryptionSecurityValidationAdapter {
     private static void assertProviderRejected(
             PlainFileKeyStoreAdapter custody, KeyHandle handle, String role) {
         byte[] plaintext = "custody-probe".getBytes(StandardCharsets.UTF_8);
-        byte[] aad = AuditEnvelopeCodec.encodeCanonicalAad(handle, plaintext.length);
+        byte[] aad = new AuditEnvelopeCodecAdapter().canonicalAad(handle, plaintext.length);
         assertThrows(
                 EncryptionProviderFailureException.class,
                 () -> new RestrictedLocalJcaAesGcmEncryptionAdapter(custody).encrypt(

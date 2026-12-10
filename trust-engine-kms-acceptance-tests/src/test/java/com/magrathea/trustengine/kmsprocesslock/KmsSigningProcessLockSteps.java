@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
+import com.magrathea.trustengine.apiadapter.kms.KmsAcceptanceUseCaseFactory;
 import com.magrathea.trustengine.application.kms.signing.AuditedSigningCheckpoint;
 import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
@@ -41,7 +42,7 @@ import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
-import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
+import com.magrathea.trustengine.application.kms.signing.SigningSuccessResult;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -218,7 +219,7 @@ public final class KmsSigningProcessLockSteps {
         durableOrder.clear();
         protocolActive = true;
         JcaContentSigningAdapter realProvider = new JcaContentSigningAdapter(custody);
-        AuditedSignContentUseCase coordinator = new AuditedSignContentUseCase(
+        AuditedSignContentUseCase coordinator = KmsAcceptanceUseCaseFactory.auditedSigning(
                 (caller, requestedHandle) -> {
                     assertLockUnavailable();
                     processAAuthorizations++;

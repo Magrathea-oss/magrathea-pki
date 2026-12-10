@@ -20,6 +20,11 @@
     <dependencies>
         <dependency>
             <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-kms-infrastructure</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.magrathea</groupId>
             <artifactId>trust-engine-api-adapter</artifactId>
             <scope>test</scope>
         </dependency>

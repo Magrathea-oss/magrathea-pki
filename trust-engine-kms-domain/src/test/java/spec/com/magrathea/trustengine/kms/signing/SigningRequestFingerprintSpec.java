@@ -1,53 +1,33 @@
 package spec.com.magrathea.trustengine.kms.signing;
 
-import com.magrathea.trustengine.kms.signing.InvalidSigningRequestFingerprintException;
 import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;
-
-import java.util.Arrays;
 
 public class SigningRequestFingerprintSpec extends SigningRequestFingerprintSpecSupport {
     /**
      * ADR 0011; REQ-KMS-KEY-AUDIT-009/010 — features/kms/key-audit.feature
      */
-    public void it_preserves_only_an_exact_32_byte_opaque_commitment_as_an_immutable_value() {
-        byte[] suppliedBytes = new byte[32];
-        suppliedBytes[0] = 7;
+    public void it_preserves_all_256_fingerprint_bits_as_an_immutable_value() {
+        long word0 = 0xfedcba9876543210L;
+        long word1 = 0x0123456789abcdefL;
+        long word2 = 0x8000000000000000L;
+        long word3 = 0x0fedcba987654321L;
 
         shouldBeARecord();
-        beConstructedWith(suppliedBytes);
+        beConstructedWith(word0, word1, word2, word3);
 
-        byte[] expectedBytes = suppliedBytes.clone();
-        SigningRequestFingerprint fingerprint = new SigningRequestFingerprint(suppliedBytes);
-        suppliedBytes[0] = 9;
-        shouldEqual(Arrays.equals(fingerprint.bytes(), expectedBytes), true);
+        SigningRequestFingerprint fingerprint =
+                new SigningRequestFingerprint(word0, word1, word2, word3);
+        SigningRequestFingerprint equalFingerprint =
+                new SigningRequestFingerprint(word0, word1, word2, word3);
+        SigningRequestFingerprint differentFingerprint =
+                new SigningRequestFingerprint(word0, word1, word2, word3 ^ 1L);
 
-        byte[] exposedBytes = fingerprint.bytes();
-        exposedBytes[0] = 11;
-        shouldEqual(Arrays.equals(fingerprint.bytes(), expectedBytes), true);
-
-        byte[] equalBytes = new byte[32];
-        equalBytes[0] = 7;
-        SigningRequestFingerprint equalFingerprint = new SigningRequestFingerprint(equalBytes);
+        shouldEqual(fingerprint.word0(), word0);
+        shouldEqual(fingerprint.word1(), word1);
+        shouldEqual(fingerprint.word2(), word2);
+        shouldEqual(fingerprint.word3(), word3);
         shouldEqual(fingerprint, equalFingerprint);
         shouldEqual(fingerprint.hashCode(), equalFingerprint.hashCode());
-
-        assertInvalidFingerprint(null);
-        assertInvalidFingerprint(new byte[] {18, 52});
-        assertInvalidFingerprint(new byte[31]);
-        assertInvalidFingerprint(new byte[33]);
-    }
-
-    private void assertInvalidFingerprint(byte[] invalidBytes) {
-        try {
-            new SigningRequestFingerprint(invalidBytes);
-            throw new AssertionError("Expected an invalid signing request fingerprint to be rejected");
-        } catch (InvalidSigningRequestFingerprintException invalidFingerprint) {
-            shouldEqual(invalidFingerprint.code(), "INVALID_SIGNING_REQUEST_FINGERPRINT");
-            shouldEqual(
-                    invalidFingerprint.getMessage(),
-                    "SigningRequestFingerprint must contain exactly 32 opaque bytes");
-            shouldEqual(invalidFingerprint.getMessage().contains("18"), false);
-            shouldEqual(invalidFingerprint.getMessage().contains("52"), false);
-        }
+        shouldEqual(fingerprint.equals(differentFingerprint), false);
     }
 }

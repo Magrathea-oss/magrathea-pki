@@ -40,7 +40,7 @@ public class SpaFallbackConfig {
 
     private static boolean isSpaRoute(ServerRequest request) {
         String path = request.path();
-        if (path == null || path.equals("/")) {
+        if (path == null || path.equals("/") || path.equals("/pki") || path.startsWith("/pki/")) {
             return false;
         }
         if (path.startsWith("/api/") || path.startsWith("/actuator/")

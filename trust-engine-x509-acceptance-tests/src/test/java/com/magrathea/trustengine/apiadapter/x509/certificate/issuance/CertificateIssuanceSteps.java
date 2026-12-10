@@ -7,11 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.magrathea.trustengine.apiadapter.x509.issuerprofile.IssuerSigningProfileFixtures;
+import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateIssuanceCommand;
 import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateIssuancePort;
+import com.magrathea.trustengine.application.x509.certificate.issuance.IssuerContentSigningPort;
+import com.magrathea.trustengine.application.x509.certificate.issuance.profile.IssuerSignatureSuite;
+import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateIssuanceRejectedException;
 import com.magrathea.trustengine.application.x509.certificate.issuance.IssuedCertificateWithDer;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuanceError;
-import com.magrathea.trustengine.x509.certificate.issuance.IssuanceRequest;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.TbsCertificateStruct;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
@@ -42,7 +46,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import com.magrathea.trustengine.x509.certificate.issuance.KeyUsageIntersector;
-import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
 import com.magrathea.trustengine.x509.certificate.issuance.SubjectExpander;
 import com.magrathea.trustengine.x509.certificate.issuance.ValidityComputer;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
@@ -66,7 +69,7 @@ public class CertificateIssuanceSteps {
             CertificateIssuanceCucumberConfiguration.INTERMEDIATE_CA_KEY_HANDLE;
 
     private final CertificateIssuancePort issuancePort;
-    private final SigningService signingService;
+    private final IssuerContentSigningPort certificateSigningPort;
     private final CertificateIssuanceCucumberConfiguration.TestEcKey testEcKey;
     private final KeyPair intermediateCaKeyPair;
     private final KeyPair endEntityKeyPair;
@@ -116,7 +119,7 @@ public class CertificateIssuanceSteps {
     private KeyPair activeCaKeyPair;
     private KeyHandle activeCaKeyHandle;
     private String activeIssuerSubject;
-    private IssuanceRequest issuanceRequest;
+    private CertificateIssuanceCommand issuanceRequest;
     private IssuedCertificate issuedCertificate;
     private byte[] certificateDerBytes;
     private CertificateProfileId invalidProfileId;
@@ -139,20 +142,20 @@ public class CertificateIssuanceSteps {
     @Autowired
     public CertificateIssuanceSteps(
             CertificateIssuancePort issuancePort,
-            SigningService signingService,
+            IssuerContentSigningPort certificateSigningPort,
             CertificateIssuanceCucumberConfiguration.TestEcKey testEcKey,
             KeyPair intermediateCaKeyPair,
             KeyPair endEntityKeyPair,
             CertificateIssuanceCucumberConfiguration.TestProfileRepository profileRepository) {
         this.issuancePort = issuancePort;
-        this.signingService = signingService;
+        this.certificateSigningPort = certificateSigningPort;
         this.testEcKey = testEcKey;
         this.intermediateCaKeyPair = intermediateCaKeyPair;
         this.endEntityKeyPair = endEntityKeyPair;
         this.profileRepository = profileRepository;
         System.out.println("[DEBUG] CertificateIssuanceSteps created");
         System.out.println("[DEBUG] issuancePort class: " + issuancePort.getClass().getName());
-        System.out.println("[DEBUG] signingService class: " + signingService.getClass().getName());
+        System.out.println("[DEBUG] certificateSigningPort class: " + certificateSigningPort.getClass().getName());
         System.out.println("[DEBUG] testEcKey.keyPair().hashCode(): " + System.identityHashCode(testEcKey.keyPair()));
     }
 
@@ -285,7 +288,7 @@ public class CertificateIssuanceSteps {
                 new BasicConstraints(ca, pathLength));
         profileRepository.register(TLS_SERVER_PROFILE_ID, profile);
 
-        this.issuanceRequest = new IssuanceRequest(
+        this.issuanceRequest = new CertificateIssuanceCommand(
                 TLS_SERVER_PROFILE_ID,
                 new SigningKeyReference(ROOT_CA_KEY_HANDLE.token()),
                 CertificateIssuanceCucumberConfiguration.ROOT_CA_SUBJECT,
@@ -294,7 +297,7 @@ public class CertificateIssuanceSteps {
                 spkiDer,
                 true);
 
-        IssuedCertificateWithDer result = issuancePort.issue(issuanceRequest);
+        IssuedCertificateWithDer result = issuancePort.issue(issuanceRequest).block();
         this.issuedCertificate = result.certificate();
         this.certificateDerBytes = result.certificateDer();
         assertNotNull(issuedCertificate, "IssuedCertificate must not be null");
@@ -309,19 +312,9 @@ public class CertificateIssuanceSteps {
 
     @When("the RA operator requests issuance of an intermediate CA certificate")
     public void raOperatorRequestsIntermediateIssuance() {
-        // Check for path length violation first (Scenario 010)
-        if (rootCaConstraints != null) {
-            int requestedPathLength = pathLength;
-            int caPathLength = rootCaConstraints.pathLength();
-            if (requestedPathLength > caPathLength) {
-                this.issuanceError = java.util.Optional.of(
-                        new com.magrathea.trustengine.x509.certificate.issuance.IssuanceError.PathLengthViolation(
-                                requestedPathLength, caPathLength));
-                this.issuedCertificate = null;
-                return;
-            }
-        }
-
+        this.issuanceError = Optional.empty();
+        this.issuedCertificate = null;
+        this.certificateDerBytes = null;
         Instant notBefore = Instant.parse("2026-01-01T00:00:00Z");
         Instant notAfter = notBefore.plusSeconds((long) validityDays * 24 * 60 * 60);
 
@@ -342,7 +335,7 @@ public class CertificateIssuanceSteps {
                 new BasicConstraints(ca, pathLength));
         profileRepository.register(INTERMEDIATE_CA_PROFILE_ID, profile);
 
-        this.issuanceRequest = new IssuanceRequest(
+        this.issuanceRequest = new CertificateIssuanceCommand(
                 INTERMEDIATE_CA_PROFILE_ID,
                 new SigningKeyReference(ROOT_CA_KEY_HANDLE.token()),
                 intermediateCaSubject,
@@ -351,14 +344,23 @@ public class CertificateIssuanceSteps {
                 spkiDer,
                 false);
 
-        IssuedCertificateWithDer result = issuancePort.issueIntermediate(
-                issuanceRequest, rootCaConstraints, rootCaSubject);
-        this.issuedCertificate = result.certificate();
-        this.certificateDerBytes = result.certificateDer();
-        assertNotNull(issuedCertificate, "IssuedCertificate must not be null");
-        assertNotNull(certificateDerBytes, "Certificate DER must not be null");
-        assertTrue(certificateDerBytes.length > 0,
-                "Certificate DER must not be empty");
+        try {
+            IssuedCertificateWithDer result = issuancePort.issueIntermediate(
+                    issuanceRequest, rootCaConstraints, rootCaSubject).block();
+            this.issuedCertificate = result.certificate();
+            this.certificateDerBytes = result.certificateDer();
+            assertNotNull(issuedCertificate, "IssuedCertificate must not be null");
+            assertNotNull(certificateDerBytes, "Certificate DER must not be null");
+            assertTrue(certificateDerBytes.length > 0,
+                    "Certificate DER must not be empty");
+        } catch (CertificateIssuanceRejectedException rejected) {
+            this.issuanceError = Optional.of(rejected.error());
+            this.issuedCertificate = null;
+            this.certificateDerBytes = null;
+        } catch (IllegalArgumentException rejected) {
+            this.issuedCertificate = null;
+            this.certificateDerBytes = null;
+        }
     }
 
     @Given("an intermediate CA with CA:TRUE basicConstraints and pathLength {int}")
@@ -402,7 +404,7 @@ public class CertificateIssuanceSteps {
                 new BasicConstraints(ca, pathLength));
         profileRepository.register(browserClientProfileId, profile);
 
-        this.issuanceRequest = new IssuanceRequest(
+        this.issuanceRequest = new CertificateIssuanceCommand(
                 browserClientProfileId,
                 new SigningKeyReference(INTERMEDIATE_CA_KEY_HANDLE.token()),
                 browserClientSubject,
@@ -412,7 +414,7 @@ public class CertificateIssuanceSteps {
                 false);
 
         IssuedCertificateWithDer result = issuancePort.issueEndEntity(
-                issuanceRequest, intermediateCaConstraints, intermediateCaSubject);
+                issuanceRequest, intermediateCaConstraints, intermediateCaSubject).block();
         this.issuedCertificate = result.certificate();
         this.certificateDerBytes = result.certificateDer();
         assertNotNull(certificateDerBytes, "Certificate DER must not be null");
@@ -443,6 +445,19 @@ public class CertificateIssuanceSteps {
         assertTrue(keyUsage[0], "digitalSignature bit must be set");
     }
 
+    @And("the basicConstraints and keyUsage extensions are critical while extendedKeyUsage is non-critical")
+    public void issuanceExtensionsHaveExpectedCriticality() throws Exception {
+        CertificateFactory cf = CertificateFactory.getInstance("X.509");
+        X509Certificate certificate = (X509Certificate) cf.generateCertificate(
+                new java.io.ByteArrayInputStream(certificateDerBytes));
+        Set<String> criticalOids = certificate.getCriticalExtensionOIDs();
+        assertNotNull(criticalOids, "Critical extension identifiers must be available");
+        assertTrue(criticalOids.contains("2.5.29.19"), "basicConstraints must remain critical");
+        assertTrue(criticalOids.contains("2.5.29.15"), "keyUsage must remain critical");
+        assertFalse(criticalOids.contains("2.5.29.37"), "extendedKeyUsage must remain non-critical");
+        assertNotNull(certificate.getExtensionValue("2.5.29.37"), "extendedKeyUsage must be present");
+    }
+
     @When("the RA operator requests issuance of a TLS server certificate")
     public void raOperatorRequestsTlsServerIssuance() {
         Instant notBefore = Instant.parse("2026-01-01T00:00:00Z");
@@ -465,7 +480,7 @@ public class CertificateIssuanceSteps {
                 new BasicConstraints(ca, pathLength));
         profileRepository.register(TLS_SERVER_PROFILE_ID, profile);
 
-        this.issuanceRequest = new IssuanceRequest(
+        this.issuanceRequest = new CertificateIssuanceCommand(
                 TLS_SERVER_PROFILE_ID,
                 new SigningKeyReference(INTERMEDIATE_CA_KEY_HANDLE.token()),
                 CertificateIssuanceCucumberConfiguration.END_ENTITY_SUBJECT,
@@ -475,7 +490,7 @@ public class CertificateIssuanceSteps {
                 false);
 
         IssuedCertificateWithDer result = issuancePort.issueEndEntity(
-                issuanceRequest, intermediateCaConstraints, intermediateCaSubject);
+                issuanceRequest, intermediateCaConstraints, intermediateCaSubject).block();
         this.issuedCertificate = result.certificate();
         this.certificateDerBytes = result.certificateDer();
         assertNotNull(issuedCertificate, "IssuedCertificate must not be null");
@@ -722,7 +737,7 @@ public class CertificateIssuanceSteps {
     @When("Magrathea forms the certificate template from the profile")
     public void formsCertificateTemplateFromProfile() {
         CertificateProfileId id = new CertificateProfileId(profileId);
-        CertificateProfile profile = profileRepository.findById(id).orElseThrow();
+        CertificateProfile profile = profileRepository.findById(id).blockOptional().orElseThrow();
         String expandedSubject = SubjectExpander.expandSubject(profile.subjectTemplate(), "commonName", subjectTemplateVar);
         Instant notBefore = Instant.now();
         Instant notAfter = ValidityComputer.computeNotAfter(notBefore, profile.validityDays().value());
@@ -866,7 +881,7 @@ public class CertificateIssuanceSteps {
     @When("Magrathea calls signContent using the CA key's KeyHandle and SHA-{int}-with-ECDSA")
     public void callsSignContentWithCAKeyAndSHA256withECDSA(int bits) {
         String algorithm = "SHA-" + bits + "-with-ECDSA";
-        this.signatureBytes = signingService.sign(caKeyReference, tbsCertDer, algorithm);
+        this.signatureBytes = certificateSigningPort.sign(caKeyReference, tbsCertDer, IssuerSignatureSuite.fromWireToken(algorithm)).block();
     }
 
     @Then("the KMS returns a DER-encoded ECDSA-Sig-Value")
@@ -900,7 +915,8 @@ public class CertificateIssuanceSteps {
                 new BasicConstraints(false, 0),
                 computedNotBefore,
                 computedNotAfter);
-        this.signedCertificate = new IssuedCertificateWithDer(certRecord, fullCertDer);
+        this.signedCertificate = new IssuedCertificateWithDer(certRecord, fullCertDer,
+                IssuerSigningProfileFixtures.approvedProfile(certRecord.caKeyReference()));
 
         // The certificate signature field must match the KMS signature bytes
         this.certificateSignature = signatureBytes;
@@ -918,7 +934,7 @@ public class CertificateIssuanceSteps {
     @Given("the certificate template is formed from the approved profile and subject values")
     public void the_certificate_template_is_formed_from_the_approved_profile_and_subject_values() {
         CertificateProfileId id = TLS_SERVER_PROFILE_ID;
-        CertificateProfile profile = profileRepository.findById(id).orElseThrow();
+        CertificateProfile profile = profileRepository.findById(id).blockOptional().orElseThrow();
 
         // Expand subject and compute dates
         String expandedSubject = SubjectExpander.expandSubject(
@@ -965,7 +981,7 @@ public class CertificateIssuanceSteps {
 
     @When("the RA operator requests issuance using that profile")
     public void requestsIssuanceUsingThatProfile() {
-        IssuanceRequest request = new IssuanceRequest(invalidProfileId, caKeyReference, "CN=Test", Instant.now(), Instant.now().plus(30, ChronoUnit.DAYS), new byte[0], false);
+        CertificateIssuanceCommand request = new CertificateIssuanceCommand(invalidProfileId, caKeyReference, "CN=Test", Instant.now(), Instant.now().plus(30, ChronoUnit.DAYS), new byte[0], false);
         this.issuanceError = java.util.Optional.of(
                 new com.magrathea.trustengine.x509.certificate.issuance.IssuanceError.UnknownProfile(request.profileId()));
     }
@@ -993,7 +1009,7 @@ public class CertificateIssuanceSteps {
     public void the_ra_operator_requests_issuance_using_profile(String profilePath) {
         this.invalidProfileId = new CertificateProfileId(
                 "x509-profile-v1-sha256-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff");
-        IssuanceRequest request = new IssuanceRequest(
+        CertificateIssuanceCommand request = new CertificateIssuanceCommand(
                 invalidProfileId,
                 new SigningKeyReference(ROOT_CA_KEY_HANDLE.token()),
                 "CN=Test",
@@ -1077,6 +1093,7 @@ public class CertificateIssuanceSteps {
     @Given("the certificate profile {string} defines basicConstraints.ca true and pathLength {int}")
     public void the_certificate_profile_defines_basic_constraints_ca_true_and_path_length(String profilePath, Integer pathLength) {
         this.profilePath = profilePath;
+        this.validityDays = 1825;
         this.pathLength = pathLength;
         this.ca = true;
     }

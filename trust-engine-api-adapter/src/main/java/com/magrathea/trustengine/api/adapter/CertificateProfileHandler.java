@@ -2,6 +2,7 @@ package com.magrathea.trustengine.api.adapter;
 
 import com.magrathea.trustengine.application.x509.profile.AdmitCertificateProfileForIdentityFormationUseCase;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileIdentity;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileRepositoryPort;
 import com.magrathea.trustengine.application.x509.profile.ListCertificateProfilesUseCase;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
@@ -55,7 +56,7 @@ public final class CertificateProfileHandler {
                         }
                         CertificateProfile profile = result.certificateProfile().orElseThrow();
                         CertificateProfileId profileId = result.identity()
-                                .map(com.magrathea.trustengine.x509.profile.CertificateProfileIdentity::certificateProfileId)
+                                .map(CertificateProfileIdentity::certificateProfileId)
                                 .orElseThrow();
                         List<Link> links = X509Links.forAdmittedProfile(profileId);
                         ProfileResponse response = ProfileResponse.fromProfile(
@@ -78,46 +79,43 @@ public final class CertificateProfileHandler {
     /** GET /api/x509/profiles/{profileId} — Get profile by ID. */
     public Mono<ServerResponse> getProfile(ServerRequest request) {
         String profileIdValue = request.pathVariable("profileId");
+        CertificateProfileId profileId;
         try {
-            CertificateProfileId profileId = new CertificateProfileId(profileIdValue);
-            java.util.Optional<CertificateProfile> profile = profileRepository.findById(profileId);
-            if (profile.isEmpty()) {
-                return Mono.error(new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Profile not found: " + profileIdValue));
-            }
-            List<Link> links = X509Links.forSingleProfile(profileId);
-            ProfileResponse response = ProfileResponse.fromProfile(
-                    profileId, profile.get(), links);
-            return ServerResponse.ok()
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .bodyValue(response);
+            profileId = new CertificateProfileId(profileIdValue);
         } catch (IllegalArgumentException e) {
             return Mono.error(new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Invalid profile ID: " + profileIdValue, e));
-        } catch (Exception e) {
-            return Mono.error(new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Profile not found: " + profileIdValue, e));
         }
+        return Mono.defer(() -> profileRepository.findById(profileId))
+                .flatMap(profile -> {
+                    List<Link> links = X509Links.forSingleProfile(profileId);
+                    ProfileResponse response = ProfileResponse.fromProfile(profileId, profile, links);
+                    return ServerResponse.ok()
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .bodyValue(response);
+                })
+                .switchIfEmpty(Mono.error(new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Profile not found: " + profileIdValue)))
+                .onErrorMap(error -> error instanceof ResponseStatusException
+                        ? error
+                        : new ResponseStatusException(
+                                HttpStatus.NOT_FOUND, "Profile not found: " + profileIdValue, error));
     }
 
     /** GET /api/x509/profiles — List all profiles. */
     public Mono<ServerResponse> listProfiles(ServerRequest request) {
-        try {
+        return Mono.defer(() -> {
             List<Link> collectionLinks = X509Links.forProfileCollection();
-            List<ProfileResponse> responses = listUseCase.list().stream()
+            return listUseCase.list()
                     .map(item -> ProfileResponse.fromProfile(
                             item.profileId(), item.profile(),
                             List.of(X509Links.profileSelf(item.profileId()))))
-                    .toList();
-            ProfileCollectionResponse collection = new ProfileCollectionResponse(
-                    responses, collectionLinks);
-            return ServerResponse.ok()
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .bodyValue(collection);
-        } catch (Exception e) {
-            return Mono.error(new ResponseStatusException(
-                    HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e));
-        }
+                    .collectList()
+                    .flatMap(responses -> ServerResponse.ok()
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .bodyValue(new ProfileCollectionResponse(responses, collectionLinks)));
+        }).onErrorMap(error -> new ResponseStatusException(
+                HttpStatus.INTERNAL_SERVER_ERROR, error.getMessage(), error));
     }
 
     // ---- Request/Response inner records ----

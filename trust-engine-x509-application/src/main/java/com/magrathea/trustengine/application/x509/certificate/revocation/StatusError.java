@@ -1,5 +1,7 @@
 package com.magrathea.trustengine.application.x509.certificate.revocation;
 
+import com.magrathea.trustengine.application.x509.certificate.issuance.profile.IssuerSigningProfileException.Reason;
+
 /**
  * Sealed interface for status-check errors at the application level.
  *
@@ -15,4 +17,6 @@ public sealed interface StatusError {
      * @param serialNumber the queried serial number
      */
     record CertificateNotFound(String serialNumber) implements StatusError {}
+
+    record ResponderProfileRejected(Reason reason) implements StatusError {}
 }

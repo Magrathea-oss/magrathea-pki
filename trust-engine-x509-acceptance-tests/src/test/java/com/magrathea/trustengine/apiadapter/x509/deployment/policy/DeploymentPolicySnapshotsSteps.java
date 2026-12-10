@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.magrathea.trustengine.application.x509.deployment.policy.DeploymentPolicyAdmissionFailure;
 import com.magrathea.trustengine.application.x509.deployment.policy.DeploymentPolicyAdmissionFailureCode;
 import com.magrathea.trustengine.application.x509.deployment.policy.DeploymentPolicyAdmissionResult;
+import com.magrathea.trustengine.application.x509.deployment.policy.DeploymentPolicySnapshotRepositoryPort;
 import com.magrathea.trustengine.application.x509.deployment.policy.DeploymentPolicyYamlAdmissionPort;
 import com.magrathea.trustengine.application.x509.deployment.policy.EvaluateDeploymentPolicyCommand;
 import com.magrathea.trustengine.application.x509.deployment.policy.EvaluateDeploymentPolicyResult;
@@ -44,6 +45,7 @@ public class DeploymentPolicySnapshotsSteps {
 
     private final DeploymentPolicyYamlAdmissionPort admissionPort;
     private final EvaluateDeploymentPolicyUseCase evaluationUseCase;
+    private final DeploymentPolicySnapshotRepositoryPort snapshotRepository;
     private byte[] policyYamlBytes;
     private DeploymentPolicyAdmissionResult admissionResult;
     private DeploymentPolicySnapshot admittedSnapshot;
@@ -65,9 +67,11 @@ public class DeploymentPolicySnapshotsSteps {
     @Autowired
     public DeploymentPolicySnapshotsSteps(
             DeploymentPolicyYamlAdmissionPort admissionPort,
-            EvaluateDeploymentPolicyUseCase evaluationUseCase) {
+            EvaluateDeploymentPolicyUseCase evaluationUseCase,
+            DeploymentPolicySnapshotRepositoryPort snapshotRepository) {
         this.admissionPort = admissionPort;
         this.evaluationUseCase = evaluationUseCase;
+        this.snapshotRepository = snapshotRepository;
     }
 
     @Before
@@ -263,7 +267,7 @@ public class DeploymentPolicySnapshotsSteps {
                 this.policyYamlBytes,
                 evaluationProfileId,
                 evaluationInstant);
-        evaluationResult = evaluationUseCase.evaluate(command);
+        evaluationResult = evaluationUseCase.evaluate(command).block();
     }
 
     @Then("every effective interval, transition horizon, and evidence-freshness rule is evaluated at {string}")
@@ -272,6 +276,15 @@ public class DeploymentPolicySnapshotsSteps {
         assertEquals(expectedInstant, evaluationInstant);
         assertTrue(evaluationResult.snapshot().isPresent());
         assertTrue(evaluationResult.evaluationResult().isPresent());
+    }
+
+    @Then("the admitted policy snapshot is available by its immutable ID through the application repository port")
+    public void admittedPolicySnapshotIsAvailableThroughApplicationRepositoryPort() {
+        DeploymentPolicySnapshot expected = evaluationResult.snapshot().orElseThrow();
+        DeploymentPolicySnapshot stored = snapshotRepository.findById(expected.policyId())
+                .blockOptional()
+                .orElseThrow();
+        assertEquals(expected, stored);
     }
 
     @Then("no validator reads an implicit wall clock")
@@ -318,7 +331,7 @@ public class DeploymentPolicySnapshotsSteps {
                 policyYamlBytes,
                 evaluationProfileId,
                 evaluationInstant);
-        evaluationResult = evaluationUseCase.evaluate(command);
+        evaluationResult = evaluationUseCase.evaluate(command).block();
     }
 
     @Then("the result is deny with a stable reason identifying the failed condition")
@@ -372,7 +385,7 @@ public class DeploymentPolicySnapshotsSteps {
                 policyYamlBytes,
                 evaluationProfileId,
                 evaluationInstant);
-        evaluationResult = evaluationUseCase.evaluate(command);
+        evaluationResult = evaluationUseCase.evaluate(command).block();
     }
 
     @Then("the decision uses the immutable policy snapshot ID rather than a mutable policy alias")

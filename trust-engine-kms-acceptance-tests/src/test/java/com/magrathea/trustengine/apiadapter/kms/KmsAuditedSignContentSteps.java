@@ -5,9 +5,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
+import com.magrathea.trustengine.application.kms.signing.AuditedSigningAuthorizationPort;
+import com.magrathea.trustengine.application.kms.signing.PolicyEnforcedAuditedSignContentUseCase;
+import com.magrathea.trustengine.application.kms.signing.SigningOperationIdConflictException;
+import com.magrathea.trustengine.application.kms.signing.profile.ContentProfileException;
+import com.magrathea.trustengine.application.kms.signing.profile.SelectContentSigningProfileUseCase;
+import com.magrathea.trustengine.application.kms.signing.profile.SignedContent;
+import com.magrathea.trustengine.application.kms.signing.profile.audited.ProfiledAuditedContentUseCase;
 import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningProviderPort;
@@ -27,6 +35,8 @@ import com.magrathea.trustengine.infrastructure.kms.audit.events.AuditOutboxDura
 import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
+import com.magrathea.trustengine.infrastructure.kms.profile.SnakeYamlContentSigningProfiles;
+import com.magrathea.trustengine.infrastructure.kms.signing.FixedWidthSigningRequestFingerprintCodecAdapter;
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
@@ -40,13 +50,21 @@ import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
+import com.magrathea.trustengine.kms.policy.PolicyEffect;
+import com.magrathea.trustengine.kms.policy.PolicyEvaluationId;
+import com.magrathea.trustengine.kms.policy.PolicyId;
+import com.magrathea.trustengine.kms.policy.PolicyOperation;
+import com.magrathea.trustengine.kms.policy.PolicyRule;
+import com.magrathea.trustengine.kms.policy.PolicyRuleId;
+import com.magrathea.trustengine.kms.policy.PolicySnapshot;
+import com.magrathea.trustengine.kms.policy.PolicyVersion;
 import com.magrathea.trustengine.kms.signing.SigningAuditEventId;
 import com.magrathea.trustengine.kms.signing.SigningAuditEventPhase;
 import com.magrathea.trustengine.kms.signing.SigningAuditEventType;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import com.magrathea.trustengine.kms.signing.SigningOperationKind;
 import com.magrathea.trustengine.kms.signing.SigningScheme;
-import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
+import com.magrathea.trustengine.application.kms.signing.SigningSuccessResult;
 import com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
@@ -70,6 +88,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -117,6 +136,15 @@ public class KmsAuditedSignContentSteps {
     private int auditProtocolForces;
     private boolean protocolActive;
     private boolean authorizationObserved;
+    private static final PolicyEvaluationId PROFILE_EVALUATION = new PolicyEvaluationId("ZXZhbHVhdGlvbi0wMDAwMQ");
+    private static final PolicySnapshot PROFILE_POLICY = new PolicySnapshot(
+            new PolicyId("cG9saWN5LTAwMDAwMDAwMQ"), new PolicyVersion(1), List.of(
+                    new PolicyRule(new PolicyRuleId("cnVsZS1hbGxvdy0wMDAwMg"),
+                            PolicyEffect.ALLOW, PolicyOperation.SIGN_CONTENT)));
+    private byte[] selectedYaml;
+    private String selectedRevision;
+    private SignedContent profiledSignature;
+    private ContentProfileException profileRefusal;
 
     public KmsAuditedSignContentSteps(TrustedCallerContext trustedCallerContext) {
         this.trustedCallerContext = trustedCallerContext;
@@ -189,6 +217,99 @@ public class KmsAuditedSignContentSteps {
         protocolOrder.clear();
     }
 
+    @When("the operator submits the managed audited request without a selected profile")
+    public void requestWithoutSelectedAuditedProfile() {
+        profileRefusal = assertThrows(ContentProfileException.class, () -> signWith(profiledSigner()));
+    }
+
+    @Then("audited signing refuses the missing profile before journal reservation, audit, or provider use")
+    public void refusedAuditedProfile() {
+        assertEquals(ContentProfileException.Reason.PROFILE_UNAVAILABLE, profileRefusal.reason());
+        assertEquals(0, providerInvocations, "The unprofiled audited request reached the provider");
+        assertTrue(journal.retainedKeyIdentifier(operationId).isEmpty());
+        assertTrue(signingOutbox.readSigningCommitted().isEmpty());
+    }
+
+    @Given("the key has the following profile selected for audited content signing:")
+    public void selectAuditedProfile(String document) throws Exception {
+        selectedYaml = document.getBytes(StandardCharsets.UTF_8);
+        selectedRevision = "sha256:" + HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(selectedYaml));
+    }
+
+    @When("the operator signs with the selected profile and reopens the durable signing stores")
+    public void signAndReopen() throws IOException {
+        profiledSignature = signWith(profiledSigner());
+        journalBytesAfterSuccess = LogicalSigningJournalEvidence.snapshot(journal);
+        outboxBytesAfterSuccess = Files.readAllBytes(signingOutbox.outboxPath());
+        journal = new RestrictedLocalSigningResultJournalAdapter(journalDirectory, keyProvider);
+        signingOutbox = new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
+    }
+
+    @Then("replay and recovery return the exact signature with the original profile revision")
+    public void profiledReplayAndRecovery() throws IOException {
+        var signer = profiledSigner();
+        var replay = signWith(signer);
+        var recovered = signer.recover(trustedCallerContext.requireCallerIdentity(), operationId, ACCEPTANCE_KEY_HANDLE,
+                selectedRevision, content).orElseThrow();
+        assertEquals(selectedRevision, profiledSignature.profileRevision());
+        assertEquals(selectedRevision, replay.profileRevision());
+        assertEquals(selectedRevision, recovered.profileRevision());
+        assertArrayEquals(profiledSignature.signature(), replay.signature());
+        assertArrayEquals(profiledSignature.signature(),
+                assertInstanceOf(SigningSuccessResult.class, recovered.terminalResult()).derSignature());
+        assertProfiledStoresUnchanged();
+    }
+
+    @When("the configured YAML changes to another revision with the same signature suite")
+    public void changeSelectedRevision() throws Exception {
+        selectAuditedProfile(new String(selectedYaml, StandardCharsets.UTF_8) + "\n# Revised policy document\n");
+        assertNotEquals(profiledSignature.profileRevision(), selectedRevision);
+    }
+
+    @Then("replay and recovery cannot rebind the operation or invoke the signing provider again")
+    public void refusedRebinding() throws IOException {
+        var signer = profiledSigner();
+        assertThrows(SigningOperationIdConflictException.class, () -> signWith(signer));
+        assertThrows(SigningOperationIdConflictException.class, () -> signer.recover(
+                trustedCallerContext.requireCallerIdentity(), operationId, ACCEPTANCE_KEY_HANDLE, selectedRevision, content));
+        assertProfiledStoresUnchanged();
+    }
+
+    private SignedContent signWith(ProfiledAuditedContentUseCase signer) {
+        return signer.sign(trustedCallerContext.requireCallerIdentity(), PROFILE_EVALUATION, operationId,
+                ACCEPTANCE_KEY_HANDLE, selectedRevision, content);
+    }
+
+    private ProfiledAuditedContentUseCase profiledSigner() {
+        var provider = new JcaContentSigningAdapter(custody);
+        var lock = new RestrictedLocalAuditedSigningProtocolLockAdapter(journalDirectory.resolveSibling("signing-journal-lock"));
+        AuditedSigningAuthorizationPort authorize = (caller, key) -> {
+            assertEquals(trustedCallerContext.requireCallerIdentity(), caller);
+            assertEquals(ACCEPTANCE_KEY_HANDLE, key);
+        };
+        var clock = Clock.fixed(COMPLETED_AT, ZoneOffset.UTC);
+        var audited = KmsAcceptanceUseCaseFactory.auditedSigning(authorize, custody, keyProvider, journal, signingOutbox,
+                (key, algorithm, bytes) -> {
+                    assertEquals(1, signingOutbox.readSigningCommitted().size());
+                    providerInvocations++;
+                    return provider.signContent(key, algorithm, bytes);
+                }, lock, clock);
+        var recovery = KmsAcceptanceUseCaseFactory.recovery(authorize, custody, keyProvider, journal, signingOutbox, lock, clock);
+        Map<KeyHandle, byte[]> yaml = selectedYaml == null ? Map.of() : Map.of(ACCEPTANCE_KEY_HANDLE, selectedYaml);
+        var selection = new SelectContentSigningProfileUseCase(new SnakeYamlContentSigningProfiles(yaml),
+                (caller, key, operation, profile) -> caller.equals(trustedCallerContext.requireCallerIdentity())
+                        && ACCEPTANCE_KEY_HANDLE.equals(key) && selectedRevision.equals(profile.revision()));
+        return new ProfiledAuditedContentUseCase(selection,
+                new PolicyEnforcedAuditedSignContentUseCase(audited, () -> PROFILE_POLICY), recovery);
+    }
+
+    private void assertProfiledStoresUnchanged() throws IOException {
+        assertEquals(1, providerInvocations);
+        assertEquals(2, signingOutbox.readSigningCommitted().size());
+        LogicalSigningJournalEvidence.assertUnchanged(journalBytesAfterSuccess, journal);
+        assertArrayEquals(outboxBytesAfterSuccess, Files.readAllBytes(signingOutbox.outboxPath()));
+    }
+
     @When("the caller invokes signContent with the key's KeyHandle and SHA_256_WITH_ECDSA")
     public void callerInvokesAuditedSignContent() {
         RecoverableKeyCustodyPort observedCustody = new RecoverableKeyCustodyPort() {
@@ -216,7 +337,7 @@ public class KmsAuditedSignContentSteps {
             protocolOrder.add("provider-invoked");
             return realJcaProvider.signContent(keyHandle, algorithm, exactContent);
         };
-        AuditedSignContentUseCase useCase = new AuditedSignContentUseCase(
+        AuditedSignContentUseCase useCase = KmsAcceptanceUseCaseFactory.auditedSigning(
                 (caller, keyHandle) -> {
                     assertEquals(trustedCallerContext.requireCallerIdentity(), caller);
                     assertEquals(ACCEPTANCE_KEY_HANDLE, keyHandle);
@@ -257,10 +378,13 @@ public class KmsAuditedSignContentSteps {
                 committedOperation.binding().operationKind());
         assertEquals(SigningScheme.SHA_256_WITH_ECDSA,
                 committedOperation.binding().signingScheme());
-        assertEquals(32, committedOperation.binding().fingerprint().bytes().length);
+        FixedWidthSigningRequestFingerprintCodecAdapter fingerprintCodec =
+                new FixedWidthSigningRequestFingerprintCodecAdapter();
+        assertEquals(32, fingerprintCodec.encode(
+                committedOperation.binding().fingerprint()).length);
         assertNotEquals(
-                Arrays.toString(sha256(content)),
-                Arrays.toString(committedOperation.binding().fingerprint().bytes()),
+                fingerprintCodec.decode(sha256(content)),
+                committedOperation.binding().fingerprint(),
                 "the externally keyed versioned fingerprint must not be a raw content digest");
         assertEquals(2, journalProtocolForces);
         assertTrue(committedOperation.reservationCommitment().matches("[0-9a-f]{64}"));

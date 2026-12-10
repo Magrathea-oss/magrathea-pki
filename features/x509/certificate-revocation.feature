@@ -13,7 +13,7 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
   - Each CRL entry contains the revoked certificate serial number, revocation date, and reason code
   - CRL is signed with the CA's KMS-managed key via signContent (hash-and-sign)
   - CRL distribution point is derived from the CA certificate's CRLDistributionPoint extension
-  - OCSP responses are signed with the CA's KMS-managed key or a dedicated OCSP-signing key
+  - OCSP responses are signed by an authorized delegated responder with id-kp-OCSPSigning
   - OCSP response status is "good" for a valid, non-revoked certificate and "revoked" for a revoked certificate
   - OCSP requests for unknown certificates are rejected with "unknown" status
   - CRL generation fails when the CA key is not found or not usable for signing
@@ -37,11 +37,13 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
     Given an intermediate CA key exists with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED
     And the intermediate CA certificate has basicConstraints CA:TRUE and pathLength 1
     And the intermediate CA has issued 3 end-entity certificates
-    And 1 of those certificates has been revoked
+    And 1 of those certificates has been revoked with symbolic serial number SER-101
     And a separate root CA has also issued certificates but those are not managed by the intermediate CA
+    And the root CA revoked a different certificate with symbolic serial number SER-101 and reason "affiliationChanged"
     When the RA operator requests CRL generation for the intermediate CA
     Then the CRL contains exactly 1 revoked certificate
     And all CRL entries are for certificates issued by the intermediate CA
+    And the CRL preserves the intermediate certificate's revocation reason "keyCompromise"
     And no CRL entry references a certificate issued by the root CA
 
   @functional-requirement @partial @req-x509-cert-revocation-003
@@ -54,6 +56,31 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
       | revocationDate | a valid UTC timestamp        |
       | reasonCode     | superseded                  |
     And the CRL entry for SER-003 is a sequence of serial number, date, and reason
+
+  @functional-requirement @partial @req-x509-cert-revocation-003
+  Scenario Outline: CRL DER maps semantic reasons to RFC 5280 reasonCode values
+    Given a revoked certificate exists with serial number <serial> and revocation reason "<reason>"
+    When the RA operator requests CRL generation for the issuing CA
+    Then the CRL DER reasonCode for serial number <serial> is <reasonCode>
+
+    Examples:
+      | serial  | reason              | reasonCode |
+      | SER-300 | unspecified         | 0          |
+      | SER-301 | keyCompromise       | 1          |
+      | SER-302 | cACompromise        | 2          |
+      | SER-303 | affiliationChanged  | 3          |
+      | SER-304 | superseded          | 4          |
+      | SER-305 | cessationOfOperation| 5          |
+      | SER-306 | certificateHold     | 6          |
+      | SER-308 | removeFromCrl       | 8          |
+      | SER-309 | privilegeWithdrawn  | 9          |
+      | SER-310 | aaCompromise        | 10         |
+
+  @functional-requirement @partial @req-x509-cert-revocation-003
+  Scenario: CRL application use case consumes supplied revocation records
+    Given a revoked root certificate with serial number SER-321 and reason "keyCompromise" is included in the CRL command
+    When the CRL application use case is invoked
+    Then the generated CRL contains exactly the command's certificate
 
   @functional-requirement @partial @req-x509-cert-revocation-004
   Scenario: CRL is signed with the CA's KMS key
@@ -81,26 +108,34 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
     When the OCSP responder receives a request for serial number SER-004
     Then the OCSP response status is "good"
     And the OCSP response includes the certificate's serial number SER-004
-    And the OCSP response is signed with the CA's KMS-managed key
+    And the OCSP response is signed by an authorized delegated responder
 
   @functional-requirement @partial @req-x509-cert-revocation-007
   Scenario: OCSP responder returns "revoked" for a revoked certificate
     Given an end-entity certificate exists with serial number SER-005 and lifecycle state ACTIVE
     And that certificate has been revoked with reason "keyCompromise"
+    And the intermediate CA has another certificate with the same serial number SER-005 that has not been revoked
     And the OCSP responder has access to the revocation database
-    When the OCSP responder receives a request for serial number SER-005
+    When the OCSP responder receives a request for serial number SER-005 issued by the root CA
     Then the OCSP response status is "revoked"
     And the OCSP response includes the revocation reason "keyCompromise"
-    And the OCSP response is signed with the CA's KMS-managed key
+    And the OCSP response includes the recorded revocation time
+    And the OCSP response is signed by an authorized delegated responder
 
   @functional-requirement @partial @req-x509-cert-revocation-008
-  Scenario: OCSP response is signed with the CA's KMS key
+  Scenario: OCSP response is signed by an authorized delegated responder
     Given an OCSP request for a valid certificate with serial number SER-006
-    And the CA key exists with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED
-    When the OCSP responder signs the response using the CA's KMS-managed key via signContent with SHA-256-with-ECDSA
+    And the delegated responder certificate has critical id-kp-OCSPSigning usage
+    When the OCSP responder signs the response using the delegated responder key
     Then the OCSP response contains a signature field
-    And the OCSP response signature verifies against the CA's public key
-    And the OCSP responder identifier matches the CA certificate's AuthorityInfoAccess OCSP URI
+    And the OCSP response signature verifies against the delegated responder certificate
+    And the OCSP responder identifier matches the delegated responder certificate
+
+  @functional-requirement @partial @req-x509-cert-revocation-008 @ocsp-rfc6960-der
+  Scenario: OCSP response is encoded as an RFC 6960 DER document
+    Given an OCSP request for a valid certificate with serial number SER-006
+    When the OCSP responder emits an RFC 6960 response
+    Then the OCSP response is a successful RFC 6960 DER document
 
   @functional-requirement @partial @req-x509-cert-revocation-009
   Scenario: Reject CRL generation when CA key not found
@@ -114,4 +149,107 @@ Feature: X.509 certificate revocation — CRL generation and OCSP responses
     Given no certificate exists with serial number "UNKNOWN-SERIAL"
     When the OCSP responder receives a request for serial number "UNKNOWN-SERIAL"
     Then the OCSP response status is "unknown"
-    And the OCSP response is signed with the CA's KMS-managed key
+    And the OCSP response is signed by an authorized delegated responder
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @issuer-crl-profile
+  Scenario: Refuse CRL signing without an admitted issuer signing profile
+    Given a CRL issuer has a usable key but no selected issuer signing profile
+    When the operator generates the issuer's CRL
+    Then PKI refuses the CRL with MISSING_PROFILE and releases no signed document
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @issuer-crl-profile
+  Scenario: Sign a CRL with an authorized issuer profile and a managed KMS key
+    Given the CRL issuer has the following approved issuer signing profile:
+      """
+      schemaVersion: x509-issuer-signing-v1
+      signatureSuite: SHA-256-with-ECDSA
+      """
+    When the operator generates the issuer's CRL
+    Then the signed CRL verifies with the managed issuer key and contains the selected signature suite
+    And the CRL receipt identifies the exact YAML revision and its deployment policy
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @issuer-crl-profile
+  Scenario: Refuse CRL signing when the active policy denies the profile
+    Given the CRL issuer has the following approved issuer signing profile:
+      """
+      schemaVersion: x509-issuer-signing-v1
+      signatureSuite: SHA-256-with-ECDSA
+      """
+    And the active deployment policy denies that profile for CRLs
+    When the operator generates the issuer's CRL
+    Then PKI refuses the CRL with PROFILE_DENIED and releases no signed document
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @issuer-crl-profile
+  Scenario: Refuse CRL signing after Key Management disables the issuer key
+    Given the CRL issuer has the following approved issuer signing profile:
+      """
+      schemaVersion: x509-issuer-signing-v1
+      signatureSuite: SHA-256-with-ECDSA
+      """
+    And Key Management disables the CRL issuer key
+    When the operator generates the issuer's CRL
+    Then PKI refuses the CRL with CA_KEY_NOT_FOUND and releases no signed document
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @ocsp-signing-profile
+  Scenario: Refuse OCSP signing without an admitted delegated responder profile
+    Given a delegated OCSP responder is available without a selected signing profile
+    When the operator requests the certificate's OCSP status
+    Then PKI refuses the OCSP response with MISSING_PROFILE and releases no signed document
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @ocsp-signing-profile
+  Scenario: Sign an OCSP response with a delegated managed key and a profiled CertID digest
+    Given the delegated OCSP responder has the following approved signing profile:
+      """
+      schemaVersion: x509-ocsp-responder-v1
+      signatureSuite: SHA-256-with-ECDSA
+      certificateIdDigest: SHA_256
+      """
+    When the operator requests the certificate's OCSP status
+    Then the OCSP response verifies against the delegated certificate and identifies SHA-256 in CertID
+    And the OCSP receipt identifies the exact YAML revision and deployment policy
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @ocsp-signing-profile
+  Scenario: Refuse OCSP signing when the active policy denies the responder profile
+    Given the delegated OCSP responder has the following approved signing profile:
+      """
+      schemaVersion: x509-ocsp-responder-v1
+      signatureSuite: SHA-256-with-ECDSA
+      certificateIdDigest: SHA_256
+      """
+    And the active deployment policy denies the selected OCSP profile
+    When the operator requests the certificate's OCSP status
+    Then PKI refuses the OCSP response with PROFILE_DENIED and releases no signed document
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @ocsp-signing-profile
+  Scenario: Reject an unsupported OCSP CertID digest at profile admission
+    Given the delegated OCSP responder has the following approved signing profile:
+      """
+      schemaVersion: x509-ocsp-responder-v1
+      signatureSuite: SHA-256-with-ECDSA
+      certificateIdDigest: SHA_512
+      """
+    When the operator requests the certificate's OCSP status
+    Then PKI rejects the OCSP profile document before any response provider call
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @issuer-crl-profile
+  Scenario: Reject a CRL issuer key reference that does not match the issuer public key
+    Given the CRL issuer has the following approved issuer signing profile:
+      """
+      schemaVersion: x509-issuer-signing-v1
+      signatureSuite: SHA-256-with-ECDSA
+      """
+    And the issuer public key differs from the KMS key resolved by the issuer's signing reference
+    When the operator generates the issuer's CRL
+    Then PKI refuses the CRL with INCOMPATIBLE_KEY and releases no signed document
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @ocsp-signing-profile
+  Scenario: Reject an OCSP signing reference bound to another managed key
+    Given the delegated OCSP responder has the following approved signing profile:
+      """
+      schemaVersion: x509-ocsp-responder-v1
+      signatureSuite: SHA-256-with-ECDSA
+      certificateIdDigest: SHA_256
+      """
+    And the responder signing reference resolves to a key other than its delegated certificate
+    When the operator requests the certificate's OCSP status
+    Then PKI refuses the OCSP response with INCOMPATIBLE_KEY and releases no signed document

@@ -46,6 +46,19 @@ public class CertificateSpec extends CertificateSpecSupport {
         shouldEqual(event.timestamp(), timestamp);
     }
 
+    public void it_rejects_certificate_issued_when_ca_does_not_match_certificate_issuer() {
+        CaId issuer = CaId.random();
+        CaId differentCa = CaId.random();
+        CertificateId certId = CertificateId.of(issuer, new java.math.BigInteger("1"));
+        CaKeyGenerationId keyGenId = CaKeyGenerationId.random();
+        CertificateProfileId profileId = new CertificateProfileId(
+                "x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000");
+        Instant issuedAt = Instant.parse("2026-01-15T10:15:30Z");
+
+        shouldThrow(IllegalArgumentException.class)
+                .during(() -> new CertificateIssued(certId, differentCa, keyGenId, profileId, issuedAt, issuedAt));
+    }
+
     public void it_rejects_certificate_issued_with_null_certificate_id() {
         CaId caId = new CaId(UUID.randomUUID());
         CaKeyGenerationId keyGenId = CaKeyGenerationId.random();
@@ -130,6 +143,19 @@ public class CertificateSpec extends CertificateSpecSupport {
         shouldEqual(cmd.caKeyGenerationId(), keyGenId);
         shouldEqual(cmd.profileId(), profileId);
         shouldEqual(cmd.issuedAt(), issuedAt);
+    }
+
+    public void it_rejects_issue_command_when_ca_does_not_match_certificate_issuer() {
+        CaId issuer = CaId.random();
+        CaId differentCa = CaId.random();
+        CertificateId certId = CertificateId.of(issuer, new java.math.BigInteger("1"));
+        CaKeyGenerationId keyGenId = CaKeyGenerationId.random();
+        CertificateProfileId profileId = new CertificateProfileId(
+                "x509-profile-v1-sha256-0000000000000000000000000000000000000000000000000000000000000000");
+        Instant issuedAt = Instant.parse("2026-01-15T10:15:30Z");
+
+        shouldThrow(IllegalArgumentException.class)
+                .during(() -> new IssueCertificateCommand(certId, differentCa, keyGenId, profileId, issuedAt));
     }
 
     public void it_rejects_command_with_null_certificate_id() {

@@ -14,6 +14,7 @@ import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.util.Arrays;
@@ -74,7 +75,9 @@ public final class RestrictedPlaintextTypedCustodyMaterialSteps {
             assertEquals(KmsKeyAlgorithm.AES_256, scenario.recovered().metadata().algorithm());
             assertEquals(0, scenario.recovered().subjectPublicKeyInfo().length);
             var context = scenario.recovered().secretCustodyContext().orElseThrow();
-            assertArrayEquals(scenario.generatedFixedField(), context.nonceFixedField().bytes());
+            assertEquals(
+                    ByteBuffer.wrap(scenario.generatedFixedField()).getLong(),
+                    context.nonceFixedField().value());
             assertEquals(0L, context.initialNextCounter());
         } else if (expected == TypedCustodyScenarioDriver.Outcome.ASYMMETRIC_RECOVERY_ADMITTED) {
             assertEquals(KmsKeyAlgorithm.EC_P256, scenario.recovered().metadata().algorithm());
@@ -163,7 +166,9 @@ public final class RestrictedPlaintextTypedCustodyMaterialSteps {
                 && frame.initialNextCounter() == counter));
         if (!rawFrames.isEmpty()) {
             var recoveredContext = scenario.recovered().secretCustodyContext().orElseThrow();
-            assertArrayEquals(rawFrames.getFirst().nonceFixedField(), recoveredContext.nonceFixedField().bytes());
+            assertEquals(
+                    ByteBuffer.wrap(rawFrames.getFirst().nonceFixedField()).getLong(),
+                    recoveredContext.nonceFixedField().value());
             assertEquals(counter, recoveredContext.initialNextCounter());
         }
     }

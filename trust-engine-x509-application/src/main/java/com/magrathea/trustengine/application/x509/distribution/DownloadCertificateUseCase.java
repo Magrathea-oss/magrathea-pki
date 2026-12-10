@@ -1,11 +1,10 @@
 package com.magrathea.trustengine.application.x509.distribution;
 
-import com.magrathea.trustengine.x509.distribution.CertificateDistributionService;
-import com.magrathea.trustengine.x509.distribution.CertificateDownloadRequest;
 import java.util.Objects;
+import reactor.core.publisher.Mono;
 
 /**
- * Use case that delegates single-certificate lookup to the domain service.
+ * Retrieves one certificate and delegates optional PEM formatting to infrastructure.
  *
  * <p>Traceability: UC-X509-CERT-DISTRIBUTION; feature
  * {@code features/x509/certificate-distribution.feature}; ARC42 requirements appendix,
@@ -13,22 +12,28 @@ import java.util.Objects;
  */
 public final class DownloadCertificateUseCase implements DownloadCertificatePort {
 
-    private final CertificateDistributionService distributionService;
+    private final CertificateSourcePort source;
+    private final CertificatePemEncoderPort pemEncoder;
 
-    public DownloadCertificateUseCase(CertificateDistributionService distributionService) {
-        this.distributionService = Objects.requireNonNull(
-                distributionService, "distributionService must not be null");
+    public DownloadCertificateUseCase(CertificateSourcePort source, CertificatePemEncoderPort pemEncoder) {
+        this.source = Objects.requireNonNull(source, "source must not be null");
+        this.pemEncoder = Objects.requireNonNull(pemEncoder, "pemEncoder must not be null");
     }
 
     @Override
-    public DownloadCertificateResult downloadCertificate(DownloadCertificateCommand command) {
+    public Mono<DownloadCertificateResult> downloadCertificate(DownloadCertificateCommand command) {
         Objects.requireNonNull(command, "command must not be null");
-        var request = new CertificateDownloadRequest(command.serialNumber(), command.encoding());
-        var result = distributionService.downloadCertificate(request);
-        if (result instanceof com.magrathea.trustengine.x509.distribution.DownloadResult.Success success) {
-            return new DownloadCertificateResult.Success(success.data());
+        return source.loadCertificate(command.serialNumber())
+                .flatMap(certificate -> encode(command, certificate))
+                .switchIfEmpty(Mono.just(new DownloadCertificateResult.Failure(
+                        new DistributionError.CertificateNotFound(command.serialNumber()))));
+    }
+
+    private Mono<DownloadCertificateResult> encode(DownloadCertificateCommand command, byte[] certificate) {
+        if (command.encoding() == CertificateEncoding.DER) {
+            return Mono.just(new DownloadCertificateResult.Success(certificate));
         }
-        var failure = (com.magrathea.trustengine.x509.distribution.DownloadResult.Failure) result;
-        return new DownloadCertificateResult.Failure(failure.error());
+        return pemEncoder.encodePemCertificate(certificate)
+                .map(encoded -> (DownloadCertificateResult) new DownloadCertificateResult.Success(encoded));
     }
 }

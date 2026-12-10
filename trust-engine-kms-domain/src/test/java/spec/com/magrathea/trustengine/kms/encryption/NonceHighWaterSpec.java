@@ -4,7 +4,6 @@ import com.magrathea.trustengine.kms.encryption.NonceFixedField;
 import com.magrathea.trustengine.kms.encryption.NonceHighWater;
 
 import java.lang.reflect.InvocationTargetException;
-import java.util.Arrays;
 
 public class NonceHighWaterSpec extends NonceHighWaterSpecSupport {
     private static final long EXHAUSTED = 1L << 32;
@@ -12,41 +11,26 @@ public class NonceHighWaterSpec extends NonceHighWaterSpecSupport {
     /**
      * ADR 0013; REQ-KMS-ENCRYPTION-005 and REQ-KMS-ENCRYPTION-006.
      */
-    public void it_reserves_unsigned_counters_with_exact_nonces_until_permanently_exhausted() {
+    public void it_reserves_unsigned_counters_with_exact_nonce_components_until_exhausted() {
         shouldBeARecord();
-        long value = 0L;
-        beConstructedWith(value);
+        beConstructedWith(0L);
 
         assertInvalidHighWater(-1L);
         assertInvalidHighWater(EXHAUSTED + 1L);
 
-        byte[] fixedBytes = {
-                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd
-        };
-        NonceFixedField fixedField = new NonceFixedField(fixedBytes);
-
+        NonceFixedField fixedField = new NonceFixedField(0x800123456789ABCDL);
         NonceHighWater.Reservation first = new NonceHighWater(0L).reserve(fixedField);
         shouldEqual(first.selectedCounter(), 0L);
         shouldEqual(first.nextHighWater(), new NonceHighWater(1L));
-        byte[] expectedFirstNonce = {
-                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd,
-                0, 0, 0, 0
-        };
-        shouldEqual(Arrays.equals(first.nonce(), expectedFirstNonce), true);
+        shouldEqual(first.fixedField(), fixedField);
 
         NonceHighWater.Reservation bigEndian =
                 new NonceHighWater(0x01020304L).reserve(fixedField);
-        byte[] expectedBigEndianNonce = {
-                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd,
-                0x01, 0x02, 0x03, 0x04
-        };
-        shouldEqual(Arrays.equals(bigEndian.nonce(), expectedBigEndianNonce), true);
+        shouldEqual(bigEndian.selectedCounter(), 0x01020304L);
+        shouldEqual(bigEndian.fixedField(), fixedField);
 
-        byte[] exposedNonce = first.nonce();
-        exposedNonce[0] = 0;
-        shouldEqual(Arrays.equals(first.nonce(), expectedFirstNonce), true);
         NonceHighWater.Reservation equalFirst =
-                new NonceHighWater(0L).reserve(new NonceFixedField(fixedBytes.clone()));
+                new NonceHighWater(0L).reserve(new NonceFixedField(0x800123456789ABCDL));
         shouldEqual(first, equalFirst);
         shouldEqual(first.hashCode(), equalFirst.hashCode());
         shouldEqual(first.equals(bigEndian), false);
@@ -55,11 +39,7 @@ public class NonceHighWaterSpec extends NonceHighWaterSpecSupport {
                 new NonceHighWater(EXHAUSTED - 1L).reserve(fixedField);
         shouldEqual(last.selectedCounter(), 0xffff_ffffL);
         shouldEqual(last.nextHighWater(), new NonceHighWater(EXHAUSTED));
-        byte[] expectedLastNonce = {
-                (byte) 0x80, 0x01, 0x23, 0x45, 0x67, (byte) 0x89, (byte) 0xab, (byte) 0xcd,
-                (byte) 0xff, (byte) 0xff, (byte) 0xff, (byte) 0xff
-        };
-        shouldEqual(Arrays.equals(last.nonce(), expectedLastNonce), true);
+        shouldEqual(last.fixedField(), fixedField);
 
         assertExhausted(new NonceHighWater(EXHAUSTED), fixedField);
     }

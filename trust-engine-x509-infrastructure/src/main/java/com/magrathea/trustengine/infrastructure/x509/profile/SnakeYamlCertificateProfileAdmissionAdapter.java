@@ -4,9 +4,10 @@ import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmi
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileEncoderPort;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileIdentity;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileIdentityPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileRepositoryPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileYamlAdmissionPort;
-import com.magrathea.trustengine.x509.profile.CertificateProfileIdentity;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -17,6 +18,7 @@ import com.magrathea.trustengine.x509.profile.SubjectTemplate;
 import com.magrathea.trustengine.x509.profile.ValidityDays;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -40,6 +42,8 @@ import org.snakeyaml.engine.v2.nodes.ScalarNode;
 import org.snakeyaml.engine.v2.nodes.SequenceNode;
 import org.snakeyaml.engine.v2.nodes.Tag;
 import org.snakeyaml.engine.v2.schema.JsonSchema;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 /**
  * SnakeYAML Engine 3.0.1 YAML-backed repository for {@link CertificateProfile} loading.
@@ -53,6 +57,7 @@ import org.snakeyaml.engine.v2.schema.JsonSchema;
  */
 public final class SnakeYamlCertificateProfileAdmissionAdapter implements CertificateProfileRepositoryPort, CertificateProfileYamlAdmissionPort {
     private static final int MAX_INPUT_BYTES = 64 * 1024;
+    private static final int MAX_SUBJECT_TEMPLATE_UTF8_BYTES = 1024;
     private static final int MAX_CODE_POINTS = 64 * 1024;
     private static final int MAX_DEPTH = 16;
     private static final int MAX_EVENTS = 1024;
@@ -82,17 +87,22 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
 
     private final Map<CertificateProfileId, CertificateProfile> profiles = new ConcurrentHashMap<>();
     private final CertificateProfileEncoderPort encoderPort;
+    private final CertificateProfileIdentityPort identityPort;
 
     /**
      * Constructs a repository that loads certificate profiles from the given classpath
      * YAML resources. Each resource is strictly validated; invalid resources are skipped.
      *
-     * @param encoderPort       the canonical-JSON encoder port for identity derivation
+     * @param encoderPort       the canonical-JSON encoder port
+     * @param identityPort      the infrastructure identity-derivation port
      * @param yamlResourcePaths classpath paths to YAML profile definition files
      */
     public SnakeYamlCertificateProfileAdmissionAdapter(
-            CertificateProfileEncoderPort encoderPort, String... yamlResourcePaths) {
+            CertificateProfileEncoderPort encoderPort,
+            CertificateProfileIdentityPort identityPort,
+            String... yamlResourcePaths) {
         this.encoderPort = Objects.requireNonNull(encoderPort, "encoderPort must not be null");
+        this.identityPort = Objects.requireNonNull(identityPort, "identityPort must not be null");
         for (String path : yamlResourcePaths) {
             try {
                 byte[] yamlBytes = loadResource(path);
@@ -108,24 +118,15 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
         }
     }
 
-    /**
-     * Constructs a repository with no pre-loaded profiles. Profiles can be loaded
-     * programmatically or via subclass extension.
-     *
-     * @param encoderPort the canonical-JSON encoder port for identity derivation
-     */
-    public SnakeYamlCertificateProfileAdmissionAdapter(CertificateProfileEncoderPort encoderPort) {
-        this.encoderPort = Objects.requireNonNull(encoderPort, "encoderPort must not be null");
+
+    @Override
+    public Mono<CertificateProfile> findById(CertificateProfileId profileId) {
+        return Mono.justOrEmpty(profiles.get(profileId));
     }
 
     @Override
-    public Optional<CertificateProfile> findById(CertificateProfileId profileId) {
-        return Optional.ofNullable(profiles.get(profileId));
-    }
-
-    @Override
-    public List<CertificateProfile> findAll() {
-        return List.copyOf(profiles.values());
+    public Flux<CertificateProfile> findAll() {
+        return Flux.fromIterable(List.copyOf(profiles.values()));
     }
 
     /**
@@ -140,8 +141,9 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
         try {
             CertificateProfile profile = parseYaml(yamlBytes);
             String canonicalJson = encoderPort.encodeCanonicalJson(profile);
-            CertificateProfileIdentity identity = CertificateProfileIdentity.derivedFrom(canonicalJson);
-            return CertificateProfileAdmissionResult.admitted(profile, encoderPort, canonicalJson, identity);
+            CertificateProfileIdentity identity = identityPort.derive(canonicalJson);
+            return CertificateProfileAdmissionResult.admitted(
+                    profile, encoderPort, identityPort, canonicalJson, identity);
         } catch (RuntimeException e) {
             String message = e.getMessage();
             CertificateProfileAdmissionFailureCode code = mapFailureCode(message);
@@ -159,7 +161,7 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
     }
 
     private CertificateProfileIdentity identityOf(CertificateProfile profile) {
-        return CertificateProfileIdentity.derivedFrom(encoderPort.encodeCanonicalJson(profile));
+        return identityPort.derive(encoderPort.encodeCanonicalJson(profile));
     }
 
     private static CertificateProfileAdmissionFailureCode mapFailureCode(String message) {
@@ -355,6 +357,7 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
         Map<String, Node> fields = fieldsOf((MappingNode) root);
         SubjectTemplate subjectTemplate = new SubjectTemplate(
                 requiredScalar(fields, "subjectTemplate", Tag.STR).getValue());
+        validateSubjectTemplateUtf8Length(subjectTemplate);
         List<SubjectPublicKeyProfile> publicKeyAlgorithms = requiredEnumSequence(
                 fields, "publicKeyAlgorithms", SubjectPublicKeyProfile::findByWireToken);
         ValidityDays validityDays = new ValidityDays(Integer.parseInt(
@@ -372,6 +375,14 @@ public final class SnakeYamlCertificateProfileAdmissionAdapter implements Certif
                 keyUsages,
                 extendedKeyUsages,
                 basicConstraints);
+    }
+
+    private void validateSubjectTemplateUtf8Length(SubjectTemplate subjectTemplate) {
+        int utf8Length = subjectTemplate.value().getBytes(StandardCharsets.UTF_8).length;
+        if (utf8Length > MAX_SUBJECT_TEMPLATE_UTF8_BYTES) {
+            throw new ParseException(
+                    "Subject template must contain at most 1024 UTF-8 bytes after NFC normalization");
+        }
     }
 
     private Map<String, Node> fieldsOf(MappingNode mapping) {

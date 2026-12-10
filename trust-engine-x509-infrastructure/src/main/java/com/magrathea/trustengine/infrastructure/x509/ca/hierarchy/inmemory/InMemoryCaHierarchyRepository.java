@@ -2,9 +2,11 @@ package com.magrathea.trustengine.infrastructure.x509.ca.hierarchy.inmemory;
 
 import com.magrathea.trustengine.x509.ca.hierarchy.CaEntry;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchy;
-import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaIdentity;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaType;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CaEntryBySubjectQueryPort;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CaHierarchyEntryRepositoryPort;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CaHierarchyProjectionQueryPort;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -12,9 +14,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import reactor.core.publisher.Mono;
 
 /**
- * In-memory implementation of {@link CaHierarchyRepository}.
+ * In-memory adapter for the application-owned CA hierarchy persistence and query ports.
  *
  * <p>Stores CA entries in a flat map indexed by identity, with separate
  * root/intermediate views. Insertion order is retained so hierarchy queries are
@@ -25,30 +28,41 @@ import java.util.Optional;
  * {@code features/x509/ca-hierarchy.feature}; ARC42 requirements appendix,
  * REQ-X509-CA-HIERARCHY-001 through REQ-X509-CA-HIERARCHY-008.
  */
-public final class InMemoryCaHierarchyRepository implements CaHierarchyRepository {
+public final class InMemoryCaHierarchyRepository
+        implements CaHierarchyProjectionQueryPort, CaEntryBySubjectQueryPort,
+        CaHierarchyEntryRepositoryPort {
 
     private final Map<CaIdentity, CaEntry> store = new LinkedHashMap<>();
 
-    @Override
-    public void store(CaEntry entry) {
+    private void storeEntry(CaEntry entry) {
         Objects.requireNonNull(entry, "entry must not be null");
         store.put(entry.identity(), entry);
     }
 
-    @Override
-    public Optional<CaEntry> findByIdentity(CaIdentity identity) {
+    private Optional<CaEntry> findEntryByIdentity(CaIdentity identity) {
         Objects.requireNonNull(identity, "identity must not be null");
-        CaEntry found = store.get(identity);
-        return Optional.ofNullable(found);
+        return Optional.ofNullable(store.get(identity));
     }
 
     @Override
-    public List<CaEntry> findAll() {
-        return List.copyOf(store.values());
+    public Mono<CaEntry> findBySubject(String subject) {
+        Objects.requireNonNull(subject, "subject must not be null");
+        return Mono.defer(() -> Mono.justOrEmpty(store.values().stream()
+                .filter(entry -> entry.identity().subject().equals(subject))
+                .findFirst()));
     }
 
     @Override
-    public List<CaEntry> findRootCAs() {
+    public Mono<Void> save(CaEntry entry) {
+        return Mono.fromRunnable(() -> storeEntry(entry));
+    }
+
+    @Override
+    public Mono<CaEntry> loadByIdentity(CaIdentity identity) {
+        return Mono.defer(() -> Mono.justOrEmpty(findEntryByIdentity(identity)));
+    }
+
+    private List<CaEntry> findRootCAs() {
         List<CaEntry> roots = new ArrayList<>();
         for (CaEntry entry : store.values()) {
             if (entry.identity().type() == CaType.ROOT) {
@@ -58,8 +72,7 @@ public final class InMemoryCaHierarchyRepository implements CaHierarchyRepositor
         return List.copyOf(roots);
     }
 
-    @Override
-    public List<CaEntry> findIntermediateCAs() {
+    private List<CaEntry> findIntermediateCAs() {
         List<CaEntry> intermediates = new ArrayList<>();
         for (CaEntry entry : store.values()) {
             if (entry.identity().type() == CaType.INTERMEDIATE) {
@@ -70,10 +83,8 @@ public final class InMemoryCaHierarchyRepository implements CaHierarchyRepositor
     }
 
     @Override
-    public CaHierarchy getHierarchy() {
-        List<CaEntry> roots = findRootCAs();
-        List<CaEntry> intermediates = findIntermediateCAs();
-        return new CaHierarchy(roots, intermediates);
+    public Mono<CaHierarchy> loadHierarchy() {
+        return Mono.fromSupplier(() -> new CaHierarchy(findRootCAs(), findIntermediateCAs()));
     }
 
     /**

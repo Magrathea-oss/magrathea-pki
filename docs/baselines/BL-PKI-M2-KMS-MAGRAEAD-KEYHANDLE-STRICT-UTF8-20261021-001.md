@@ -1,0 +1,22 @@
+# KMS MAGRAEAD v1 KeyHandle — Strict UTF-8 Encoding Boundary — 2026-10-21
+
+## Scope and requirement trace
+
+`AuditEnvelopeCodecAdapter` now strictly encodes `KeyHandle` text in both the MAGRAEAD v1 envelope and canonical AAD through a UTF-8 `CharsetEncoder` configured to report malformed and unmappable input. It enforces the existing 1–255-byte field bound at each encoding edge. The fixed MAGRAEAD magic is strictly encoded as US-ASCII. The existing parser's strict UTF-8 decode and round-trip validation are unchanged. Valid multi-byte KeyHandles preserve their exact bytes and the v1 envelope/AAD layout.
+
+Two Gherkin cases under partial `REQ-KMS-ENCRYPTION-001` cover exact multi-byte envelope bytes/round-trip and malformed UTF-16 rejection at the infrastructure text boundary. ArchUnit prevents `AuditEnvelopeCodecAdapter` from using replacement-based `String.getBytes(Charset)`. No requirement status changed; `REQ-KMS-ENCRYPTION-001` remains `@partial`.
+
+This is a path-specific encoding boundary, not completion of encryption support. The `KeyHandle` domain guard remains pending evidence at every other relevant edge. The manual MAGRAEAD codec remains TODO-marked D-008 debt; this receipt does not claim standards-compliant serialization, promote the requirement, or change runtime exposure/security.
+
+## RED/GREEN and verification evidence
+
+- **RED architecture:** the new rule found three replacement-encoding sites in `AuditEnvelopeCodecAdapter`; 46 rules ran, 1 failed. Log: `/tmp/pki-magraead-keyhandle-strict-utf8-red-architecture.log`, SHA-256 `240c2a352e2c1ff341e8fbbf46eef41355a6b50a726d2e9957a42a7508ddbbe1`.
+- **RED malformed-text behavior:** the malformed UTF-16 case failed while KeyHandle text used replacement encoding: 80 Cucumber cases, 1 failure, 75 skipped. Log: `/tmp/pki-magraead-keyhandle-malformed-utf16-red-cucumber.log`, SHA-256 `c6a4d859203538ad6e0fac69982806de5fe73aba5d86fa4a51a7215e5e829ea1`.
+- **GREEN focused behavior:** `KmsCanonicalEncryptionCucumberTest` passed the two new scenarios; 80 Cucumber cases, 0 failures/errors, 75 skipped; Maven summary 46 tests, 0 failures/errors, 41 skipped. Log: `/tmp/pki-magraead-keyhandle-strict-utf8-green-cucumber.log`, SHA-256 `36a2d34cc802fab7126949ba6586b9fb1b326ab368226201c531188c58000066`.
+- **GREEN architecture:** `ArchitectureRulesTest` passed 46/46. Log: `/tmp/pki-magraead-keyhandle-strict-utf8-green-architecture.log`, SHA-256 `7ec1f3190c2b36528e63dc4beb919085319c29f0ca0e702a3f2a23400bad7b82`.
+- **Partial-runner verification:** 22 planned runners, 0 stale or missing. Log: `/tmp/pki-keyhandle-utf8-final2-partial-runner-verify.log`, SHA-256 `efe9ba75f57761effac35cb58dd6803c692826210229ccc1a3eb88239c26157b`.
+- **Full reactor:** `mvn -B test -DskipITs=false` passed all 23 reactor projects; `ArchitectureRulesTest` passed 46/46. Log: `/tmp/pki-full-maven-20261021-kms-keyhandle-utf8-final2.log`, SHA-256 `1d8635be77ed30febb22d40f5d2b2630460a799679bfdd8d42c0d61dd02ad9c7`.
+- **Partial acceptance profile:** build succeeded and remains observational: 137 passed, 0 failed, 458 undefined, 16 errors, and 544 filtered. `KmsCanonicalEncryptionPartialScenario` observed 5 passes including both new cases. `KmsNonceAllocationPartialScenario` observed 41 passes, 2 undefined cross-glue cases, and the 16 existing observed errors. This profile is not a promotion signal. Maven log: `/tmp/pki-partial-acceptance-20261021-kms-keyhandle-utf8-final2.log`, SHA-256 `b2a028b662032220051e9a7117c2cc51409c85056fc8dbac9b9508b304667f34`; report: `/tmp/pki-partial-acceptance-report-20261021-kms-keyhandle-utf8-final2.log`, SHA-256 `984007c8dacee126dd18fe7fa078186dacf9331a5435867ec9a15360c92cee80`.
+- **Source and requirement audit:** no `String.getBytes(...)` calls remain in `NonceCodec`, `NonceAuthoritySerializer`, or `AuditEnvelopeCodecAdapter`. The matrix records 20 feature files, 226 scenario definitions, 488 expanded cases, and 22 partial runners. Six existing implemented declarations still lack executed evidence; no dormant suite was found. Matrix: `/tmp/pki-requirement-matrix-20261021-kms-keyhandle-utf8-codecs-final.txt`, SHA-256 `3cc51c10d05a1b9fa158d561b45a22b2fcbdbc57fec0c92ae71ef8711cd49ab9`. `git diff --check` passed.
+
+This receipt records only strict text encoding at the MAGRAEAD envelope/AAD edge. It does not remove the domain guard, resolve other KeyHandle paths, close D-008, or promote `REQ-KMS-ENCRYPTION-001`.

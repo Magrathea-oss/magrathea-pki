@@ -1,6 +1,8 @@
 package com.magrathea.trustengine.apiadapter.lifecycle.x509;
 
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileLifecycleEventIdGeneratorPort;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileLifecycleStateTokenParserPort;
+import com.magrathea.trustengine.infrastructure.x509.profile.StrictCertificateProfileLifecycleStateTokenParserAdapter;
 import com.magrathea.trustengine.application.x509.profile.RegisterCertificateProfileLifecycleChangeUseCase;
 import io.cucumber.spring.CucumberContextConfiguration;
 import java.time.Clock;
@@ -16,6 +18,11 @@ import org.springframework.test.context.ContextConfiguration;
 public class CertificateProfileLifecycleCucumberConfiguration {
     @Configuration
     static class TestConfiguration {
+        @Bean
+        CertificateProfileLifecycleStateTokenParserPort certificateProfileLifecycleStateTokenParserPort() {
+            return new StrictCertificateProfileLifecycleStateTokenParserAdapter();
+        }
+
         @Bean
         Clock certificateProfileLifecycleClock() {
             return Clock.fixed(Instant.parse("2026-01-15T10:15:30Z"), ZoneOffset.UTC);

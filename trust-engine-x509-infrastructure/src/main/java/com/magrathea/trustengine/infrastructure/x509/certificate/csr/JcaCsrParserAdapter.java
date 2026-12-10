@@ -3,17 +3,19 @@ package com.magrathea.trustengine.infrastructure.x509.certificate.csr;
 import com.magrathea.trustengine.application.x509.certificate.csr.CsrParsingPort;
 import com.magrathea.trustengine.application.x509.certificate.csr.ParseCsrCommand;
 import com.magrathea.trustengine.application.x509.certificate.csr.CsrParsingResult;
-import com.magrathea.trustengine.x509.certificate.csr.CertificateSigningRequest;
-import com.magrathea.trustengine.x509.certificate.csr.CsrAttribute;
-import com.magrathea.trustengine.x509.certificate.csr.CsrError;
-import com.magrathea.trustengine.x509.certificate.csr.CsrExtension;
-import com.magrathea.trustengine.x509.certificate.csr.SubjectPublicKeyInfo;
+import com.magrathea.trustengine.application.x509.certificate.csr.CertificateSigningRequest;
+import com.magrathea.trustengine.application.x509.certificate.csr.CsrAttribute;
+import com.magrathea.trustengine.application.x509.certificate.csr.CsrExtension;
+import com.magrathea.trustengine.application.x509.certificate.csr.SubjectPublicKeyInfo;
+import com.magrathea.trustengine.application.x509.certificate.csr.CsrError;
 
+import com.magrathea.trustengine.infrastructure.x509.certificate.PostQuantumSignatureIdentifiers;
 import org.bouncycastle.pkcs.PKCS10CertificationRequest;
 import org.bouncycastle.pkcs.PKCS10CertificationRequestBuilder;
 import org.bouncycastle.asn1.ASN1Boolean;
 import org.bouncycastle.asn1.ASN1Encodable;
 import org.bouncycastle.asn1.ASN1InputStream;
+import org.bouncycastle.asn1.ASN1OctetString;
 import org.bouncycastle.asn1.ASN1ObjectIdentifier;
 import org.bouncycastle.asn1.ASN1Primitive;
 import org.bouncycastle.asn1.ASN1Sequence;
@@ -27,6 +29,8 @@ import org.bouncycastle.asn1.x500.X500Name;
 import org.bouncycastle.asn1.pkcs.Attribute;
 import org.bouncycastle.asn1.pkcs.PKCSObjectIdentifiers;
 import org.bouncycastle.asn1.x509.Extension;
+import org.bouncycastle.asn1.x509.GeneralName;
+import org.bouncycastle.asn1.x509.GeneralNames;
 import org.bouncycastle.asn1.x509.Extensions;
 import org.bouncycastle.asn1.x509.X509Extension;
 
@@ -42,8 +46,8 @@ import java.util.Objects;
  * Infrastructure adapter that parses PKCS#10 CSR from PEM or DER bytes using
  * BouncyCastle {@link PKCS10CertificationRequest}.
  *
- * <p>Extracts subject DN, public key (SubjectPublicKeyInfo), attributes, and
- * extensions from the CSR and returns the domain
+ * <p>Extracts subject DN, public key (SubjectPublicKeyInfo), attributes, extensions,
+ * and DNS subject alternative names from the CSR into an application protocol document
  * {@link CertificateSigningRequest}.
  *
  * <p>Traceability: UC-X509-CSR-PARSE; feature
@@ -72,7 +76,7 @@ public final class JcaCsrParserAdapter implements CsrParsingPort {
             PKCS10CertificationRequest bcCsr =
                     new PKCS10CertificationRequest(derBytes);
 
-            CertificateSigningRequest csr = mapToDomain(bcCsr, derBytes);
+            CertificateSigningRequest csr = mapToApplicationDocument(bcCsr);
             return new CsrParsingResult.Success(csr);
         } catch (CsrError e) {
             return new CsrParsingResult.Failure(e);
@@ -83,7 +87,7 @@ public final class JcaCsrParserAdapter implements CsrParsingPort {
         }
     }
 
-    private static byte[] extractDerBytes(byte[] rawBytes) {
+    static byte[] extractDerBytes(byte[] rawBytes) {
         String raw = new String(rawBytes, java.nio.charset.StandardCharsets.US_ASCII);
 
         if (raw.startsWith("-----BEGIN CERTIFICATE REQUEST-----")) {
@@ -107,8 +111,8 @@ public final class JcaCsrParserAdapter implements CsrParsingPort {
         return rawBytes;
     }
 
-    private static CertificateSigningRequest mapToDomain(
-            PKCS10CertificationRequest bcCsr, byte[] derBytes) throws IOException {
+    private static CertificateSigningRequest mapToApplicationDocument(
+            PKCS10CertificationRequest bcCsr) throws IOException {
         // Extract subject DN
         X500Name subject = bcCsr.getSubject();
         String subjectDn = subject == null ? "" : subject.toString();
@@ -134,7 +138,8 @@ public final class JcaCsrParserAdapter implements CsrParsingPort {
         List<String> supportedAlgorithms = List.of(
                 "EC_P256", "SHA-256-with-ECDSA", "SHA-384-with-ECDSA", "SHA-512-with-ECDSA",
                 "RSA", "SHA-256-with-RSA", "DSA");
-        if (!supportedAlgorithms.contains(algorithm)) {
+        if (!supportedAlgorithms.contains(algorithm) && PostQuantumSignatureIdentifiers.fromOid(
+                bcSpki.getAlgorithm().getAlgorithm()).isEmpty()) {
             throw new CsrError.UnsupportedAlgorithm(algorithm);
         }
 
@@ -142,7 +147,7 @@ public final class JcaCsrParserAdapter implements CsrParsingPort {
         AlgorithmIdentifier sigAlg = bcCsr.getSignatureAlgorithm();
         if (sigAlg != null) {
             String sigAlgName = mapAlgorithm(sigAlg.getAlgorithm());
-            if (!supportedAlgorithms.contains(sigAlgName)) {
+            if (!supportedAlgorithms.contains(sigAlgName) && PostQuantumSignatureIdentifiers.fromOid(sigAlg.getAlgorithm()).isEmpty()) {
                 throw new CsrError.UnsupportedAlgorithm(sigAlgName);
             }
         }
@@ -178,9 +183,32 @@ public final class JcaCsrParserAdapter implements CsrParsingPort {
             }
         }
 
-        return new CertificateSigningRequest(subjectDn,
-                new SubjectPublicKeyInfo(algorithm, spkiDer),
-                attributes, extensions);
+        return new CertificateSigningRequest(
+                subjectDn, new SubjectPublicKeyInfo(algorithm, spkiDer),
+                attributes, extensions, extractSubjectAlternativeNames(extensions));
+    }
+
+    private static List<String> extractSubjectAlternativeNames(List<CsrExtension> extensions) {
+        List<String> dnsNames = new ArrayList<>();
+        for (CsrExtension extension : extensions) {
+            if (!"2.5.29.17".equals(extension.oid())) continue;
+            try {
+                byte[] value = extension.value();
+                if (value == null || value.length == 0) continue;
+                ASN1Primitive sanValue = ASN1Primitive.fromByteArray(value);
+                if (sanValue instanceof ASN1OctetString octets) {
+                    sanValue = ASN1Primitive.fromByteArray(octets.getOctets());
+                }
+                for (GeneralName name : GeneralNames.getInstance(sanValue).getNames()) {
+                    if (name.getTagNo() == GeneralName.dNSName) {
+                        dnsNames.add(name.getName().toString());
+                    }
+                }
+            } catch (Exception ignored) {
+                // Preserve the existing behavior of omitting unparseable SAN values.
+            }
+        }
+        return List.copyOf(dnsNames);
     }
 
     /**
@@ -336,7 +364,8 @@ public final class JcaCsrParserAdapter implements CsrParsingPort {
             case "1.2.840.113549.1.1.1" -> "RSA";
             case "1.2.840.113549.1.1.5" -> "SHA-256-with-RSA";
             case "1.2.840.10040.4.1" -> "DSA";
-            default -> "UNKNOWN_" + oidStr;
+            default -> PostQuantumSignatureIdentifiers.fromOid(oid)
+                    .map(PostQuantumSignatureIdentifiers::suite).orElse("UNKNOWN_" + oidStr);
         };
     }
 }

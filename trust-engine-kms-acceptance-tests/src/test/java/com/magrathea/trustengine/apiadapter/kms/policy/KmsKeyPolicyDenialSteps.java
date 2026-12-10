@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
+import com.magrathea.trustengine.apiadapter.kms.KmsAcceptanceUseCaseFactory;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyUseCase;
@@ -32,6 +33,7 @@ import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAudi
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalPolicyDenialAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.FixedWidthSigningRequestFingerprintCodecAdapter;
 import java.security.SecureRandom;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
@@ -213,13 +215,14 @@ public class KmsKeyPolicyDenialSteps {
         };
 
         journal = new EventSourcingSigningResultJournalAdapter(
-                fixtureRoot.resolve("signing-journal"), keyProvider, new SecureRandom());
+                fixtureRoot.resolve("signing-journal"), keyProvider, new SecureRandom(),
+                new FixedWidthSigningRequestFingerprintCodecAdapter());
         signingAuditDurability = new CountingAuditDurability();
         signingOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
                 fixtureRoot.resolve("signing-outbox"), signingAuditDurability);
         JcaContentSigningAdapter actualProvider = new JcaContentSigningAdapter(custody);
         clock = new CountingClock(ORIGINAL_TIMESTAMP);
-        AuditedSignContentUseCase auditedSigning = new AuditedSignContentUseCase(
+        AuditedSignContentUseCase auditedSigning = KmsAcceptanceUseCaseFactory.auditedSigning(
                 (caller, keyHandle) -> {
                     assertEquals(requestCaller, caller);
                     assertEquals(requestKeyHandle, keyHandle);

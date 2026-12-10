@@ -1,15 +1,15 @@
 package com.magrathea.trustengine.application.x509.deployment.policy;
 
 import com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicySnapshot;
-import com.magrathea.trustengine.x509.deployment.policy.DeploymentPolicySnapshotRepository;
 import com.magrathea.trustengine.x509.deployment.policy.EvaluationResult;
 import java.util.Objects;
+import reactor.core.publisher.Mono;
 
 /**
  * Orchestrates deployment-policy YAML admission and evaluation at an explicit instant.
  *
  * <p>Admits the YAML candidate via the admission port, then evaluates the admitted snapshot
- * via the evaluation port, and stores the snapshot via the domain repository.
+ * via the evaluation port, and stores the snapshot via an application-owned repository port.
  *
  * <p>Traceability: UC-X509-DEPLOYMENT-POLICY; feature
  * {@code features/x509/deployment-policy-snapshots.feature}; ARC42 requirements appendix,
@@ -18,12 +18,12 @@ import java.util.Objects;
 public final class EvaluateDeploymentPolicyUseCase {
     private final DeploymentPolicyYamlAdmissionPort admissionPort;
     private final DeploymentPolicyEvaluationPort evaluationPort;
-    private final DeploymentPolicySnapshotRepository repository;
+    private final DeploymentPolicySnapshotRepositoryPort repository;
 
     public EvaluateDeploymentPolicyUseCase(
             DeploymentPolicyYamlAdmissionPort admissionPort,
             DeploymentPolicyEvaluationPort evaluationPort,
-            DeploymentPolicySnapshotRepository repository) {
+            DeploymentPolicySnapshotRepositoryPort repository) {
         this.admissionPort = Objects.requireNonNull(admissionPort, "admissionPort must not be null");
         this.evaluationPort = Objects.requireNonNull(evaluationPort, "evaluationPort must not be null");
         this.repository = Objects.requireNonNull(repository, "repository must not be null");
@@ -35,28 +35,24 @@ public final class EvaluateDeploymentPolicyUseCase {
      * @param command the evaluation command containing YAML bytes, profile ID, and instant
      * @return the evaluation result with admitted snapshot or admission failure
      */
-    public EvaluateDeploymentPolicyResult evaluate(EvaluateDeploymentPolicyCommand command) {
+    public Mono<EvaluateDeploymentPolicyResult> evaluate(EvaluateDeploymentPolicyCommand command) {
         Objects.requireNonNull(command, "command must not be null");
+        return Mono.defer(() -> {
+            DeploymentPolicyAdmissionResult admissionResult =
+                    admissionPort.admit(command.policyYamlBytes());
+            if (admissionResult.failure().isPresent()) {
+                return Mono.just(EvaluateDeploymentPolicyResult.rejected(
+                        admissionResult.failure().get()));
+            }
 
-        // Admit the YAML candidate
-        DeploymentPolicyAdmissionResult admissionResult =
-                admissionPort.admit(command.policyYamlBytes());
-
-        if (admissionResult.failure().isPresent()) {
-            return EvaluateDeploymentPolicyResult.rejected(admissionResult.failure().get());
-        }
-
-        DeploymentPolicySnapshot snapshot = admissionResult.snapshot().orElseThrow();
-
-        // Evaluate the admitted snapshot at the caller-supplied instant
-        EvaluationResult evaluationResult = evaluationPort.evaluate(
-                snapshot,
-                command.profileId(),
-                command.evaluationInstant());
-
-        // Store the snapshot
-        repository.store(snapshot);
-
-        return EvaluateDeploymentPolicyResult.evaluated(snapshot, evaluationResult);
+            DeploymentPolicySnapshot snapshot = admissionResult.snapshot().orElseThrow();
+            EvaluationResult evaluationResult = evaluationPort.evaluate(
+                    snapshot,
+                    command.profileId(),
+                    command.evaluationInstant());
+            return repository.store(snapshot)
+                    .map(stored -> EvaluateDeploymentPolicyResult.evaluated(
+                            stored, evaluationResult));
+        });
     }
 }

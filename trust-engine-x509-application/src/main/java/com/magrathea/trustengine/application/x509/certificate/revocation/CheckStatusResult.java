@@ -1,6 +1,5 @@
 package com.magrathea.trustengine.application.x509.certificate.revocation;
 
-import com.magrathea.trustengine.x509.certificate.revocation.OcspResponse;
 
 /**
  * Sealed result type for certificate status check operations.
@@ -14,9 +13,9 @@ public sealed interface CheckStatusResult {
     /**
      * Successful status check.
      *
-     * @param ocspResponse the OCSP response with the certificate status
+     * @param responseDocument the encoded OCSP document with the certificate status
      */
-    record Success(OcspResponse ocspResponse) implements CheckStatusResult {}
+    record Success(OcspResponseDocument responseDocument) implements CheckStatusResult {}
 
     /**
      * Status check failed.

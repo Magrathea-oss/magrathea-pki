@@ -7,6 +7,8 @@ import com.magrathea.trustengine.application.kms.signing.SigningResultJournal;
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeys;
 import com.magrathea.trustengine.application.kms.signing.SigningResultReplayUnavailableException;
+import com.magrathea.trustengine.application.kms.signing.SigningSuccessResult;
+import com.magrathea.trustengine.infrastructure.kms.signing.FixedWidthSigningRequestFingerprintCodecAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.signing.SigningFailureCode;
 import com.magrathea.trustengine.kms.signing.SigningFailureResult;
@@ -15,7 +17,7 @@ import com.magrathea.trustengine.kms.signing.SigningOperationKind;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
 import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;
 import com.magrathea.trustengine.kms.signing.SigningScheme;
-import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
+import com.magrathea.trustengine.kms.signing.SigningSuccessPayload;
 import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
 import com.magrathea.trustengine.kms.signing.SigningUncertainResult;
 import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
@@ -25,6 +27,10 @@ import java.io.IOException;
 import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.CharBuffer;
+import java.nio.charset.Charset;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
@@ -108,6 +114,8 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
     private static final int GCM_TAG_BITS = 128;
     private static final int REQUEST_BINDING_BYTES = 32;
     private static final int REQUEST_FINGERPRINT_BYTES = 32;
+    private static final FixedWidthSigningRequestFingerprintCodecAdapter FINGERPRINT_CODEC =
+            new FixedWidthSigningRequestFingerprintCodecAdapter();
     private static final int MAX_OPERATION_ID_BYTES = 64;
     private static final int MAX_RESULT_PLAINTEXT_BYTES = 128;
     private static final int MAX_TERMINAL_PLAINTEXT_BYTES = 1024;
@@ -123,15 +131,15 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
     private static final byte FAILURE_RESULT = 2;
     private static final byte UNCERTAIN_RESULT = 3;
     private static final byte[] BINDING_DOMAIN =
-            "MAG_MSRJ_REQUEST_BINDING_V1".getBytes(StandardCharsets.US_ASCII);
+            asciiBytes("MAG_MSRJ_REQUEST_BINDING_V1");
     private static final byte[] RESERVATION_COMMITMENT_DOMAIN =
-            "MAG_MSRJ_RESERVATION_FRAME_COMMITMENT_V1".getBytes(StandardCharsets.US_ASCII);
+            asciiBytes("MAG_MSRJ_RESERVATION_FRAME_COMMITMENT_V1");
     private static final byte[] FIXED_RESERVATION_COMMITMENT_DOMAIN =
-            "MAG_MSRJ_FIXED_RESERVATION_COMMITMENT_V1".getBytes(StandardCharsets.US_ASCII);
+            asciiBytes("MAG_MSRJ_FIXED_RESERVATION_COMMITMENT_V1");
     private static final byte[] TIMED_RESERVATION_COMMITMENT_DOMAIN =
-            "MAG_MSRJ_TIMED_RESERVATION_COMMITMENT_V1".getBytes(StandardCharsets.US_ASCII);
+            asciiBytes("MAG_MSRJ_TIMED_RESERVATION_COMMITMENT_V1");
     private static final byte[] TERMINAL_COMMITMENT_DOMAIN =
-            "MAG_MSRJ_TERMINAL_FRAME_COMMITMENT_V1".getBytes(StandardCharsets.US_ASCII);
+            asciiBytes("MAG_MSRJ_TERMINAL_FRAME_COMMITMENT_V1");
     private static final Set<PosixFilePermission> DIRECTORY_PERMISSIONS =
             PosixFilePermissions.fromString("rwx------");
     private static final Set<PosixFilePermission> FILE_PERMISSIONS =
@@ -663,7 +671,8 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             byte[] nonce,
             SigningResultJournalKeys keys) throws GeneralSecurityException, IOException {
         byte[] keyIdentifier = boundedUtf8(
-                keys.keyIdentifier(), SigningResultJournalKeys.MAX_KEY_IDENTIFIER_BYTES, "key identifier");
+                keys.keyIdentifier(), RestrictedSigningReservationSegments.MAX_KEY_IDENTIFIER_BYTES,
+                "key identifier");
         byte[] operationToken = boundedUtf8(operationId.token(), MAX_OPERATION_ID_BYTES, "operation identity");
         int ciphertextLength = plaintext.length + GCM_TAG_BITS / Byte.SIZE;
         int aadLength = Integer.BYTES
@@ -706,7 +715,8 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             SigningOperationId operationId,
             int plaintextBytes) throws IOException {
         byte[] encodedKeyIdentifier = boundedUtf8(
-                keyIdentifier, SigningResultJournalKeys.MAX_KEY_IDENTIFIER_BYTES, "key identifier");
+                keyIdentifier, RestrictedSigningReservationSegments.MAX_KEY_IDENTIFIER_BYTES,
+                "key identifier");
         byte[] operationToken = boundedUtf8(
                 operationId.token(), MAX_OPERATION_ID_BYTES, "operation identity");
         int aadLength = Integer.BYTES
@@ -1150,7 +1160,7 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                 throw new SigningJournalIntegrityException();
             }
             String keyIdentifier = readBoundedUtf8(
-                    input, SigningResultJournalKeys.MAX_KEY_IDENTIFIER_BYTES);
+                    input, RestrictedSigningReservationSegments.MAX_KEY_IDENTIFIER_BYTES);
             SigningOperationId operationId = new SigningOperationId(
                     readBoundedUtf8(input, MAX_OPERATION_ID_BYTES));
             byte[] requestBindingTag = readBounded(input, REQUEST_BINDING_BYTES);
@@ -1205,8 +1215,11 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             digest.update(initialRequestTime == null
                     ? FIXED_RESERVATION_COMMITMENT_DOMAIN
                     : TIMED_RESERVATION_COMMITMENT_DOMAIN);
-            updateCanonical(digest, keyIdentifier.getBytes(StandardCharsets.UTF_8));
-            updateCanonical(digest, operationId.token().getBytes(StandardCharsets.US_ASCII));
+            updateCanonical(digest, boundedUtf8(
+                    keyIdentifier,
+                    RestrictedSigningReservationSegments.MAX_KEY_IDENTIFIER_BYTES,
+                    "key identifier"));
+            updateCanonical(digest, asciiBytes(operationId.token()));
             updateCanonical(digest, requestBindingTag);
             digest.update(ByteBuffer.allocate(Integer.BYTES)
                     .putInt(terminalCapacityBytes)
@@ -1280,22 +1293,22 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                     ? LEGACY_TERMINAL_PAYLOAD_VERSION
                     : TIMED_LINKED_TERMINAL_PAYLOAD_VERSION);
             if (intentCommitment != null) {
-                writeBounded(
-                        output,
-                        intentCommitment.getBytes(StandardCharsets.US_ASCII),
-                        COMMITMENT_BYTES);
+                writeBounded(output, asciiBytes(intentCommitment), COMMITMENT_BYTES);
                 output.write(encodedInstant(initialRequestTime));
                 output.write(encodedInstant(completionTime));
             }
-            writeBounded(output, binding.callerIdentity().getBytes(StandardCharsets.UTF_8),
+            writeBounded(output, boundedUtf8(
+                    binding.callerIdentity(), MAX_CALLER_IDENTITY_BYTES, "caller identity"),
                     MAX_CALLER_IDENTITY_BYTES);
-            writeBounded(output, binding.keyHandle().token().getBytes(StandardCharsets.UTF_8),
+            writeBounded(output, boundedUtf8(
+                    binding.keyHandle().token(), MAX_KEY_HANDLE_BYTES, "key handle"),
                     MAX_KEY_HANDLE_BYTES);
-            writeBounded(output, binding.operationKind().wireToken().getBytes(StandardCharsets.US_ASCII),
+            writeBounded(output, asciiBytes(binding.operationKind().wireToken()),
                     MAX_OPERATION_KIND_BYTES);
-            writeBounded(output, binding.signingScheme().wireToken().getBytes(StandardCharsets.US_ASCII),
+            writeBounded(output, asciiBytes(binding.signingScheme().wireToken()),
                     MAX_SIGNING_SCHEME_BYTES);
-            writeBounded(output, binding.fingerprint().bytes(), REQUEST_FINGERPRINT_BYTES);
+            writeBounded(output, FINGERPRINT_CODEC.encode(binding.fingerprint()),
+                    REQUEST_FINGERPRINT_BYTES);
             writeBounded(output, encodeResult(result), MAX_RESULT_PLAINTEXT_BYTES);
         }
         byte[] plaintext = encoded.toByteArray();
@@ -1320,7 +1333,7 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             boolean linked = payloadVersion == LINKED_TERMINAL_PAYLOAD_VERSION
                     || payloadVersion == TIMED_LINKED_TERMINAL_PAYLOAD_VERSION;
             String intentCommitment = linked
-                    ? new String(readBounded(input, COMMITMENT_BYTES), StandardCharsets.US_ASCII)
+                    ? readBoundedAscii(input, COMMITMENT_BYTES)
                     : null;
             if (intentCommitment != null) {
                 requireCommitment(intentCommitment);
@@ -1331,17 +1344,15 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             Instant completionTime = payloadVersion == TIMED_LINKED_TERMINAL_PAYLOAD_VERSION
                     ? readInstant(input)
                     : null;
-            String callerIdentity = new String(
-                    readBounded(input, MAX_CALLER_IDENTITY_BYTES), StandardCharsets.UTF_8);
-            KeyHandle keyHandle = new KeyHandle(new String(
-                    readBounded(input, MAX_KEY_HANDLE_BYTES), StandardCharsets.UTF_8));
-            SigningOperationKind operationKind = SigningOperationKind.findByWireToken(new String(
-                            readBounded(input, MAX_OPERATION_KIND_BYTES), StandardCharsets.US_ASCII))
+            String callerIdentity = readBoundedUtf8(input, MAX_CALLER_IDENTITY_BYTES);
+            KeyHandle keyHandle = new KeyHandle(readBoundedUtf8(input, MAX_KEY_HANDLE_BYTES));
+            SigningOperationKind operationKind = SigningOperationKind.findByWireToken(
+                            readBoundedAscii(input, MAX_OPERATION_KIND_BYTES))
                     .orElseThrow(SigningJournalIntegrityException::new);
-            SigningScheme signingScheme = SigningScheme.findByWireToken(new String(
-                            readBounded(input, MAX_SIGNING_SCHEME_BYTES), StandardCharsets.US_ASCII))
+            SigningScheme signingScheme = SigningScheme.findByWireToken(
+                            readBoundedAscii(input, MAX_SIGNING_SCHEME_BYTES))
                     .orElseThrow(SigningJournalIntegrityException::new);
-            SigningRequestFingerprint fingerprint = new SigningRequestFingerprint(
+            SigningRequestFingerprint fingerprint = FINGERPRINT_CODEC.decode(
                     readBounded(input, REQUEST_FINGERPRINT_BYTES));
             SigningTerminalResult result = decodeResult(
                     readBounded(input, MAX_RESULT_PLAINTEXT_BYTES));
@@ -1370,7 +1381,10 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
         ByteArrayOutputStream encoded = new ByteArrayOutputStream();
         try (DataOutputStream output = new DataOutputStream(encoded)) {
             switch (result) {
-                case SigningSuccessResult success -> {
+                case SigningSuccessPayload payload -> {
+                    if (!(payload instanceof SigningSuccessResult success)) {
+                        throw new IOException("Unsupported signing success payload");
+                    }
                     output.writeByte(SUCCESS_RESULT);
                     byte[] signature = success.derSignature();
                     output.writeShort(signature.length);
@@ -1378,7 +1392,7 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
                 }
                 case SigningFailureResult failure -> {
                     output.writeByte(FAILURE_RESULT);
-                    byte[] code = failure.code().wireToken().getBytes(StandardCharsets.US_ASCII);
+                    byte[] code = asciiBytes(failure.code().wireToken());
                     output.writeShort(code.length);
                     output.write(code);
                 }
@@ -1400,7 +1414,7 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
             SigningTerminalResult result = switch (resultType) {
                 case SUCCESS_RESULT -> new SigningSuccessResult(readBounded(input, 72));
                 case FAILURE_RESULT -> {
-                    String token = new String(readBounded(input, 64), StandardCharsets.US_ASCII);
+                    String token = readBoundedAscii(input, 64);
                     yield new SigningFailureResult(SigningFailureCode.findByWireToken(token)
                             .orElseThrow(SigningJournalIntegrityException::new));
                 }
@@ -1422,12 +1436,14 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
         ByteArrayOutputStream canonicalBytes = new ByteArrayOutputStream();
         try (DataOutputStream canonical = new DataOutputStream(canonicalBytes)) {
             writeCanonical(canonical, BINDING_DOMAIN);
-            writeCanonical(canonical, binding.operationId().token().getBytes(StandardCharsets.US_ASCII));
-            writeCanonical(canonical, binding.callerIdentity().getBytes(StandardCharsets.UTF_8));
-            writeCanonical(canonical, binding.keyHandle().token().getBytes(StandardCharsets.UTF_8));
-            writeCanonical(canonical, binding.operationKind().wireToken().getBytes(StandardCharsets.US_ASCII));
-            writeCanonical(canonical, binding.signingScheme().wireToken().getBytes(StandardCharsets.US_ASCII));
-            writeCanonical(canonical, binding.fingerprint().bytes());
+            writeCanonical(canonical, asciiBytes(binding.operationId().token()));
+            writeCanonical(canonical, boundedUtf8(
+                    binding.callerIdentity(), MAX_CALLER_IDENTITY_BYTES, "caller identity"));
+            writeCanonical(canonical, boundedUtf8(
+                    binding.keyHandle().token(), MAX_KEY_HANDLE_BYTES, "key handle"));
+            writeCanonical(canonical, asciiBytes(binding.operationKind().wireToken()));
+            writeCanonical(canonical, asciiBytes(binding.signingScheme().wireToken()));
+            writeCanonical(canonical, FINGERPRINT_CODEC.encode(binding.fingerprint()));
         }
         Mac mac = Mac.getInstance("HmacSHA256");
         mac.init(new SecretKeySpec(key, "HmacSHA256"));
@@ -1561,16 +1577,58 @@ public final class RestrictedLocalSigningResultJournalAdapter implements Signing
         }
     }
 
+    // @TODO: replace with proper FORMAT parser/encoder
     private static byte[] boundedUtf8(String value, int maximum, String role) throws IOException {
-        byte[] encoded = Objects.requireNonNull(value, role).getBytes(StandardCharsets.UTF_8);
-        if (encoded.length == 0 || encoded.length > maximum) {
-            throw new IOException("Signing-result " + role + " exceeds bound");
+        try {
+            ByteBuffer strict = StandardCharsets.UTF_8.newEncoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .encode(CharBuffer.wrap(Objects.requireNonNull(value, role)));
+            byte[] encoded = new byte[strict.remaining()];
+            strict.get(encoded);
+            if (encoded.length == 0 || encoded.length > maximum) {
+                throw new IOException("Signing-result " + role + " exceeds bound");
+            }
+            return encoded;
+        } catch (CharacterCodingException malformedText) {
+            throw new IOException("Signing-result " + role + " is not strict UTF-8", malformedText);
         }
-        return encoded;
+    }
+
+    // @TODO: replace with proper FORMAT parser/encoder
+    private static byte[] asciiBytes(String value) {
+        try {
+            ByteBuffer strict = StandardCharsets.US_ASCII.newEncoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .encode(CharBuffer.wrap(Objects.requireNonNull(value, "wire token")));
+            byte[] encoded = new byte[strict.remaining()];
+            strict.get(encoded);
+            return encoded;
+        } catch (CharacterCodingException malformedText) {
+            throw new IllegalArgumentException("Signing-result token is not US-ASCII", malformedText);
+        }
     }
 
     private static String readBoundedUtf8(ByteBuffer input, int maximum) {
-        return new String(readBounded(input, maximum), StandardCharsets.UTF_8);
+        return readBoundedText(input, maximum, StandardCharsets.UTF_8);
+    }
+
+    private static String readBoundedAscii(ByteBuffer input, int maximum) {
+        return readBoundedText(input, maximum, StandardCharsets.US_ASCII);
+    }
+
+    // @TODO: replace with proper FORMAT parser/encoder
+    private static String readBoundedText(ByteBuffer input, int maximum, Charset charset) {
+        try {
+            return charset.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(readBounded(input, maximum)))
+                    .toString();
+        } catch (CharacterCodingException malformedText) {
+            throw new SigningJournalIntegrityException();
+        }
     }
 
     private static byte[] readBounded(ByteBuffer input, int maximum) {

@@ -10,28 +10,32 @@ import { createClient, type ApiClient, type HalResource } from './client';
 /* ── Request types ── */
 
 export interface GenerateKeyRequest {
-  type: string;
-  algorithm: string;
-  attributes?: Record<string, string>;
-  usages?: string[];
+  profileRevision: string;
   label?: string;
 }
 
-/* ── Response types ── */
+export interface KeyBaseProfile {
+  profileRevision: string;
+  algorithm: string;
+  usages: string[];
+}
+
+export interface KeyBaseProfileCollection extends HalResource {
+  _embedded?: { 'key-base-profiles'?: KeyBaseProfile[] } & HalResource['_embedded'];
+}
 
 export interface KeyResponse extends HalResource {
-  id: string;
-  type: string;
+  keyId: string;
   algorithm: string;
   state: string;
-  created: string;
-  usages?: string[];
-  label?: string;
+  createdAt: string;
+  usages: string[];
+  label: string;
+  profileRevision?: string | null;
 }
 
 export interface KeyCollectionResponse extends HalResource {
-  items: KeyResponse[];
-  total?: number;
+  keys: KeyResponse[];
 }
 
 export interface SignatureResponse extends HalResource {
@@ -55,17 +59,26 @@ export class KmsApi {
 
   /** GET /api/kms/keys */
   listKeys(): Promise<KeyCollectionResponse> {
-    return this.client.get<KeyCollectionResponse>('keys');
+    return this.client.get<KeyCollectionResponse>('kms/keys');
   }
 
   /** GET /api/kms/keys/{keyId} */
   getKey(keyId: string): Promise<KeyResponse> {
-    return this.client.get<KeyResponse>(`keys/${encodeURIComponent(keyId)}`);
+    return this.client.get<KeyResponse>(`kms/keys/${encodeURIComponent(keyId)}`);
   }
 
-  /** POST /api/kms/keys */
-  generateKey(request: GenerateKeyRequest): Promise<KeyResponse> {
-    return this.client.post<KeyResponse>('keys', request);
+  listKeyBaseProfiles(): Promise<KeyBaseProfileCollection> {
+    return this.client.get<KeyBaseProfileCollection>('kms/key-base-profiles');
+  }
+
+  async generateKey(
+    catalog: KeyBaseProfileCollection,
+    request: GenerateKeyRequest,
+  ): Promise<KeyResponse> {
+    const links = catalog._links?.generate;
+    const link = Array.isArray(links) ? links[0] : links;
+    if (!link?.href) throw new Error('Key generation link is unavailable');
+    return this.client.post<KeyResponse>(link.href, request);
   }
 
   /** DELETE /api/kms/keys/{keyId} */

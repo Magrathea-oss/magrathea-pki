@@ -2,6 +2,7 @@ package com.magrathea.trustengine.infrastructure.kms.journal.ops;
 
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeys;
+import com.magrathea.trustengine.application.kms.signing.SigningRequestFingerprintCodecPort;
 import com.magrathea.trustengine.infrastructure.kms.journal.cipher.*;
 import com.magrathea.trustengine.infrastructure.kms.journal.codec.TerminalPayloadEncoder;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
@@ -30,14 +31,17 @@ public final class JournalOpCommit {
     private final Path journalPath;
     private final SigningResultJournalKeyProvider keyProvider;
     private final java.security.SecureRandom secureRandom;
+    private final SigningRequestFingerprintCodecPort fingerprintCodec;
 
     public JournalOpCommit(
             Path journalPath,
             SigningResultJournalKeyProvider keyProvider,
-            java.security.SecureRandom secureRandom) {
+            java.security.SecureRandom secureRandom,
+            SigningRequestFingerprintCodecPort fingerprintCodec) {
         this.journalPath = journalPath;
         this.keyProvider = keyProvider;
         this.secureRandom = secureRandom;
+        this.fingerprintCodec = fingerprintCodec;
     }
 
     public Flux<SigningJournalEvent> commit(
@@ -54,7 +58,8 @@ public final class JournalOpCommit {
                 // 2. Compute binding tag (crypto)
                 byte[] tag;
                 try {
-                    tag = FrameBinding.requestBindingTag(binding, keys.requestBindingKey());
+                    tag = FrameBinding.requestBindingTag(
+                            binding, keys.requestBindingKey(), fingerprintCodec);
                 } catch (GeneralSecurityException e) {
                     emitter.error(new IOException("Cannot compute binding tag", e));
                     return;
@@ -65,7 +70,7 @@ public final class JournalOpCommit {
                 try {
                     payload = TerminalPayloadEncoder.encode(
                             binding, result, intentCommitment,
-                            initialRequestTime, completionTime);
+                            initialRequestTime, completionTime, fingerprintCodec);
                 } catch (IOException e) {
                     emitter.error(e);
                     return;
@@ -105,7 +110,7 @@ public final class JournalOpCommit {
                 writeChannel.close();
 
                 String terminalCommitment = FrameCommitment.frameCommitment(
-                        FrameConstants.TERMINAL_COMMITMENT_DOMAIN, frame);
+                        FrameConstants.terminalCommitmentDomain(), frame);
                 String reservationCommitment = terminalCommitment;
                 emitter.next(new SigningJournalEvent.SigningCommitted(
                         binding,

@@ -34,6 +34,7 @@ import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAudi
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelCustodyPublicationDurability;
 import com.magrathea.trustengine.infrastructure.kms.custody.FileChannelRecoveryIndexDurability;
 
+import com.magrathea.trustengine.infrastructure.kms.signing.FixedWidthSigningRequestFingerprintCodecAdapter;
 import com.magrathea.trustengine.infrastructure.kms.signing.JcaContentSigningAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
@@ -52,9 +53,8 @@ import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import com.magrathea.trustengine.kms.signing.SigningOperationKind;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
-import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;
 import com.magrathea.trustengine.kms.signing.SigningScheme;
-import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
+import com.magrathea.trustengine.application.kms.signing.SigningSuccessResult;
 import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
@@ -241,7 +241,7 @@ public class KmsSigningResultJournalSteps {
                 new KeyHandle(KEY_HANDLE),
                 SigningOperationKind.SIGN_CONTENT,
                 SigningScheme.SHA_256_WITH_ECDSA,
-                new SigningRequestFingerprint(fingerprint));
+                new FixedWidthSigningRequestFingerprintCodecAdapter().decode(fingerprint));
         exactResult = new SigningSuccessResult(EXACT_SIGNATURE);
 
         restrictedJournal.reserve(binding);
@@ -389,7 +389,7 @@ public class KmsSigningResultJournalSteps {
             return realProvider.signContent(keyHandle, algorithm, content);
         };
         int[] authorizationInvocations = {0};
-        AuditedSignContentUseCase useCase = new AuditedSignContentUseCase(
+        AuditedSignContentUseCase useCase = KmsAcceptanceUseCaseFactory.auditedSigning(
                 (callerIdentity, keyHandle) -> {
                     authorizationInvocations[0]++;
                     assertEquals(binding.callerIdentity(), callerIdentity);
@@ -490,7 +490,7 @@ public class KmsSigningResultJournalSteps {
             providerInvocations++;
             return initialJcaProvider.signContent(requestedHandle, algorithm, requestedContent);
         };
-        AuditedSignContentUseCase initialUseCase = new AuditedSignContentUseCase(
+        AuditedSignContentUseCase initialUseCase = KmsAcceptanceUseCaseFactory.auditedSigning(
                 (requestedCaller, requestedHandle) -> {
                     assertEquals(callerIdentity, requestedCaller);
                     assertEquals(originalKey.keyHandle(), requestedHandle);
@@ -536,7 +536,7 @@ public class KmsSigningResultJournalSteps {
             providerInvocations++;
             return reopenedJcaProvider.signContent(requestedHandle, algorithm, requestedContent);
         };
-        conflictContentUseCase = new AuditedSignContentUseCase(
+        conflictContentUseCase = KmsAcceptanceUseCaseFactory.auditedSigning(
                 (requestedCaller, requestedHandle) -> authorizationInvocations++,
                 reopenedCustody,
                 keyProvider,
@@ -629,7 +629,7 @@ public class KmsSigningResultJournalSteps {
                 }
             };
         };
-        keyUnavailableUseCase = new AuditedSignContentUseCase(
+        keyUnavailableUseCase = KmsAcceptanceUseCaseFactory.auditedSigning(
                 (callerIdentity, keyHandle) -> {
                     authorizationInvocations++;
                     assertEquals(CALLER_IDENTITY, callerIdentity);
@@ -789,7 +789,7 @@ public class KmsSigningResultJournalSteps {
         signingProtocolLock = new RestrictedLocalAuditedSigningProtocolLockAdapter(
                 journalDirectory.resolveSibling("signing-journal-lock"));
         JcaContentSigningAdapter initialProvider = new JcaContentSigningAdapter(replayCustody);
-        originalSuccessfulSignature = new AuditedSignContentUseCase(
+        originalSuccessfulSignature = KmsAcceptanceUseCaseFactory.auditedSigning(
                         (caller, keyHandle) -> {
                             assertEquals(CALLER_IDENTITY, caller);
                             assertEquals(REPLAY_KEY_HANDLE, keyHandle);
@@ -964,7 +964,7 @@ public class KmsSigningResultJournalSteps {
                 }
             };
         };
-        capacityExhaustionUseCase = new AuditedSignContentUseCase(
+        capacityExhaustionUseCase = KmsAcceptanceUseCaseFactory.auditedSigning(
                 (callerIdentity, keyHandle) -> {
                     authorizationInvocations++;
                     assertEquals(CALLER_IDENTITY, callerIdentity);
@@ -1192,7 +1192,7 @@ public class KmsSigningResultJournalSteps {
                 }
             };
         };
-        return new AuditedSignContentUseCase(
+        return KmsAcceptanceUseCaseFactory.auditedSigning(
                 (caller, keyHandle) -> {
                     authorizationInvocations++;
                     assertEquals(CALLER_IDENTITY, caller);

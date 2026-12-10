@@ -1,7 +1,5 @@
 package com.magrathea.trustengine.application.x509.certificate.csr;
 
-import com.magrathea.trustengine.x509.certificate.csr.CertificateSigningRequest;
-import com.magrathea.trustengine.x509.certificate.csr.CsrError;
 
 /**
  * Sealed result type for CSR parsing operations.

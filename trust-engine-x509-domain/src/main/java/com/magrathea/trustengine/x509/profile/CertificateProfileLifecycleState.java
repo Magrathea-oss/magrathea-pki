@@ -1,30 +1,10 @@
 package com.magrathea.trustengine.x509.profile;
 
-import java.util.Optional;
-
+/** Semantic status used by the legacy approved-profile manifest projection. */
 public enum CertificateProfileLifecycleState {
-    draft("draft"),
-    active("active"),
-    deprecated("deprecated"),
-    revoked("revoked"),
-    archived("archived");
-
-    private final String wireToken;
-
-    CertificateProfileLifecycleState(String wireToken) {
-        this.wireToken = wireToken;
-    }
-
-    public String wireToken() {
-        return wireToken;
-    }
-
-    public static Optional<CertificateProfileLifecycleState> findByWireToken(String wireToken) {
-        for (CertificateProfileLifecycleState state : values()) {
-            if (state.wireToken.equals(wireToken)) {
-                return Optional.of(state);
-            }
-        }
-        return Optional.empty();
-    }
+    draft,
+    active,
+    deprecated,
+    revoked,
+    archived
 }

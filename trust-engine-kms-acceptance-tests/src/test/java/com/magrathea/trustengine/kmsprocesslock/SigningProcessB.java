@@ -1,6 +1,7 @@
 package com.magrathea.trustengine.kmsprocesslock;
 
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
+import com.magrathea.trustengine.apiadapter.kms.KmsAcceptanceUseCaseFactory;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.custody.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.signing.SigningJournalLockUnavailableException;
@@ -67,7 +68,7 @@ public final class SigningProcessB {
         RestrictedLocalSigningAuditOutboxAdapter audit =
                 new RestrictedLocalSigningAuditOutboxAdapter(signingOutboxDirectory);
         JcaContentSigningAdapter jcaProvider = new JcaContentSigningAdapter(custody);
-        AuditedSignContentUseCase coordinator = new AuditedSignContentUseCase(
+        AuditedSignContentUseCase coordinator = KmsAcceptanceUseCaseFactory.auditedSigning(
                 (caller, requestedHandle) -> authorizations[0]++,
                 custody,
                 keyProvider,

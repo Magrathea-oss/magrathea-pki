@@ -25,11 +25,15 @@ import com.magrathea.trustengine.application.kms.audit.InProcessKeyUseAdmissionC
 import com.magrathea.trustengine.application.kms.audit.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.audit.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.destruction.KeyDestructionAuditOutcome;
+import com.magrathea.trustengine.application.kms.destruction.KeyPolicyDeniedException;
 import com.magrathea.trustengine.application.kms.lifecycle.KeyUseAdmissionPort;
 import com.magrathea.trustengine.application.kms.encryption.LifecycleAdmittedAesProviderEntry;
 import com.magrathea.trustengine.application.kms.encryption.NonceAuthorityPort;
 import com.magrathea.trustengine.application.kms.custody.PlaintextPrivateKeyCustodyConstraint;
 import com.magrathea.trustengine.application.kms.encryption.PolicyEnforcedAesOperationAdmissionUseCase;
+import com.magrathea.trustengine.application.kms.encryption.profile.AesContentReceipt;
+import com.magrathea.trustengine.application.kms.encryption.profile.AesProfileException;
+import com.magrathea.trustengine.application.kms.encryption.profile.ProfiledAesContentUseCase;
 import com.magrathea.trustengine.application.kms.custody.RecoverableKeyCustodyPort;
 import com.magrathea.trustengine.application.kms.custody.RecoveredCustodiedKey;
 import com.magrathea.trustengine.application.kms.custody.RecoveredSecretCustodyContext;
@@ -44,16 +48,18 @@ import com.magrathea.trustengine.infrastructure.kms.nonce.NonceStorageQualificat
 import com.magrathea.trustengine.infrastructure.kms.nonce.NonceTransitionDurability;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
+import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodecAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmDecryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmEncryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.nonce.RestrictedLocalNonceAuthorityAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalPolicyDenialAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.profile.SnakeYamlAesContentProfiles;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
@@ -89,6 +95,8 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
+import java.util.HexFormat;
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -96,6 +104,8 @@ import java.util.UUID;
 /** Real restricted-local application and infrastructure validation for REQ-KMS-ENCRYPTION-007. */
 final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
     private static final int CHECKSUM_BYTES = 32;
+    private static final AuditEnvelopeCodecAdapter ENVELOPE_CODEC =
+            new AuditEnvelopeCodecAdapter();
     private static final String CALLER = "data-service";
     private static final KeyHandle HANDLE = new KeyHandle("cmVxMDA3LWFlcy1rZXktaGFuZGxl");
     private static final byte[] SECRET = sequence(32, 0x21);
@@ -121,6 +131,8 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
     private final List<PolicyEvaluationId> evaluationIds = new ArrayList<>();
     private final List<byte[]> forbiddenCryptographicValues = new ArrayList<>();
     private CaseKind selectedCase;
+    private PolicySnapshot activePolicy = ALLOW_BOTH;
+    private KeyPolicyDeniedException profilePolicyDenial;
     private Path root;
     private PlainFileKeyStoreAdapter custody;
     private RestrictedLocalNonceAuthorityAdapter nonceAuthority;
@@ -150,6 +162,77 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
     private int releaseCalls;
     private int releasesAfterInitialFailure;
 
+    void initializeManagedProfileFixture() throws Exception {
+        initializeComposition();
+    }
+
+    void requestUnprofiledOperations() {
+        var managed = managedAes(null);
+        var encryptRefusal = assertThrows(AesProfileException.class,
+                () -> managed.encrypt(CALLER, nextEvaluationId(), HANDLE, null, PLAINTEXT));
+        var decryptRefusal = assertThrows(AesProfileException.class,
+                () -> managed.decrypt(CALLER, nextEvaluationId(), HANDLE, null, validEnvelope));
+        assertEquals(AesProfileException.Reason.PROFILE_UNAVAILABLE, encryptRefusal.reason());
+        assertEquals(AesProfileException.Reason.PROFILE_UNAVAILABLE, decryptRefusal.reason());
+    }
+
+    AesContentReceipt encryptWithProfile(byte[] document, String expectedRevision) {
+        return managedAes(document).encrypt(CALLER, nextEvaluationId(), HANDLE, expectedRevision, PLAINTEXT);
+    }
+
+    AesContentReceipt decryptWithProfile(byte[] document, String expectedRevision, byte[] envelope) {
+        return managedAes(document).decrypt(CALLER, nextEvaluationId(), HANDLE, expectedRevision, envelope);
+    }
+
+    private ProfiledAesContentUseCase managedAes(byte[] document) {
+        var profiles = new SnakeYamlAesContentProfiles(document == null ? Map.of() : Map.of(HANDLE, document));
+        return new ProfiledAesContentUseCase(profiles, encrypt, decrypt);
+    }
+
+    void assertProfileReceipt(byte[] document, AesContentReceipt sealed, AesContentReceipt opened) throws Exception {
+        String revision = "sha256:" + HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(document));
+        assertEquals(revision, sealed.profileRevision());
+        assertEquals(revision, opened.profileRevision());
+        assertEquals(HANDLE, ENVELOPE_CODEC.parse(sealed.content()).keyHandle());
+        assertArrayEquals(PLAINTEXT, opened.content());
+    }
+
+    void assertProfiledAuditAndNonce() {
+        assertEquals(2, authorizationCalls);
+        assertEquals(2, policyReads);
+        assertEquals(1, reservations);
+        assertEquals(1, currentNonceCounter());
+        assertEquals(1, encryptionProviderCalls);
+        assertEquals(1, decryptionProviderCalls);
+        assertEquals(2, durableAuditAcknowledgements);
+        assertEquals(2, releaseCalls);
+        assertEquals(List.of(AesKeyUseAuditEventType.KEY_USED_FOR_ENCRYPT, AesKeyUseAuditEventType.KEY_USED_FOR_DECRYPT),
+                audit.readCommittedKeyUses().stream().map(AesKeyUseAuditEvent::type).toList());
+        assertEachReleaseFollowsDurableAudit();
+        assertFrameCompatibility();
+    }
+
+    void denyProfileEncryption(byte[] document) {
+        activePolicy = new PolicySnapshot(ALLOW_BOTH.policyId(), new PolicyVersion(2), List.of(
+                new PolicyRule(new PolicyRuleId("cnVsZS1kZW55LTAwMDAwMQ"), PolicyEffect.DENY, PolicyOperation.ENCRYPT)));
+        profilePolicyDenial = assertThrows(KeyPolicyDeniedException.class, () -> encryptWithProfile(document, null));
+    }
+
+    void assertProfilePolicyDenial() {
+        assertEquals(1, authorizationCalls);
+        assertEquals(1, policyReads);
+        assertEquals(profilePolicyDenial.denialEvent(), policyDenials.findCommitted(evaluationIds.getLast()).orElseThrow());
+    }
+
+    void assertNoProfileEffects() {
+        assertEquals(0, reservations, "An AES operation without an admitted profile reserved a nonce");
+        assertEquals(0, encryptionProviderCalls);
+        assertEquals(0, decryptionProviderCalls);
+        assertEquals(0, releaseCalls);
+        assertEquals(nonceAuthorityNameBefore, currentNonceAuthorityName());
+        assertTrue(audit.readCommittedKeyUses().isEmpty());
+    }
+
     void prepare(String matrixCase) {
         selectedCase = CaseKind.from(matrixCase);
     }
@@ -176,7 +259,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
         switch (selectedCase) {
             case SUCCESSFUL_ENCRYPT -> {
                 assertNotNull(firstOutput);
-                AuditEnvelope parsed = AuditEnvelope.parse(firstOutput);
+                AuditEnvelope parsed = ENVELOPE_CODEC.parse(firstOutput);
                 assertEquals(HANDLE, parsed.keyHandle());
                 assertEquals(1, releaseCalls);
             }
@@ -204,8 +287,8 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
                 assertNotNull(secondOutput);
                 assertFalse(Arrays.equals(firstOutput, secondOutput));
                 assertNotEquals(
-                        AuditEnvelope.parse(firstOutput).nonce()[11],
-                        AuditEnvelope.parse(secondOutput).nonce()[11]);
+                        ENVELOPE_CODEC.parse(firstOutput).nonce()[11],
+                        ENVELOPE_CODEC.parse(secondOutput).nonce()[11]);
             }
             case DECRYPT_RETRY, DECRYPT_RESUBMISSION -> {
                 assertArrayEquals(PLAINTEXT, firstOutput);
@@ -524,7 +607,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
         ActivePolicySnapshotPort policy = () -> {
             policyReads++;
             order.add("policy");
-            return ALLOW_BOTH;
+            return activePolicy;
         };
         AesProviderEntryPort prohibitedLegacyEntry = new AesProviderEntryPort() {
             @Override
@@ -582,7 +665,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
                 keyHandle -> {
                     releaseCalls++;
                     order.add("encrypt-release");
-                });
+                }, ENVELOPE_CODEC);
         decrypt = new DecryptContentUseCase(
                 admission,
                 observedDecryption,
@@ -590,7 +673,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
                 keyHandle -> {
                     releaseCalls++;
                     order.add("decrypt-release");
-                });
+                }, ENVELOPE_CODEC);
     }
 
     private NonceAuthorityPort observingNonceAuthority() {
@@ -632,7 +715,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
 
     private byte[] createValidEnvelope() {
         byte[] nonce = sequence(12, 0x71);
-        byte[] aad = AuditEnvelope.canonicalAad(HANDLE, PLAINTEXT.length);
+        byte[] aad = ENVELOPE_CODEC.canonicalAad(HANDLE, PLAINTEXT.length);
         AesGcmEncryptionResult encrypted =
                 new RestrictedLocalJcaAesGcmEncryptionAdapter(custody).encrypt(
                         HANDLE,
@@ -640,9 +723,8 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
                         nonce,
                         aad,
                         PLAINTEXT);
-        byte[] encoded = new AuditEnvelope(
-                        HANDLE, nonce, encrypted.ciphertext(), encrypted.tag())
-                .encode();
+        byte[] encoded = ENVELOPE_CODEC.encode(new AuditEnvelope(
+                HANDLE, nonce, encrypted.ciphertext(), encrypted.tag()));
         Arrays.fill(nonce, (byte) 0);
         Arrays.fill(aad, (byte) 0);
         return encoded;
@@ -889,7 +971,7 @@ final class TerminalAesKeyUseAuditScenarioDriver implements AutoCloseable {
     }
 
     private void addEnvelopeParts(byte[] encoded) {
-        AuditEnvelope envelope = AuditEnvelope.parse(encoded);
+        AuditEnvelope envelope = ENVELOPE_CODEC.parse(encoded);
         forbiddenCryptographicValues.add(envelope.nonce());
         forbiddenCryptographicValues.add(envelope.ciphertext());
         forbiddenCryptographicValues.add(envelope.tag());

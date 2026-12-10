@@ -1,6 +1,5 @@
 package com.magrathea.trustengine.application.x509.certificate.csr;
 
-import com.magrathea.trustengine.x509.certificate.csr.CertificateSigningRequest;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
 import java.util.Objects;

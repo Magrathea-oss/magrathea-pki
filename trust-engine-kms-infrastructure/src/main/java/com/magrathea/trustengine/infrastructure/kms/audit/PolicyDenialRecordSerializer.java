@@ -1,6 +1,7 @@
 package com.magrathea.trustengine.infrastructure.kms.audit;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.policy.InvalidPolicyDenialEventException;
 import com.magrathea.trustengine.kms.policy.PolicyAuditEventType;
 import com.magrathea.trustengine.kms.policy.PolicyDenialEvent;
 import com.magrathea.trustengine.kms.policy.PolicyDenialOutcome;
@@ -55,6 +56,7 @@ final class PolicyDenialRecordSerializer {
     static final int POLICY_EVALUATION_ID_BYTES = 22;
     static final int MAX_FIELD_NAME_BYTES = 32;
     static final int MAX_FIELD_VALUE_BYTES = 2048;
+    static final int MAX_CALLER_IDENTITY_BYTES = 512;
     static final int MAX_CANONICAL_BYTES = 4000;
     static final int EXTENT_BYTES = 8576;
     static final byte[] CANONICAL_DOMAIN =
@@ -80,6 +82,8 @@ final class PolicyDenialRecordSerializer {
             "denyingRuleIds",
             "originalTimestamp",
             "outcome");
+    private static final int CALLER_IDENTITY_FIELD_INDEX =
+            CANONICAL_FIELD_NAMES.indexOf("callerIdentity");
 
     /**
      * Encodes a {@link PolicyDenialEvent} into its canonical byte representation.
@@ -104,7 +108,17 @@ final class PolicyDenialRecordSerializer {
             output.writeShort(CANONICAL_FIELD_NAMES.size());
             for (int index = 0; index < CANONICAL_FIELD_NAMES.size(); index++) {
                 writeUtf8(output, CANONICAL_FIELD_NAMES.get(index), MAX_FIELD_NAME_BYTES);
-                writeUtf8(output, values.get(index), MAX_FIELD_VALUE_BYTES);
+                int maximumValueBytes = index == CALLER_IDENTITY_FIELD_INDEX
+                        ? MAX_CALLER_IDENTITY_BYTES
+                        : MAX_FIELD_VALUE_BYTES;
+                try {
+                    writeUtf8(output, values.get(index), maximumValueBytes);
+                } catch (IOException invalidCallerIdentity) {
+                    if (index == CALLER_IDENTITY_FIELD_INDEX) {
+                        throw InvalidPolicyDenialEventException.invalidCallerIdentity();
+                    }
+                    throw invalidCallerIdentity;
+                }
             }
         }
         byte[] canonical = bytes.toByteArray();
@@ -124,13 +138,17 @@ final class PolicyDenialRecordSerializer {
                 throw new IOException("Canonical policy-denial field count is invalid");
             }
             List<String> values = new ArrayList<>(CANONICAL_FIELD_NAMES.size());
-            for (String expectedName : CANONICAL_FIELD_NAMES) {
+            for (int index = 0; index < CANONICAL_FIELD_NAMES.size(); index++) {
+                String expectedName = CANONICAL_FIELD_NAMES.get(index);
                 String name = readUtf8(input, MAX_FIELD_NAME_BYTES);
                 if (!name.equals(expectedName)) {
                     throw new IOException(
                             "Canonical policy-denial field order is invalid");
                 }
-                values.add(readUtf8(input, MAX_FIELD_VALUE_BYTES));
+                int maximumValueBytes = index == CALLER_IDENTITY_FIELD_INDEX
+                        ? MAX_CALLER_IDENTITY_BYTES
+                        : MAX_FIELD_VALUE_BYTES;
+                values.add(readUtf8(input, maximumValueBytes));
             }
             if (input.available() != 0
                     || !values.get(0).equals(

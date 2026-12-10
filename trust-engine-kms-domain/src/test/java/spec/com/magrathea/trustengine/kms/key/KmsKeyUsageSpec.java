@@ -17,7 +17,7 @@ public class KmsKeyUsageSpec extends KmsKeyUsageSpecSupport {
         Set<String> vocabulary = Arrays.stream(KmsKeyUsage.values())
                 .map(KmsKeyUsage::name)
                 .collect(Collectors.toUnmodifiableSet());
-        shouldEqual(vocabulary, Set.of("SIGN", "VERIFY_SIGNATURE", "ENCRYPT", "DECRYPT"));
+        shouldEqual(vocabulary, Set.of("SIGN", "VERIFY_SIGNATURE", "ENCRYPT", "DECRYPT", "ENCAPSULATE", "DECAPSULATE"));
 
         KmsKeyUsage sign = Enum.valueOf(KmsKeyUsage.class, "SIGN");
         KmsKeyUsage verifySignature = Enum.valueOf(KmsKeyUsage.class, "VERIFY_SIGNATURE");
@@ -47,6 +47,10 @@ public class KmsKeyUsageSpec extends KmsKeyUsageSpecSupport {
         shouldEqual(finder.invoke(null, "VERIFY_SIGNATURE"), Optional.of(verifySignature));
         shouldEqual(finder.invoke(null, "ENCRYPT"), Optional.of(encrypt));
         shouldEqual(finder.invoke(null, "DECRYPT"), Optional.of(decrypt));
+        shouldEqual(KmsKeyUsage.ENCAPSULATE.wireToken(), "ENCAPSULATE");
+        shouldEqual(KmsKeyUsage.DECAPSULATE.wireToken(), "DECAPSULATE");
+        shouldEqual(finder.invoke(null, "ENCAPSULATE"), Optional.of(KmsKeyUsage.ENCAPSULATE));
+        shouldEqual(finder.invoke(null, "DECAPSULATE"), Optional.of(KmsKeyUsage.DECAPSULATE));
         shouldEqual(finder.invoke(null, "sign"), Optional.empty());
         shouldEqual(finder.invoke(null, "encrypt"), Optional.empty());
         shouldEqual(finder.invoke(null, "decrypt"), Optional.empty());

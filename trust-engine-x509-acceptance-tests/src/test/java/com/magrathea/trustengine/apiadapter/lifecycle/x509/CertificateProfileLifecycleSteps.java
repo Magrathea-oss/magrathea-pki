@@ -7,12 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileLifecycleEventEnvelope;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileLifecycleEventType;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileLifecycleStateTokenParserPort;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileRegisteredPayload;
 import com.magrathea.trustengine.application.x509.profile.RegisterCertificateProfileLifecycleChangeCommand;
 import com.magrathea.trustengine.application.x509.profile.RegisterCertificateProfileLifecycleChangeUseCase;
-import com.magrathea.trustengine.x509.profile.CertificateProfileLifecycleEventEnvelope;
-import com.magrathea.trustengine.x509.profile.CertificateProfileLifecycleEventType;
 import com.magrathea.trustengine.x509.profile.CertificateProfileLifecycleState;
-import com.magrathea.trustengine.x509.profile.CertificateProfileRegisteredPayload;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
@@ -28,15 +29,100 @@ public class CertificateProfileLifecycleSteps {
     private static final Instant EXPECTED_OCCURRED_AT = Instant.parse("2026-01-15T10:15:30Z");
 
     private final RegisterCertificateProfileLifecycleChangeUseCase useCase;
+    private final CertificateProfileLifecycleStateTokenParserPort lifecycleStateTokenParser;
     private String operator;
     private String aggregateId;
     private Map<String, String> envelopeInputs;
     private Map<String, String> payloadInputs;
     private CertificateProfileLifecycleEventEnvelope envelope;
     private CertificateProfileLifecycleEventEnvelope secondEnvelope;
+    private boolean constructionRejected;
 
-    public CertificateProfileLifecycleSteps(RegisterCertificateProfileLifecycleChangeUseCase useCase) {
+    public CertificateProfileLifecycleSteps(
+            RegisterCertificateProfileLifecycleChangeUseCase useCase,
+            CertificateProfileLifecycleStateTokenParserPort lifecycleStateTokenParser) {
         this.useCase = useCase;
+        this.lifecycleStateTokenParser = lifecycleStateTokenParser;
+    }
+
+    @When("the lifecycle event envelope field {string} has invalid value {string}")
+    public void constructEnvelopeWithInvalidField(String field, String value) {
+        CertificateProfileRegisteredPayload payload = validPayload();
+        try {
+            new CertificateProfileLifecycleEventEnvelope(
+                    textValue(field, "eventId", value, "event-profile-registered-0001"),
+                    textValue(field, "aggregateId", value, "profile-lifecycle-0001"),
+                    field.equals("aggregateVersion") ? Long.parseLong(value) : 1L,
+                    field.equals("eventType") ? null : CertificateProfileLifecycleEventType.CERTIFICATE_PROFILE_REGISTERED,
+                    field.equals("occurredAt") ? null : EXPECTED_OCCURRED_AT,
+                    textValue(field, "actor", value, "ra-operator@example.test"),
+                    textValue(field, "causationId", value, "command-register-0001"),
+                    textValue(field, "correlationId", value, "profile-onboarding-0001"),
+                    textValue(field, "schemaVersion", value, "profile-lifecycle-event.v1"),
+                    field.equals("payload") ? null : payload);
+            constructionRejected = false;
+        } catch (NullPointerException | IllegalArgumentException expected) {
+            constructionRejected = true;
+        }
+    }
+
+    @Then("lifecycle event envelope construction is rejected")
+    public void lifecycleEventEnvelopeConstructionIsRejected() {
+        assertTrue(constructionRejected);
+    }
+
+    @When("the registered-profile payload field {string} has invalid value {string}")
+    public void constructPayloadWithInvalidField(String field, String value) {
+        try {
+            new CertificateProfileRegisteredPayload(
+                    textValue(field, "profileId", value, "profile-identity-0001"),
+                    textValue(field, "profilePath", value, "profiles/x509/server.yaml"),
+                    field.equals("lifecycleState") ? null : CertificateProfileLifecycleState.draft,
+                    textValue(field, "reason", value, "Initial registration"));
+            constructionRejected = false;
+        } catch (NullPointerException | IllegalArgumentException expected) {
+            constructionRejected = true;
+        }
+    }
+
+    @Then("registered-profile payload construction is rejected")
+    public void registeredProfilePayloadConstructionIsRejected() {
+        assertTrue(constructionRejected);
+    }
+
+    @When("Magrathea creates a lifecycle envelope preserving significant whitespace")
+    public void createEnvelopePreservingWhitespace() {
+        RegisterCertificateProfileLifecycleChangeCommand command = new RegisterCertificateProfileLifecycleChangeCommand(
+                "profile-lifecycle-0001", 1L, CertificateProfileLifecycleEventType.CERTIFICATE_PROFILE_REGISTERED,
+                "  ra-operator@example.test  ", "command-register-0001", "profile-onboarding-0001",
+                "profile-lifecycle-event.v1", "profile-identity-0001", "profiles/x509/server.yaml",
+                CertificateProfileLifecycleState.draft, "  Initial registration  ");
+        envelope = useCase.register(command);
+    }
+
+    @Then("the event actor and payload reason preserve their supplied whitespace")
+    public void eventMetadataPreservesWhitespace() {
+        assertEquals("  ra-operator@example.test  ", envelope.actor());
+        assertEquals("  Initial registration  ", envelope.payload().reason());
+    }
+
+    private static CertificateProfileRegisteredPayload validPayload() {
+        return new CertificateProfileRegisteredPayload(
+                "profile-identity-0001", "profiles/x509/server.yaml",
+                CertificateProfileLifecycleState.draft, "Initial registration");
+    }
+
+    private static String textValue(String field, String selectedField, String value, String defaultValue) {
+        if (!field.equals(selectedField)) {
+            return defaultValue;
+        }
+        return switch (value) {
+            case "null" -> null;
+            case "blank" -> " ";
+            case "empty" -> "";
+            case "whitespace" -> "\t";
+            default -> throw new IllegalArgumentException("Unsupported invalid text value: " + value);
+        };
     }
 
     @Given("a Registration Authority Operator {string} is registering the lifecycle of certificate profile aggregate {string}")
@@ -67,7 +153,7 @@ public class CertificateProfileLifecycleSteps {
                 envelopeInputs.get("schemaVersion"),
                 payloadInputs.get("profileId"),
                 payloadInputs.get("profilePath"),
-                CertificateProfileLifecycleState.findByWireToken(payloadInputs.get("lifecycleState")).orElseThrow(),
+                lifecycleStateTokenParser.parse(payloadInputs.get("lifecycleState")).orElseThrow(),
                 payloadInputs.get("reason"));
         envelope = useCase.register(command);
         secondEnvelope = useCase.register(command);
@@ -86,6 +172,7 @@ public class CertificateProfileLifecycleSteps {
         assertEquals(aggregateId, envelope.aggregateId());
         assertEquals(1L, envelope.aggregateVersion());
         assertEquals(CertificateProfileLifecycleEventType.CERTIFICATE_PROFILE_REGISTERED, envelope.eventType());
+        assertEquals("CERTIFICATE_PROFILE_REGISTERED", envelope.eventType().wireToken());
         assertEquals(EXPECTED_OCCURRED_AT, envelope.occurredAt());
         assertTrue(envelope.occurredAt().toString().endsWith("Z"));
         assertEquals("ra-operator@example.test", envelope.actor());

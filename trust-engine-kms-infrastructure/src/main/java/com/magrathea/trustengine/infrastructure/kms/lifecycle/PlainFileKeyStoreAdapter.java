@@ -44,6 +44,7 @@ import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.UserPrincipal;
 import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
+import com.magrathea.trustengine.infrastructure.kms.signing.JcaPostQuantumKeyProvider;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.MessageDigest;
@@ -317,6 +318,12 @@ public final class PlainFileKeyStoreAdapter implements
     }
 
     @Override
+    public boolean supportsGeneration(KmsKeyAlgorithm algorithm) {
+        return algorithm == KmsKeyAlgorithm.EC_P256 || JcaPostQuantumKeyProvider.supports(algorithm)
+                || (algorithm == KmsKeyAlgorithm.AES_256 && unencryptedPrivateAndSecretKeysAcknowledged);
+    }
+
+    @Override
     public CustodiedKey generateAndStore(KeyMetadata metadata) {
         try {
             if (metadata.algorithm() == KmsKeyAlgorithm.AES_256) {
@@ -440,6 +447,18 @@ public final class PlainFileKeyStoreAdapter implements
     }
 
     public PrivateKey loadEcPrivateKey(KeyHandle keyHandle) {
+        return loadPrivateKey(keyHandle, KmsKeyAlgorithm.EC_P256);
+    }
+
+    /** Reads post-quantum material bound to the exact committed public identity. */
+    public PrivateKey loadPostQuantumPrivateKey(KeyHandle keyHandle, KmsKeyAlgorithm algorithm) {
+        if (!JcaPostQuantumKeyProvider.supports(algorithm)) {
+            throw new IllegalArgumentException("Expected a supported post-quantum key algorithm");
+        }
+        return loadPrivateKey(keyHandle, algorithm);
+    }
+
+    private PrivateKey loadPrivateKey(KeyHandle keyHandle, KmsKeyAlgorithm algorithm) {
         Objects.requireNonNull(keyHandle, "keyHandle");
         Path keyPath = custodyDirectory.resolve(keyHandle.token() + ".pk8");
         byte[] privateKeyBytes = null;
@@ -451,8 +470,16 @@ public final class PlainFileKeyStoreAdapter implements
             }
             verifyRestrictedPosixAttributes(keyPath, FILE_PERMISSIONS);
             privateKeyBytes = readOwnedPrivateKeyDescriptor(keyPath, attributes.size());
-            return KeyFactory.getInstance("EC")
-                    .generatePrivate(new PKCS8EncodedKeySpec(privateKeyBytes));
+            if (JcaPostQuantumKeyProvider.supports(algorithm)) {
+                var recovered = recoverCommitted(keyHandle);
+                var key = JcaPostQuantumKeyProvider.decodePrivate(algorithm, privateKeyBytes);
+                if (recovered.metadata().algorithm() != algorithm
+                        || !Arrays.equals(recovered.subjectPublicKeyInfo(), JcaPostQuantumKeyProvider.publicKeyInfo(key))) {
+                    throw new GeneralSecurityException("Signing key does not match the committed post-quantum key identity");
+                }
+                return key;
+            }
+            return KeyFactory.getInstance("EC").generatePrivate(new PKCS8EncodedKeySpec(privateKeyBytes));
         } catch (GeneralSecurityException | IOException failure) {
             throw new KeyCustodyFailure("Restricted plaintext signing key recovery failed", failure);
         } finally {
@@ -578,6 +605,7 @@ public final class PlainFileKeyStoreAdapter implements
     }
 
     private KeyPair generateKeyPair(KmsKeyAlgorithm algorithm) throws GeneralSecurityException {
+        if (JcaPostQuantumKeyProvider.supports(algorithm)) return JcaPostQuantumKeyProvider.generate(algorithm);
         if (algorithm != KmsKeyAlgorithm.EC_P256) {
             throw new GeneralSecurityException("Unsupported provider-neutral key algorithm: " + algorithm);
         }

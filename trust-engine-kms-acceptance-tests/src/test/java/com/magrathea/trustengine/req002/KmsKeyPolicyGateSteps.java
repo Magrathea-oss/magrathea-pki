@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
+import com.magrathea.trustengine.apiadapter.kms.KmsAcceptanceUseCaseFactory;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.lifecycle.DisableKeyUseCase;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
@@ -39,6 +40,7 @@ import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAudi
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalPolicyDenialAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalSigningAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.journal.EventSourcingSigningResultJournalAdapter;
+import com.magrathea.trustengine.infrastructure.kms.signing.FixedWidthSigningRequestFingerprintCodecAdapter;
 import java.security.SecureRandom;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
@@ -357,7 +359,8 @@ public class KmsKeyPolicyGateSteps {
             }
         };
         journal = new EventSourcingSigningResultJournalAdapter(
-                fixtureRoot.resolve("signing-journal"), journalKeyProvider, new SecureRandom());
+                fixtureRoot.resolve("signing-journal"), journalKeyProvider, new SecureRandom(),
+                new FixedWidthSigningRequestFingerprintCodecAdapter());
         signingAuditDurability = new CountingAuditDurability();
         signingOutbox = new RestrictedLocalSigningAuditOutboxAdapter(
                 fixtureRoot.resolve("signing-outbox"), signingAuditDurability);
@@ -394,7 +397,7 @@ public class KmsKeyPolicyGateSteps {
             }
         };
         JcaContentSigningAdapter realProvider = new JcaContentSigningAdapter(custody);
-        AuditedSignContentUseCase auditedSigning = new AuditedSignContentUseCase(
+        AuditedSignContentUseCase auditedSigning = KmsAcceptanceUseCaseFactory.auditedSigning(
                 (authenticatedCaller, keyHandle) -> {
                     authorizationReads++;
                     protocolOrder.add("authorization");

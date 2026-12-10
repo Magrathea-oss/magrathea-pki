@@ -1,6 +1,5 @@
 package com.magrathea.trustengine.application.x509.certificate.csr;
 
-import com.magrathea.trustengine.x509.certificate.csr.CsrError;
 
 /**
  * Sealed result type for CSR validation operations.
@@ -14,7 +13,7 @@ public sealed interface CsrValidationResult {
     /**
      * Successful validation — CSR signature and algorithm are valid.
      */
-    record Success() implements CsrValidationResult {}
+    record Success(String profileRevision) implements CsrValidationResult {}
 
     /**
      * CSR validation failed.

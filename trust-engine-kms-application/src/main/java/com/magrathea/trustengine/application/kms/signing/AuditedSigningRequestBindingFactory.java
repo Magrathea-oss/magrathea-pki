@@ -7,80 +7,44 @@ import com.magrathea.trustengine.kms.signing.SigningOperationKind;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
 import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;
 import com.magrathea.trustengine.kms.signing.SigningScheme;
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
 import java.util.Objects;
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-/** Creates the one externally keyed canonical request binding used by admission and recovery. */
+
+/** Coordinates validated request identity, key selection, and infrastructure fingerprinting. */
 final class AuditedSigningRequestBindingFactory {
-    private static final byte[] REQUEST_FINGERPRINT_DOMAIN =
-            "MAG_AUDITED_SIGN_CONTENT_REQUEST_V1".getBytes(StandardCharsets.US_ASCII);
-
     private final SigningResultJournalKeyProvider journalKeyProvider;
+    private final SigningRequestFingerprintPort fingerprintPort;
 
-    AuditedSigningRequestBindingFactory(SigningResultJournalKeyProvider journalKeyProvider) {
+    AuditedSigningRequestBindingFactory(
+            SigningResultJournalKeyProvider journalKeyProvider,
+            SigningRequestFingerprintPort fingerprintPort) {
         this.journalKeyProvider = Objects.requireNonNull(journalKeyProvider, "journalKeyProvider");
+        this.fingerprintPort = Objects.requireNonNull(fingerprintPort, "fingerprintPort");
     }
 
     SigningRequestBinding create(
-            String caller,
-            SigningOperationId operationId,
-            KeyHandle keyHandle,
-            byte[] content) {
-        return create(caller, operationId, keyHandle, content, requireCurrentKeys());
+            String caller, SigningOperationId operationId, KeyHandle keyHandle, byte[] content, String profileRevision) {
+        return create(caller, operationId, keyHandle, content, profileRevision, requireCurrentKeys());
     }
 
     SigningRequestBinding createForRetainedResult(
-            String caller,
-            SigningOperationId operationId,
-            KeyHandle keyHandle,
-            byte[] content,
-            String retainedKeyIdentifier) {
-        return create(
-                caller,
-                operationId,
-                keyHandle,
-                content,
+            String caller, SigningOperationId operationId, KeyHandle keyHandle,
+            byte[] content, String profileRevision, String retainedKeyIdentifier) {
+        return create(caller, operationId, keyHandle, content, profileRevision,
                 requireHistoricalKeys(retainedKeyIdentifier));
     }
 
     private SigningRequestBinding create(
-            String caller,
-            SigningOperationId operationId,
-            KeyHandle keyHandle,
-            byte[] content,
-            SigningResultJournalKeys keys) {
-        try {
-            ByteArrayOutputStream canonicalBytes = new ByteArrayOutputStream();
-            try (DataOutputStream canonical = new DataOutputStream(canonicalBytes)) {
-                writeCanonical(canonical, REQUEST_FINGERPRINT_DOMAIN);
-                writeCanonical(canonical, operationId.token().getBytes(StandardCharsets.US_ASCII));
-                writeCanonical(canonical, caller.getBytes(StandardCharsets.UTF_8));
-                writeCanonical(canonical, keyHandle.token().getBytes(StandardCharsets.UTF_8));
-                writeCanonical(canonical, KmsKeyAlgorithm.EC_P256.wireToken()
-                        .getBytes(StandardCharsets.US_ASCII));
-                writeCanonical(canonical, SigningOperationKind.SIGN_CONTENT.wireToken()
-                        .getBytes(StandardCharsets.US_ASCII));
-                writeCanonical(canonical, SigningScheme.SHA_256_WITH_ECDSA.wireToken()
-                        .getBytes(StandardCharsets.US_ASCII));
-                writeCanonical(canonical, content);
-            }
-            Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(keys.requestBindingKey(), "HmacSHA256"));
-            return new SigningRequestBinding(
-                    operationId,
-                    caller,
-                    keyHandle,
-                    SigningOperationKind.SIGN_CONTENT,
-                    SigningScheme.SHA_256_WITH_ECDSA,
-                    new SigningRequestFingerprint(mac.doFinal(canonicalBytes.toByteArray())));
-        } catch (GeneralSecurityException | IOException failure) {
-            throw new IllegalStateException("Cannot compute audited signing request fingerprint", failure);
-        }
+            String caller, SigningOperationId operationId, KeyHandle keyHandle,
+            byte[] content, String profileRevision, SigningResultJournalKeys keys) {
+        SigningOperationKind kind = SigningOperationKind.SIGN_CONTENT;
+        SigningScheme scheme = SigningScheme.SHA_256_WITH_ECDSA;
+        SigningRequestBinding.validateIdentity(operationId, caller, keyHandle, kind, scheme);
+        SigningRequestFingerprint fingerprint = profileRevision == null
+                ? fingerprintPort.calculate(operationId, caller, keyHandle, KmsKeyAlgorithm.EC_P256,
+                        kind, scheme, content, keys.requestBindingKey())
+                : fingerprintPort.calculateProfiled(operationId, caller, keyHandle, KmsKeyAlgorithm.EC_P256,
+                        kind, scheme, content, keys.requestBindingKey(), profileRevision);
+        return new SigningRequestBinding(operationId, caller, keyHandle, kind, scheme, fingerprint);
     }
 
     private SigningResultJournalKeys requireCurrentKeys() {
@@ -106,10 +70,5 @@ final class AuditedSigningRequestBindingFactory {
         } catch (RuntimeException unavailable) {
             throw new SigningResultReplayUnavailableException();
         }
-    }
-
-    private static void writeCanonical(DataOutputStream output, byte[] value) throws IOException {
-        output.writeInt(value.length);
-        output.write(value);
     }
 }

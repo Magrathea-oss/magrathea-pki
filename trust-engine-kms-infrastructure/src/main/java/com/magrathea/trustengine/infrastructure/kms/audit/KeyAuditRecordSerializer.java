@@ -6,6 +6,7 @@ import com.magrathea.trustengine.application.kms.audit.KeyAuditEventType;
 import com.magrathea.trustengine.infrastructure.kms.audit.events.CommittedKeyAuditRecord;
 import com.magrathea.trustengine.application.kms.destruction.KeyDestructionAuditOutcome;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
+import com.magrathea.trustengine.kms.encryption.InvalidAesKeyUseAuditEventException;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
@@ -18,6 +19,7 @@ import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
@@ -57,6 +59,7 @@ final class KeyAuditRecordSerializer {
     /**
      * Encodes a key audit event into a checksummed frame.
      */
+    // @TODO: replace with proper FORMAT parser/encoder
     byte[] encodeFrame(KeyAuditEvent event) throws IOException {
         byte[] eventType = utf8(event.type().name(), MAX_EVENT_TYPE_BYTES, "event type");
         byte[] handle = utf8(event.keyHandle().token(), MAX_HANDLE_BYTES, "key handle");
@@ -105,13 +108,19 @@ final class KeyAuditRecordSerializer {
     /**
      * Encodes an AES key-use event into a checksummed frame.
      */
+    // @TODO: replace with proper FORMAT parser/encoder
     byte[] encodeKeyUseFrame(AesKeyUseAuditEvent event) throws IOException {
         byte[] eventType = utf8(event.type().name(),
                 MAX_EVENT_TYPE_BYTES, "event type");
         byte[] handle = utf8(event.keyHandle().token(),
                 MAX_HANDLE_BYTES, "key handle");
-        byte[] caller = utf8(event.callerIdentity(),
-                MAX_CALLER_IDENTITY_BYTES, "caller identity");
+        byte[] caller;
+        try {
+            caller = utf8(event.callerIdentity(),
+                    MAX_CALLER_IDENTITY_BYTES, "caller identity");
+        } catch (IOException invalidCallerIdentity) {
+            throw InvalidAesKeyUseAuditEventException.invalidCallerIdentity();
+        }
         byte[] operation = utf8(event.policyOperation().name(),
                 MAX_OPERATION_BYTES, "operation");
         byte[] scheme = utf8(event.encryptionScheme().name(),
@@ -146,6 +155,7 @@ final class KeyAuditRecordSerializer {
     /**
      * Decodes a frame into either a key audit record or a key-use event.
      */
+    // @TODO: replace with proper FORMAT parser/encoder
     DecodedFrame decodeFrame(byte[] frame) throws IOException {
         int checksumOffset = frame.length - CHECKSUM_BYTES;
         byte[] expectedChecksum = sha256(Arrays.copyOf(frame, checksumOffset));
@@ -286,14 +296,22 @@ final class KeyAuditRecordSerializer {
 
     // --- Wire helpers ---
 
-    private static byte[] utf8(String value, int maximum, String role) throws IOException {
-        byte[] encoded = Objects.requireNonNull(value, role)
-                .getBytes(StandardCharsets.UTF_8);
-        if (encoded.length == 0 || encoded.length > maximum) {
-            throw new IOException(
-                    "Audit " + role + " is outside supported bounds");
+    private static byte[] utf8(String value, int maximum, String role)
+            throws IOException {
+        try {
+            ByteBuffer strict = StandardCharsets.UTF_8.newEncoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .encode(CharBuffer.wrap(Objects.requireNonNull(value, role)));
+            byte[] encoded = new byte[strict.remaining()];
+            strict.get(encoded);
+            if (encoded.length == 0 || encoded.length > maximum) {
+                throw new IOException("Audit " + role + " is outside supported bounds");
+            }
+            return encoded;
+        } catch (CharacterCodingException failure) {
+            throw new IOException("Audit " + role + " is not strict UTF-8", failure);
         }
-        return encoded;
     }
 
     private static byte[] optionalUtf8(

@@ -1,32 +1,15 @@
 package com.magrathea.trustengine.kms.key;
 
-import java.nio.CharBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.CodingErrorAction;
-import java.nio.charset.StandardCharsets;
+import com.magrathea.trustengine.kms.text.UnicodeText;
 import java.util.Objects;
 
 public record KeyHandle(String token) {
-    private static final int MAX_TOKEN_UTF8_BYTES = 255;
-
     public KeyHandle {
         Objects.requireNonNull(token, "token must not be null");
         if (token.isEmpty()) {
             throw new InvalidKeyHandleException();
         }
-        if (utf8Length(token) > MAX_TOKEN_UTF8_BYTES) {
-            throw new InvalidKeyHandleException();
-        }
-    }
-
-    private static int utf8Length(String token) {
-        try {
-            return StandardCharsets.UTF_8.newEncoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .encode(CharBuffer.wrap(token))
-                    .remaining();
-        } catch (CharacterCodingException malformedToken) {
+        if (!UnicodeText.isWellFormed(token)) {
             throw new InvalidKeyHandleException();
         }
     }

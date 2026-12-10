@@ -1,8 +1,8 @@
 package com.magrathea.trustengine.application.kms.encryption;
 
-import com.magrathea.trustengine.kms.encryption.InvalidAuditEnvelopeException;
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort;
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort.AuditEnvelope;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.policy.PolicyEvaluationId;
 import java.util.Arrays;
@@ -24,16 +24,19 @@ public final class DecryptContentUseCase {
     private final AesGcmDecryptionPort decryption;
     private final DecryptionTerminalAuditPort terminalAudit;
     private final DecryptionResponseReleasePort responseRelease;
+    private final AesGcmEnvelopeCodecPort envelopeCodec;
 
     public DecryptContentUseCase(
             PolicyEnforcedAesOperationAdmissionUseCase admission,
             AesGcmDecryptionPort decryption,
             DecryptionTerminalAuditPort terminalAudit,
-            DecryptionResponseReleasePort responseRelease) {
+            DecryptionResponseReleasePort responseRelease,
+            AesGcmEnvelopeCodecPort envelopeCodec) {
         this.admission = Objects.requireNonNull(admission, "admission");
         this.decryption = Objects.requireNonNull(decryption, "decryption");
         this.terminalAudit = Objects.requireNonNull(terminalAudit, "terminalAudit");
         this.responseRelease = Objects.requireNonNull(responseRelease, "responseRelease");
+        this.envelopeCodec = Objects.requireNonNull(envelopeCodec, "envelopeCodec");
     }
 
     public byte[] execute(Request request) {
@@ -62,8 +65,8 @@ public final class DecryptContentUseCase {
             byte[] encodedEnvelope) {
         AuditEnvelope envelope = parseExact(encodedEnvelope, requestedKeyHandle);
         byte[] nonce = envelope.nonce();
-        byte[] aad = envelope.canonicalAad();
         byte[] ciphertext = envelope.ciphertext();
+        byte[] aad = envelopeCodec.canonicalAad(requestedKeyHandle, ciphertext.length);
         byte[] tag = envelope.tag();
         byte[] plaintext = null;
         try {
@@ -106,14 +109,16 @@ public final class DecryptContentUseCase {
         }
     }
 
-    private static AuditEnvelope parseExact(byte[] encodedEnvelope, KeyHandle requestedKeyHandle) {
+    private AuditEnvelope parseExact(byte[] encodedEnvelope, KeyHandle requestedKeyHandle) {
         try {
-            AuditEnvelope parsed = AuditEnvelope.parse(encodedEnvelope);
+            AuditEnvelope parsed = envelopeCodec.parse(encodedEnvelope);
             if (!requestedKeyHandle.equals(parsed.keyHandle())) {
                 throw new DecryptionFailedException();
             }
             return parsed;
-        } catch (InvalidAuditEnvelopeException failure) {
+        } catch (DecryptionFailedException failure) {
+            throw failure;
+        } catch (RuntimeException failure) {
             throw new DecryptionFailedException();
         }
     }

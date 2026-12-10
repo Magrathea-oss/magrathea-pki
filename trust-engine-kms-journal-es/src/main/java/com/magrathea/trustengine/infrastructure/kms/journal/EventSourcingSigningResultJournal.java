@@ -1,6 +1,7 @@
 package com.magrathea.trustengine.infrastructure.kms.journal;
 
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider;
+import com.magrathea.trustengine.application.kms.signing.SigningRequestFingerprintCodecPort;
 import com.magrathea.trustengine.infrastructure.kms.journal.durability.FileChannelDurability;
 import com.magrathea.trustengine.infrastructure.kms.journal.ops.JournalOpCommit;
 import com.magrathea.trustengine.infrastructure.kms.journal.ops.JournalOpInit;
@@ -43,12 +44,16 @@ public final class EventSourcingSigningResultJournal implements SigningResultJou
             SigningResultJournalKeyProvider keyProvider,
             SecureRandom secureRandom,
             FileChannelDurability durability,
-            long maxJournalBytes) {
+            long maxJournalBytes,
+            SigningRequestFingerprintCodecPort fingerprintCodec) {
         this.init = new JournalOpInit(
                 journalPath, keyProvider, secureRandom, durability, maxJournalBytes);
-        this.reserveOps = new JournalOpReserve(journalPath, keyProvider, secureRandom);
-        this.commitOps = new JournalOpCommit(journalPath, keyProvider, secureRandom);
-        this.queryOps = new JournalOpQuery(journalPath, keyProvider);
+        this.reserveOps = new JournalOpReserve(
+                journalPath, keyProvider, secureRandom, fingerprintCodec);
+        this.commitOps = new JournalOpCommit(
+                journalPath, keyProvider, secureRandom, fingerprintCodec);
+        this.queryOps = new JournalOpQuery(
+                journalPath, keyProvider, fingerprintCodec);
     }
 
     /**

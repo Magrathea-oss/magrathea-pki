@@ -1,15 +1,23 @@
 package com.magrathea.trustengine.application.x509.profile;
 
-import com.magrathea.trustengine.x509.profile.CertificateProfileRepository;
+import com.magrathea.trustengine.x509.profile.CertificateProfile;
+import com.magrathea.trustengine.x509.profile.CertificateProfileId;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
 /**
- * Application-level read-only port that extends the domain
- * {@link CertificateProfileRepository}.
+ * Application-owned read-only boundary for certificate-profile lookup and listing.
  *
- * <p>Traceability: UC-X509-PROFILE-ADMIT, UC-X509-PROFILE-LIST;
- * features/x509/certificate-profile-lifecycle.feature; ARC42 requirements appendix,
- * REQ-X509-PROFILE-LIST-001.
+ * <p>{@link Mono} preserves zero-or-one lookup cardinality and {@link Flux} preserves
+ * zero-to-many listing cardinality. Persistence and profile loading are infrastructure
+ * concerns.
+ *
+ * <p>Traceability: UC-X509-PROFILE-LIST; feature
+ * {@code features/platform/web-interface.feature}; ARC42 requirement
+ * {@code REQ-PLATFORM-WEB-INTERFACE-021}.
  */
-public interface CertificateProfileRepositoryPort extends CertificateProfileRepository {
-    // Additional application-only methods may be added here
+public interface CertificateProfileRepositoryPort {
+    Mono<CertificateProfile> findById(CertificateProfileId profileId);
+
+    Flux<CertificateProfile> findAll();
 }

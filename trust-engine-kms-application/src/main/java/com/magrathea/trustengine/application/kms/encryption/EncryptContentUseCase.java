@@ -1,7 +1,8 @@
 package com.magrathea.trustengine.application.kms.encryption;
 
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort;
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort.AuditEnvelope;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.policy.PolicyEvaluationId;
 import java.util.Arrays;
@@ -30,18 +31,21 @@ public final class EncryptContentUseCase {
     private final AesGcmEncryptionPort encryption;
     private final EncryptionTerminalAuditPort terminalAudit;
     private final EncryptionResponseReleasePort responseRelease;
+    private final AesGcmEnvelopeCodecPort envelopeCodec;
 
     public EncryptContentUseCase(
             PolicyEnforcedAesOperationAdmissionUseCase admission,
             NonceAuthorityPort nonceAuthority,
             AesGcmEncryptionPort encryption,
             EncryptionTerminalAuditPort terminalAudit,
-            EncryptionResponseReleasePort responseRelease) {
+            EncryptionResponseReleasePort responseRelease,
+            AesGcmEnvelopeCodecPort envelopeCodec) {
         this.admission = Objects.requireNonNull(admission, "admission");
         this.nonceAuthority = Objects.requireNonNull(nonceAuthority, "nonceAuthority");
         this.encryption = Objects.requireNonNull(encryption, "encryption");
         this.terminalAudit = Objects.requireNonNull(terminalAudit, "terminalAudit");
         this.responseRelease = Objects.requireNonNull(responseRelease, "responseRelease");
+        this.envelopeCodec = Objects.requireNonNull(envelopeCodec, "envelopeCodec");
     }
 
     public byte[] execute(Request request) {
@@ -81,7 +85,7 @@ public final class EncryptContentUseCase {
         if (nonce.length != NONCE_BYTES) {
             throw new EncryptionProviderFailureException();
         }
-        byte[] aad = AuditEnvelope.canonicalAad(keyHandle, plaintext.length);
+        byte[] aad = envelopeCodec.canonicalAad(keyHandle, plaintext.length);
         try {
             AesGcmEncryptionResult encrypted = Objects.requireNonNull(
                     encryption.encrypt(keyHandle, encryptionScheme, nonce, aad, plaintext),
@@ -98,7 +102,7 @@ public final class EncryptContentUseCase {
                 throw new EncryptionAuditCommitFailureException(failure);
             }
             responseRelease.release(keyHandle);
-            return envelope.encode();
+            return envelopeCodec.encode(envelope);
         } finally {
             Arrays.fill(nonce, (byte) 0);
             Arrays.fill(aad, (byte) 0);

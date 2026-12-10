@@ -1,15 +1,19 @@
 package com.magrathea.trustengine.apiadapter.x509.certificate.csr;
 
+import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.profile.SnakeYamlCsrProofProfiles;
 import com.magrathea.trustengine.application.x509.certificate.csr.CertificateTemplateFormationPort;
 import com.magrathea.trustengine.application.x509.certificate.csr.CsrParsingPort;
+import com.magrathea.trustengine.application.x509.certificate.csr.CsrSignatureValidationPort;
 import com.magrathea.trustengine.application.x509.certificate.csr.CsrValidationPort;
 import com.magrathea.trustengine.application.x509.certificate.csr.FormTemplateUseCase;
-import com.magrathea.trustengine.infrastructure.x509.certificate.csr.inmemory.InMemoryCsrRepository;
+import com.magrathea.trustengine.application.x509.certificate.csr.ValidateCsrUseCase;
 import com.magrathea.trustengine.infrastructure.x509.certificate.csr.JcaCsrParserAdapter;
 import com.magrathea.trustengine.infrastructure.x509.certificate.csr.JcaCsrValidatorAdapter;
-import com.magrathea.trustengine.x509.certificate.csr.CertificateTemplateService;
-import com.magrathea.trustengine.x509.certificate.csr.CsrValidator;
 import io.cucumber.spring.CucumberContextConfiguration;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Optional;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.SecureRandom;
@@ -21,8 +25,8 @@ import org.springframework.test.context.ContextConfiguration;
 /**
  * Spring test configuration for CSR handling Cucumber acceptance tests.
  *
- * <p>Provides domain services, infrastructure adapters, use-case ports,
- * repository, and a test KeyPair bean for generating test CSRs.
+ * <p>Provides infrastructure adapters, application ports, and a test KeyPair
+ * bean for generating test CSRs.
  */
 @CucumberContextConfiguration
 @ContextConfiguration(classes = CsrCucumberConfiguration.TestConfiguration.class)
@@ -31,32 +35,6 @@ public class CsrCucumberConfiguration {
     @Configuration
     static class TestConfiguration {
 
-
-        /**
-         * Domain service: CSR validator.
-         * Delegates to the pure domain {@link CsrValidator}.
-         */
-        @Bean
-        CsrValidator csrValidator() {
-            return new CsrValidator();
-        }
-
-        /**
-         * Domain service: certificate template service.
-         * Delegates to the pure domain {@link CertificateTemplateService}.
-         */
-        @Bean
-        CertificateTemplateService certificateTemplateService() {
-            return new CertificateTemplateService();
-        }
-
-        /**
-         * In-memory CSR repository for test storage.
-         */
-        @Bean
-        InMemoryCsrRepository inMemoryCsrRepository() {
-            return new InMemoryCsrRepository();
-        }
 
         /**
          * Inbound port: CSR parsing via JCA infrastructure adapter.
@@ -71,15 +49,20 @@ public class CsrCucumberConfiguration {
         }
 
         /**
-         * Inbound port: CSR validation via JCA infrastructure adapter.
-         * <p>
-         * Marked {@code @Primary} to resolve the single {@link CsrValidationPort} bean
-         * when multiple candidates are registered.
+         * Outbound port: PKCS#10 cryptographic validation via JCA infrastructure.
          */
         @Bean
         @Primary
-        public CsrValidationPort csrValidationPort() {
+        public CsrSignatureValidationPort csrSignatureValidationPort() {
             return new JcaCsrValidatorAdapter();
+        }
+
+        /** Inbound port delegates CSR validation to the infrastructure adapter. */
+        @Bean
+        public CsrValidationPort csrValidationPort(
+                CsrSignatureValidationPort signatureValidationPort) throws IOException {
+            byte[] yaml = Files.readAllBytes(Path.of("../config/profiles/x509/csr-proof/ecdsa-sha256.yaml"));
+            return new ValidateCsrUseCase(new SnakeYamlCsrProofProfiles(Optional.of(yaml)), signatureValidationPort);
         }
 
         /**

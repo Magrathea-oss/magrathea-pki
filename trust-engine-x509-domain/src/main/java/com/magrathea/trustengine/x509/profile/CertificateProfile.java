@@ -1,6 +1,5 @@
 package com.magrathea.trustengine.x509.profile;
 
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -67,22 +66,8 @@ public record CertificateProfile(
             }
             canonical.add(value);
         }
-        canonical.sort((left, right) -> compareUnsignedUtf8(
-                wireToken.apply(left), wireToken.apply(right)));
+        canonical.sort((left, right) -> wireToken.apply(left).compareTo(wireToken.apply(right)));
         return List.copyOf(canonical);
     }
 
-    private static int compareUnsignedUtf8(String left, String right) {
-        byte[] leftBytes = left.getBytes(StandardCharsets.UTF_8);
-        byte[] rightBytes = right.getBytes(StandardCharsets.UTF_8);
-        int commonLength = Math.min(leftBytes.length, rightBytes.length);
-        for (int index = 0; index < commonLength; index++) {
-            int comparison = Integer.compare(Byte.toUnsignedInt(leftBytes[index]),
-                    Byte.toUnsignedInt(rightBytes[index]));
-            if (comparison != 0) {
-                return comparison;
-            }
-        }
-        return Integer.compare(leftBytes.length, rightBytes.length);
-    }
 }

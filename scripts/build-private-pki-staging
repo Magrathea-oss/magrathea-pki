@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# != 4 ]]; then
+  echo "Usage: $0 SOURCE_ROOT NEW_BUILD_DIRECTORY MAVEN_REPOSITORY IMAGE_TAG" >&2
+  exit 2
+fi
+
+source_root=$(realpath -- "$1")
+build_directory=$(realpath -m -- "$2")
+maven_repository=$(realpath -- "$3")
+image_tag=$4
+source_epoch=${SOURCE_DATE_EPOCH:-1796256000}
+
+mkdir -- "$build_directory"
+snapshot="$build_directory/source"
+python3 - "$source_root" "$snapshot" "$build_directory/source.sha256" <<'PY'
+import hashlib
+from pathlib import Path
+import shutil
+import sys
+import xml.etree.ElementTree as ET
+
+source, snapshot, manifest = map(Path, sys.argv[1:])
+namespace = {"mvn": "http://maven.apache.org/POM/4.0.0"}
+root_pom = ET.parse(source / "pom.xml")
+files = {
+    Path("pom.xml"),
+    Path("spotbugs-include.xml"),
+    Path("assembly/pki-kms-server-api/Dockerfile"),
+}
+for entry in root_pom.findall("./mvn:modules/mvn:module", namespace):
+    module = Path(entry.text)
+    files.add(module / "pom.xml")
+    main = module / "src/main"
+    files.update(path.relative_to(source) for path in (source / main).rglob("*") if path.is_file())
+files.update(
+    path.relative_to(source) for path in (source / "config/profiles").rglob("*.yaml") if path.is_file()
+)
+
+checksums = []
+for relative in sorted(files):
+    candidate = source / relative
+    if not candidate.is_file() or candidate.resolve() != candidate:
+        raise SystemExit(f"Invalid source snapshot input: {relative}")
+    destination = snapshot / relative
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(candidate, destination)
+    destination.chmod(0o644)
+    checksums.append(f"{hashlib.sha256(destination.read_bytes()).hexdigest()}  {relative.as_posix()}")
+manifest.write_text("\n".join(checksums) + "\n", encoding="utf-8")
+PY
+
+podman build --pull=never --network=none --no-cache --layers=false \
+  --format oci --source-date-epoch "$source_epoch" --rewrite-timestamp \
+  --build-arg "SOURCE_DATE_EPOCH=$source_epoch" --security-opt label=disable \
+  --volume "$maven_repository:/maven-cache:ro" \
+  --file "$snapshot/assembly/pki-kms-server-api/Dockerfile" \
+  --iidfile "$build_directory/image.id" --tag "$image_tag" "$snapshot"
+podman image inspect --format '{{.Digest}}' "$image_tag" > "$build_directory/image.digest"

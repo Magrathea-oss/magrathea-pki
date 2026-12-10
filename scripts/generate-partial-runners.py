@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Generate the `@partial` validation-mode Cucumber runners (ADR 0022).
 
-The repository declares 203 scenario definitions across 19 feature files. Scenarios tagged
-`@partial` are hidden from every existing runner, because each runner hard-codes a tag filter such
-as `@implemented-and-validated` or a single requirement tag, and a Maven CLI property cannot
+Scenarios tagged `@partial` are hidden from the existing feature-specific runners, because each
+runner hard-codes a tag filter such as `@implemented-and-validated` or a single requirement tag, and a Maven CLI property cannot
 override a suite's `@ConfigurationParameter` (baseline defect D-013). A `@partial` scenario
 therefore neither passed nor failed: it never appeared in the evidence.
 

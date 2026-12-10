@@ -1,9 +1,9 @@
 package com.magrathea.trustengine.infrastructure.kms.encryption;
 
 import com.magrathea.trustengine.application.kms.encryption.AesGcmDecryptionPort;
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort;
 import com.magrathea.trustengine.application.kms.encryption.DecryptionFailedException;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.security.GeneralSecurityException;
@@ -30,6 +30,7 @@ public final class RestrictedLocalJcaAesGcmDecryptionAdapter implements AesGcmDe
 
     private final PlainFileKeyStoreAdapter custody;
     private final CipherFactory cipherFactory;
+    private final AesGcmEnvelopeCodecPort envelopeCodec;
 
     public RestrictedLocalJcaAesGcmDecryptionAdapter(PlainFileKeyStoreAdapter custody) {
         this(custody, () -> Cipher.getInstance(TRANSFORMATION));
@@ -39,6 +40,7 @@ public final class RestrictedLocalJcaAesGcmDecryptionAdapter implements AesGcmDe
             PlainFileKeyStoreAdapter custody, CipherFactory cipherFactory) {
         this.custody = Objects.requireNonNull(custody, "custody");
         this.cipherFactory = Objects.requireNonNull(cipherFactory, "cipherFactory");
+        this.envelopeCodec = new AuditEnvelopeCodecAdapter();
     }
 
     @Override
@@ -65,7 +67,7 @@ public final class RestrictedLocalJcaAesGcmDecryptionAdapter implements AesGcmDe
                     || tagCopy.length != TAG_BYTES
                     || !Arrays.equals(
                             aadCopy,
-                            AuditEnvelope.canonicalAad(
+                            envelopeCodec.canonicalAad(
                                     exactHandle, ciphertextCopy.length))) {
                 throw new DecryptionFailedException();
             }

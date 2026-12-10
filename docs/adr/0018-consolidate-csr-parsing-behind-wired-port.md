@@ -6,19 +6,19 @@ Accepted.
 
 Decision lifecycle status: `Accepted`.
 
-Implementation status: @partial — slices 1–4 complete (consolidation complete).
+Implementation status: @implemented-and-validated — parsing-path consolidation complete; feature requirement statuses remain independent.
 
 ## Context
 
-The codebase currently contains three CSR parsing paths that duplicate the same boundary intent:
+At the start of this decision, the codebase contained three CSR parsing paths that duplicated the same boundary intent:
 
-1. **WIRED path (authoritative).** `CsrParsingPort -> JcaCsrParserAdapter` is an infrastructure synchronous adapter using BouncyCastle `PKCS10CertificationRequest`; it produces a complete `CertificateSigningRequest` domain intent. It is wired in `CsrCucumberConfiguration` and consumed by `CertificateCsrSteps`. This is the only path wired to the acceptance boundary.
+1. **WIRED path (authoritative).** `CsrParsingPort -> JcaCsrParserAdapter` is an infrastructure synchronous adapter using BouncyCastle `PKCS10CertificationRequest`; it produces an application-owned `CertificateSigningRequest` protocol document. It is wired in `CsrCucumberConfiguration` and consumed by `CertificateCsrSteps`. This is the only path wired to the acceptance boundary.
 
 2. **LEGACY path.** `CsrParser` is a DER parser living in `trust-engine-x509-domain`. It is no longer wired as a bean nor used by `BouncyCastleCsrParser`; after slice 2 it has zero uses in code — the only remaining reference is the legacy-ignore for `CsrParser` in `ArchitectureRulesTest`. It is dead code pending removal in step 4.
 
 3. **REACTIVE PARALLEL path.** `CsrParserPort` (application port returning `Mono<CsrParseResult>`), `BouncyCastleCsrParser` (infrastructure adapter), and the reduced `CsrParseRequest`/`CsrParseResult` records in the domain. `BouncyCastleCsrParser` implements `CsrParserPort` using only the reactive types and is independent of the legacy `CsrParser`. This path is not wired to acceptance and is dead code pending removal in step 3.
 
-`JcaCsrParserAdapter` and `JcaCsrValidatorAdapter` have no dependencies on the legacy domain classes. The legacy `CsrValidator` remains in the domain with its specification.
+`JcaCsrParserAdapter` and `JcaCsrValidatorAdapter` have no dependencies on the legacy domain classes. The former domain-only `CsrValidator` and its duplicate request/specification were subsequently removed under the CSR signature-validation boundary receipt.
 
 ## Decision
 
@@ -56,7 +56,7 @@ EXIT 0 — 139 tests.
 
 ## Consequences
 
-Follow-up work (planned):
+Implementation follow-up (completed):
 
 1. (Step 2, DONE — see Decision) Step definitions and `CsrCucumberConfiguration` use `CsrParsingPort -> JcaCsrParserAdapter` exclusively. The legacy import `x509.certificate.csr.CsrParser` and the `@Bean CsrParser csrParser()` were removed from the configuration, and `CsrParserSpec` was deleted.
 
@@ -64,7 +64,7 @@ Follow-up work (planned):
 
 3. Step 4 (slice 4, done): `CsrParser` removed from `ArchitectureRulesTest` legacy-ignore (JAVA_IO_LEGACY and STRING_BUILDER_LEGACY patterns + because messages); `CsrParser.java` (domain) deleted (zero usages after slices 2/3). Architecture module `-am test` EXIT 0; full `mvn clean test` EXIT 0 (clean build required: a stale javaspec-generated `CsrParserSpecSupport` in target/generated-sources/javaspec still referenced `CsrParser`).
 
-`trust-engine-x509-domain` is now free of the legacy wire-format parser; parsing is exclusively `CsrParsingPort -> JcaCsrParserAdapter`. The legacy `CsrValidator` bean (in `CsrCucumberConfiguration`) remains out of scope (separate validation ADR).
+`trust-engine-x509-domain` is free of the legacy CSR wire-format parser; parsing is exclusively `CsrParsingPort -> JcaCsrParserAdapter`. CSR parse-result records now belong to the application boundary, infrastructure projects DNS SAN values with BouncyCastle, and the domain template service consumes semantic values only (receipt `BL-PKI-M2-X509-CSR-PROTOCOL-DOCUMENT-AND-SAN-BOUNDARY-20261020-001`). CSR signature validation is delegated through its application use case to JCA infrastructure; the misleading domain validator is removed (receipt `BL-PKI-M2-X509-CSR-SIGNATURE-VALIDATION-BOUNDARY-20261020-001`).
 
 ## Related ADRs
 
@@ -73,4 +73,4 @@ Follow-up work (planned):
 
 ## Related Requirements
 
-This ADR marks the CSR-parsing consolidation complete. The consolidated wired CSR-parsing path is implemented `@partial` (slices 1–4 complete — consolidation complete; legacy `CsrParser` removed; `trust-engine-x509-domain` free of the legacy wire-format parser; the legacy `CsrValidator` bean remains out of scope (separate validation ADR)). The legacy `CsrParser` and the reactive-parallel path (`CsrParserPort`/`BouncyCastleCsrParser`/`CsrParseRequest`/`CsrParseResult`) were removed (slices 3–4).
+This ADR marks the CSR-parsing consolidation complete. The wired `CsrParsingPort -> JcaCsrParserAdapter` boundary is `@implemented-and-validated`; this architectural status does not promote feature requirements `REQ-X509-CSR-HANDLING-001` or `-007`, which remain `@partial`. The legacy `CsrParser` and reactive-parallel path (`CsrParserPort`/`BouncyCastleCsrParser`/`CsrParseRequest`/`CsrParseResult`) were removed in slices 3–4. CSR signature validation and protocol-document placement are recorded in the linked M2 boundary receipts.

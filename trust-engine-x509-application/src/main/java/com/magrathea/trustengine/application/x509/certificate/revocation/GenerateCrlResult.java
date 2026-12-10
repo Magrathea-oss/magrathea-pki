@@ -1,22 +1,21 @@
 package com.magrathea.trustengine.application.x509.certificate.revocation;
 
-import com.magrathea.trustengine.x509.certificate.revocation.Crl;
-
 /**
  * Sealed result type for CRL generation operations.
  *
- * <p>Traceability: UC-X509-CRL-GENERATION; feature
+ * <p>Traceability: UC-X509-CERT-REVOCATION; feature
  * {@code features/x509/certificate-revocation.feature}; ARC42 requirements appendix,
- * REQ-X509-REVOCATION-CRL-001.
+ * [[UC-X509-CERT-REVOCATION]] and [[REQ-X509-CERT-REVOCATION-001]] through
+ * [[REQ-X509-CERT-REVOCATION-005]], [[REQ-X509-CERT-REVOCATION-009]].
  */
 public sealed interface GenerateCrlResult {
 
     /**
      * Successful CRL generation.
      *
-     * @param crl the generated Certificate Revocation List
+     * @param document the semantic CRL and standards-based DER artifact
      */
-    record Success(Crl crl) implements GenerateCrlResult {}
+    record Success(CrlDocument document) implements GenerateCrlResult {}
 
     /**
      * CRL generation failed.

@@ -1,6 +1,8 @@
 package com.magrathea.trustengine.x509.certificate.revocation;
 
+import java.math.BigInteger;
 import java.time.Instant;
+import java.util.Objects;
 
 /**
  * A single entry in a Certificate Revocation List (CRL).
@@ -10,7 +12,13 @@ import java.time.Instant;
  * @param reasonCode     the reason for revocation
  */
 public record CrlEntry(
-        String serialNumber,
+        BigInteger serialNumber,
         Instant revocationDate,
         RevocationReason reasonCode) {
+
+    public CrlEntry {
+        Objects.requireNonNull(serialNumber, "serialNumber must not be null");
+        Objects.requireNonNull(revocationDate, "revocationDate must not be null");
+        Objects.requireNonNull(reasonCode, "reasonCode must not be null");
+    }
 }

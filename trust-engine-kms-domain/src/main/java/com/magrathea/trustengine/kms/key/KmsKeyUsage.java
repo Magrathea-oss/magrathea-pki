@@ -6,7 +6,9 @@ public enum KmsKeyUsage {
     SIGN("SIGN"),
     VERIFY_SIGNATURE("VERIFY_SIGNATURE"),
     ENCRYPT("ENCRYPT"),
-    DECRYPT("DECRYPT");
+    DECRYPT("DECRYPT"),
+    ENCAPSULATE("ENCAPSULATE"),
+    DECAPSULATE("DECAPSULATE");
 
     private final String wireToken;
 

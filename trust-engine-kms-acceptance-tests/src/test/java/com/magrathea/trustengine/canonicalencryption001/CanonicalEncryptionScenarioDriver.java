@@ -31,6 +31,7 @@ import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAudi
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalPolicyDenialAuditOutboxAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.events.AuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodecAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmEncryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
@@ -44,9 +45,9 @@ import com.magrathea.trustengine.infrastructure.kms.nonce.NonceTransitionDurabil
 import com.magrathea.trustengine.infrastructure.kms.nonce.RestrictedLocalNonceAuthorityAdapter;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;
-import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort.AuditEnvelope;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename.State;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState.State;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
@@ -81,6 +82,8 @@ import java.util.UUID;
 /** Real restricted-local scenario validation adapter; Cucumber glue only delegates to it. */
 final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
     private static final String CALLER = "data-service";
+    private static final AuditEnvelopeCodecAdapter ENVELOPE_CODEC =
+            new AuditEnvelopeCodecAdapter();
     private static final KeyHandle HANDLE = new KeyHandle("a2V5LWhhbmRsZS0wMDAwMQ");
     private static final byte[] SECRET = sequence(32, 0x21);
     private static final byte[] FIXED_FIELD = sequence(8, 0x51);
@@ -289,7 +292,8 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
                 observedAuthority,
                 observedEncryption,
                 forceFailedAudit,
-                keyHandle -> responseReleases++);
+                keyHandle -> responseReleases++,
+                ENVELOPE_CODEC);
         assertThrows(
                 EncryptionAuditCommitFailureException.class,
                 () -> forceFailedUseCase.execute(new Request(
@@ -369,7 +373,8 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
                 },
                 keyHandle -> {
                     throw new AssertionError("Malformed provider output must prevent release");
-                });
+                },
+                ENVELOPE_CODEC);
     }
 
     private static Request faultRequest(byte[] plaintext) {
@@ -426,7 +431,7 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
         var authority = NonceAuthorityStateValidationAdapter.parseAuthority(
                 Files.readAllBytes(authorityPath));
         assertEquals(HANDLE, authority.keyHandle());
-        assertArrayEquals(FIXED_FIELD, authority.fixedField().bytes());
+        assertEquals(0x5152535455565758L, authority.fixedField().value());
         var state = NonceAuthorityStateValidationAdapter.decode(
                 authority, authorityPath.getFileName().toString());
         assertEquals(State.OPEN, state.state());
@@ -612,7 +617,7 @@ final class CanonicalEncryptionScenarioDriver implements AutoCloseable {
                     assertEquals(1, realAudit.readCommittedKeyUses().size());
                     responseReleases++;
                     order.add("response-release");
-                });
+                }, ENVELOPE_CODEC);
     }
 
     private AuditEnvelope envelope() {

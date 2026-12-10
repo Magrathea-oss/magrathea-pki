@@ -2,9 +2,8 @@ package com.magrathea.trustengine.application.x509.profile;
 
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
-import com.magrathea.trustengine.x509.profile.CertificateProfileIdentity;
-import java.util.List;
 import java.util.Objects;
+import reactor.core.publisher.Flux;
 
 /**
  * Lists all certificate profiles paired with the content-addressed identity
@@ -15,31 +14,32 @@ import java.util.Objects;
  * {@code extract -> delegate -> response} pattern and delegates here.
  *
  * <p>Traceability: UC-X509-PROFILE-LIST; feature
- * {@code features/x509/certificate-profile-lifecycle.feature}; ARC42 requirements appendix,
- * REQ-X509-PROFILE-LIST-001.
+ * {@code features/platform/web-interface.feature}; ARC42 requirements appendix,
+ * REQ-PLATFORM-WEB-INTERFACE-021.
  */
 public final class ListCertificateProfilesUseCase {
 
     private final CertificateProfileRepositoryPort repositoryPort;
     private final CertificateProfileEncoderPort encoderPort;
+    private final CertificateProfileIdentityPort identityPort;
 
     public ListCertificateProfilesUseCase(
             CertificateProfileRepositoryPort repositoryPort,
-            CertificateProfileEncoderPort encoderPort) {
+            CertificateProfileEncoderPort encoderPort,
+            CertificateProfileIdentityPort identityPort) {
         this.repositoryPort = Objects.requireNonNull(repositoryPort, "repositoryPort must not be null");
         this.encoderPort = Objects.requireNonNull(encoderPort, "encoderPort must not be null");
+        this.identityPort = Objects.requireNonNull(identityPort, "identityPort must not be null");
     }
 
     /** Returns every certificate profile with its derived identity. */
-    public List<ListedCertificateProfile> list() {
-        List<CertificateProfile> profiles = repositoryPort.findAll();
-        return profiles.stream()
+    public Flux<ListedCertificateProfile> list() {
+        return repositoryPort.findAll()
                 .map(profile -> {
-                    CertificateProfileId profileId = CertificateProfileIdentity.derivedFrom(
+                    CertificateProfileId profileId = identityPort.derive(
                             encoderPort.encodeCanonicalJson(profile)).certificateProfileId();
                     return new ListedCertificateProfile(profile, profileId);
-                })
-                .toList();
+                });
     }
 
     /** A certificate profile paired with the identity derived from its canonical JSON. */

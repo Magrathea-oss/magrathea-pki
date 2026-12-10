@@ -1,97 +1,76 @@
 package spec.com.magrathea.trustengine.x509.certificate.revocation;
 
+import com.magrathea.trustengine.x509.ca.identity.CaId;
+import com.magrathea.trustengine.x509.certificate.identity.CertificateId;
 import com.magrathea.trustengine.x509.certificate.revocation.CertificateStatus;
-import com.magrathea.trustengine.x509.certificate.revocation.CertificateStatusRepository;
-import com.magrathea.trustengine.x509.certificate.revocation.OcspRequest;
-import com.magrathea.trustengine.x509.certificate.revocation.OcspResponse;
 import com.magrathea.trustengine.x509.certificate.revocation.OcspService;
 import com.magrathea.trustengine.x509.certificate.revocation.RevocationReason;
-
-import java.util.HashMap;
-import java.util.Map;
+import java.math.BigInteger;
+import java.time.Instant;
 import java.util.Optional;
+import java.util.UUID;
 
 public class OcspServiceSpec extends OcspServiceSpecSupport {
 
+    private static final CaId ROOT = caId("00000000-0000-0000-0000-000000000001");
+    private static final CaId INTERMEDIATE = caId("00000000-0000-0000-0000-000000000002");
+
     public void it_returns_good_for_valid_non_revoked_certificate() {
-        // Given an end-entity certificate exists with serial number SER-004 and is ACTIVE
-        InMemoryCertificateStatusRepository repo = new InMemoryCertificateStatusRepository();
-        repo.register("SER-004", CertificateStatus.CertificateStatusValue.GOOD, Optional.empty());
+        CertificateId id = certificateId(ROOT, 4);
+        CertificateStatus stored = new CertificateStatus(
+                id, CertificateStatus.CertificateStatusValue.GOOD, Optional.empty(), Optional.empty());
 
-        OcspService service = new OcspService(repo);
-        OcspRequest request = new OcspRequest("SER-004");
-        OcspResponse response = service.determineStatus(request, data -> new byte[]{0x01, 0x02, 0x03});
+        CertificateStatus decision = new OcspService().determineStatus(id, Optional.of(stored));
 
-        // Then the OCSP response status is "good"
-        shouldEqual(response.status(), CertificateStatus.CertificateStatusValue.GOOD);
-        shouldEqual(response.serialNumber(), "SER-004");
-        shouldEqual(response.revocationReason().isEmpty(), true);
+        shouldEqual(decision.status(), CertificateStatus.CertificateStatusValue.GOOD);
+        shouldEqual(decision.certificateId(), id);
+        shouldEqual(decision.revocationReason(), Optional.empty());
+        shouldEqual(decision.revocationTime(), Optional.empty());
     }
 
-    public void it_returns_revoked_for_revoked_certificate() {
-        // Given an end-entity certificate exists and has been revoked with reason "keyCompromise"
-        InMemoryCertificateStatusRepository repo = new InMemoryCertificateStatusRepository();
-        repo.register("SER-005", CertificateStatus.CertificateStatusValue.REVOKED,
-                Optional.of(RevocationReason.KEY_COMPROMISE));
+    public void it_preserves_revocation_reason_and_time_for_revoked_certificate() {
+        CertificateId id = certificateId(ROOT, 5);
+        Instant revokedAt = Instant.parse("2026-10-21T12:00:00Z");
+        CertificateStatus stored = new CertificateStatus(
+                id,
+                CertificateStatus.CertificateStatusValue.REVOKED,
+                Optional.of(RevocationReason.KEY_COMPROMISE),
+                Optional.of(revokedAt));
 
-        OcspService service = new OcspService(repo);
-        OcspRequest request = new OcspRequest("SER-005");
-        OcspResponse response = service.determineStatus(request, data -> new byte[]{0x01, 0x02, 0x03});
+        CertificateStatus decision = new OcspService().determineStatus(id, Optional.of(stored));
 
-        // Then the OCSP response status is "revoked"
-        shouldEqual(response.status(), CertificateStatus.CertificateStatusValue.REVOKED);
-        shouldEqual(response.serialNumber(), "SER-005");
-        shouldEqual(response.revocationReason().isPresent(), true);
-        shouldEqual(response.revocationReason().get(), RevocationReason.KEY_COMPROMISE);
+        shouldEqual(decision.status(), CertificateStatus.CertificateStatusValue.REVOKED);
+        shouldEqual(decision.certificateId(), id);
+        shouldEqual(decision.revocationReason(), Optional.of(RevocationReason.KEY_COMPROMISE));
+        shouldEqual(decision.revocationTime(), Optional.of(revokedAt));
+    }
+
+    public void it_keeps_same_serial_statuses_scoped_to_their_issuers() {
+        CertificateId rootCertificate = certificateId(ROOT, 101);
+        CertificateStatus intermediateStatus = new CertificateStatus(
+                certificateId(INTERMEDIATE, 101), CertificateStatus.CertificateStatusValue.GOOD,
+                Optional.empty(), Optional.empty());
+
+        shouldThrow(IllegalArgumentException.class).during(() ->
+                new OcspService().determineStatus(rootCertificate, Optional.of(intermediateStatus)));
     }
 
     public void it_returns_unknown_for_unknown_certificate() {
-        // Given no certificate exists with serial number "UNKNOWN-SERIAL"
-        InMemoryCertificateStatusRepository repo = new InMemoryCertificateStatusRepository();
+        CertificateId id = certificateId(ROOT, 999);
 
-        OcspService service = new OcspService(repo);
-        OcspRequest request = new OcspRequest("UNKNOWN-SERIAL");
-        OcspResponse response = service.determineStatus(request, data -> new byte[]{0x01, 0x02, 0x03});
+        CertificateStatus decision = new OcspService().determineStatus(id, Optional.empty());
 
-        // Then the OCSP response status is "unknown"
-        shouldEqual(response.status(), CertificateStatus.CertificateStatusValue.UNKNOWN);
-        shouldEqual(response.serialNumber(), "UNKNOWN-SERIAL");
-        shouldEqual(response.revocationReason().isEmpty(), true);
+        shouldEqual(decision.status(), CertificateStatus.CertificateStatusValue.UNKNOWN);
+        shouldEqual(decision.certificateId(), id);
+        shouldEqual(decision.revocationReason(), Optional.empty());
+        shouldEqual(decision.revocationTime(), Optional.empty());
     }
 
-    public void it_signs_ocsp_response() {
-        // Given an OCSP request for a valid certificate
-        InMemoryCertificateStatusRepository repo = new InMemoryCertificateStatusRepository();
-        repo.register("SER-006", CertificateStatus.CertificateStatusValue.GOOD, Optional.empty());
-
-        byte[] expectedSignature = new byte[]{0x30, 0x45, 0x02, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x21,
-                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                0x00, 0x00, 0x00, 0x00};
-
-        OcspService service = new OcspService(repo);
-        OcspRequest request = new OcspRequest("SER-006");
-        OcspResponse response = service.determineStatus(request, data -> expectedSignature);
-
-        // Then the OCSP response contains a signature field
-        shouldEqual(response.signedBytes(), expectedSignature);
+    private static CaId caId(String value) {
+        return new CaId(UUID.fromString(value));
     }
 
-    // --- In-memory certificate status repository for testing ---
-
-    private static class InMemoryCertificateStatusRepository implements CertificateStatusRepository {
-        private final Map<String, CertificateStatus> statusMap = new HashMap<>();
-
-        public void register(String serialNumber, CertificateStatus.CertificateStatusValue status,
-                             Optional<RevocationReason> reason) {
-            statusMap.put(serialNumber, new CertificateStatus(serialNumber, status, reason));
-        }
-
-        @Override
-        public Optional<CertificateStatus> findBySerialNumber(String serialNumber) {
-            return Optional.ofNullable(statusMap.get(serialNumber));
-        }
+    private static CertificateId certificateId(CaId issuer, long serial) {
+        return CertificateId.of(issuer, BigInteger.valueOf(serial));
     }
 }

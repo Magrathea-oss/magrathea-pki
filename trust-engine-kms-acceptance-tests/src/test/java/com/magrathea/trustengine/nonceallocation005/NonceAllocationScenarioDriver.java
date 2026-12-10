@@ -60,8 +60,8 @@ import com.magrathea.trustengine.infrastructure.kms.nonce.RestrictedLocalNonceDe
 import com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
 import com.magrathea.trustengine.kms.encryption.NonceAuthority;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename.State;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState.State;
 import com.magrathea.trustengine.kms.encryption.NonceFixedField;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
@@ -114,9 +114,10 @@ import java.util.function.Supplier;
 /** Real application and restricted-local adapter composition for all 37 Nonce Authority cases. */
 final class NonceAllocationScenarioDriver implements AutoCloseable {
     private static final KeyHandle HANDLE = new KeyHandle("nonce-authority-key-0001");
+    private static final long FIXED_BITS = 0x1020304050607080L;
     private static final byte[] FIXED = HexFormat.of().parseHex("1020304050607080");
     private static final RecoveredSecretCustodyContext CONTEXT =
-            new RecoveredSecretCustodyContext(new NonceFixedField(FIXED), 0L);
+            new RecoveredSecretCustodyContext(new NonceFixedField(FIXED_BITS), 0L);
     private static final Clock CLOCK =
             Clock.fixed(Instant.parse("2026-07-18T00:00:00Z"), ZoneOffset.UTC);
     private static final Set<PosixFilePermission> DIRECTORY_MODE =
@@ -197,7 +198,7 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
     }
 
     public void canonicalAuthorityRegex(String regex) throws IOException {
-        NonceAuthorityStateBasename sample = state(State.OPEN, 0L, UUID.randomUUID());
+        NonceAuthorityState sample = state(State.OPEN, 0L, UUID.randomUUID());
         String basename = NonceAuthoritySerializationValidationAdapter.encodeState(sample);
         assertEquals(sample, NonceAuthoritySerializationValidationAdapter.parseState(
                 authority, basename));
@@ -222,8 +223,8 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
     }
 
     public void stateMachineDelegatesToDomain() {
-        NonceAuthorityStateBasename open = state(State.OPEN, 0L, UUID.randomUUID());
-        NonceAuthorityStateBasename.Reservation reservation = open.reserve(UUID.randomUUID());
+        NonceAuthorityState open = state(State.OPEN, 0L, UUID.randomUUID());
+        NonceAuthorityState.Reservation reservation = open.reserve(UUID.randomUUID());
         assertEquals(0L, reservation.selectedCounter());
         assertEquals(1L, reservation.successor().nextCounter());
         assertEquals(0L, open.close(UUID.randomUUID()).nextCounter());
@@ -250,7 +251,7 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
 
     public void stateChecksum(String domain) throws IOException {
         assertEquals("NONCE-AUTHORITY-STATE-NAME-V1", domain);
-        NonceAuthorityStateBasename sample = state(State.OPEN, 7L, UUID.randomUUID());
+        NonceAuthorityState sample = state(State.OPEN, 7L, UUID.randomUUID());
         String basename = NonceAuthoritySerializationValidationAdapter.encodeState(sample);
         NonceAuthorityNamespaceValidationAdapter.assertStateNamespace(
                 NonceAuthoritySerializationValidationAdapter.encodeAuthority(authority),
@@ -274,7 +275,7 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
 
     public void custodyBindingContract() {
         assertEquals(HANDLE, authority.keyHandle());
-        assertArrayEquals(FIXED, authority.fixedField().bytes());
+        assertEquals(FIXED_BITS, authority.fixedField().value());
         assertEquals(0L, CONTEXT.initialNextCounter());
     }
 
@@ -782,7 +783,7 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
             case 17 -> invokeCompletedEncrypt(false, false);
             case 20 -> decryptWithDrain();
             case 25 -> invokeWithContext(new RecoveredSecretCustodyContext(
-                    new NonceFixedField(HexFormat.of().parseHex("ffffffffffffffff")), 0L));
+                    new NonceFixedField(-1L), 0L));
             case 30 -> disableWithDrain();
             case 31 -> destroyAfterClosure();
             case 32 -> reconcileClosure();
@@ -1513,7 +1514,7 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
         if (!Files.exists(directory)) {
             createEmptyDirectory();
         }
-        NonceAuthorityStateBasename basename = state(state, counter, token);
+        NonceAuthorityState basename = state(state, counter, token);
         Path path = directory.resolve(
                 NonceAuthoritySerializationValidationAdapter.encodeState(basename));
         Files.write(path,
@@ -1528,7 +1529,7 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
         Path wrong = NonceCorruptionValidationAdapter.differentDirectory(
                 adapter.authorityDirectory(HANDLE));
         Files.createDirectory(wrong, PosixFilePermissions.asFileAttribute(DIRECTORY_MODE));
-        NonceAuthorityStateBasename basename = state(State.OPEN, 0L, UUID.randomUUID());
+        NonceAuthorityState basename = state(State.OPEN, 0L, UUID.randomUUID());
         Path path = wrong.resolve(
                 NonceAuthoritySerializationValidationAdapter.encodeState(basename));
         Files.write(path,
@@ -1948,11 +1949,11 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
                 Files.getOwner(fixtureRoot, LinkOption.NOFOLLOW_LINKS).getName());
     }
 
-    private NonceAuthorityStateBasename state(State state, long counter, UUID token) {
-        return new NonceAuthorityStateBasename(authority, state, counter, token);
+    private NonceAuthorityState state(State state, long counter, UUID token) {
+        return new NonceAuthorityState(authority, state, counter, token);
     }
 
-    private NonceAuthorityStateBasename currentState() throws Exception {
+    private NonceAuthorityState currentState() throws Exception {
         Path path = soleEntry(directory);
         NonceAuthority parsed = NonceAuthoritySerializationValidationAdapter.parseAuthority(
                 NonceAuthoritySerializationValidationAdapter.readBounded(path));
@@ -2364,10 +2365,10 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
             if (mode == FaultMode.STALE_SOURCE && !staleInjectionObserved) {
                 NonceAuthority parsed = NonceAuthoritySerializationValidationAdapter.parseAuthority(
                         NonceAuthoritySerializationValidationAdapter.readBounded(source));
-                NonceAuthorityStateBasename observed =
+                NonceAuthorityState observed =
                         NonceAuthoritySerializationValidationAdapter.parseState(
                                 parsed, source.getFileName().toString());
-                NonceAuthorityStateBasename alternate =
+                NonceAuthorityState alternate =
                         observed.reserve(UUID.randomUUID()).successor();
                 Path alternateTarget = source.resolveSibling(
                         NonceAuthoritySerializationValidationAdapter.encodeState(alternate));
@@ -2393,7 +2394,7 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
                 Path movedSource = moved.resolve(source.getFileName());
                 NonceAuthority parsed = NonceAuthoritySerializationValidationAdapter.parseAuthority(
                         NonceAuthoritySerializationValidationAdapter.readBounded(movedSource));
-                NonceAuthorityStateBasename observed =
+                NonceAuthorityState observed =
                         NonceAuthoritySerializationValidationAdapter.parseState(
                                 parsed, movedSource.getFileName().toString());
                 Path successor = source.getParent().resolve(
@@ -2428,7 +2429,7 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
                     || mode == FaultMode.STALE_COUNTER_JUMP) {
                 NonceAuthority parsed = NonceAuthoritySerializationValidationAdapter.parseAuthority(
                         NonceAuthoritySerializationValidationAdapter.readBounded(source));
-                NonceAuthorityStateBasename observed =
+                NonceAuthorityState observed =
                         NonceAuthoritySerializationValidationAdapter.parseState(
                                 parsed, source.getFileName().toString());
                 long substitutedCounter = switch (mode) {
@@ -2452,7 +2453,7 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
             if (mode == FaultMode.STALE_AMBIGUOUS) {
                 NonceAuthority parsed = NonceAuthoritySerializationValidationAdapter.parseAuthority(
                         NonceAuthoritySerializationValidationAdapter.readBounded(source));
-                NonceAuthorityStateBasename observed =
+                NonceAuthorityState observed =
                         NonceAuthoritySerializationValidationAdapter.parseState(
                                 parsed, source.getFileName().toString());
                 Path successor = source.resolveSibling(
@@ -2468,7 +2469,7 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
             if (mode == FaultMode.STALE_RETRY_EXHAUSTION) {
                 NonceAuthority parsed = NonceAuthoritySerializationValidationAdapter.parseAuthority(
                         NonceAuthoritySerializationValidationAdapter.readBounded(source));
-                NonceAuthorityStateBasename observed =
+                NonceAuthorityState observed =
                         NonceAuthoritySerializationValidationAdapter.parseState(
                                 parsed, source.getFileName().toString());
                 Path successor = source.resolveSibling(
@@ -2481,7 +2482,7 @@ final class NonceAllocationScenarioDriver implements AutoCloseable {
             if (mode == FaultMode.STALE_CLOSURE) {
                 NonceAuthority parsed = NonceAuthoritySerializationValidationAdapter.parseAuthority(
                         NonceAuthoritySerializationValidationAdapter.readBounded(source));
-                NonceAuthorityStateBasename observed =
+                NonceAuthorityState observed =
                         NonceAuthoritySerializationValidationAdapter.parseState(
                                 parsed, source.getFileName().toString());
                 Path closed = source.resolveSibling(

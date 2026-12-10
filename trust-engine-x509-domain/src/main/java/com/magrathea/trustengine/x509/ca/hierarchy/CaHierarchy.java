@@ -13,5 +13,7 @@ public record CaHierarchy(
         if (intermediateCAs == null) {
             throw new IllegalArgumentException("intermediateCAs must not be null");
         }
+        rootCAs = List.copyOf(rootCAs);
+        intermediateCAs = List.copyOf(intermediateCAs);
     }
 }

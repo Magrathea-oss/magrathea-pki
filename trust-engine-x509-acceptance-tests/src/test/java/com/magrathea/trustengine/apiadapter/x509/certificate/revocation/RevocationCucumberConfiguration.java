@@ -1,27 +1,28 @@
 package com.magrathea.trustengine.apiadapter.x509.certificate.revocation;
 
+import com.magrathea.trustengine.apiadapter.x509.issuerprofile.IssuerSigningProfileFixtures;
+import com.magrathea.trustengine.application.x509.certificate.revocation.CertificateStatusLookupPort;
 import com.magrathea.trustengine.application.x509.certificate.revocation.CheckCertificateStatusUseCase;
 import com.magrathea.trustengine.application.x509.certificate.revocation.CrlGenerationPort;
-import com.magrathea.trustengine.application.x509.certificate.revocation.GenerateCrlUseCase;
 import com.magrathea.trustengine.application.x509.certificate.revocation.OcspResponsePort;
-import com.magrathea.trustengine.infrastructure.x509.certificate.revocation.inmemory.InMemoryRevocationRepository;
-import com.magrathea.trustengine.infrastructure.x509.certificate.revocation.JcaCrlSigningAdapter;
-import com.magrathea.trustengine.infrastructure.x509.certificate.revocation.JcaOcspSigningAdapter;
+import com.magrathea.trustengine.application.x509.certificate.revocation.ocsp.SignOcspResponseUseCase;
+import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.profile.SnakeYamlOcspSigningProfiles;
+import com.magrathea.trustengine.x509.ca.identity.CaId;
+import com.magrathea.trustengine.infrastructure.x509.certificate.revocation.BouncyCastleOcspResponseEncoderAdapter;
 import com.magrathea.trustengine.x509.certificate.revocation.CertificateStatus;
-import com.magrathea.trustengine.x509.certificate.revocation.CertificateStatusRepository;
+import com.magrathea.trustengine.x509.certificate.identity.CertificateId;
 import com.magrathea.trustengine.x509.certificate.revocation.CrlService;
-import com.magrathea.trustengine.x509.certificate.revocation.CrlService.SigningFunction;
 import com.magrathea.trustengine.x509.certificate.revocation.OcspService;
-import com.magrathea.trustengine.x509.certificate.revocation.RevocationRepository;
 import com.magrathea.trustengine.x509.certificate.revocation.RevocationReason;
 import io.cucumber.spring.CucumberContextConfiguration;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.SecureRandom;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
+import reactor.core.publisher.Mono;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.test.context.ContextConfiguration;
@@ -32,95 +33,87 @@ public class RevocationCucumberConfiguration {
 
     public static final String ROOT_CA_ISSUER = "CN=Magrathea Root CA 2026,O=Magrathea PKI";
     public static final String INTERMEDIATE_CA_ISSUER = "CN=Magrathea Intermediate CA 2026,O=Magrathea PKI";
+    public static final String NON_EXISTENT_CA_ISSUER = "CN=NonExistent CA,O=Magrathea PKI";
+    public static final CaId ROOT_CA_ID = new CaId(UUID.fromString("00000000-0000-0000-0000-000000000001"));
+    public static final CaId INTERMEDIATE_CA_ID = new CaId(UUID.fromString("00000000-0000-0000-0000-000000000002"));
+    public static final CaId NON_EXISTENT_CA_ID = new CaId(UUID.fromString("00000000-0000-0000-0000-000000000003"));
 
     @Configuration
     static class TestConfiguration {
 
         @Bean
-        KeyPair rootCaKeyPair() throws Exception {
-            KeyPairGenerator kpg = KeyPairGenerator.getInstance("EC");
-            kpg.initialize(256, SecureRandom.getInstanceStrong());
-            return kpg.generateKeyPair();
+        OcspResponderCertificateFixture.Certificates ocspResponderCertificates(ManagedRevocationKeys keys)
+                throws Exception {
+            return OcspResponderCertificateFixture.issue(keys, Instant.now());
         }
 
         @Bean
-        KeyPair intermediateCaKeyPair() throws Exception {
-            KeyPairGenerator kpg = KeyPairGenerator.getInstance("EC");
-            kpg.initialize(256, SecureRandom.getInstanceStrong());
-            return kpg.generateKeyPair();
+        Clock ocspClock() {
+            return Clock.systemUTC();
         }
 
         @Bean
-        RevocationRepository revocationRepository() {
+        InMemoryRevocationRepository revocationRepository() {
             return new InMemoryRevocationRepository();
         }
 
         @Bean
-        CertificateStatusRepository certificateStatusRepository() {
-            return new InMemoryCertificateStatusRepository();
+        CertificateStatusLookupPort certificateStatusLookupPort() {
+            return new InMemoryCertificateStatusLookupPort();
         }
 
         @Bean
-        CrlService crlService(RevocationRepository revocationRepository) {
-            return new CrlService(revocationRepository);
+        CrlService crlService() {
+            return new CrlService();
         }
 
         @Bean
-        OcspService ocspService(CertificateStatusRepository certificateStatusRepository) {
-            return new OcspService(certificateStatusRepository);
+        OcspService ocspService() {
+            return new OcspService();
+        }
+
+        @Bean(destroyMethod = "close")
+        ManagedRevocationKeys managedRevocationKeys() throws Exception {
+            return new ManagedRevocationKeys();
         }
 
         @Bean
-        SigningFunction crlSigningFunction(KeyPair rootCaKeyPair) {
-            return new JcaCrlSigningAdapter(rootCaKeyPair.getPrivate(), "SHA256withECDSA");
+        CrlGenerationPort crlGenerationPort(CrlService crlService, ManagedRevocationKeys keys, Clock ocspClock) {
+            return keys.useCase(crlService, IssuerSigningProfileFixtures.profileSelection(), ocspClock);
         }
 
         @Bean
-        OcspService.SigningFunction ocspSigningFunction(KeyPair rootCaKeyPair) {
-            return new JcaOcspSigningAdapter(rootCaKeyPair.getPrivate(), "SHA256withECDSA");
+        OcspResponsePort ocspResponsePort(CertificateStatusLookupPort statusLookup, OcspService ocspService,
+                OcspResponderCertificateFixture.Certificates certificates, ManagedRevocationKeys keys, Clock ocspClock) {
+            var credential = certificates.credential();
+            var profile = """
+                    schemaVersion: x509-ocsp-responder-v1
+                    signatureSuite: SHA-256-with-ECDSA
+                    certificateIdDigest: SHA_1
+                    """.getBytes(StandardCharsets.UTF_8);
+            var catalog = new SnakeYamlOcspSigningProfiles(Map.of(credential.signingKey(), profile));
+            var signing = new SignOcspResponseUseCase(id -> id.equals(ROOT_CA_ID) ? Mono.just(credential) : Mono.empty(),
+                    catalog, IssuerSigningProfileFixtures.profileSelection(), new BouncyCastleOcspResponseEncoderAdapter(
+                            keys.worker()), keys.signer());
+            return new CheckCertificateStatusUseCase(statusLookup, ocspService, signing, ocspClock);
         }
 
-        @Bean
-        CrlGenerationPort crlGenerationPort(
-                CrlService crlService,
-                SigningFunction crlSigningFunction) {
-            return new GenerateCrlUseCase(crlService, crlSigningFunction);
-        }
-
-        @Bean
-        OcspResponsePort ocspResponsePort(
-                OcspService ocspService,
-                OcspService.SigningFunction ocspSigningFunction) {
-            return new CheckCertificateStatusUseCase(ocspService, ocspSigningFunction);
-        }
     }
 
-    /**
-     * In-memory implementation of {@link CertificateStatusRepository} for testing.
-     */
-    static final class InMemoryCertificateStatusRepository implements CertificateStatusRepository {
+    /** In-memory test double for the issuer-scoped application lookup port. */
+    static final class InMemoryCertificateStatusLookupPort implements CertificateStatusLookupPort {
 
-        private final Map<String, CertificateStatus> statusMap = new HashMap<>();
+        private final Map<CertificateId, CertificateStatus> statusMap = new HashMap<>();
 
-        void register(String serialNumber, CertificateStatus status) {
-            statusMap.put(serialNumber, status);
+        void registerGood(CertificateId certificateId) {
+            statusMap.put(certificateId, new CertificateStatus(
+                    certificateId, CertificateStatus.CertificateStatusValue.GOOD, Optional.empty(), Optional.empty()));
         }
 
-        void registerGood(String serialNumber) {
-            statusMap.put(serialNumber, new CertificateStatus(
-                    serialNumber, CertificateStatus.CertificateStatusValue.GOOD, Optional.empty()));
-        }
-
-        void registerRevoked(String serialNumber, RevocationReason reason) {
-            statusMap.put(serialNumber, new CertificateStatus(
-                    serialNumber,
-                    CertificateStatus.CertificateStatusValue.REVOKED,
-                    Optional.of(reason)));
-        }
-
-        void registerUnknown(String serialNumber) {
-            statusMap.put(serialNumber, new CertificateStatus(
-                    serialNumber, CertificateStatus.CertificateStatusValue.UNKNOWN, Optional.empty()));
+        void registerRevoked(CertificateId certificateId, Instant revocationTime, RevocationReason reason) {
+            statusMap.put(certificateId, new CertificateStatus(
+                    certificateId, CertificateStatus.CertificateStatusValue.REVOKED,
+                    Optional.of(reason), Optional.of(revocationTime)));
         }
 
         void clear() {
@@ -128,8 +121,8 @@ public class RevocationCucumberConfiguration {
         }
 
         @Override
-        public Optional<CertificateStatus> findBySerialNumber(String serialNumber) {
-            return Optional.ofNullable(statusMap.get(serialNumber));
+        public Mono<CertificateStatus> findByCertificateId(CertificateId certificateId) {
+            return Mono.justOrEmpty(statusMap.get(certificateId));
         }
     }
 }

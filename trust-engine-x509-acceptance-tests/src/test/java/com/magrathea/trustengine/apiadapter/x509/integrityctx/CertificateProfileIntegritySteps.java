@@ -15,6 +15,9 @@ import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmi
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionFailureCode;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileAdmissionResult;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileEncoderPort;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileIdentity;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileIdentityPort;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileLifecycleStateTokenParserPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityFailureAuditEvent;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityFailureReason;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityVerification;
@@ -25,7 +28,6 @@ import com.magrathea.trustengine.x509.profile.CertificateProfileIntegrityOutcome
 import com.magrathea.trustengine.x509.profile.CertificateProfileLifecycleState;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
-import com.magrathea.trustengine.x509.profile.CertificateProfileIdentity;
 import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
 import com.magrathea.trustengine.x509.profile.KeyUsage;
 import com.magrathea.trustengine.x509.profile.SubjectPublicKeyProfile;
@@ -45,6 +47,7 @@ import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 
 public class CertificateProfileIntegritySteps {
@@ -64,6 +67,8 @@ public class CertificateProfileIntegritySteps {
     private final CucumberSpringContextConfiguration.SpyCertificateProfileContentLoader contentLoader;
     private final CucumberSpringContextConfiguration.SpyCertificateProfileIntegrityFailureAuditPort auditPort;
     private final CertificateProfileEncoderPort encoderPort;
+    private final CertificateProfileIdentityPort identityPort;
+    private final CertificateProfileLifecycleStateTokenParserPort lifecycleStateTokenParser;
     private byte[] profileYaml;
     private ApprovedCertificateProfileManifestEntry approvedManifestEntry;
     private CertificateProfileIntegrityVerification verification;
@@ -81,11 +86,14 @@ public class CertificateProfileIntegritySteps {
     private CertificateProfileAdmissionResult firstProfileResult;
     private CertificateProfileAdmissionResult secondProfileResult;
     private String suppliedSubjectTemplate;
+    private int subjectTemplateRepetitions;
     private String rawManifestProfilePath;
     private String rawExpectedProfileId;
     private ApprovedCertificateProfileManifestEntryValidationResult manifestEntryValidationResult;
     private CertificateProfile profile;
     private String canonicalJson;
+    private String lifecycleStateToken;
+    private Optional<CertificateProfileLifecycleState> parsedLifecycleState;
 
     @Autowired
     public CertificateProfileIntegritySteps(
@@ -94,13 +102,42 @@ public class CertificateProfileIntegritySteps {
             ValidateApprovedCertificateProfileManifestEntryUseCase manifestEntryValidationUseCase,
             CucumberSpringContextConfiguration.SpyCertificateProfileContentLoader contentLoader,
             CucumberSpringContextConfiguration.SpyCertificateProfileIntegrityFailureAuditPort auditPort,
-            CertificateProfileEncoderPort encoderPort) {
+            CertificateProfileEncoderPort encoderPort,
+            CertificateProfileIdentityPort identityPort,
+            CertificateProfileLifecycleStateTokenParserPort lifecycleStateTokenParser) {
         this.admissionUseCase = admissionUseCase;
         this.verificationUseCase = verificationUseCase;
         this.manifestEntryValidationUseCase = manifestEntryValidationUseCase;
         this.contentLoader = contentLoader;
         this.auditPort = auditPort;
         this.encoderPort = encoderPort;
+        this.identityPort = identityPort;
+        this.lifecycleStateTokenParser = lifecycleStateTokenParser;
+    }
+
+    @Given("the profile manifest lifecycle token is {string}")
+    public void profileManifestLifecycleToken(String token) {
+        lifecycleStateToken = token;
+    }
+
+    @Given("the profile manifest lifecycle token has a {word} space around {string}")
+    public void profileManifestLifecycleTokenHasBoundarySpace(String boundary, String token) {
+        lifecycleStateToken = switch (boundary) {
+            case "leading" -> " " + token;
+            case "trailing" -> token + " ";
+            default -> throw new IllegalArgumentException("Unsupported whitespace boundary: " + boundary);
+        };
+    }
+
+    @When("the token is parsed as a certificate-profile lifecycle state")
+    public void parseProfileManifestLifecycleToken() {
+        parsedLifecycleState = lifecycleStateTokenParser.parse(lifecycleStateToken);
+    }
+
+    @Then("lifecycle-state parsing returns {string}")
+    public void lifecycleStateParsingReturns(String expected) {
+        String actual = parsedLifecycleState.map(Enum::name).orElse("rejected");
+        assertEquals(expected, actual);
     }
 
     @Given("the profile manifest {string} contains an approved profile entry:")
@@ -110,7 +147,7 @@ public class CertificateProfileIntegritySteps {
         this.approvedManifestEntry = new ApprovedCertificateProfileManifestEntry(
                 row.get("profilePath"),
                 new CertificateProfileId(row.get("expectedProfileId")),
-                CertificateProfileLifecycleState.findByWireToken(row.get("lifecycleState")).orElseThrow());
+                lifecycleStateTokenParser.parse(row.get("lifecycleState")).orElseThrow());
     }
 
     @Given("the YAML profile {string} does not contain its expected profile ID")
@@ -173,6 +210,14 @@ public class CertificateProfileIntegritySteps {
                 extendedKeyUsages: *algorithms
                 basicConstraints: {ca: false}
                 """.getBytes(StandardCharsets.UTF_8);
+    }
+
+    @Given("an otherwise valid YAML profile has a subjectTemplate with {int} decomposed e-acute repetitions")
+    public void profileHasDecomposedSubjectTemplateRepetitions(int repetitions) {
+        this.subjectTemplateRepetitions = repetitions;
+        String subjectTemplate = "e\u0301".repeat(repetitions);
+        this.profileYaml = validProfileYaml(
+                "\"" + subjectTemplate + "\"", "[serverAuth]", "false");
     }
 
     @Given("an otherwise valid YAML profile explicitly sets {string} to null")
@@ -615,6 +660,22 @@ public class CertificateProfileIntegritySteps {
         this.admissionResult = admissionUseCase.admit(profileYaml);
     }
 
+    @Then("profile admission is {word} at the NFC-normalized subjectTemplate UTF-8 byte boundary")
+    public void profileAdmissionMatchesNfcSubjectTemplateByteBoundary(String outcome) {
+        if (outcome.equals("accepted")) {
+            assertTrue(admissionResult.failure().isEmpty());
+            assertEquals(
+                    "é".repeat(subjectTemplateRepetitions),
+                    admissionResult.certificateProfile().orElseThrow().subjectTemplate().value());
+            assertTrue(admissionResult.canonicalJson().isPresent());
+            assertTrue(admissionResult.profileId().isPresent());
+        } else {
+            assertEquals("rejected", outcome);
+            assertTrue(admissionResult.failure().isPresent());
+            noIdentityOutputIsProduced();
+        }
+    }
+
     @Then("schema admission fails because {string} is not a CertificateProfile v1 field")
     public void schemaAdmissionFailsForUnknownField(String unknownField) {
         CertificateProfileAdmissionFailure failure = admissionResult.failure().orElseThrow();
@@ -753,13 +814,13 @@ public class CertificateProfileIntegritySteps {
 
     @And("the SHA-256 digest of the canonical JSON's UTF-8 bytes remains derivable")
     public void sha256DigestOfCanonicalJsonRemainsDerivable() {
-        CertificateProfileIdentity identity = CertificateProfileIdentity.derivedFrom(canonicalJson);
+        CertificateProfileIdentity identity = identityPort.derive(canonicalJson);
         assertEquals(sha256Hex(canonicalJson), identity.sha256DigestHex());
     }
 
     @And("the computed content-addressed profile ID remains derivable from the escaped canonical JSON")
     public void computedProfileIdRemainsDerivableFromEscapedCanonicalJson() {
-        CertificateProfileIdentity identity = CertificateProfileIdentity.derivedFrom(canonicalJson);
+        CertificateProfileIdentity identity = identityPort.derive(canonicalJson);
         assertEquals(
                 "x509-profile-v1-sha256-" + identity.sha256DigestHex(),
                 identity.certificateProfileId().value());

@@ -2,14 +2,15 @@ package com.magrathea.trustengine.apiadapter.x509.distribution;
 
 import com.magrathea.trustengine.application.x509.distribution.CertificateChainEncoderPort;
 import com.magrathea.trustengine.application.x509.distribution.CertificateChainSourcePort;
+import com.magrathea.trustengine.application.x509.distribution.CertificatePemEncoderPort;
+import com.magrathea.trustengine.application.x509.distribution.CertificateSourcePort;
 import com.magrathea.trustengine.application.x509.distribution.DownloadCertificatePort;
 import com.magrathea.trustengine.application.x509.distribution.DownloadCertificateUseCase;
 import com.magrathea.trustengine.application.x509.distribution.DownloadChainPort;
 import com.magrathea.trustengine.application.x509.distribution.DownloadChainUseCase;
 import com.magrathea.trustengine.infrastructure.x509.distribution.BouncyCastleCertificateChainEncoderAdapter;
+import com.magrathea.trustengine.infrastructure.x509.distribution.BouncyCastleCertificatePemEncoderAdapter;
 import com.magrathea.trustengine.infrastructure.x509.distribution.inmemory.InMemoryCertificateRepository;
-import com.magrathea.trustengine.x509.distribution.CertificateDistributionService;
-import com.magrathea.trustengine.x509.distribution.CertificateRepository;
 import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,13 +29,14 @@ public class DistributionCucumberConfiguration {
         }
 
         @Bean
-        CertificateDistributionService certificateDistributionService(CertificateRepository repository) {
-            return new CertificateDistributionService(repository);
+        CertificatePemEncoderPort certificatePemEncoderPort() {
+            return new BouncyCastleCertificatePemEncoderAdapter();
         }
 
         @Bean
-        DownloadCertificatePort downloadCertificatePort(CertificateDistributionService service) {
-            return new DownloadCertificateUseCase(service);
+        DownloadCertificatePort downloadCertificatePort(
+                CertificateSourcePort source, CertificatePemEncoderPort pemEncoder) {
+            return new DownloadCertificateUseCase(source, pemEncoder);
         }
 
         @Bean

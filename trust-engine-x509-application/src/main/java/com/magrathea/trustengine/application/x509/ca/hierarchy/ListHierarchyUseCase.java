@@ -1,41 +1,28 @@
 package com.magrathea.trustengine.application.x509.ca.hierarchy;
 
-import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchy;
-import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
-import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyService;
 import java.util.Objects;
+import reactor.core.publisher.Mono;
 
 /**
- * Use case that orchestrates listing the CA hierarchy showing root and
- * intermediate CAs in order by delegating to the domain
- * {@link CaHierarchyService}.
+ * Use case that loads the CA hierarchy projection through its application query port.
  *
  * <p>Traceability: UC-X509-CA-HIERARCHY; feature
  * {@code features/x509/ca-hierarchy.feature}; ARC42 requirements appendix,
  * REQ-X509-CA-HIERARCHY-003.
  */
-public final class ListHierarchyUseCase implements CaHierarchyQueryPort {
+public final class ListHierarchyUseCase implements ListHierarchyPort {
 
-    private final CaHierarchyRepository repository;
+    private final CaHierarchyProjectionQueryPort projectionQuery;
 
-    public ListHierarchyUseCase(CaHierarchyRepository repository) {
-        this.repository = Objects.requireNonNull(repository, "repository must not be null");
+    public ListHierarchyUseCase(CaHierarchyProjectionQueryPort projectionQuery) {
+        this.projectionQuery = Objects.requireNonNull(projectionQuery, "projectionQuery must not be null");
     }
 
     @Override
-    public ListHierarchyResult listHierarchy(ListHierarchyCommand command) {
+    public Mono<ListHierarchyResult> listHierarchy(ListHierarchyCommand command) {
         Objects.requireNonNull(command, "command must not be null");
-
-        try {
-            CaHierarchy hierarchy = CaHierarchyService.listHierarchy(repository);
-            return new ListHierarchyResult.Success(hierarchy);
-        } catch (Exception e) {
-            return new ListHierarchyResult.Failure(e.getMessage());
-        }
-    }
-
-    @Override
-    public FindCaResult findCa(FindCaCommand command) {
-        throw new UnsupportedOperationException("Use FindCaUseCase");
+        return Mono.defer(projectionQuery::loadHierarchy)
+                .<ListHierarchyResult>map(ListHierarchyResult.Success::new)
+                .onErrorResume(error -> Mono.just(new ListHierarchyResult.Failure(error.getMessage())));
     }
 }

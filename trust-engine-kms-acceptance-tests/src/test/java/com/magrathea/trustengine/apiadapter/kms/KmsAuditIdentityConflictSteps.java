@@ -14,6 +14,7 @@ import com.magrathea.trustengine.application.kms.destruction.KeyDestructionAudit
 import com.magrathea.trustengine.infrastructure.kms.audit.events.AuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.audit.events.CommittedKeyAuditRecord;
 import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAuditOutboxDurability;
+import com.magrathea.trustengine.infrastructure.kms.audit.events.KeyAuditOutboxFailure;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
@@ -51,6 +52,80 @@ public class KmsAuditIdentityConflictSteps {
     private int recordedFileForces;
     private int recordedDirectoryForces;
     private RuntimeException returnedError;
+
+    @Given("the durable local outbox is initialized for strict caller-identity validation")
+    public void initializeStrictCallerIdentityOutbox() throws IOException {
+        outbox = new RestrictedLocalKeyAuditOutboxAdapter(outboxDirectory, durability);
+        publisher = new InternalKeyAuditPublisher(outbox);
+        recordedOutboxBytes = Files.readAllBytes(outbox.outboxPath());
+    }
+
+    @When("the internal KMS audit publisher records a destruction event with an unpaired high surrogate in its caller identity")
+    public void publishMalformedCallerIdentity() {
+        String malformedCaller = "kms-operator-" + (char) 0xd800;
+        KeyAuditEvent malformed = new KeyAuditEvent(
+                KeyAuditEventType.KEY_DESTROYED,
+                new KeyHandle("KH-UTF8-002"),
+                malformedCaller,
+                ORIGINAL_OCCURRED_AT,
+                new DestructionOperationId("destroy-caller-utf8"),
+                ORIGINAL_ASSURANCE_SCOPE,
+                KeyDestructionAuditOutcome.SUCCESS);
+        try {
+            publisher.publishDestruction(malformed);
+            fail("Malformed caller identity must be rejected by strict audit encoding");
+        } catch (KeyAuditOutboxFailure failure) {
+            returnedError = failure;
+        }
+    }
+
+    @Then("strict audit serialization rejects the malformed caller identity")
+    public void strictAuditSerializationRejectsMalformedCallerIdentity() {
+        KeyAuditOutboxFailure failure =
+                assertInstanceOf(KeyAuditOutboxFailure.class, returnedError);
+        IOException cause = assertInstanceOf(IOException.class, failure.getCause());
+        assertTrue(cause.getMessage().contains("strict UTF-8"));
+    }
+
+    @Given("the durable local outbox is initialized for strict operation-identity validation")
+    public void initializeStrictOperationIdentityOutbox() throws IOException {
+        outbox = new RestrictedLocalKeyAuditOutboxAdapter(outboxDirectory, durability);
+        publisher = new InternalKeyAuditPublisher(outbox);
+        recordedOutboxBytes = Files.readAllBytes(outbox.outboxPath());
+    }
+
+    @When("the internal KMS audit publisher records a destruction event with an unpaired high surrogate in its operation identity")
+    public void publishMalformedOperationIdentity() {
+        String malformedIdentity = "destroy-" + (char) 0xd800;
+        KeyAuditEvent malformed = new KeyAuditEvent(
+                KeyAuditEventType.KEY_DESTROYED,
+                new KeyHandle("KH-UTF8-001"),
+                "kms-operator",
+                ORIGINAL_OCCURRED_AT,
+                new DestructionOperationId(malformedIdentity),
+                ORIGINAL_ASSURANCE_SCOPE,
+                KeyDestructionAuditOutcome.SUCCESS);
+        try {
+            publisher.publishDestruction(malformed);
+            fail("Malformed operation identity must be rejected by strict audit encoding");
+        } catch (KeyAuditOutboxFailure failure) {
+            returnedError = failure;
+        }
+    }
+
+    @Then("strict audit serialization rejects the malformed operation identity")
+    public void strictAuditSerializationRejectsMalformedOperationIdentity() {
+        KeyAuditOutboxFailure failure =
+                assertInstanceOf(KeyAuditOutboxFailure.class, returnedError);
+        IOException cause = assertInstanceOf(IOException.class, failure.getCause());
+        assertTrue(cause.getMessage().contains("strict UTF-8"));
+    }
+
+    @Then("the durable outbox remains unchanged with no committed destruction event")
+    public void durableOutboxRemainsUnchangedAfterMalformedIdentity() throws IOException {
+        assertTrue(outbox.readCommitted().isEmpty());
+        assertArrayEquals(recordedOutboxBytes, Files.readAllBytes(outbox.outboxPath()));
+    }
 
     @Given("the durable local outbox contains a committed KEY_DESTROYED event for KeyHandle {string}, caller {string}, and destruction operation identity {string}")
     public void committedDestroyedEvent(String handle, String caller, String operationIdentity) {
@@ -166,7 +241,7 @@ public class KmsAuditIdentityConflictSteps {
         assertEquals(expected.terminalOutcome(), actual.terminalOutcome());
     }
 
-    @After("@REQ-KMS-KEY-AUDIT-005")
+    @After("@REQ-KMS-KEY-AUDIT-005 or @strict-destruction-caller-utf8")
     public void removeFixture() throws IOException {
         if (Files.exists(outboxDirectory, LinkOption.NOFOLLOW_LINKS)) {
             try (var files = Files.walk(outboxDirectory)) {

@@ -5,16 +5,23 @@ import com.magrathea.trustengine.application.kms.signing.ContentSigningProviderP
 import com.magrathea.trustengine.application.kms.signing.SigningProviderFailureException;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import java.security.GeneralSecurityException;
 import java.security.Signature;
 import java.util.Objects;
 
 /** JCA-backed outbound adapter for provider-neutral content signing. */
 public final class JcaContentSigningAdapter implements ContentSigningProviderPort {
-    private final PlainFileKeyStoreAdapter keyStore;
+    private final JcaSigningKeySource keys;
 
     public JcaContentSigningAdapter(PlainFileKeyStoreAdapter keyStore) {
-        this.keyStore = Objects.requireNonNull(keyStore, "keyStore");
+        Objects.requireNonNull(keyStore, "keyStore");
+        keys = (handle, algorithm) -> algorithm == KmsKeyAlgorithm.EC_P256
+                ? keyStore.loadEcPrivateKey(handle) : keyStore.loadPostQuantumPrivateKey(handle, algorithm);
+    }
+
+    public JcaContentSigningAdapter(JcaSigningKeySource keys) {
+        this.keys = Objects.requireNonNull(keys, "keys");
     }
 
     @Override
@@ -26,8 +33,10 @@ public final class JcaContentSigningAdapter implements ContentSigningProviderPor
         Objects.requireNonNull(algorithm, "algorithm");
         Objects.requireNonNull(content, "content");
         try {
-            Signature signer = Signature.getInstance(jcaName(algorithm));
-            signer.initSign(keyStore.loadEcPrivateKey(keyHandle));
+            var exactKey = algorithm.exactKeyAlgorithm();
+            Signature signer = exactKey.isEmpty() ? Signature.getInstance("SHA256withECDSA")
+                    : JcaPostQuantumKeyProvider.signature(exactKey.orElseThrow());
+            signer.initSign(keys.loadSigningKey(keyHandle, exactKey.orElse(KmsKeyAlgorithm.EC_P256)));
             signer.update(content);
             return signer.sign();
         } catch (GeneralSecurityException failure) {
@@ -35,9 +44,4 @@ public final class JcaContentSigningAdapter implements ContentSigningProviderPor
         }
     }
 
-    private static String jcaName(ContentSigningAlgorithm algorithm) {
-        return switch (algorithm) {
-            case SHA_256_WITH_ECDSA -> "SHA256withECDSA";
-        };
-    }
 }

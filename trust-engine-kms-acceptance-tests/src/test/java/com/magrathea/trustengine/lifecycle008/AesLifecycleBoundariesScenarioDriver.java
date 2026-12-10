@@ -50,6 +50,7 @@ import com.magrathea.trustengine.infrastructure.kms.nonce.NonceTransitionDurabil
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
 import com.magrathea.trustengine.infrastructure.kms.custody.RecoveryIndexDurability;
+import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodecAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.NonceCodec;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmDecryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmEncryptionAdapter;
@@ -62,9 +63,9 @@ import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
 import com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
 import com.magrathea.trustengine.kms.encryption.NonceAuthority;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename.State;
-import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState.State;
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
@@ -120,6 +121,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 /** Canonical real restricted-local composition for REQ-KMS-KEY-LIFECYCLE-008. */
 final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
     private static final long TERMINAL_COUNTER = 4_294_967_296L;
+    private static final AuditEnvelopeCodecAdapter ENVELOPE_CODEC =
+            new AuditEnvelopeCodecAdapter();
     private static final String CALLER = "data-service";
     private static final String DESTROY_CALLER = "kms-operator";
     private static final Instant CREATED_AT = Instant.parse("2026-07-20T01:00:00Z");
@@ -298,7 +301,7 @@ final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
             byte[] encoded = historicalEnvelopes.get(handle);
             assertEquals('M', encoded[0]);
             assertEquals(1, Byte.toUnsignedInt(encoded[8]));
-            assertEquals(handle, AuditEnvelope.parse(encoded).keyHandle());
+            assertEquals(handle, ENVELOPE_CODEC.parse(encoded).keyHandle());
         }
     }
 
@@ -383,7 +386,7 @@ final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
 
         byte[] terminalFrame = finalRecoveryFrame();
         assertEquals(2, Byte.toUnsignedInt(terminalFrame[18]), "final schema-3 record must be TOMBSTONE");
-        AuditEnvelope envelope = AuditEnvelope.parse(historicalEnvelopes.get(DESTROYING));
+        AuditEnvelope envelope = ENVELOPE_CODEC.parse(historicalEnvelopes.get(DESTROYING));
         for (byte[] forbidden : List.of(
                 secrets.get(DESTROYING),
                 plaintexts.get(DESTROYING),
@@ -445,7 +448,7 @@ final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
                 },
                 audit,
                 ignored -> {
-                });
+                }, ENVELOPE_CODEC);
         assertThrows(RuntimeException.class, () -> restartedDecrypt.execute(
                 decryptRequest(DESTROYING, historicalEnvelopes.get(DESTROYING))));
         assertEquals(0, restartedProviderCalls.get());
@@ -463,7 +466,7 @@ final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
         assertEquals(exhaustedAuthorityDigest, sha256(Files.readAllBytes(exhaustedAuthorityPath)));
         NonceAuthority immutableAuthority = NonceCodec.parse(
                 ByteBuffer.wrap(Files.readAllBytes(exhaustedAuthorityPath)));
-        NonceAuthorityStateBasename authorityState = parseNonceAuthorityStateBasename(
+        NonceAuthorityState authorityState = parseNonceAuthorityStateBasename(
                 immutableAuthority, exhaustedAuthorityPath.getFileName().toString());
         assertEquals(State.CLOSED, authorityState.state());
         assertEquals(TERMINAL_COUNTER, authorityState.nextCounter());
@@ -471,7 +474,7 @@ final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
         assertArrayEquals(plaintexts.get(ENABLED), enabledDecrypted);
         assertEquals(1, encryptionProviderCalls.get(ENABLED).get());
         assertEquals(1, decryptionProviderCalls.get(ENABLED).get());
-        assertEquals(ENABLED, AuditEnvelope.parse(enabledEncrypted).keyHandle());
+        assertEquals(ENABLED, ENVELOPE_CODEC.parse(enabledEncrypted).keyHandle());
     }
 
     void assertExplicitNonClaims() {
@@ -570,7 +573,7 @@ final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
                 },
                 audit,
                 ignored -> {
-                });
+                }, ENVELOPE_CODEC);
         decrypt = new DecryptContentUseCase(
                 orderedAdmission,
                 (handle, scheme, nonce, aad, ciphertext, tag) -> {
@@ -579,7 +582,7 @@ final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
                 },
                 audit,
                 ignored -> {
-                });
+                }, ENVELOPE_CODEC);
     }
 
     private PolicyEnforcedAesOperationAdmissionUseCase admission(
@@ -666,11 +669,11 @@ final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
     private byte[] createHistoricalEnvelope(KeyHandle handle, int index) {
         byte[] nonce = sequence(12, 0x61 + index * 0x10);
         byte[] plaintext = plaintexts.get(handle);
-        byte[] aad = AuditEnvelope.canonicalAad(handle, plaintext.length);
+        byte[] aad = ENVELOPE_CODEC.canonicalAad(handle, plaintext.length);
         AesGcmEncryptionResult encrypted = new RestrictedLocalJcaAesGcmEncryptionAdapter(custody)
                 .encrypt(handle, KmsEncryptionScheme.AES_256_GCM, nonce, aad, plaintext);
-        byte[] encoded = new AuditEnvelope(
-                handle, nonce, encrypted.ciphertext(), encrypted.tag()).encode();
+        byte[] encoded = ENVELOPE_CODEC.encode(new AuditEnvelope(
+                handle, nonce, encrypted.ciphertext(), encrypted.tag()));
         Arrays.fill(nonce, (byte) 0);
         Arrays.fill(aad, (byte) 0);
         return encoded;
@@ -684,7 +687,7 @@ final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
         NonceAuthority immutableAuthority = new NonceAuthority(
                 EXHAUSTED,
                 recovered.secretCustodyContext().orElseThrow().nonceFixedField());
-        NonceAuthorityStateBasename terminalAuthorityState = new NonceAuthorityStateBasename(
+        NonceAuthorityState terminalAuthorityState = new NonceAuthorityState(
                 immutableAuthority,
                 State.CLOSED,
                 TERMINAL_COUNTER,
@@ -779,17 +782,17 @@ final class AesLifecycleBoundariesScenarioDriver implements AutoCloseable {
     }
 
     private static String serializeNonceAuthorityStateBasename(
-            NonceAuthorityStateBasename authorityState) throws ReflectiveOperationException {
+            NonceAuthorityState authorityState) throws ReflectiveOperationException {
         return String.class.cast(invokeNonceAuthoritySerializer(
                 "serializeStateBasename",
-                new Class<?>[]{NonceAuthorityStateBasename.class},
+                new Class<?>[]{NonceAuthorityState.class},
                 authorityState));
     }
 
-    private static NonceAuthorityStateBasename parseNonceAuthorityStateBasename(
+    private static NonceAuthorityState parseNonceAuthorityStateBasename(
             NonceAuthority authority,
             String basename) throws ReflectiveOperationException {
-        return NonceAuthorityStateBasename.class.cast(invokeNonceAuthoritySerializer(
+        return NonceAuthorityState.class.cast(invokeNonceAuthoritySerializer(
                 "parseStateBasename",
                 new Class<?>[]{NonceAuthority.class, String.class},
                 authority,

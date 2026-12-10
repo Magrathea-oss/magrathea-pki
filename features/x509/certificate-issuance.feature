@@ -58,6 +58,7 @@ Feature: X.509 certificate issuance workflow
     Then the issued certificate has basicConstraints with CA:FALSE
     And the certificate has keyUsages digitalSignature and keyEncipherment
     And the certificate has extendedKeyUsages serverAuth
+    And the basicConstraints and keyUsage extensions are critical while extendedKeyUsage is non-critical
     And the certificate is signed with the intermediate CA's KMS-managed key using SHA-256-with-ECDSA
     And the certificate signature verifies against the intermediate CA's public key
 

@@ -14,6 +14,10 @@ public class PolicyEvaluationIdSpec extends PolicyEvaluationIdSpecSupport {
         shouldBeARecord();
         beConstructedWith(canonicalToken);
         token().shouldReturn(canonicalToken);
+        for (char canonicalTail : new char[]{'A', 'Q', 'g', 'w'}) {
+            String canonicalTailToken = canonicalToken.substring(0, 21) + canonicalTail;
+            shouldEqual(new PolicyEvaluationId(canonicalTailToken).token(), canonicalTailToken);
+        }
 
         PolicyEvaluationId identity = new PolicyEvaluationId(canonicalToken);
         shouldEqual(identity, new PolicyEvaluationId(canonicalToken));

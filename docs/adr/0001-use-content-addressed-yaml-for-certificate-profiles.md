@@ -33,7 +33,7 @@ An accepted source document represents one mapping with these fields:
 
 After default expansion, the canonical object always has exactly these six top-level fields: `subjectTemplate`, `publicKeyAlgorithms`, `validityDays`, `keyUsages`, `extendedKeyUsages`, and `basicConstraints`.
 
-The initial enum vocabularies are closed, ASCII, and case-sensitive:
+The initial enum vocabularies are closed, ASCII, and case-sensitive. The opt-in laboratory profiles add the pure ML-DSA and SLH-DSA subject key tokens as defined in the taxonomy feature. The v1 schema, canonical form and existing profile identities remain valid.
 
 * `publicKeyAlgorithms`: `EC_P256`, `RSA_3072`;
 * `keyUsages`: `digitalSignature`, `contentCommitment`, `keyEncipherment`, `dataEncipherment`, `keyAgreement`, `keyCertSign`, `cRLSign`, `encipherOnly`, `decipherOnly`;
@@ -141,6 +141,12 @@ All `REQ-X509-PROFILE-INTEGRITY-001` through `015` scenarios in [`features/x509/
 The complete implemented-only X.509 Cucumber suite is GREEN at 36/36 scenarios and 186/186 steps: 26 profile-integrity scenarios, one lifecycle-envelope scenario, and nine subject-public-key taxonomy scenarios. The X.509 JavaSpec suite remains GREEN at 16/16.
 
 This is in-process semantic validation, not deployed e2e evidence. A production manifest parser, filesystem or Git content-loader adapter, audit persistence and delivery, HTTP or CLI exposure, issuance-policy validation, certificate issuance, and deployed wiring remain absent. Commit `c6702cd` completed the Maven extraction to `trust-engine-x509-domain`, `trust-engine-x509-application`, `trust-engine-x509-infrastructure`, and `trust-engine-x509-acceptance-tests`; all four X.509 `src` trees are byte-identical across that commit, so it provides extraction-only evidence rather than new runtime behavior.
+
+### Implementation evidence: post-NFC subject-template size boundary (2026-10-21)
+
+The normative 1–1024 UTF-8-byte requirement remains unchanged, but byte-length admission now belongs to `SnakeYamlCertificateProfileAdmissionAdapter`: it measures the normalized `SubjectTemplate` before forming a `CertificateProfile`. The pure domain value retains NFC normalization, non-empty and Unicode/control validation without encoding UTF-8. The requirement is scoped to YAML profile admission; production construction-site scan found no other non-test `SubjectTemplate` construction path.
+
+`REQ-X509-PROFILE-INTEGRITY-016` covers 512 decomposed `e`+acute sequences (NFC result: exactly 1024 UTF-8 bytes, admitted) and 513 sequences (1026 bytes after NFC, rejected before a model or identity is produced). The focused `SubjectTemplateSpec` passes 3/3 examples, the X.509 domain module passes 306 tests, profile-integrity acceptance passes 28 scenarios / 137 steps, and the architecture suite passes 24 rules. Full `mvn -B test -DskipITs=false` passes all 23 reactor projects. Detailed RED/GREEN evidence is in [`BL-PKI-M2-X509-SUBJECT-TEMPLATE-UTF8-BOUNDARY-20261021-001`](../baselines/BL-PKI-M2-X509-SUBJECT-TEMPLATE-UTF8-BOUNDARY-20261021-001.md).
 
 ## Consequences
 

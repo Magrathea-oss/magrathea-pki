@@ -1,7 +1,7 @@
 package com.magrathea.trustengine.decryptionfailure004;
 
-import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodec;
-import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort.AuditEnvelope;
+import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodecAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -21,11 +21,11 @@ final class DecryptionFailureEnvelopeValidationAdapter {
     private static final int TAG_LENGTH = 16;
 
     byte[] encode(AuditEnvelope envelope) {
-        return AuditEnvelopeCodec.encode(envelope);
+        return new AuditEnvelopeCodecAdapter().encode(envelope);
     }
 
     byte[] canonicalAad(KeyHandle keyHandle, int ciphertextLength) {
-        return AuditEnvelopeCodec.encodeCanonicalAad(keyHandle, ciphertextLength);
+        return new AuditEnvelopeCodecAdapter().canonicalAad(keyHandle, ciphertextLength);
     }
 
     byte[] alterMagic(AuditEnvelope envelope) {

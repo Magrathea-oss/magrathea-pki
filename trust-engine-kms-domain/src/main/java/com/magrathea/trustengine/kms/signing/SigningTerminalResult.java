@@ -1,6 +1,6 @@
 package com.magrathea.trustengine.kms.signing;
 
 public sealed interface SigningTerminalResult
-        permits SigningSuccessResult, SigningFailureResult, SigningUncertainResult {
+        permits SigningSuccessPayload, SigningFailureResult, SigningUncertainResult {
     SigningTerminalOutcome outcome();
 }

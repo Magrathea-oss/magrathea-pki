@@ -58,6 +58,69 @@ Feature: Governed X.509 certificate profile lifecycle events
     And no envelope field is omitted, empty, or represented only as unstructured text
     And the envelope does not assert persistence, stream placement, publication, projection, read-model availability, replay support, or runtime Git integration
 
+  @functional-requirement @partial @req-x509-profile-lifecycle-001
+  Scenario Outline: Reject an event envelope with invalid required metadata
+    When the lifecycle event envelope field "<field>" has invalid value "<value>"
+    Then lifecycle event envelope construction is rejected
+
+    Examples:
+      | field            | value      |
+      | eventId          | null       |
+      | eventId          | blank      |
+      | eventId          | empty      |
+      | eventId          | whitespace |
+      | aggregateId      | null       |
+      | aggregateId      | blank      |
+      | aggregateId      | empty      |
+      | aggregateId      | whitespace |
+      | aggregateVersion | 0          |
+      | aggregateVersion | -1         |
+      | eventType        | null       |
+      | occurredAt       | null       |
+      | actor            | null       |
+      | actor            | blank      |
+      | actor            | empty      |
+      | actor            | whitespace |
+      | causationId      | null       |
+      | causationId      | blank      |
+      | causationId      | empty      |
+      | causationId      | whitespace |
+      | correlationId    | null       |
+      | correlationId    | blank      |
+      | correlationId    | empty      |
+      | correlationId    | whitespace |
+      | schemaVersion    | null       |
+      | schemaVersion    | blank      |
+      | schemaVersion    | empty      |
+      | schemaVersion    | whitespace |
+      | payload          | null       |
+
+  @functional-requirement @partial @req-x509-profile-lifecycle-001
+  Scenario Outline: Reject a registered-profile payload with invalid required facts
+    When the registered-profile payload field "<field>" has invalid value "<value>"
+    Then registered-profile payload construction is rejected
+
+    Examples:
+      | field          | value      |
+      | profileId      | null       |
+      | profileId      | blank      |
+      | profileId      | empty      |
+      | profileId      | whitespace |
+      | profilePath    | null       |
+      | profilePath    | blank      |
+      | profilePath    | empty      |
+      | profilePath    | whitespace |
+      | lifecycleState | null       |
+      | reason         | null       |
+      | reason         | blank      |
+      | reason         | empty      |
+      | reason         | whitespace |
+
+  @functional-requirement @partial @req-x509-profile-lifecycle-001
+  Scenario: Preserve significant whitespace in nonblank lifecycle metadata
+    When Magrathea creates a lifecycle envelope preserving significant whitespace
+    Then the event actor and payload reason preserve their supplied whitespace
+
   @functional-requirement @not-implemented @req-x509-profile-lifecycle-002
   Scenario: Register a certificate profile into REGISTERED lifecycle state
     Given a Registration Authority Operator "ra-operator@example.test" intends to register a new certificate profile

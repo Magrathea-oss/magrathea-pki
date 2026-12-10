@@ -45,7 +45,7 @@ import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
-import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
+import com.magrathea.trustengine.application.kms.signing.SigningSuccessResult;
 import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
@@ -335,7 +335,7 @@ public class KmsSigningAuditCommitFailureSteps {
         Map<String, byte[]> journalBeforeRecovery = LogicalSigningJournalEvidence.snapshot(journal);
         byte[] outboxBeforeRecovery = Files.readAllBytes(outbox.outboxPath());
 
-        RecoverAuditedSigningUseCase recovery = new RecoverAuditedSigningUseCase(
+        RecoverAuditedSigningUseCase recovery = KmsAcceptanceUseCaseFactory.recovery(
                 this::authorize,
                 custody,
                 keyProvider,
@@ -522,7 +522,7 @@ public class KmsSigningAuditCommitFailureSteps {
                     new RestrictedLocalSigningAuditOutboxAdapter(shadow.signingOutboxDirectory));
             assertArrayEquals(corruptedOutbox, Files.readAllBytes(shadow.outbox.outboxPath()));
 
-            RecoverAuditedSigningUseCase recovery = new RecoverAuditedSigningUseCase(
+            RecoverAuditedSigningUseCase recovery = KmsAcceptanceUseCaseFactory.recovery(
                     shadow::authorize,
                     shadow.custody,
                     shadow.keyProvider,
@@ -624,7 +624,7 @@ public class KmsSigningAuditCommitFailureSteps {
     }
 
     private AuditedSignContentUseCase coordinator(Clock clock) {
-        return new AuditedSignContentUseCase(
+        return KmsAcceptanceUseCaseFactory.auditedSigning(
                 this::authorize,
                 custody,
                 keyProvider,

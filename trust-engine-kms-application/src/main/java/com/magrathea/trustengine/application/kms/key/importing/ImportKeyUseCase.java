@@ -3,66 +3,63 @@ package com.magrathea.trustengine.application.kms.key.importing;
 import com.magrathea.trustengine.application.kms.audit.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.audit.KeyAuditEventType;
 import com.magrathea.trustengine.application.kms.audit.KeyAuditPort;
-import com.magrathea.trustengine.kms.key.importing.KeyImportError;
-import com.magrathea.trustengine.kms.key.importing.KeyImportRequest;
-import com.magrathea.trustengine.kms.key.importing.KeyImportResult;
-import com.magrathea.trustengine.kms.key.importing.KeyImportService;
-
+import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.kms.key.KeyLifecycleState;
+import com.magrathea.trustengine.kms.key.KeyMetadata;
+import com.magrathea.trustengine.kms.key.KeyOrigin;
 import java.time.Instant;
 import java.util.Objects;
 
 /**
- * Application use case that delegates key import to the domain
- * {@link KeyImportService} and records audit events on success.
+ * Imports parsed key material into custody and records its successful audit event.
  *
- * <p>Translates the application-layer {@link ImportKeyCommand} into the domain
- * {@link KeyImportRequest}, invokes the domain service, and maps the domain
- * {@link KeyImportResult} to the application {@link ImportKeyResult}.
- *
- * <p>On successful import, records a {@code KEY_IMPORTED} audit event via
- * the {@link KeyAuditPort}. On failure, no audit event is recorded.
- *
- * <p>This use case owns no domain rules — it extracts, delegates, maps, and records.
- *
- * <p>Traceability: UC-KMS-KEY-IMPORT; feature {@code features/kms/key-import.feature}.
+ * <p>Traceability: UC-KMS-KEY-IMPORT; {@code features/kms/key-import.feature};
+ * ARC42 requirements appendix A.6, REQ-KMS-KEY-IMPORT-003 through -005.</p>
  */
 public final class ImportKeyUseCase implements KeyImportPort {
-
-    private final KeyImportService keyImportService;
+    private final KeyImportParserPort parser;
+    private final KeyImportRepository repository;
     private final KeyAuditPort auditPort;
 
-    public ImportKeyUseCase(KeyImportService keyImportService, KeyAuditPort auditPort) {
-        this.keyImportService = Objects.requireNonNull(keyImportService, "keyImportService");
+    public ImportKeyUseCase(
+            KeyImportParserPort parser, KeyImportRepository repository, KeyAuditPort auditPort) {
+        this.parser = Objects.requireNonNull(parser, "parser");
+        this.repository = Objects.requireNonNull(repository, "repository");
         this.auditPort = Objects.requireNonNull(auditPort, "auditPort");
     }
 
     @Override
     public ImportKeyResult importKey(ImportKeyCommand command, String callerIdentity) {
         Objects.requireNonNull(command, "command");
-        Objects.requireNonNull(callerIdentity, "callerIdentity");
+        if (callerIdentity == null || callerIdentity.isBlank()) {
+            throw new IllegalArgumentException("callerIdentity must be non-blank");
+        }
+        byte[] keyMaterial = command.keyMaterial();
+        if (keyMaterial.length < 8) {
+            return malformedStructure("Invalid PKCS#8 structure");
+        }
 
-        // Translate application command to domain request
-        KeyImportRequest request = new KeyImportRequest(
-                command.keyMaterial(),
-                command.label(),
-                command.usages());
-
-        // Delegate to domain service
-        KeyImportResult domainResult = keyImportService.importKey(request, callerIdentity);
-
-        // Map domain result to application result and record audit on success
-        return switch (domainResult) {
-            case KeyImportResult.Success s -> {
-                // Record KEY_IMPORTED audit event
-                KeyAuditEvent auditEvent = new KeyAuditEvent(
-                        KeyAuditEventType.KEY_IMPORTED,
-                        s.keyHandle(),
-                        callerIdentity,
-                        Instant.now());
-                auditPort.record(auditEvent);
-                yield new ImportKeyResult.Success(s.keyHandle(), s.keyMetadata());
-            }
-            case KeyImportResult.Failure f -> new ImportKeyResult.Failure(f.error());
+        return switch (parser.parse(keyMaterial)) {
+            case KeyImportParseResult.Success parsed -> importParsedKey(command, callerIdentity, keyMaterial, parsed);
+            case KeyImportParseResult.Failure failure -> new ImportKeyResult.Failure(failure.error());
         };
+    }
+
+    private ImportKeyResult importParsedKey(
+            ImportKeyCommand command,
+            String callerIdentity,
+            byte[] keyMaterial,
+            KeyImportParseResult.Success parsed) {
+        KeyMetadata metadata = new KeyMetadata(
+                parsed.algorithm(), command.usages(), command.label(),
+                KeyLifecycleState.ENABLED, KeyOrigin.IMPORTED, Instant.now());
+        KeyHandle keyHandle = repository.store(metadata, keyMaterial);
+        auditPort.record(new KeyAuditEvent(
+                KeyAuditEventType.KEY_IMPORTED, keyHandle, callerIdentity, Instant.now()));
+        return new ImportKeyResult.Success(keyHandle, metadata);
+    }
+
+    private ImportKeyResult malformedStructure(String detail) {
+        return new ImportKeyResult.Failure(new KeyImportError.MalformedKeyStructure(detail));
     }
 }

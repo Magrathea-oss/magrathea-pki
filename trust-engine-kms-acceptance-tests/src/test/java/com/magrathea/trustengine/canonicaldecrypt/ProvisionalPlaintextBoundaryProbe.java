@@ -10,10 +10,10 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 import com.magrathea.trustengine.application.kms.encryption.DecryptionFailedException;
-import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodec;
+import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodecAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmDecryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
-import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort.AuditEnvelope;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.security.GeneralSecurityException;
@@ -228,7 +228,8 @@ final class ProvisionalPlaintextBoundaryProbe {
                 keyHandle,
                 KmsEncryptionScheme.AES_256_GCM,
                 envelope.nonce(),
-                AuditEnvelopeCodec.encodeCanonicalAad(envelope),
+                new AuditEnvelopeCodecAdapter().canonicalAad(
+                        envelope.keyHandle(), envelope.ciphertext().length),
                 envelope.ciphertext(),
                 envelope.tag());
     }

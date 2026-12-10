@@ -2,6 +2,10 @@ package com.magrathea.trustengine.api.adapter;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.hateoas.MediaTypes;
+import org.springframework.hateoas.config.EnableHypermediaSupport;
+import org.springframework.hateoas.config.EnableHypermediaSupport.HypermediaType;
+import org.springframework.hateoas.support.WebStack;
 import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.server.RequestPredicates;
 import org.springframework.web.reactive.function.server.RouterFunction;
@@ -18,14 +22,17 @@ import org.springframework.web.reactive.function.server.ServerResponse;
  * UC-KMS-SIGN, UC-KMS-VERIFY-CONTENT.
  */
 @Configuration
+@EnableHypermediaSupport(type = HypermediaType.HAL, stacks = WebStack.WEBFLUX)
 public class KmsRouter {
 
     @Bean
     public RouterFunction<ServerResponse> kmsRoute(KmsKeyHandler handler) {
         return RouterFunctions
                 .route(RequestPredicates.POST("/api/kms/keys")
-                        .and(RequestPredicates.accept(MediaType.APPLICATION_JSON)),
+                        .and(RequestPredicates.accept(MediaType.APPLICATION_JSON, MediaTypes.HAL_JSON)),
                         handler::generateKey)
+                .andRoute(RequestPredicates.GET(KmsLinks.KEY_BASE_PROFILES_PATH),
+                        handler::listKeyBaseProfiles)
                 .andRoute(RequestPredicates.GET("/api/kms/keys"),
                         handler::listKeys)
                 .andRoute(RequestPredicates.GET("/api/kms/keys/{keyId}"),

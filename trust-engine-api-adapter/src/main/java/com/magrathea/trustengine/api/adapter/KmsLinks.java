@@ -17,6 +17,8 @@ public final class KmsLinks {
 
     private static final String KMS_KEYS_PATH = "/api/kms/keys";
 
+    static final String KEY_BASE_PROFILES_PATH = "/api/kms/key-base-profiles";
+
     private KmsLinks() {
     }
 
@@ -33,6 +35,10 @@ public final class KmsLinks {
     /** Link to generate a new key (POST /api/kms/keys). */
     public static Link generate() {
         return Link.of(KMS_KEYS_PATH, LinkRelation.of("generate"));
+    }
+
+    public static Link keyBaseProfiles() {
+        return Link.of(KEY_BASE_PROFILES_PATH, IanaLinkRelations.SELF);
     }
 
     /** Link to destroy a specific key. */

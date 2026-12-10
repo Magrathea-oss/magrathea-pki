@@ -2,6 +2,7 @@ package com.magrathea.trustengine.infrastructure.kms.journal.ops;
 
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeys;
+import com.magrathea.trustengine.application.kms.signing.SigningRequestFingerprintCodecPort;
 import com.magrathea.trustengine.infrastructure.kms.journal.cipher.*;
 import com.magrathea.trustengine.infrastructure.kms.journal.codec.ReservationPayloadCodec;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
@@ -29,14 +30,17 @@ public final class JournalOpReserve {
     private final Path journalPath;
     private final SigningResultJournalKeyProvider keyProvider;
     private final java.security.SecureRandom secureRandom;
+    private final SigningRequestFingerprintCodecPort fingerprintCodec;
 
     public JournalOpReserve(
             Path journalPath,
             SigningResultJournalKeyProvider keyProvider,
-            java.security.SecureRandom secureRandom) {
+            java.security.SecureRandom secureRandom,
+            SigningRequestFingerprintCodecPort fingerprintCodec) {
         this.journalPath = journalPath;
         this.keyProvider = keyProvider;
         this.secureRandom = secureRandom;
+        this.fingerprintCodec = fingerprintCodec;
     }
 
     public Flux<SigningJournalEvent> reserve(
@@ -49,7 +53,8 @@ public final class JournalOpReserve {
                 // 2. Compute binding tag (crypto)
                 byte[] tag;
                 try {
-                    tag = FrameBinding.requestBindingTag(binding, keys.requestBindingKey());
+                    tag = FrameBinding.requestBindingTag(
+                            binding, keys.requestBindingKey(), fingerprintCodec);
                 } catch (GeneralSecurityException e) {
                     emitter.error(new IOException("Cannot compute binding tag", e));
                     return;
@@ -93,7 +98,7 @@ public final class JournalOpReserve {
                 writeChannel.close();
 
                 String commitment = FrameCommitment.frameCommitment(
-                        FrameConstants.RESERVATION_COMMITMENT_DOMAIN, frame);
+                        FrameConstants.reservationCommitmentDomain(), frame);
                 emitter.next(new SigningJournalEvent.SigningSlotReserved(
                         binding,
                         initialRequestTime != null

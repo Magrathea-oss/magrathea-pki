@@ -1,0 +1,7 @@
+subjectTemplate: CN=Magrathea Staging Root CA
+publicKeyAlgorithms: [EC_P256]
+validityDays: 180
+keyUsages: [keyCertSign, cRLSign]
+basicConstraints:
+  ca: true
+  pathLength: 1

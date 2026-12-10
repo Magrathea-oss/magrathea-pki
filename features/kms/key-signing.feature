@@ -74,6 +74,7 @@ Feature: KMS Key Signing and Signature Verification
     And the supplied digest is exactly 32 bytes
     When the client calls signPrehashed with the key's KeyHandle, SHA-256-with-ECDSA, digest algorithm SHA-256, and the digest
     Then the KMS signs the supplied digest without hashing it again
+    And the caller's digest remains unchanged after signing
     And the KMS returns a DER-encoded ECDSA-Sig-Value containing r and s
     And verification against the original content and corresponding public key using SHA-256-with-ECDSA is VALID
 

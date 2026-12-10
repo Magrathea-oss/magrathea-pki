@@ -1,7 +1,6 @@
 package com.magrathea.trustengine.api.adapter;
 
 import com.magrathea.trustengine.application.x509.deployment.policy.EvaluateDeploymentPolicyCommand;
-import com.magrathea.trustengine.application.x509.deployment.policy.EvaluateDeploymentPolicyResult;
 import com.magrathea.trustengine.application.x509.deployment.policy.EvaluateDeploymentPolicyUseCase;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
 import java.time.Instant;
@@ -35,27 +34,33 @@ public final class DeploymentPolicyHandler {
     public Mono<ServerResponse> evaluateDeploymentPolicy(ServerRequest request) {
         return request.bodyToMono(EvaluatePolicyRequest.class)
                 .flatMap(body -> {
+                    final EvaluateDeploymentPolicyCommand command;
                     try {
                         byte[] policyYamlBytes = Base64.getDecoder().decode(body.policyYamlBase64());
                         CertificateProfileId profileId = new CertificateProfileId(body.profileId());
                         Instant evaluationInstant = body.evaluationInstant() != null
                                 ? Instant.parse(body.evaluationInstant())
                                 : Instant.now();
-                        EvaluateDeploymentPolicyCommand command = new EvaluateDeploymentPolicyCommand(
+                        command = new EvaluateDeploymentPolicyCommand(
                                 policyYamlBytes, profileId, evaluationInstant);
-                        EvaluateDeploymentPolicyResult result = evaluateUseCase.evaluate(command);
-                        List<Link> links = X509Links.forDeploymentPolicyEvaluation();
-                        PolicyResponse response = PolicyResponse.fromResult(result, links);
-                        return ServerResponse.ok()
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .bodyValue(response);
                     } catch (IllegalArgumentException e) {
                         return Mono.error(new ResponseStatusException(
                                 HttpStatus.BAD_REQUEST, e.getMessage(), e));
-                    } catch (Exception e) {
-                        return Mono.error(new ResponseStatusException(
-                                HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage(), e));
                     }
+                    return evaluateUseCase.evaluate(command)
+                            .flatMap(result -> {
+                                List<Link> links = X509Links.forDeploymentPolicyEvaluation();
+                                PolicyResponse response = PolicyResponse.fromResult(result, links);
+                                return ServerResponse.ok()
+                                        .contentType(MediaType.APPLICATION_JSON)
+                                        .bodyValue(response);
+                            })
+                            .onErrorMap(IllegalArgumentException.class, e -> new ResponseStatusException(
+                                    HttpStatus.BAD_REQUEST, e.getMessage(), e))
+                            .onErrorMap(e -> e instanceof ResponseStatusException
+                                    ? e
+                                    : new ResponseStatusException(
+                                            HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage(), e));
                 })
                 .switchIfEmpty(Mono.error(new ResponseStatusException(
                         HttpStatus.BAD_REQUEST, "Request body required")));

@@ -68,6 +68,107 @@ Feature: KMS Audit Trail for Key Operations
     And neither audit event contains content, digest, signature, private material, provider secret, credential, or transport correlation data
     And reopening both durable stores yields the same operation, exact signature result, and two audit events unchanged
 
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-010 @terminal-outcome-wire-token
+  Scenario Outline: Infrastructure preserves stable signing terminal outcome tokens
+    Given the semantic signing terminal outcome is "<outcome>"
+    When infrastructure encodes and decodes the signing audit outcome
+    Then the exact wire token is "<token>" and resolves to the same semantic outcome
+
+    Examples:
+      | outcome           | token             |
+      | SUCCESS           | SUCCESS           |
+      | FAILURE           | FAILURE           |
+      | OUTCOME_UNCERTAIN | OUTCOME_UNCERTAIN |
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-010 @terminal-outcome-wire-token
+  Scenario Outline: Infrastructure rejects noncanonical signing terminal outcome tokens
+    Given the signing audit outcome token is "<token>"
+    When infrastructure decodes the signing audit outcome
+    Then the token is not recognized as a semantic signing terminal outcome
+
+    Examples:
+      | token              |
+      | success             |
+      | failure             |
+      | outcome_uncertain   |
+      | LEADING_SPACE       |
+      | TRAILING_SPACE      |
+      | SPACED_UNCERTAIN    |
+      | UNCERTAIN           |
+      | NULL                |
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-002 @terminal-success-result-copy
+  Scenario: Preserve the exact signature in an immutable terminal success result
+    Given the signing provider returned signature bytes "3006020101020101"
+    When the provider input and an exposed terminal-result copy are mutated
+    Then the terminal result still contains the original signature bytes
+    And a missing provider signature is rejected with code "SIGNING_PROVIDER_INVALID_RESULT"
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-002 @terminal-payload-caller-utf8
+  Scenario: Reject malformed UTF-8 caller identity in a persisted signing result
+    Given a signing terminal payload contains malformed UTF-8 in its caller identity field
+    When the terminal payload decoder parses the signing result
+    Then caller identity UTF-8 is rejected before a request binding is returned
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-002 @terminal-caller-utf8-encoding
+  Scenario: Reject malformed UTF-16 before encoding a signing caller identity
+    Given the caller identity contains an unpaired high surrogate
+    When infrastructure encodes the caller identity as a bounded UTF-8 field
+    Then strict caller identity encoding fails with an IOException
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-002 @REQ-KMS-KEY-AUDIT-010 @terminal-payload-fingerprint-length
+  Scenario Outline: Reject signing request fingerprints that are not exactly 32 bytes
+    Given a signing terminal payload contains a <length>-byte request fingerprint field
+    When the terminal payload decoder parses the signing result
+    Then request fingerprint length is rejected before a request binding is returned
+
+    Examples:
+      | length |
+      | 31     |
+      | 33     |
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-002 @terminal-intent-commitment-ascii
+  Scenario: Reject a non-ASCII intent commitment before encoding a signing terminal payload
+    Given the signing terminal payload has a non-ASCII intent commitment
+    When infrastructure encodes the signing terminal result
+    Then malformed intent commitment text is rejected before payload bytes are produced
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-002 @REQ-KMS-KEY-AUDIT-010 @terminal-payload-ascii-decoding
+  Scenario Outline: Reject non-ASCII bytes in persisted signing terminal fields
+    Given a signing terminal payload contains a non-ASCII byte in the "<wireField>" field
+    When the terminal payload decoder parses the signing result
+    Then strict ASCII decoding rejects the "<wireField>" field before a request binding is returned
+
+    Examples:
+      | wireField         |
+      | intent commitment |
+      | operation kind    |
+      | signing scheme    |
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-002 @REQ-KMS-KEY-AUDIT-010 @terminal-result-ascii-decoding
+  Scenario: Reject non-ASCII failure-code bytes in a persisted signing result
+    Given a persisted signing failure result contains a non-ASCII failure-code byte
+    When the signing result decoder parses the result
+    Then strict ASCII decoding rejects the failure code
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-002
+  Scenario: Preserve the exact 512-byte caller identity at fingerprint encoding
+    Given the signing-request caller identity is 256 repetitions of "é"
+    When infrastructure calculates the strict signing-request fingerprint
+    Then a fingerprint is produced for the exact caller identity
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-002
+  Scenario: Reject an oversized caller identity before signing fingerprint creation
+    Given the signing-request caller identity is 513 repetitions of "a"
+    When infrastructure calculates the strict signing-request fingerprint
+    Then caller identity encoding fails before a fingerprint is produced
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-002
+  Scenario: Reject malformed UTF-16 before signing fingerprint creation
+    Given the signing-request caller identity contains an unpaired high surrogate
+    When infrastructure calculates the strict signing-request fingerprint
+    Then caller identity encoding fails before a fingerprint is produced
+
   @functional-requirement @implemented-and-validated @adr-0010 @REQ-KMS-KEY-AUDIT-003
   Scenario: Completed logical key destruction generates one durable KEY_DESTROYED event
     Given authenticated caller "kms-operator" is authorized to destroy a key with KeyHandle "KH-001"
@@ -81,6 +182,13 @@ Feature: KMS Audit Trail for Key Operations
     And the event is committed after provider-scoped destruction and the durable terminal tombstone
     And the event timestamp is after the KEY_CREATED event timestamp
 
+  @functional-requirement @implemented-and-validated @adr-0010 @REQ-KMS-KEY-AUDIT-003 @strict-destruction-caller-utf8
+  Scenario: Reject malformed destruction caller identity before writing an audit frame
+    Given the durable local outbox is initialized for strict caller-identity validation
+    When the internal KMS audit publisher records a destruction event with an unpaired high surrogate in its caller identity
+    Then strict audit serialization rejects the malformed caller identity
+    And the durable outbox remains unchanged with no committed destruction event
+
   @functional-requirement @implemented-and-validated @adr-0009 @adr-0010 @REQ-KMS-KEY-AUDIT-005
   Scenario: Conflicting reuse of a committed audit-event identity preserves the durable local outbox
     Given the durable local outbox contains a committed KEY_DESTROYED event for KeyHandle "KH-001", caller "kms-operator", and destruction operation identity "destroy-001"
@@ -90,6 +198,13 @@ Feature: KMS Audit Trail for Key Operations
     And exactly one committed KEY_DESTROYED event has destruction operation identity "destroy-001"
     And the durable local outbox bytes are unchanged
     And reopening the durable local outbox yields the original KEY_DESTROYED event unchanged
+
+  @functional-requirement @implemented-and-validated @adr-0009 @REQ-KMS-KEY-AUDIT-005 @strict-destruction-operation-utf8
+  Scenario: Reject malformed destruction operation identity before writing an audit frame
+    Given the durable local outbox is initialized for strict operation-identity validation
+    When the internal KMS audit publisher records a destruction event with an unpaired high surrogate in its operation identity
+    Then strict audit serialization rejects the malformed operation identity
+    And the durable outbox remains unchanged with no committed destruction event
 
   @functional-requirement @partial @adr-0009 @adr-0011 @REQ-KMS-KEY-AUDIT-006
   Scenario: A definite provider failure is durably terminal before its typed failure is released
@@ -165,6 +280,69 @@ Feature: KMS Audit Trail for Key Operations
     And the journal contains no private material, provider secret, credential, transport correlation data, exception message, or stack trace
     And changing one authenticated frame byte causes the typed error "SIGNING_JOURNAL_INTEGRITY_FAILURE"
     And no signing provider is invoked after that integrity failure
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-002
+  Scenario: Reject malformed UTF-16 before signing-audit UTF-8 serialization
+    Given the signing-audit caller identity contains an unpaired high surrogate
+    When infrastructure encodes the bounded signing-audit UTF-8 field
+    Then malformed signing-audit text is rejected before bytes are produced
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-002
+  Scenario: Preserve exact multi-byte caller bytes in the signing-audit frame field
+    Given the signing-audit caller identity is the exact Unicode value "München-🔐"
+    When infrastructure encodes the bounded signing-audit UTF-8 field
+    Then the signing-audit field contains exactly the original strict UTF-8 bytes
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-010
+  Scenario Outline: Reject malformed UTF-8 identity fields in a persisted signing terminal payload
+    Given a restricted local terminal payload contains malformed UTF-8 in the "<identityField>" field
+    When the restricted local signing journal decodes the terminal payload
+    Then the parser fails closed with the typed signing error "SIGNING_JOURNAL_INTEGRITY_FAILURE"
+
+    Examples:
+      | identityField   |
+      | caller identity |
+      | KeyHandle        |
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-010
+  Scenario Outline: Reject malformed UTF-16 before encoding restricted-local signing identities
+    Given the restricted-local signing identity "<identityField>" contains an unpaired high surrogate
+    When the restricted-local journal encodes that identity field as bounded UTF-8
+    Then the local journal rejects malformed identity text before persistence
+
+    Examples:
+      | identityField   |
+      | caller identity |
+      | KeyHandle        |
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-010
+  Scenario: Reject malformed UTF-8 key identifiers in persisted reservation metadata
+    Given a restricted signing reservation metadata record contains malformed UTF-8 in its key identifier
+    When infrastructure parses the restricted signing reservation metadata
+    Then reservation metadata parsing fails closed with typed signing error "SIGNING_JOURNAL_INTEGRITY_FAILURE"
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-010
+  Scenario: Reject malformed UTF-16 before encoding a reservation key identifier
+    Given the restricted signing reservation key identifier contains an unpaired high surrogate
+    When infrastructure encodes restricted signing reservation metadata
+    Then strict key identifier encoding fails before persistence
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-010
+  Scenario Outline: Reject invalid key identifiers before event-sourced reservation commitment
+    Given the signing-result journal key identifier is described as "<identifierCase>"
+    When event-sourcing infrastructure computes a fixed reservation commitment
+    Then strict event-sourcing key identifier encoding fails with an IOException before commitment creation
+
+    Examples:
+      | identifierCase          |
+      | 129 strict UTF-8 bytes   |
+      | an unpaired high surrogate |
+
+  @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-010
+  Scenario: Reject malformed UTF-8 key identifiers in event-sourced AAD
+    Given an event-sourced signing-result AAD contains malformed UTF-8 in its key identifier
+    When infrastructure parses the event-sourced AAD
+    Then AAD parsing rejects the malformed key identifier with an IOException
 
   @functional-requirement @partial @adr-0011 @REQ-KMS-KEY-AUDIT-011
   Scenario: Result-journal capacity exhaustion prevents provider invocation
@@ -514,8 +692,15 @@ Feature: KMS Audit Trail for Key Operations
       And no partial extent or reusable hole is created
       And the complete outbox bytes remain unchanged after reopen
 
-    Scenario Outline: Reject malformed UTF-16 at the strict canonical UTF-8 boundary
-      Given callerIdentity is described as <malformedUtf16> without embedding that malformed code unit in this feature file
+    Scenario: Preserve caller identity at the exact strict UTF-8 size limit
+      Given the canonical caller identity is exactly 512 strict UTF-8 bytes
+      And a new restricted local policy-denial outbox without external immutable or WORM assurance
+      When the policy-denial audit port commits the canonical event
+      Then exactly one committed event has PolicyEvaluationId "ZXZhbHVhdGlvbi0wMDAwMQ"
+      And the committed caller identity remains byte-for-byte unchanged at exactly 512 strict UTF-8 bytes
+
+    Scenario Outline: Reject caller identity outside the strict canonical UTF-8 bound
+      Given callerIdentity is described as <invalidCallerIdentity> without embedding it in this feature file
       And the complete outbox bytes, write count, and force count are recorded
       When policy-denial event admission attempts strict canonical UTF-8 encoding
       Then the event is rejected as invalid before any allocation, event, or marker write or force
@@ -523,10 +708,11 @@ Feature: KMS Audit Trail for Key Operations
       And the complete outbox bytes remain unchanged after reopen
 
       Examples:
-        | malformedUtf16                                                |
-        | one unpaired UTF-16 high surrogate                            |
-        | one unpaired UTF-16 low surrogate                             |
-        | a low surrogate followed by a high surrogate in reverse order |
+        | invalidCallerIdentity                                           |
+        | one unpaired UTF-16 high surrogate                              |
+        | one unpaired UTF-16 low surrogate                               |
+        | a low surrogate followed by a high surrogate in reverse order   |
+        | 513 strict UTF-8 bytes                                          |
 
     Scenario Outline: Fail closed when the restricted local filesystem boundary is unsafe or unsupported
       Given the policy-denial outbox path has <boundaryFailure>

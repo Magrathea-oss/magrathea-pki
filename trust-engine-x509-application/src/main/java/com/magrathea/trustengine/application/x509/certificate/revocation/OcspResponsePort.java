@@ -1,5 +1,7 @@
 package com.magrathea.trustengine.application.x509.certificate.revocation;
 
+import reactor.core.publisher.Mono;
+
 /**
  * Inbound port for OCSP (Online Certificate Status Protocol) response generation.
  *
@@ -12,8 +14,8 @@ public interface OcspResponsePort {
     /**
      * Check the certificate status and generate an OCSP response.
      *
-     * @param command the status check command containing the serial number
-     * @return the check result, either an OCSP response or a status error
+     * @param command the status check command containing the issuer-scoped certificate identity
+     * @return zero or one check result, either an OCSP response or a status error
      */
-    CheckStatusResult checkStatus(CheckStatusCommand command);
+    Mono<CheckStatusResult> checkStatus(CheckStatusCommand command);
 }

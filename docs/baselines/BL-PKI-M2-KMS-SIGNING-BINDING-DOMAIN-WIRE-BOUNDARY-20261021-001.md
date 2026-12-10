@@ -1,0 +1,28 @@
+# KMS SigningRequestBinding Domain Wire-Boundary Removal — 2026-10-21
+
+## Scope and requirement trace
+
+Under ADR 0014, `SigningRequestBinding` no longer computes UTF-8 byte length or enforces the 512-byte caller-identity wire bound in domain. It retains its semantic checks: non-null operation and caller identity, nonblank caller identity, non-null key handle/operation kind/scheme/fingerprint, and well-formed Unicode. The shared pure `UnicodeText.isWellFormed` predicate also preserves the `KeyHandle` malformed-surrogate invariant without charset dependencies in either domain value.
+
+Infrastructure `CanonicalSigningRequestInputEncoder` remains responsible for strict bounded caller UTF-8 (512 bytes) and KeyHandle UTF-8 (255 bytes) before HMAC-SHA-256. Terminal-payload, event-sourced HMAC/frame, and restricted-local journal parser/encoder paths keep their own strict local bounds. Three new Gherkin scenarios under partial `REQ-KMS-KEY-AUDIT-002` exercise the fingerprint adapter's exact 512-byte success, 513-byte rejection, and malformed UTF-16 rejection. The requirement remains `@partial`; no requirement status or application behavior was promoted.
+
+## JavaSpec RED/GREEN
+
+- **Launcher:** project-local JavaSpec `1.0.0-RC4`, SHA-256 `75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f`. RC4 lacks `--fail-if-no-specs`; runs used `--profile java21` and logs confirm discovery.
+- **Baseline:** `SigningRequestBindingSpec` passed 3/3 before the new behavior. Log `/tmp/pki-signing-binding-utf8-ownership-baseline-javaspec.log`, SHA-256 `6dd33e5ed336dd8b4be9eea26ccd22b0486811b44784638f0c104e3b883c08d1`.
+- **RED:** a new JavaSpec example required the domain value to preserve a nonblank 513-byte caller identity; the existing domain byte-bound check rejected it. JavaSpec reported 1 failed, 0 broken. Log `/tmp/pki-signing-binding-utf8-ownership-red-javaspec.log`, SHA-256 `0d3098a94fd1a294119b07c7d1c4d34f2b697fa51010a1326d5da2c2976f1c64`.
+- **GREEN:** the combined `KeyHandle` and `SigningRequestBinding` specs passed 8/8, including oversized domain identity preservation, malformed-surrogate rejection, exact equality, and existing binding relations. Log `/tmp/pki-kms-domain-text-wire-boundaries-green-javaspec.log`, SHA-256 `ab9df3d1237ea4380751a54958bd9b181ed1bb549b85e34fa8017f7e9790b564`; report `trust-engine-kms-domain/target/javaspec/kms-domain-text-wire-boundaries-green.json`, SHA-256 `aac6c30e29c4b812ff2a55336e352dd2ff844bff6f154c2669e55dcf8f9d76b9`.
+- **Domain module:** `mvn -B -pl trust-engine-kms-domain test` passed 66 tests, 0 failures/errors. Log `/tmp/pki-kms-domain-text-wire-boundaries-green-module.log`, SHA-256 `f7b3fbb0accf472652daf9337a119b5bc975f4d3b67f220b4e5d29b78e6a7ee3`.
+
+## Boundary and repository verification
+
+- **Gherkin baseline:** the three new fingerprint-boundary scenarios passed against the already-strict infrastructure adapter before the domain change; the focused Cucumber run had 122 cases, 0 failures/errors, 75 skipped. Log `/tmp/pki-signing-binding-utf8-ownership-acceptance-baseline.log`, SHA-256 `f3f0e3998dd77bd2b71bcdef3b322cca11912643510ac741a2d69748a936a173`.
+- **Gherkin GREEN:** `KmsKeyAuditCucumberTest` passed 122 cases, 0 failures/errors, 75 skipped; Maven module summary 64 tests, 0 failures/errors, 17 skipped. Log `/tmp/pki-signing-binding-utf8-ownership-green-cucumber.log`, SHA-256 `875d49b5a4be12a9d28e4fe5026c394afb0b45cfac763997166d893ea036a67c`.
+- **Architecture:** `ArchitectureRulesTest` passed 51/51, including the new rule prohibiting `java.nio.charset` dependencies in domain `SigningRequestBinding`. Log `/tmp/pki-signing-binding-utf8-ownership-green-architecture.log`, SHA-256 `0c8c0336f5622ef1f56d3d8fb4202dbfad07bd5f200c3f417c94291360f590ba`.
+- **Partial runners:** 22 planned, 0 stale/missing. Log `/tmp/pki-signing-binding-domain-wire-runner-verify.log`, SHA-256 `344cf659a22440f47dc0e9197849d2f1ed96fdcc350d76ab758cef0c09bf5ea7`.
+- **Full reactor:** `mvn -B test -DskipITs=false` passed all 23 projects; architecture rules passed 51/51. Log `/tmp/pki-full-maven-20261021-signing-binding-domain-wire-boundary.log`, SHA-256 `5cf8cad13da75718203dbdf80336d8327630481ef5d1c84384b2cd8d0eeda50b`.
+- **Partial acceptance profile:** build succeeded and remains observational: 142 passed, 0 failed, 473 undefined, 16 errors, and 544 filtered. `KmsKeyAuditPartialScenario` observed 42 passed, 0 failed, 2 undefined, 0 errors, and 78 filtered. This is not promotion evidence. Maven log `/tmp/pki-partial-acceptance-20261021-signing-binding-domain-wire-boundary.log`, SHA-256 `b741e622de84e21e989fecb50ed5f0a52a3a766f4cf66019bb6c54636b698acd`; report `/tmp/pki-partial-acceptance-report-20261021-signing-binding-domain-wire-boundary.log`, SHA-256 `d84a498dba94078772dcb52f4800957f1f5f8ab6995d0c7ff0df52b9cb307b6b`.
+- **Current matrix:** 20 feature files, 233 scenario definitions, 495 expanded cases, 22 profile-only partial runners; six existing implemented declarations still lack executed evidence and no dormant suite was found. Matrix `/tmp/pki-requirement-matrix-20261021-signing-binding-domain-wire-boundary.txt`, SHA-256 `77223bb23d0c56c1dde73b0e4b76fa369eaa8c725362814650e73207065af5ed`.
+- **Purity and whitespace:** no `java.nio.charset`, `StandardCharsets`, `getBytes`, `utf8Length`, or caller wire-size constant remains in domain `SigningRequestBinding`. `git diff --check` and `git diff --cached --check` passed.
+
+This removes only the caller UTF-8 byte-length check from the domain binding. It does not close manual journal-format debt, complete audited-signing requirements, promote partial scenarios, or complete the broader DDD objective.

@@ -1,18 +1,17 @@
 package com.magrathea.trustengine.apiadapter.x509.certificate.issuance;
 
+import com.magrathea.trustengine.apiadapter.x509.issuerprofile.IssuerSigningProfileFixtures;
 import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateDerEncoder;
 import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateIssuancePort;
 import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateIssuanceUseCase;
+import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateSigningCoordinator;
+import com.magrathea.trustengine.application.x509.certificate.issuance.IssuerContentSigningPort;
 import com.magrathea.trustengine.application.x509.certificate.issuance.TbsDerEncoderPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileRepositoryPort;
 import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.BouncyCastleCertificateDerEncoder;
 import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.BouncyCastleTbsDerEncoder;
 import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.JcaCertificateIssuanceAdapter;
-import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.SynchronousTbsDerEncoderAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
-import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
-import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
-import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -29,7 +28,8 @@ import java.security.Signature;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -75,28 +75,20 @@ public class CertificateIssuanceCucumberConfiguration {
         }
 
         @Bean
-        SigningService signingService(TestEcKey testEcKey, KeyPair intermediateCaKeyPair) {
+        IssuerContentSigningPort certificateSigningPort(TestEcKey testEcKey, KeyPair intermediateCaKeyPair) {
             Map<KeyHandle, KeyPair> keyMap = Map.of(
                     ROOT_CA_KEY_HANDLE, testEcKey.keyPair(),
                     INTERMEDIATE_CA_KEY_HANDLE, intermediateCaKeyPair);
-            return new SigningService() {
-                @Override
-                public byte[] sign(SigningKeyReference keyReference, byte[] tbsCertDer, String algorithm) {
-                    KeyPair keyPair = keyMap.get(new KeyHandle(keyReference.value()));
-                    if (keyPair == null) {
-                        throw new IllegalArgumentException(
-                                "Unknown key handle: " + keyReference.value());
-                    }
-                    try {
-                        Signature sig = Signature.getInstance("SHA256withECDSA");
-                        sig.initSign(keyPair.getPrivate());
-                        sig.update(tbsCertDer);
-                        return sig.sign();
-                    } catch (Exception e) {
-                        throw new RuntimeException("Signing failed", e);
-                    }
+            return (keyReference, tbsCertificateDer, algorithm) -> Mono.fromCallable(() -> {
+                KeyPair keyPair = keyMap.get(new KeyHandle(keyReference.value()));
+                if (keyPair == null) {
+                    throw new IllegalArgumentException("Unknown key handle: " + keyReference.value());
                 }
-            };
+                Signature signature = Signature.getInstance("SHA256withECDSA");
+                signature.initSign(keyPair.getPrivate());
+                signature.update(tbsCertificateDer);
+                return signature.sign();
+            });
         }
 
         @Bean
@@ -115,8 +107,11 @@ public class CertificateIssuanceCucumberConfiguration {
         }
 
         @Bean
-        TbsDerEncoder synchronousTbsDerEncoder(TbsDerEncoderPort tbsDerEncoderPort) {
-            return new SynchronousTbsDerEncoderAdapter(tbsDerEncoderPort);
+        CertificateSigningCoordinator certificateSigningCoordinator(
+                TbsDerEncoderPort tbsDerEncoderPort,
+                IssuerContentSigningPort certificateSigningPort) {
+            return new CertificateSigningCoordinator(tbsDerEncoderPort, certificateSigningPort,
+                    IssuerSigningProfileFixtures.profileSelection(), () -> Mono.just(java.math.BigInteger.ONE));
         }
 
         @Bean
@@ -129,11 +124,10 @@ public class CertificateIssuanceCucumberConfiguration {
         @Bean
         CertificateIssuanceUseCase certificateIssuanceUseCase(
                 CertificateProfileRepositoryPort profileRepository,
-                TbsDerEncoder tbsDerEncoder,
-                SigningService signingService,
+                CertificateSigningCoordinator signingCoordinator,
                 CertificateDerEncoder certificateDerEncoder) {
             return new CertificateIssuanceUseCase(
-                    profileRepository, tbsDerEncoder, signingService, certificateDerEncoder);
+                    profileRepository, signingCoordinator, certificateDerEncoder);
         }
     }
 
@@ -151,13 +145,13 @@ public class CertificateIssuanceCucumberConfiguration {
         }
 
         @Override
-        public Optional<CertificateProfile> findById(CertificateProfileId profileId) {
-            return Optional.ofNullable(profiles.get(profileId));
+        public Mono<CertificateProfile> findById(CertificateProfileId profileId) {
+            return Mono.justOrEmpty(profiles.get(profileId));
         }
 
         @Override
-        public List<CertificateProfile> findAll() {
-            return List.copyOf(profiles.values());
+        public Flux<CertificateProfile> findAll() {
+            return Flux.fromIterable(List.copyOf(profiles.values()));
         }
     }
 }

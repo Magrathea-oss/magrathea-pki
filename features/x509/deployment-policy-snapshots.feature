@@ -83,6 +83,7 @@ Feature: Governed YAML deployment-policy snapshots
     And the caller supplies the evaluation instant "2026-07-11T16:00:00Z"
     When Magrathea evaluates the governed operation
     Then every effective interval, transition horizon, and evidence-freshness rule is evaluated at "2026-07-11T16:00:00Z"
+    And the admitted policy snapshot is available by its immutable ID through the application repository port
     And no validator reads an implicit wall clock
     And policy evaluation performs no network access
 

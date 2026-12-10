@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '@api/ApiProvider';
-import type { KeyCollectionResponse, KeyResponse } from '@api/kms';
+import type { KeyResponse } from '@api/kms';
 
 export function KeyListPage() {
-  const { client } = useApi();
+  const { client, kms } = useApi();
   const [keys, setKeys] = useState<KeyResponse[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -18,10 +18,10 @@ export function KeyListPage() {
 
   useEffect(() => {
     let cancelled = false;
-    client
-      .get<KeyCollectionResponse>('keys')
+    kms
+      .listKeys()
       .then((response) => {
-        if (!cancelled) setKeys(response.items);
+        if (!cancelled) setKeys(response.keys);
       })
       .catch((err: unknown) => {
         if (!cancelled) {
@@ -32,14 +32,14 @@ export function KeyListPage() {
     return () => {
       cancelled = true;
     };
-  }, [client, reload]);
+  }, [kms, reload]);
 
   async function destroyKey(keyId: string): Promise<void> {
     if (!confirm('Destroy key permanently?')) return;
     setActionError(null);
     try {
       await client.del(`keys/${keyId}`);
-      setKeys((prev) => (prev === null ? prev : prev.filter((key) => key.id !== keyId)));
+      setKeys((prev) => (prev === null ? prev : prev.filter((key) => key.keyId !== keyId)));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Unknown error';
       setActionError(`Failed to destroy key: ${msg}`);
@@ -107,16 +107,16 @@ export function KeyListPage() {
         </thead>
         <tbody>
           {keys.map((key) => (
-            <tr key={key.id}>
-              <td>{key.id}</td>
+            <tr key={key.keyId}>
+              <td>{key.keyId}</td>
               <td>{key.algorithm}</td>
               <td>{key.state}</td>
-              <td>{key.created}</td>
+              <td>{key.createdAt}</td>
               <td>
-                <Link to={`/keys/${encodeURIComponent(key.id)}`}>View</Link>
-                <Link to={`/keys/${encodeURIComponent(key.id)}/sign`}>Sign</Link>
-                <Link to={`/keys/${encodeURIComponent(key.id)}/verify`}>Verify</Link>
-                <button type="button" onClick={() => destroyKey(key.id)}>
+                <Link to={`/keys/${encodeURIComponent(key.keyId)}`}>View</Link>
+                <Link to={`/keys/${encodeURIComponent(key.keyId)}/sign`}>Sign</Link>
+                <Link to={`/keys/${encodeURIComponent(key.keyId)}/verify`}>Verify</Link>
+                <button type="button" onClick={() => destroyKey(key.keyId)}>
                   Destroy
                 </button>
               </td>

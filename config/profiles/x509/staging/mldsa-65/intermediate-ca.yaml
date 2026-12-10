@@ -1,0 +1,7 @@
+subjectTemplate: CN=Magrathea ML-DSA Pilot Issuing CA
+publicKeyAlgorithms: [ML_DSA_65]
+validityDays: 90
+keyUsages: [keyCertSign, cRLSign]
+basicConstraints:
+  ca: true
+  pathLength: 0

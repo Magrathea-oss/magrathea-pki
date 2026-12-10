@@ -33,10 +33,11 @@ public final class FrameCommitment {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             digest.update(initialRequestTime == null
-                    ? FrameConstants.FIXED_RESERVATION_COMMITMENT_DOMAIN
-                    : FrameConstants.TIMED_RESERVATION_COMMITMENT_DOMAIN);
+                    ? FrameConstants.fixedReservationCommitmentDomain()
+                    : FrameConstants.timedReservationCommitmentDomain());
             WireStreamHelper.updateCanonical(digest,
-                    keyIdentifier.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    WireHelper.boundedUtf8(
+                            keyIdentifier, FrameConstants.MAX_KEY_IDENTIFIER_BYTES, "key identifier"));
             WireStreamHelper.updateCanonical(digest,
                     operationId.token().getBytes(java.nio.charset.StandardCharsets.US_ASCII));
             WireStreamHelper.updateCanonical(digest, requestBindingTag);

@@ -28,7 +28,7 @@ public final class FrameEncryptor {
             SigningResultJournalKeys keys)
             throws GeneralSecurityException, IOException {
         byte[] keyId = WireHelper.boundedUtf8(keys.keyIdentifier(),
-                SigningResultJournalKeys.MAX_KEY_IDENTIFIER_BYTES, "key identifier");
+                FrameConstants.MAX_KEY_IDENTIFIER_BYTES, "key identifier");
         byte[] opToken = WireHelper.boundedUtf8(operationId.token(),
                 FrameConstants.MAX_OPERATION_ID_BYTES, "operation identity");
 

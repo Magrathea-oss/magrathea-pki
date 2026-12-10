@@ -5,7 +5,7 @@ import type { KeyResponse } from '@api/kms';
 
 export function KeyDetailPage() {
   const { keyId = '' } = useParams();
-  const { client } = useApi();
+  const { client, kms } = useApi();
   const [key, setKey] = useState<KeyResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [destroyResult, setDestroyResult] = useState<string | null>(null);
@@ -20,8 +20,8 @@ export function KeyDetailPage() {
 
   useEffect(() => {
     let cancelled = false;
-    client
-      .get<KeyResponse>(`keys/${keyId}`)
+    kms
+      .getKey(keyId)
       .then((response) => {
         if (!cancelled) setKey(response);
       })
@@ -34,7 +34,7 @@ export function KeyDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [client, keyId, reload]);
+  }, [kms, keyId, reload]);
 
   async function destroyKey(): Promise<void> {
     if (!confirm('Destroy key permanently?')) return;
@@ -83,13 +83,21 @@ export function KeyDetailPage() {
       <h1>Key Detail</h1>
       <dl className="key-detail">
         <dt>Key ID</dt>
-        <dd>{key.id}</dd>
+        <dd>{key.keyId}</dd>
         <dt>Algorithm</dt>
         <dd>{key.algorithm}</dd>
         <dt>State</dt>
         <dd>{key.state}</dd>
         <dt>Created</dt>
-        <dd>{key.created}</dd>
+        <dd>{key.createdAt}</dd>
+        {key.profileRevision != null && (
+          <>
+            <dt>Profile revision</dt>
+            <dd>
+              <code>{key.profileRevision}</code>
+            </dd>
+          </>
+        )}
       </dl>
       <div className="actions">
         <Link to={`/keys/${encodeURIComponent(keyId)}/sign`}>Sign content</Link>

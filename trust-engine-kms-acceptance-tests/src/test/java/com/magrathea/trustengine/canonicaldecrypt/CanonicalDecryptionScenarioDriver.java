@@ -30,7 +30,7 @@ import com.magrathea.trustengine.infrastructure.kms.audit.events.AuditOutboxDura
 import com.magrathea.trustengine.infrastructure.kms.audit.events.FileChannelAuditOutboxDurability;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodec;
+import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodecAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmDecryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmEncryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalKeyAuditOutboxAdapter;
@@ -40,7 +40,7 @@ import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEvent;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
 import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditOutcome;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
@@ -83,6 +83,8 @@ import java.util.concurrent.atomic.AtomicReference;
 /** Real restricted-local validation driver; Cucumber glue only delegates to it. */
 final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
     private static final String CALLER = "data-service";
+    private static final AuditEnvelopeCodecAdapter ENVELOPE_CODEC =
+            new AuditEnvelopeCodecAdapter();
     private static final KeyHandle HANDLE = new KeyHandle("a2V5LWhhbmRsZS0wMDAwMQ");
     private static final KeyHandle OTHER_HANDLE =
             new KeyHandle("b3RoZXIta2V5LWhhbmRsZTAwMQ");
@@ -162,9 +164,11 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
     void assertStrictParsingAndCanonicalAad() {
         assertTrue(strictParseObserved);
         assertTrue(requestOwnershipValidated);
-        byte[] expectedAad = AuditEnvelopeCodec.encodeCanonicalAad(envelope);
+        byte[] expectedAad = ENVELOPE_CODEC.canonicalAad(
+                envelope.keyHandle(), envelope.ciphertext().length);
         assertArrayEquals(expectedAad, providerAad);
-        assertArrayEquals(expectedAad, AuditEnvelopeCodec.encodeCanonicalAad(envelope));
+        assertArrayEquals(expectedAad, ENVELOPE_CODEC.canonicalAad(
+                envelope.keyHandle(), envelope.ciphertext().length));
         assertEquals(1, providerCalls);
     }
 
@@ -213,7 +217,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
                 REPEAT_EVALUATION_ID,
                 HANDLE,
                 KmsEncryptionScheme.AES_256_GCM,
-                AuditEnvelopeCodec.encode(envelope)));
+                ENVELOPE_CODEC.encode(envelope)));
         assertArrayEquals(expectedPlaintext, fresh);
         assertEquals(2, providerCalls);
         assertEquals(2, releaseAuthorizations);
@@ -239,7 +243,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
 
     private void assertRealBoundaryEnvelope(
             byte[] plaintext, byte[] nonce, String probeName) throws Exception {
-        byte[] aad = AuditEnvelopeCodec.encodeCanonicalAad(HANDLE, plaintext.length);
+        byte[] aad = ENVELOPE_CODEC.canonicalAad(HANDLE, plaintext.length);
         AesGcmEncryptionResult encrypted = new RestrictedLocalJcaAesGcmEncryptionAdapter(custody)
                 .encrypt(
                         HANDLE,
@@ -275,14 +279,14 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
                     assertEquals(1, boundaryAudit.readCommittedKeyUses().size());
                     releases.incrementAndGet();
                     boundaryOrder.add("response-release");
-                });
+                }, ENVELOPE_CODEC);
 
         byte[] output = boundaryUseCase.execute(new Request(
                 CALLER,
                 EVALUATION_ID,
                 HANDLE,
                 KmsEncryptionScheme.AES_256_GCM,
-                AuditEnvelopeCodec.encode(boundaryEnvelope)));
+                ENVELOPE_CODEC.encode(boundaryEnvelope)));
         boundaryOrder.add("caller-received-complete-plaintext");
 
         assertArrayEquals(plaintext, output);
@@ -356,9 +360,9 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
     }
 
     private void assertEnvelopeFailuresBeforeProvider(AuditEnvelope faultEnvelope) {
-        byte[] malformed = AuditEnvelopeCodec.encode(faultEnvelope);
+        byte[] malformed = ENVELOPE_CODEC.encode(faultEnvelope);
         malformed[0] ^= 0x01;
-        byte[] wrongHandle = AuditEnvelopeCodec.encode(new AuditEnvelope(
+        byte[] wrongHandle = ENVELOPE_CODEC.encode(new AuditEnvelope(
                 OTHER_HANDLE,
                 faultEnvelope.nonce(),
                 faultEnvelope.ciphertext(),
@@ -550,7 +554,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
                 EVALUATION_ID,
                 HANDLE,
                 KmsEncryptionScheme.AES_256_GCM,
-                AuditEnvelopeCodec.encode(envelope));
+                ENVELOPE_CODEC.encode(envelope));
     }
 
     private static AuditEnvelope syntheticEnvelope(int ciphertextLength, int start) {
@@ -629,7 +633,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
         assertEquals(HANDLE, stored.keyHandle());
         custody.commitMetadataTransition(HANDLE, pending.completeAuditBackedActivation());
 
-        byte[] aad = AuditEnvelopeCodec.encodeCanonicalAad(HANDLE, expectedPlaintext.length);
+        byte[] aad = ENVELOPE_CODEC.canonicalAad(HANDLE, expectedPlaintext.length);
         AesGcmEncryptionResult encrypted = new RestrictedLocalJcaAesGcmEncryptionAdapter(custody)
                 .encrypt(
                         HANDLE,
@@ -639,7 +643,8 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
                         expectedPlaintext);
         envelope = new AuditEnvelope(
                 HANDLE, NONCE, encrypted.ciphertext(), encrypted.tag());
-        assertArrayEquals(aad, AuditEnvelopeCodec.encodeCanonicalAad(envelope));
+        assertArrayEquals(aad, ENVELOPE_CODEC.canonicalAad(
+                envelope.keyHandle(), envelope.ciphertext().length));
         Arrays.fill(aad, (byte) 0);
 
         Path nonceAuthorityDirectory = Files.createDirectory(
@@ -737,7 +742,8 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
                     assertArrayEquals(envelope.ciphertext(), ciphertext);
                     assertArrayEquals(envelope.tag(), tag);
                     assertArrayEquals(
-                            AuditEnvelopeCodec.encodeCanonicalAad(envelope), canonicalAad);
+                            ENVELOPE_CODEC.canonicalAad(
+                                    envelope.keyHandle(), envelope.ciphertext().length), canonicalAad);
                     strictParseObserved = true;
                     providerAad = canonicalAad.clone();
                     order.add("strict-parse-and-canonical-aad");
@@ -757,9 +763,9 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
                     assertEquals(releaseAuthorizations + 1, audit.readCommittedKeyUses().size());
                     releaseAuthorizations++;
                     order.add("response-release-authorized");
-                });
+                }, ENVELOPE_CODEC);
 
-        byte[] submitted = AuditEnvelopeCodec.encode(envelope);
+        byte[] submitted = ENVELOPE_CODEC.encode(envelope);
         request = new Request(
                 CALLER,
                 EVALUATION_ID,
@@ -769,7 +775,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
         Arrays.fill(submitted, (byte) 0x7f);
         byte[] accessorCopy = request.envelope();
         accessorCopy[0] ^= 0x01;
-        assertArrayEquals(AuditEnvelopeCodec.encode(envelope), request.envelope());
+        assertArrayEquals(ENVELOPE_CODEC.encode(envelope), request.envelope());
         requestOwnershipValidated = true;
         Arrays.fill(accessorCopy, (byte) 0);
         order.clear();
@@ -929,7 +935,7 @@ final class CanonicalDecryptionScenarioDriver implements AutoCloseable {
                 DecryptionTerminalAuditPort terminalAudit,
                 DecryptionResponseReleasePort responseRelease) {
             return new DecryptContentUseCase(
-                    probeAdmission, provider, terminalAudit, responseRelease);
+                    probeAdmission, provider, terminalAudit, responseRelease, ENVELOPE_CODEC);
         }
     }
 

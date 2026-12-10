@@ -3,7 +3,6 @@ package com.magrathea.trustengine.application.kms.signing;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
-import com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest;
 import java.util.Objects;
 
 import com.magrathea.trustengine.application.kms.lifecycle.KeyNotUsableException;
@@ -49,6 +48,7 @@ public final class SignPrehashedUseCase {
             throw new KeyUsageDeniedException(keyHandle, KmsKeyUsage.SIGN);
         }
 
+        signingAlgorithm.requireCompatibleKey(metadata.algorithm());
         return signingProviderPort.signPrehashed(keyHandle, signingAlgorithm, validatedDigest);
     }
 }

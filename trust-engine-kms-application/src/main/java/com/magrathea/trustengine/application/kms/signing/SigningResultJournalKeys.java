@@ -1,6 +1,5 @@
 package com.magrathea.trustengine.application.kms.signing;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 /**
  * Independent AES-256-GCM and HMAC-SHA-256 key material supplied by external custody.
@@ -10,8 +9,6 @@ import java.util.Arrays;
  */
 public final class SigningResultJournalKeys {
     public static final int KEY_BYTES = 32;
-    public static final int MAX_KEY_IDENTIFIER_BYTES = 128;
-
     private final String keyIdentifier;
     private final byte[] encryptionKey;
     private final byte[] requestBindingKey;
@@ -22,7 +19,6 @@ public final class SigningResultJournalKeys {
             byte[] requestBindingKey) {
         if (keyIdentifier == null
                 || keyIdentifier.isBlank()
-                || keyIdentifier.getBytes(StandardCharsets.UTF_8).length > MAX_KEY_IDENTIFIER_BYTES
                 || encryptionKey == null
                 || encryptionKey.length != KEY_BYTES
                 || requestBindingKey == null

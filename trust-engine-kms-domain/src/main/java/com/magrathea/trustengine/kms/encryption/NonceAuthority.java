@@ -8,6 +8,5 @@ public record NonceAuthority(KeyHandle keyHandle, NonceFixedField fixedField) {
         if (keyHandle == null || fixedField == null) {
             throw new InvalidNonceAuthorityException();
         }
-        fixedField = new NonceFixedField(fixedField.bytes());
     }
 }

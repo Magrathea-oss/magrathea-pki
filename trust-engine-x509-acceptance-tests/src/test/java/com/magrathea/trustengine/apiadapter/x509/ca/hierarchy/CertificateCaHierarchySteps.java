@@ -1,21 +1,29 @@
 package com.magrathea.trustengine.apiadapter.x509.ca.hierarchy;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.magrathea.trustengine.application.x509.ca.hierarchy.CaHierarchyManagementPort;
+import com.magrathea.trustengine.application.x509.certificate.issuance.profile.IssuerSignatureSuite;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CaHierarchyEntryRepositoryPort;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CrossCertifyPort;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.RenewCaCertificatePort;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.CaHierarchyQueryPort;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.CreateIntermediateCaCommand;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.CreateIntermediateCaResult;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.CreateRootCaCommand;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CreateRootCaPort;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CreateIntermediateCaPort;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.CreateRootCaResult;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.CrossCertifyCommand;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.CrossCertifyResult;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.FindCaCommand;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.FindCaResult;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.ListHierarchyCommand;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.ListHierarchyPort;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.ListHierarchyResult;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.RenewCaCertificateCommand;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.RenewCaCertificateResult;
@@ -27,11 +35,11 @@ import com.magrathea.trustengine.x509.ca.hierarchy.CaEntry;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchy;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyError;
 import com.magrathea.trustengine.infrastructure.x509.ca.hierarchy.inmemory.InMemoryCaHierarchyRepository;
-import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaIdentity;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaType;
 import com.magrathea.trustengine.x509.certificate.issuance.IssuedCertificate;
 import com.magrathea.trustengine.x509.certificate.issuance.TbsCertificateStruct;
+import com.magrathea.trustengine.application.x509.certificate.issuance.TbsDerEncoderPort;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
@@ -45,7 +53,15 @@ import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 import java.math.BigInteger;
+import java.security.GeneralSecurityException;
+import java.security.KeyFactory;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.Signature;
+import java.security.spec.ECGenParameterSpec;
+import java.security.spec.X509EncodedKeySpec;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,14 +79,16 @@ public class CertificateCaHierarchySteps {
     private static final String CODE_SIGNING_SUBJECT = "CN=Magrathea Code Signing CA 2026,O=Magrathea PKI";
     private static final String PARTNER_SUBJECT = "CN=Partner Root CA 2026,O=Partner PKI";
 
-    private final CaHierarchyManagementPort createRootCaPort;
-    private final CaHierarchyManagementPort createIntermediateCaPort;
-    private final CaHierarchyManagementPort crossCertifyPort;
-    private final CaHierarchyManagementPort renewCaCertPort;
-    private final CaHierarchyQueryPort listHierarchyPort;
+    private final CreateRootCaPort createRootCaPort;
+    private final CreateIntermediateCaPort createIntermediateCaPort;
+    private final CrossCertifyPort crossCertifyPort;
+    private final RenewCaCertificatePort renewCaCertPort;
+    private final ListHierarchyPort listHierarchyPort;
     private final CaHierarchyQueryPort findCaPort;
-    private final CaHierarchyRepository repository;
+    private final CaHierarchyEntryRepositoryPort entries;
     private final InMemoryCaHierarchyRepository inMemoryRepository;
+    private final TbsDerEncoderPort tbsDerEncoder;
+    private final CaHierarchyTestSigningKeys signingKeys;
 
     private CreateRootCaResult rootCaResult;
     private CreateIntermediateCaResult intermediateCaResult;
@@ -85,25 +103,31 @@ public class CertificateCaHierarchySteps {
     private CaHierarchyError capturedError;
     private String capturedFailureReason;
     private IssuedCertificate renewedCert;
+    private byte[] firstRootSubjectPublicKeyInfo;
+    private byte[] secondRootSubjectPublicKeyInfo;
 
     @Autowired
     public CertificateCaHierarchySteps(
-            @Qualifier("createRootCaUseCase") CaHierarchyManagementPort createRootCaPort,
-            @Qualifier("createIntermediateCaUseCase") CaHierarchyManagementPort createIntermediateCaPort,
-            @Qualifier("crossCertifyUseCase") CaHierarchyManagementPort crossCertifyPort,
-            @Qualifier("renewCaCertificateUseCase") CaHierarchyManagementPort renewCaCertPort,
-            @Qualifier("listHierarchyUseCase") CaHierarchyQueryPort listHierarchyPort,
+            @Qualifier("createRootCaUseCase") CreateRootCaPort createRootCaPort,
+            @Qualifier("createIntermediateCaUseCase") CreateIntermediateCaPort createIntermediateCaPort,
+            @Qualifier("crossCertifyUseCase") CrossCertifyPort crossCertifyPort,
+            @Qualifier("renewCaCertificateUseCase") RenewCaCertificatePort renewCaCertPort,
+            @Qualifier("listHierarchyUseCase") ListHierarchyPort listHierarchyPort,
             @Qualifier("findCaUseCase") CaHierarchyQueryPort findCaPort,
-            CaHierarchyRepository repository,
-            InMemoryCaHierarchyRepository inMemoryRepository) {
+            CaHierarchyEntryRepositoryPort entries,
+            InMemoryCaHierarchyRepository inMemoryRepository,
+            TbsDerEncoderPort tbsDerEncoder,
+            CaHierarchyTestSigningKeys signingKeys) {
         this.createRootCaPort = createRootCaPort;
         this.createIntermediateCaPort = createIntermediateCaPort;
         this.crossCertifyPort = crossCertifyPort;
         this.renewCaCertPort = renewCaCertPort;
         this.listHierarchyPort = listHierarchyPort;
         this.findCaPort = findCaPort;
-        this.repository = repository;
+        this.entries = entries;
         this.inMemoryRepository = inMemoryRepository;
+        this.tbsDerEncoder = tbsDerEncoder;
+        this.signingKeys = signingKeys;
     }
 
     @Before
@@ -121,6 +145,9 @@ public class CertificateCaHierarchySteps {
         capturedError = null;
         capturedFailureReason = null;
         renewedCert = null;
+        firstRootSubjectPublicKeyInfo = null;
+        secondRootSubjectPublicKeyInfo = null;
+        signingKeys.clear();
         inMemoryRepository.clear();
     }
 
@@ -131,6 +158,7 @@ public class CertificateCaHierarchySteps {
     @Given("a root CA key exists with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED")
     public void rootCaKeyExists() {
         KeyHandle key = new KeyHandle("root-ca-key-001");
+        registerTestKey(key);
         assertNotNull(key);
         assertEquals("root-ca-key-001", key.token());
     }
@@ -161,10 +189,10 @@ public class CertificateCaHierarchySteps {
         CreateRootCaCommand command = new CreateRootCaCommand(
                 new CaIdentity(ROOT_SUBJECT, CaType.ROOT),
                 profile,
-                ROOT_CA_KEY,
+                new SigningKeyReference(ROOT_CA_KEY.token()),
                 PROFILE_ID);
 
-        rootCaResult = createRootCaPort.createRootCa(command);
+        rootCaResult = createRootCaPort.createRootCa(command).block();
     }
 
     @Then("a root CA is created with subject {string}")
@@ -197,38 +225,72 @@ public class CertificateCaHierarchySteps {
         assertEquals(ROOT_CA_KEY.token(), cert.caKeyReference().value());
     }
 
+    @Then("the root CA certificate embeds the public key of its KMS-managed key and verifies with that key")
+    public void rootCaCertificateBindsAndVerifiesWithItsSigningKey() throws GeneralSecurityException {
+        IssuedCertificate certificate = rootCaEntry.certificate();
+        java.security.PublicKey publicKey = signingKeys.publicKey(certificate.caKeyReference());
+        assertArrayEquals(publicKey.getEncoded(), certificate.tbsStruct().subjectPublicKeyInfo());
+        Signature verifier = Signature.getInstance("SHA256withECDSA");
+        verifier.initVerify(publicKey);
+        verifier.update(tbsDerEncoder.encodeTbsDer(certificate.tbsStruct(), IssuerSignatureSuite.ECDSA_WITH_SHA256).block());
+        assertTrue(verifier.verify(certificate.signature()));
+    }
+
     // -------------------------------------------------------------------------
     // Scenario 002: Create intermediate CA under a root CA
     // -------------------------------------------------------------------------
 
     private static TbsCertificateStruct minimalTbsStruct(String issuer, String subject) {
         // glue-side minimal fixture, not production DER
+        return minimalTbsStruct(issuer, subject, generatedEcSubjectPublicKeyInfo());
+    }
+
+    private static TbsCertificateStruct minimalTbsStruct(
+            String issuer, String subject, byte[] subjectPublicKeyInfo) {
         return new TbsCertificateStruct(
-                issuer,
-                BigInteger.ONE,
-                subject,
+                issuer, BigInteger.ONE, subject,
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2036-01-01T00:00:00Z"),
-                new byte[]{0x04, 0x00},
-                List.of());
+                subjectPublicKeyInfo, List.of());
+    }
+
+    private static byte[] generatedEcSubjectPublicKeyInfo() {
+        return generatedEcKeyPair().getPublic().getEncoded();
+    }
+
+    private static KeyPair generatedEcKeyPair() {
+        try {
+            KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
+            generator.initialize(new ECGenParameterSpec("secp256r1"));
+            return generator.generateKeyPair();
+        } catch (GeneralSecurityException unavailableCurve) {
+            throw new IllegalStateException("EC P-256 fixture key generation must be available", unavailableCurve);
+        }
+    }
+
+    private KeyPair registerTestKey(KeyHandle keyHandle) {
+        KeyPair keyPair = generatedEcKeyPair();
+        signingKeys.register(keyHandle.token(), keyPair);
+        return keyPair;
     }
 
     @Given("a root CA exists with certificate subject {string}")
     public void rootCaExistsWithSubject(String subject) {
         // Pre-store a root CA in the repository
         CaIdentity identity = new CaIdentity(subject, CaType.ROOT);
+        KeyPair rootKeyPair = registerTestKey(ROOT_CA_KEY);
         IssuedCertificate rootCert = new IssuedCertificate(
                 PROFILE_ID,
                 new SigningKeyReference(ROOT_CA_KEY.token()),
                 subject,
                 subject,
-                minimalTbsStruct(subject, subject),
+                minimalTbsStruct(subject, subject, rootKeyPair.getPublic().getEncoded()),
                 new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 2),
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, rootCert, List.of());
-        repository.store(entry);
+        entries.save(entry).block();
         currentRootIdentity = identity;
         rootCaEntry = entry;
     }
@@ -242,6 +304,7 @@ public class CertificateCaHierarchySteps {
     @Given("a KMS key exists for the intermediate CA with algorithm EC_P256, usages SIGN, and lifecycle state ENABLED")
     public void kmsKeyExistsForIntermediateCa() {
         KeyHandle key = new KeyHandle("intermediate-ca-key-001");
+        registerTestKey(key);
         assertNotNull(key);
     }
 
@@ -266,11 +329,11 @@ public class CertificateCaHierarchySteps {
         CreateIntermediateCaCommand command = new CreateIntermediateCaCommand(
                 new CaIdentity(INTERMEDIATE_SUBJECT, CaType.INTERMEDIATE),
                 profile,
-                INTERMEDIATE_CA_KEY,
+                new SigningKeyReference(INTERMEDIATE_CA_KEY.token()),
                 PROFILE_ID,
                 currentRootIdentity);
 
-        intermediateCaResult = createIntermediateCaPort.createIntermediateCa(command);
+        intermediateCaResult = createIntermediateCaPort.createIntermediateCa(command).block();
     }
 
     @Then("an intermediate CA is created with subject {string}")
@@ -284,26 +347,49 @@ public class CertificateCaHierarchySteps {
     @Then("the intermediate CA certificate is signed by the root CA's KMS-managed key")
     public void intermediateCaCertificateSignedByRootCaKmsKey() {
         assertNotNull(intermediateCaEntry);
-        // The intermediate CA certificate is signed using the root CA key
         IssuedCertificate cert = intermediateCaEntry.certificate();
         assertNotNull(cert);
+        assertEquals(rootCaEntry.certificate().caKeyReference(), cert.caKeyReference());
+    }
+
+    @Then("the intermediate CA certificate binds its public key and verifies with the root CA's public key")
+    public void intermediateCaCertificateBindsAndVerifiesWithRootKey() {
+        IssuedCertificate certificate = intermediateCaEntry.certificate();
+        assertAll(
+                () -> assertArrayEquals(
+                        signingKeys.publicKey(new SigningKeyReference(INTERMEDIATE_CA_KEY.token())).getEncoded(),
+                        certificate.tbsStruct().subjectPublicKeyInfo()),
+                () -> {
+                    Signature verifier = Signature.getInstance("SHA256withECDSA");
+                    verifier.initVerify(signingKeys.publicKey(rootCaEntry.certificate().caKeyReference()));
+                    verifier.update(tbsDerEncoder.encodeTbsDer(certificate.tbsStruct(), IssuerSignatureSuite.ECDSA_WITH_SHA256).block());
+                    assertTrue(verifier.verify(certificate.signature()));
+                });
     }
 
     @Then("the intermediate CA certificate has basicConstraints CA:TRUE and pathLength {int}")
     public void intermediateCaCertificateHasBasicConstraintsCaTrueAndPathLength(int pathLength) {
         assertNotNull(intermediateCaEntry);
-        assertEquals(1, pathLength);
+        IssuedCertificate certificate = intermediateCaEntry.certificate();
+        assertTrue(certificate.basicConstraints().ca());
+        assertEquals(pathLength, certificate.basicConstraints().pathLength());
     }
 
     @Then("the path length {int} does not exceed the root CA's pathLength {int}")
     public void pathLengthDoesNotExceedRootCaPathLength(int requestedPathLength, int rootPathLength) {
-        assertTrue(requestedPathLength <= rootPathLength);
+        int certificatePathLength = intermediateCaEntry.certificate().basicConstraints().pathLength();
+        int issuerPathLength = rootCaEntry.certificate().basicConstraints().pathLength();
+        assertEquals(requestedPathLength, certificatePathLength);
+        assertEquals(rootPathLength, issuerPathLength);
+        assertTrue(certificatePathLength <= issuerPathLength);
     }
 
     @Then("the intermediate CA certificate validity period is {int} days")
     public void intermediateCaCertificateValidityPeriodIsDays(int expectedDays) {
         assertNotNull(intermediateCaEntry);
-        assertEquals(1825, expectedDays);
+        IssuedCertificate certificate = intermediateCaEntry.certificate();
+        assertEquals(expectedDays,
+                ChronoUnit.DAYS.between(certificate.notBefore(), certificate.notAfter()));
     }
 
     // -------------------------------------------------------------------------
@@ -313,18 +399,19 @@ public class CertificateCaHierarchySteps {
     @Given("a root CA exists with subject {string}")
     public void rootCaExistsWithSubjectString(String subject) {
         CaIdentity identity = new CaIdentity(subject, CaType.ROOT);
+        KeyPair rootKeyPair = registerTestKey(ROOT_CA_KEY);
         IssuedCertificate rootCert = new IssuedCertificate(
                 PROFILE_ID,
                 new SigningKeyReference(ROOT_CA_KEY.token()),
                 subject,
                 subject,
-                minimalTbsStruct(subject, subject),
+                minimalTbsStruct(subject, subject, rootKeyPair.getPublic().getEncoded()),
                 new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 2),
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, rootCert, List.of());
-        repository.store(entry);
+        entries.save(entry).block();
         currentRootIdentity = identity;
         rootCaEntry = entry;
     }
@@ -343,7 +430,7 @@ public class CertificateCaHierarchySteps {
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, cert, List.of());
-        repository.store(entry);
+        entries.save(entry).block();
     }
 
     @Given("a second intermediate CA exists under the root CA with subject {string}")
@@ -360,12 +447,12 @@ public class CertificateCaHierarchySteps {
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, cert, List.of());
-        repository.store(entry);
+        entries.save(entry).block();
     }
 
     @When("the RA operator requests the CA hierarchy listing")
     public void raOperatorRequestsCaHierarchyListing() {
-        listResult = listHierarchyPort.listHierarchy(new ListHierarchyCommand());
+        listResult = listHierarchyPort.listHierarchy(new ListHierarchyCommand()).block();
     }
 
     @Then("the hierarchy list contains {int} entries")
@@ -403,16 +490,16 @@ public class CertificateCaHierarchySteps {
         assertEquals(1, hierarchy.rootCAs().size());
         assertEquals(2, hierarchy.intermediateCAs().size());
 
-        List<CaEntry> entries = java.util.stream.Stream.concat(
+        List<CaEntry> caEntries = java.util.stream.Stream.concat(
                 hierarchy.rootCAs().stream(), hierarchy.intermediateCAs().stream()).toList();
-        assertEquals((long) entries.size(), entries.stream()
+        assertEquals((long) caEntries.size(), caEntries.stream()
                 .map(entry -> entry.identity().subject()).distinct().count());
-        for (CaEntry entry : entries) {
+        for (CaEntry entry : caEntries) {
             assertEquals(entry.identity().subject(), entry.certificate().subject());
             assertNotNull(entry.certificate().notBefore());
             assertNotNull(entry.certificate().notAfter());
             assertTrue(entry.certificate().notAfter().isAfter(entry.certificate().notBefore()));
-            assertEquals(entry, repository.findByIdentity(entry.identity()).orElseThrow());
+            assertEquals(entry, entries.loadByIdentity(entry.identity()).block());
         }
 
         CaEntry root = hierarchy.rootCAs().get(0);
@@ -430,7 +517,7 @@ public class CertificateCaHierarchySteps {
 
     @When("the RA operator requests the CA with subject {string}")
     public void raOperatorRequestsCaWithSubject(String subject) {
-        findResult = findCaPort.findCa(new FindCaCommand(subject));
+        findResult = findCaPort.findCa(new FindCaCommand(subject)).block();
     }
 
     @Then("the returned CA has subject {string}")
@@ -477,7 +564,7 @@ public class CertificateCaHierarchySteps {
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, cert, List.of());
-        repository.store(entry);
+        entries.save(entry).block();
     }
 
     // -------------------------------------------------------------------------
@@ -501,12 +588,13 @@ public class CertificateCaHierarchySteps {
                 parentCert.notBefore(),
                 parentCert.notAfter());
         CaEntry updatedEntry = new CaEntry(currentRootIdentity, updatedCert, List.of());
-        repository.store(updatedEntry);
+        entries.save(updatedEntry).block();
         rootCaEntry = updatedEntry;
     }
 
     @Given("a KMS key exists for the intended intermediate CA")
     public void kmsKeyExistsForIntendedIntermediateCa() {
+        registerTestKey(INTERMEDIATE_CA_KEY);
         assertNotNull(INTERMEDIATE_CA_KEY);
     }
 
@@ -530,10 +618,9 @@ public class CertificateCaHierarchySteps {
 
     @Then("no intermediate CA is created")
     public void noIntermediateCaIsCreated() {
-        // Verify the repository does not contain the intermediate CA
-        Optional<CaEntry> stored = repository.findByIdentity(
-                new CaIdentity(INTERMEDIATE_SUBJECT, CaType.INTERMEDIATE));
-        assertFalse(stored.isPresent());
+        // Verify the application persistence port does not contain the intermediate CA
+        assertFalse(entries.loadByIdentity(
+                new CaIdentity(INTERMEDIATE_SUBJECT, CaType.INTERMEDIATE)).hasElement().block());
     }
 
     // -------------------------------------------------------------------------
@@ -562,7 +649,7 @@ public class CertificateCaHierarchySteps {
                 Instant.parse("2020-01-01T00:00:00Z"),
                 Instant.parse("2021-01-01T00:00:00Z"));
         CaEntry updatedEntry = new CaEntry(currentRootIdentity, expiredCert, List.of());
-        repository.store(updatedEntry);
+        entries.save(updatedEntry).block();
         rootCaEntry = updatedEntry;
     }
 
@@ -573,36 +660,40 @@ public class CertificateCaHierarchySteps {
     @Given("a first root CA exists with subject {string}")
     public void firstRootCaExistsWithSubject(String subject) {
         CaIdentity identity = new CaIdentity(subject, CaType.ROOT);
+        KeyPair firstRootKeyPair = registerTestKey(ROOT_CA_KEY);
+        firstRootSubjectPublicKeyInfo = firstRootKeyPair.getPublic().getEncoded();
         IssuedCertificate cert = new IssuedCertificate(
                 PROFILE_ID,
                 new SigningKeyReference(ROOT_CA_KEY.token()),
                 subject,
                 subject,
-                minimalTbsStruct(subject, subject),
+                minimalTbsStruct(subject, subject, firstRootSubjectPublicKeyInfo),
                 new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 2),
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, cert, List.of());
-        repository.store(entry);
+        entries.save(entry).block();
         currentRootIdentity = identity;
     }
 
     @Given("a second root CA exists with subject {string}")
     public void secondRootCaExistsWithSubject(String subject) {
         CaIdentity identity = new CaIdentity(subject, CaType.ROOT);
+        KeyPair secondRootKeyPair = registerTestKey(PARTNER_ROOT_CA_KEY);
+        secondRootSubjectPublicKeyInfo = secondRootKeyPair.getPublic().getEncoded();
         IssuedCertificate cert = new IssuedCertificate(
                 PROFILE_ID,
                 new SigningKeyReference(PARTNER_ROOT_CA_KEY.token()),
                 subject,
                 subject,
-                minimalTbsStruct(subject, subject),
+                minimalTbsStruct(subject, subject, secondRootSubjectPublicKeyInfo),
                 new byte[]{0x30, 0x45},
                 new BasicConstraints(true, 2),
                 Instant.parse("2026-01-01T00:00:00Z"),
                 Instant.parse("2036-01-01T00:00:00Z"));
         CaEntry entry = new CaEntry(identity, cert, List.of());
-        repository.store(entry);
+        entries.save(entry).block();
     }
 
     @Given("both root CAs have basicConstraints CA:TRUE")
@@ -631,10 +722,10 @@ public class CertificateCaHierarchySteps {
                 new CaIdentity("CN=Partner Root CA 2026,O=Partner PKI", CaType.ROOT),
                 profile,
                 PROFILE_ID,
-                ROOT_CA_KEY,
-                PARTNER_ROOT_CA_KEY);
+                new SigningKeyReference(ROOT_CA_KEY.token()),
+                new SigningKeyReference(PARTNER_ROOT_CA_KEY.token()));
 
-        crossCertifyResult = crossCertifyPort.crossCertify(command);
+        crossCertifyResult = crossCertifyPort.crossCertify(command).block();
     }
 
     @Then("a cross-certificate is issued by the first root CA to the second root CA")
@@ -668,11 +759,30 @@ public class CertificateCaHierarchySteps {
         assertEquals(PARTNER_ROOT_CA_KEY.token(), secondToFirst.caKeyReference().value());
     }
 
-    @Then("each cross-certificate verifies against the issuing CA's public key")
-    public void eachCrossCertificateVerifiesAgainstIssuingCaPublicKey() {
+    @Then("each cross-certificate embeds the subject public key from the other CA's certificate")
+    public void crossCertificatesEmbedOtherCaSubjectPublicKeys() {
         CrossCertifyResult.Success success = (CrossCertifyResult.Success) crossCertifyResult;
-        assertNotNull(success.firstToSecond().signature());
-        assertNotNull(success.secondToFirst().signature());
+        assertArrayEquals(secondRootSubjectPublicKeyInfo,
+                success.firstToSecond().tbsStruct().subjectPublicKeyInfo());
+        assertArrayEquals(firstRootSubjectPublicKeyInfo,
+                success.secondToFirst().tbsStruct().subjectPublicKeyInfo());
+    }
+
+    @Then("each cross-certificate verifies against the issuing CA's public key")
+    public void eachCrossCertificateVerifiesAgainstIssuingCaPublicKey() throws GeneralSecurityException {
+        CrossCertifyResult.Success success = (CrossCertifyResult.Success) crossCertifyResult;
+        assertSignatureValid(success.firstToSecond(), firstRootSubjectPublicKeyInfo);
+        assertSignatureValid(success.secondToFirst(), secondRootSubjectPublicKeyInfo);
+    }
+
+    private void assertSignatureValid(IssuedCertificate certificate, byte[] issuerSubjectPublicKeyInfo)
+            throws GeneralSecurityException {
+        var publicKey = KeyFactory.getInstance("EC")
+                .generatePublic(new X509EncodedKeySpec(issuerSubjectPublicKeyInfo));
+        Signature verifier = Signature.getInstance("SHA256withECDSA");
+        verifier.initVerify(publicKey);
+        verifier.update(tbsDerEncoder.encodeTbsDer(certificate.tbsStruct(), IssuerSignatureSuite.ECDSA_WITH_SHA256).block());
+        assertTrue(verifier.verify(certificate.signature()));
     }
 
     // -------------------------------------------------------------------------
@@ -704,11 +814,12 @@ public class CertificateCaHierarchySteps {
                 new CaIdentity(ROOT_SUBJECT, CaType.ROOT),
                 profile,
                 PROFILE_ID,
-                ROOT_CA_KEY,
+                new SigningKeyReference(ROOT_CA_KEY.token()),
+                new SigningKeyReference(ROOT_CA_KEY.token()),
                 Instant.parse("2026-07-28T00:00:00Z"),
                 Instant.parse("2036-07-28T00:00:00Z"));
 
-        renewResult = renewCaCertPort.renewCaCertificate(command);
+        renewResult = renewCaCertPort.renewCaCertificate(command).block();
     }
 
     @Then("a renewed root CA certificate is produced with subject {string}")
@@ -724,6 +835,9 @@ public class CertificateCaHierarchySteps {
         assertNotNull(rootCaEntry);
         // Both certificates use the same key handle
         assertEquals(rootCaEntry.certificate().caKeyReference(), renewedCert.caKeyReference());
+        assertArrayEquals(
+                rootCaEntry.certificate().tbsStruct().subjectPublicKeyInfo(),
+                renewedCert.tbsStruct().subjectPublicKeyInfo());
     }
 
     @Then("the renewed certificate has a new validity period starting from the current date")
@@ -738,9 +852,9 @@ public class CertificateCaHierarchySteps {
     }
 
     @Then("the renewed certificate signature verifies against the root CA's public key")
-    public void renewedCertificateSignatureVerifiesAgainstRootCaPublicKey() {
+    public void renewedCertificateSignatureVerifiesAgainstRootCaPublicKey() throws GeneralSecurityException {
         assertNotNull(renewedCert);
-        assertNotNull(renewedCert.signature());
-        assertTrue(renewedCert.signature().length > 0);
+        assertSignatureValid(
+                renewedCert, rootCaEntry.certificate().tbsStruct().subjectPublicKeyInfo());
     }
 }

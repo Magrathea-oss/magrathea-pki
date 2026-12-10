@@ -5,8 +5,8 @@ import com.magrathea.trustengine.application.kms.encryption.EncryptionNonceAlloc
 import com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException;
 import com.magrathea.trustengine.application.kms.encryption.NonceAuthorityPort;
 import com.magrathea.trustengine.kms.encryption.NonceAuthority;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename.State;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState.State;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.io.IOException;
 import java.nio.channels.FileChannel;
@@ -101,7 +101,7 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
             verifier.validateDirectory(directory);
             durability.forceDirectory(root);
 
-            NonceAuthorityStateBasename initial = new NonceAuthorityStateBasename(
+            NonceAuthorityState initial = new NonceAuthorityState(
                     bound.authority(), State.OPEN, 0L, freshToken());
             Path authorityPath = directory.resolve(
                     serializer.serializeStateBasename(initial));
@@ -164,8 +164,8 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
     }
 
     public Path unsupportedLegacyPath(KeyHandle keyHandle) throws IOException {
-        byte[] handle = Objects.requireNonNull(keyHandle, "keyHandle")
-                .token().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        byte[] handle = serializer.encodeDirectoryKeyHandle(
+                Objects.requireNonNull(keyHandle, "keyHandle").token());
         return root.resolve("nonce-"
                 + HexFormat.of().formatHex(
                         serializer.sha256(
@@ -195,7 +195,7 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
                 ObservedAuthority observed = observe(bound, directory);
                 UUID successorToken = observed.state().state() == State.OPEN
                         ? freshToken() : null;
-                NonceAuthorityStateBasename.Reservation selected =
+                NonceAuthorityState.Reservation selected =
                         observed.state().reserve(successorToken);
                 Path target = directory.resolve(
                         serializer.serializeStateBasename(selected.successor()));
@@ -232,7 +232,11 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
                     throw uncertainFsync;
                 }
                 return new Reservation(
-                        selected.selectedCounter(), selected.nonce());
+                        selected.selectedCounter(),
+                        com.magrathea.trustengine.infrastructure.kms.encryption.NonceCodec
+                                .encodeNonce(
+                                        selected.fixedField(),
+                                        selected.selectedCounter()));
             } finally {
                 transitionLock.unlock();
             }
@@ -258,7 +262,7 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
                     durability.forceDirectory(directory);
                     return;
                 }
-                NonceAuthorityStateBasename successor =
+                NonceAuthorityState successor =
                         observed.state().close(freshToken());
                 Path target = directory.resolve(
                         serializer.serializeStateBasename(successor));
@@ -343,7 +347,7 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
         if (!parsed.equals(bound.authority())) {
             throw new EncryptionNonceAllocationFailureException();
         }
-        NonceAuthorityStateBasename state = serializer.parseStateBasename(
+        NonceAuthorityState state = serializer.parseStateBasename(
                 parsed, entry.getFileName().toString());
         return new ObservedAuthority(
                 entry, state, before, directoryAfter);
@@ -368,7 +372,7 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
             return false;
         }
         try {
-            NonceAuthorityStateBasename reservationSuccessor =
+            NonceAuthorityState reservationSuccessor =
                     observed.state().reserve(current.state().token())
                             .successor();
             if (reservationSuccessor.equals(current.state())) {
@@ -418,7 +422,7 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
         return root.resolve(serializer.serializeDirectoryBasename(keyHandle));
     }
 
-    private static AuthorityStatus classify(NonceAuthorityStateBasename state) {
+    private static AuthorityStatus classify(NonceAuthorityState state) {
         if (state.state() == State.OPEN) {
             return AuthorityStatus.OPEN;
         }
@@ -450,7 +454,7 @@ public final class RestrictedLocalNonceAuthorityAdapter implements NonceAuthorit
 
     private record ObservedAuthority(
             Path path,
-            NonceAuthorityStateBasename state,
+            NonceAuthorityState state,
             NonceAuthorityVerifier.FileIdentity identity,
             NonceAuthorityVerifier.FileIdentity directoryIdentity) {
     }

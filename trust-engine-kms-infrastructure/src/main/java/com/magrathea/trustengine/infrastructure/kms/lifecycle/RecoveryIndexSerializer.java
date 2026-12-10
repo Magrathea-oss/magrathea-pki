@@ -21,12 +21,15 @@ import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;
+import java.nio.charset.Charset;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
 import java.security.MessageDigest;
+import com.magrathea.trustengine.infrastructure.kms.signing.JcaPostQuantumKeyProvider;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.Signature;
@@ -49,6 +52,7 @@ import java.util.regex.Pattern;
  * and typed-material (schema version 3). All frames are SHA-256 checksummed.
  */
 final class RecoveryIndexSerializer {
+    // @TODO: replace with proper FORMAT parser/encoder
     static final int MAGIC = 0x4d4b5249; // MKRI
     static final short LEGACY_SCHEMA_VERSION = 1;
     static final short DESTRUCTION_SCHEMA_VERSION = 2;
@@ -66,7 +70,7 @@ final class RecoveryIndexSerializer {
     static final String ASYMMETRIC_PKCS8_TOKEN = "ASYMMETRIC_PKCS8";
     static final String RAW_AES_256_TOKEN = "RAW_AES_256";
     static final byte[] CORRESPONDENCE_CHALLENGE =
-            "magrathea-restricted-custody-recovery-v1".getBytes(StandardCharsets.US_ASCII);
+            strictAsciiConstant("magrathea-restricted-custody-recovery-v1");
     static final Pattern SAFE_HANDLE = Pattern.compile("[A-Za-z0-9_-]{1,255}");
     static final int MAX_FRAME_BYTES = 64 * 1024;
     static final long MAX_JOURNAL_BYTES = 16L * 1024L * 1024L;
@@ -123,6 +127,9 @@ final class RecoveryIndexSerializer {
             KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.findByWireToken(
                             readString(input, MAX_TOKEN_BYTES, "algorithm"))
                     .orElseThrow(() -> new IOException("Unsupported custody recovery algorithm"));
+            if (JcaPostQuantumKeyProvider.supports(algorithm) && schemaVersion != TYPED_MATERIAL_SCHEMA_VERSION) {
+                throw new IOException("Post-quantum keys require a typed custody recovery record");
+            }
             int usageCount = input.readInt();
             if (usageCount <= 0 || usageCount > KmsKeyUsage.values().length) {
                 throw new IOException("Invalid custody recovery usage count");
@@ -202,7 +209,9 @@ final class RecoveryIndexSerializer {
                                     spki,
                                     metadata,
                                     Optional.of(new RecoveredSecretCustodyContext(
-                                            new NonceFixedField(nonceFixedField), initialNextCounter)))
+                                            new NonceFixedField(
+                                                    ByteBuffer.wrap(nonceFixedField).getLong()),
+                                            initialNextCounter)))
                             : recovered;
                     return RecoveryIndexEntry.live(
                             sequence,
@@ -231,7 +240,9 @@ final class RecoveryIndexSerializer {
                                 spki,
                                 metadata,
                                 Optional.of(new RecoveredSecretCustodyContext(
-                                        new NonceFixedField(nonceFixedField), initialNextCounter)));
+                                        new NonceFixedField(
+                                                ByteBuffer.wrap(nonceFixedField).getLong()),
+                                        initialNextCounter)));
                     }
                 } else if (recordType == TOMBSTONE_RECORD) {
                     validateTypedTombstoneShape(
@@ -544,16 +555,43 @@ final class RecoveryIndexSerializer {
     void writeString(DataOutputStream output, String value, int maximumBytes, String role)
             throws IOException {
         Objects.requireNonNull(value, role);
-        writeBytes(output, value.getBytes(StandardCharsets.UTF_8), maximumBytes, role);
+        writeBytes(
+                output,
+                strictEncode(value, StandardCharsets.UTF_8, role),
+                maximumBytes,
+                role);
     }
 
     void writeAsciiString(DataOutputStream output, String value, int maximumBytes, String role)
             throws IOException {
-        byte[] ascii = value.getBytes(StandardCharsets.US_ASCII);
-        if (!value.equals(new String(ascii, StandardCharsets.US_ASCII))) {
-            throw new IOException("Custody recovery " + role + " is not strict ASCII");
-        }
+        byte[] ascii = strictEncode(value, StandardCharsets.US_ASCII, role);
         writeBytes(output, ascii, maximumBytes, role);
+    }
+
+    private static byte[] strictEncode(String value, Charset charset, String role)
+            throws IOException {
+        try {
+            ByteBuffer encoded = charset.newEncoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .encode(CharBuffer.wrap(value));
+            byte[] bytes = new byte[encoded.remaining()];
+            encoded.get(bytes);
+            return bytes;
+        } catch (CharacterCodingException invalidText) {
+            String message = charset.equals(StandardCharsets.US_ASCII)
+                    ? "Custody recovery " + role + " is not strict ASCII"
+                    : "Invalid UTF-8 in custody recovery " + role;
+            throw new IOException(message, invalidText);
+        }
+    }
+
+    private static byte[] strictAsciiConstant(String value) {
+        try {
+            return strictEncode(value, StandardCharsets.US_ASCII, "format constant");
+        } catch (IOException invalidConstant) {
+            throw new ExceptionInInitializerError(invalidConstant);
+        }
     }
 
     String readAsciiString(DataInputStream input, int maximumBytes, String role) throws IOException {
@@ -627,6 +665,13 @@ final class RecoveryIndexSerializer {
     void validateKeyIdentity(
             KmsKeyAlgorithm algorithm, byte[] privateKeyBytes, byte[] subjectPublicKeyInfo)
             throws GeneralSecurityException, IOException {
+        if (JcaPostQuantumKeyProvider.supports(algorithm)) {
+            var key = JcaPostQuantumKeyProvider.decodePrivate(algorithm, privateKeyBytes);
+            if (!java.util.Arrays.equals(subjectPublicKeyInfo, JcaPostQuantumKeyProvider.publicKeyInfo(key))) {
+                throw new GeneralSecurityException("PKCS#8 and SubjectPublicKeyInfo do not identify one key pair");
+            }
+            return;
+        }
         if (algorithm != KmsKeyAlgorithm.EC_P256) {
             throw new GeneralSecurityException("Unsupported recovery key algorithm: " + algorithm);
         }
@@ -690,12 +735,16 @@ final class RecoveryIndexSerializer {
             }
             return;
         }
-        if (algorithm != KmsKeyAlgorithm.EC_P256
+        if (!restrictedAsymmetricAlgorithm(algorithm)
                 || subjectPublicKeyInfo.length == 0
                 || nonceFixedField.length != 0
                 || initialNextCounter != 0L) {
             throw new IOException("ASYMMETRIC_PKCS8 typed custody shape is invalid");
         }
+    }
+
+    private static boolean restrictedAsymmetricAlgorithm(KmsKeyAlgorithm algorithm) {
+        return algorithm == KmsKeyAlgorithm.EC_P256 || JcaPostQuantumKeyProvider.supports(algorithm);
     }
 
     void validateTypedTombstoneShape(
@@ -709,7 +758,7 @@ final class RecoveryIndexSerializer {
             long initialNextCounter) throws IOException {
         boolean algorithmMatchesKind = materialKind == MaterialKind.RAW_AES_256
                 ? algorithm == KmsKeyAlgorithm.AES_256
-                : algorithm == KmsKeyAlgorithm.EC_P256;
+                : restrictedAsymmetricAlgorithm(algorithm);
         if (!algorithmMatchesKind
                 || state != KeyLifecycleState.DESTROYED
                 || subjectPublicKeyInfo.length != 0

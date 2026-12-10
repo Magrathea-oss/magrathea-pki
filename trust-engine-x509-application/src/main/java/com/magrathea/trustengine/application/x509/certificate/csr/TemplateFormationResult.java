@@ -1,7 +1,6 @@
 package com.magrathea.trustengine.application.x509.certificate.csr;
 
 import com.magrathea.trustengine.x509.certificate.csr.CertificateTemplate;
-import com.magrathea.trustengine.x509.certificate.csr.CsrError;
 
 /**
  * Sealed result type for certificate template formation operations.

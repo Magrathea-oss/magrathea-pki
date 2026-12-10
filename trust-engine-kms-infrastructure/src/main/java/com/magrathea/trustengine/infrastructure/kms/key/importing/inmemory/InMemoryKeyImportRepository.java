@@ -1,8 +1,8 @@
 package com.magrathea.trustengine.infrastructure.kms.key.importing.inmemory;
 
+import com.magrathea.trustengine.application.kms.key.importing.KeyImportRepository;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
-import com.magrathea.trustengine.kms.key.importing.KeyImportRepository;
 
 import java.util.HashMap;
 import java.util.Map;

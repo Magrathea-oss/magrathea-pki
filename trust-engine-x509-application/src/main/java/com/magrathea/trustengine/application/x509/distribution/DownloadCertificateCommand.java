@@ -1,6 +1,5 @@
 package com.magrathea.trustengine.application.x509.distribution;
 
-import com.magrathea.trustengine.x509.distribution.CertificateEncoding;
 import java.util.Objects;
 
 /**

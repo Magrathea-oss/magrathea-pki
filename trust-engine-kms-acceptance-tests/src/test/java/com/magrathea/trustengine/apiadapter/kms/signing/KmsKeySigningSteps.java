@@ -33,7 +33,7 @@ import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KeyOrigin;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
-import com.magrathea.trustengine.kms.signing.InvalidDigestLengthException;
+import com.magrathea.trustengine.application.kms.signing.InvalidDigestLengthException;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -59,6 +59,7 @@ public class KmsKeySigningSteps {
     private KeyMetadata metadata;
     private byte[] content;
     private byte[] digest;
+    private byte[] digestBeforeSigning;
     private byte[] providerDigest;
     private PrehashedDigestAlgorithm digestAlgorithm;
     private RuntimeException denial;
@@ -281,8 +282,11 @@ public class KmsKeySigningSteps {
 
     @When("the client calls signPrehashed with the key's KeyHandle, SHA-256-with-ECDSA, digest algorithm SHA-256, and the digest")
     public void clientCallsPrehashedSigning() {
+        digestBeforeSigning = digest.clone();
         PrehashedSigningProviderPort jcaProvider = new JcaPrehashedSigningAdapter(custody);
         PrehashedSigningProviderPort observedProvider = (requestedHandle, algorithm, validatedDigest) -> {
+            byte[] exposedCopy = validatedDigest.bytes();
+            exposedCopy[0] ^= 1;
             providerDigest = validatedDigest.bytes();
             return jcaProvider.signPrehashed(requestedHandle, algorithm, validatedDigest);
         };
@@ -340,7 +344,14 @@ public class KmsKeySigningSteps {
         assertEquals(32, providerDigest.length, "the provider must receive the validated SHA-256 digest length");
         assertTrue(
                 MessageDigest.isEqual(digest, providerDigest),
-                "the provider must receive exactly the supplied domain-validated digest");
+                "the provider must receive exactly the supplied application-validated digest");
+    }
+
+    @Then("the caller's digest remains unchanged after signing")
+    public void callerDigestRemainsUnchangedAfterSigning() {
+        assertTrue(
+                MessageDigest.isEqual(digestBeforeSigning, digest),
+                "signing must not mutate the caller's digest bytes");
     }
 
     @Then("the KMS returns a DER-encoded ECDSA-Sig-Value containing r and s")

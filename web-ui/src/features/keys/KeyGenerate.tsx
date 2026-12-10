@@ -1,54 +1,55 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useApi } from '@api/ApiProvider';
-import type { GenerateKeyRequest, KeyResponse } from '@api/kms';
-
-const keyTypes = ['asymmetric', 'symmetric'] as const;
-const algorithms = ['RSA-2048', 'EC-P256', 'AES-256'] as const;
-const usageOptions = ['sign', 'verify', 'encrypt', 'decrypt'] as const;
+import type { KeyBaseProfileCollection, KeyResponse } from '@api/kms';
 
 export function KeyGeneratePage() {
-  const { client } = useApi();
-  const [type, setType] = useState<string>(keyTypes[0]);
-  const [algorithm, setAlgorithm] = useState<string>(algorithms[0]);
+  const { kms } = useApi();
+  const [catalog, setCatalog] = useState<KeyBaseProfileCollection | null>(null);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [revision, setRevision] = useState('');
   const [label, setLabel] = useState('');
-  const [usages, setUsages] = useState<string[]>([]);
   const [key, setKey] = useState<KeyResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const profiles = catalog?._embedded?.['key-base-profiles'] ?? [];
+  const selected = profiles.find((profile) => profile.profileRevision === revision);
 
-  function toggleUsage(usage: string): void {
-    setUsages((prev) =>
-      prev.includes(usage) ? prev.filter((u) => u !== usage) : [...prev, usage],
+  useEffect(() => {
+    let cancelled = false;
+    kms.listKeyBaseProfiles().then(
+      (available) => {
+        if (!cancelled) setCatalog(available);
+      },
+      (failure: unknown) => {
+        if (!cancelled) {
+          const message = failure instanceof Error ? failure.message : 'Unknown error';
+          setCatalogError(`Failed to load base profiles: ${message}`);
+        }
+      },
     );
-  }
-
-  function resetForm(): void {
-    setType(keyTypes[0]);
-    setAlgorithm(algorithms[0]);
-    setLabel('');
-    setUsages([]);
-    setKey(null);
-    setError(null);
-  }
+    return () => {
+      cancelled = true;
+    };
+  }, [kms, loadAttempt]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
+    if (catalog === null || selected === undefined || submitting) return;
     setError(null);
     setKey(null);
     setSubmitting(true);
     try {
-      const request: GenerateKeyRequest = {
-        type,
-        algorithm,
-        label: label.trim() === '' ? undefined : label.trim(),
-        usages,
-      };
-      const generated = await client.post<KeyResponse>('keys', request);
-      setKey(generated);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Unknown error';
-      setError(`Failed to generate key: ${msg}`);
+      setKey(
+        await kms.generateKey(catalog, {
+          profileRevision: selected.profileRevision,
+          label: label.trim() || undefined,
+        }),
+      );
+    } catch (failure: unknown) {
+      const message = failure instanceof Error ? failure.message : 'Unknown error';
+      setError(`Failed to generate key: ${message}`);
     } finally {
       setSubmitting(false);
     }
@@ -57,59 +58,85 @@ export function KeyGeneratePage() {
   return (
     <div className="page">
       <h1>Generate Key</h1>
-      <form className="form-card" onSubmit={onSubmit}>
-        <div className="form-group">
-          <label htmlFor="key-type">Key Type</label>
-          <select id="key-type" value={type} onChange={(event) => setType(event.target.value)}>
-            {keyTypes.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="form-group">
-          <label htmlFor="algorithm">Algorithm</label>
-          <select id="algorithm" value={algorithm} onChange={(event) => setAlgorithm(event.target.value)}>
-            {algorithms.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="form-group">
-          <label htmlFor="label">Label (optional)</label>
-          <input
-            id="label"
-            type="text"
-            value={label}
-            onChange={(event) => setLabel(event.target.value)}
-            placeholder="e.g. my-signing-key"
-          />
-        </div>
-        <fieldset className="form-group">
-          <legend>Usages</legend>
-          {usageOptions.map((usage) => (
-            <label key={usage}>
-              <input
-                type="checkbox"
-                checked={usages.includes(usage)}
-                onChange={() => toggleUsage(usage)}
-              />
-              {usage}
-            </label>
-          ))}
-        </fieldset>
-        <div className="form-actions">
-          <button type="submit" disabled={submitting}>
-            Generate
+      {catalogError !== null && (
+        <>
+          <div className="status status-error" role="alert">
+            {catalogError}
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setCatalogError(null);
+              setLoadAttempt((attempt) => attempt + 1);
+            }}
+          >
+            Retry
           </button>
-          <button type="reset" onClick={resetForm}>
-            Reset
-          </button>
+        </>
+      )}
+      {catalog === null && catalogError === null && (
+        <div className="status status-loading" role="status">
+          Loading base profiles…
         </div>
-      </form>
+      )}
+      {catalog !== null && profiles.length === 0 && (
+        <div className="status status-empty" role="status">
+          No base profiles are available.
+        </div>
+      )}
+      {profiles.length > 0 && (
+        <form className="form-card" onSubmit={onSubmit}>
+          <div className="form-group">
+            <label htmlFor="base-profile">Base profile</label>
+            <select
+              id="base-profile"
+              value={revision}
+              disabled={submitting}
+              required
+              onChange={(event) => {
+                setRevision(event.target.value);
+                setError(null);
+                setKey(null);
+              }}
+            >
+              <option value="">Select a base profile</option>
+              {profiles.map((profile) => (
+                <option key={profile.profileRevision} value={profile.profileRevision}>
+                  {profile.algorithm} · {profile.usages.join(', ')} ·{' '}
+                  {profile.profileRevision.slice(7, 19)}
+                </option>
+              ))}
+            </select>
+          </div>
+          {selected !== undefined && (
+            <dl className="key-detail" aria-label="Selected base profile">
+              <dt>Algorithm</dt>
+              <dd>{selected.algorithm}</dd>
+              <dt>Allowed uses</dt>
+              <dd>{selected.usages.join(', ')}</dd>
+              <dt>Profile revision</dt>
+              <dd>
+                <code>{selected.profileRevision}</code>
+              </dd>
+            </dl>
+          )}
+          <div className="form-group">
+            <label htmlFor="key-label">Label (optional)</label>
+            <input
+              id="key-label"
+              type="text"
+              value={label}
+              disabled={submitting}
+              onChange={(event) => setLabel(event.target.value)}
+            />
+          </div>
+          <div className="form-actions">
+            <button type="submit" disabled={selected === undefined || submitting}>
+              Generate
+            </button>
+          </div>
+        </form>
+      )}
 
       {submitting && (
         <div className="status status-loading" role="status">
@@ -122,17 +149,18 @@ export function KeyGeneratePage() {
         </div>
       )}
       {key !== null && (
-        <div className="result">
-          <p>
-            <strong>Key ID:</strong> {key.id}
-          </p>
-          <p>
-            <strong>Algorithm:</strong> {key.algorithm}
-          </p>
-          <p>
-            <strong>State:</strong> {key.state}
-          </p>
-          <Link to={`/keys/${encodeURIComponent(key.id)}`}>View key</Link>
+        <div className="result" role="status" aria-label="Generated key">
+          <dl className="key-detail">
+            <dt>Key ID</dt>
+            <dd>{key.keyId}</dd>
+            <dt>State</dt>
+            <dd>{key.state}</dd>
+            <dt>Profile revision</dt>
+            <dd>
+              <code>{key.profileRevision}</code>
+            </dd>
+          </dl>
+          <Link to={`/keys/${encodeURIComponent(key.keyId)}`}>View key</Link>
         </div>
       )}
     </div>

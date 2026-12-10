@@ -3,7 +3,7 @@ package spec.com.magrathea.trustengine.x509.profile;
 import com.magrathea.trustengine.x509.profile.SubjectTemplate;
 
 public class SubjectTemplateSpec extends SubjectTemplateSpecSupport {
-    public void it_admits_only_safe_unicode_within_the_subject_template_utf8_byte_range() {
+    public void it_admits_safe_unicode_and_rejects_malformed_or_control_text() {
         String[][] acceptedValues = {
                 {"A", "A"},
                 {"e\u0301".repeat(512), "é".repeat(512)},
@@ -18,7 +18,6 @@ public class SubjectTemplateSpec extends SubjectTemplateSpecSupport {
         java.util.List<String> rejectedValues = new java.util.ArrayList<>();
         rejectedValues.add(null);
         rejectedValues.add("");
-        rejectedValues.add("e\u0301".repeat(513));
         rejectedValues.add("\uD800A");
         rejectedValues.add("A\uDC00");
         java.util.stream.IntStream.rangeClosed(0x0000, 0x001F)
@@ -36,6 +35,19 @@ public class SubjectTemplateSpec extends SubjectTemplateSpecSupport {
             row.beConstructedWith(rejectedValue);
             row.shouldThrow(IllegalArgumentException.class).duringInstantiation();
         }
+    }
+
+    /** ADR 0014 and D-M2-01; the YAML infrastructure adapter owns byte-length admission. */
+    public void it_does_not_enforce_the_yaml_utf8_byte_limit_in_the_domain_value() {
+        String overLimit = "é".repeat(513);
+        boolean accepted;
+        try {
+            accepted = new SubjectTemplate(overLimit).value().equals(overLimit);
+        } catch (IllegalArgumentException rejected) {
+            accepted = false;
+        }
+
+        shouldEqual(accepted, true);
     }
 
     public void it_normalizes_canonically_equivalent_text_to_nfc_without_other_changes() {

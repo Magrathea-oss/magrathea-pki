@@ -1,0 +1,7 @@
+subjectTemplate: CN=Staging Client
+publicKeyAlgorithms: [EC_P256]
+validityDays: 2
+keyUsages: [digitalSignature]
+extendedKeyUsages: [clientAuth]
+basicConstraints:
+  ca: false

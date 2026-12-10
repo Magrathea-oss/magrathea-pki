@@ -13,6 +13,7 @@ import com.magrathea.trustengine.kms.signing.SigningOperationKind;
 import com.magrathea.trustengine.kms.signing.SigningRequestFingerprint;
 import com.magrathea.trustengine.kms.signing.SigningScheme;
 import com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;
+import com.magrathea.trustengine.infrastructure.kms.signing.FixedWidthSigningRequestFingerprintCodecAdapter;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -20,7 +21,9 @@ import java.io.DataOutputStream;
 import java.io.EOFException;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -36,6 +39,7 @@ import java.util.Objects;
  * segment probing, and commitment computation.
  */
 final class SigningAuditRecordSerializer {
+    // @TODO: replace with proper BINARY parser/encoder
     static final int MAGIC = 0x4d534953; // MSIS
     static final int ALLOCATION_MAGIC = 0x414c4f43; // ALOC
     static final int COMMIT_MAGIC = 0x434d4954; // CMIT
@@ -50,6 +54,10 @@ final class SigningAuditRecordSerializer {
     static final short UNCERTAIN_FRAME = 4;
     static final int CHECKSUM_BYTES = 32;
     static final int FINGERPRINT_BYTES = 32;
+    private static final FixedWidthSigningRequestFingerprintCodecAdapter FINGERPRINT_CODEC =
+            new FixedWidthSigningRequestFingerprintCodecAdapter();
+    private static final SigningTerminalOutcomeTokenCodec OUTCOME_CODEC =
+            new SigningTerminalOutcomeTokenCodec();
     static final int COMMITMENT_BYTES = 64;
     static final int MAX_OPERATION_ID_BYTES = 64;
     static final int MAX_CALLER_BYTES = 512;
@@ -59,13 +67,13 @@ final class SigningAuditRecordSerializer {
     static final int SEGMENT_BYTES = 4096;
     static final int COMMIT_MARKER_BYTES = 128;
     static final byte[] COMMITMENT_DOMAIN =
-            "MAG_SIGNING_AUDIT_FRAME_COMMITMENT_V1".getBytes(StandardCharsets.US_ASCII);
+            asciiConstant("MAG_SIGNING_AUDIT_FRAME_COMMITMENT_V1");
     static final byte[] ALLOCATION_BINDING_DOMAIN =
-            "MAG_SIGNING_AUDIT_ALLOCATION_BINDING_V1".getBytes(StandardCharsets.US_ASCII);
+            asciiConstant("MAG_SIGNING_AUDIT_ALLOCATION_BINDING_V1");
     static final byte[] FRAME_BINDING_DOMAIN =
-            "MAG_SIGNING_AUDIT_SEGMENT_BINDING_V1".getBytes(StandardCharsets.US_ASCII);
+            asciiConstant("MAG_SIGNING_AUDIT_SEGMENT_BINDING_V1");
     static final byte[] COMMIT_BINDING_DOMAIN =
-            "MAG_SIGNING_AUDIT_COMMIT_BINDING_V1".getBytes(StandardCharsets.US_ASCII);
+            asciiConstant("MAG_SIGNING_AUDIT_COMMIT_BINDING_V1");
     static final short PRIMARY_COPY = 1;
     static final short RECOVERY_COPY = 2;
     static final int MAX_FRAME_BYTES = 4096;
@@ -94,26 +102,26 @@ final class SigningAuditRecordSerializer {
                     event.operationKind().wireToken(), MAX_TOKEN_BYTES));
             writeBounded(body, ascii(
                     event.signingScheme().wireToken(), MAX_TOKEN_BYTES));
-            writeBounded(body, event.requestFingerprint().bytes());
+            writeBounded(body, FINGERPRINT_CODEC.encode(event.requestFingerprint()));
             switch (event) {
                 case SigningIntentAuditEvent intent ->
                     writeBounded(body, ascii(
                             intent.reservationCommitment(), COMMITMENT_BYTES));
                 case SigningSuccessAuditEvent success -> {
                     writeBounded(body, ascii(
-                            success.outcome().wireToken(), MAX_TOKEN_BYTES));
+                            OUTCOME_CODEC.encode(success.outcome()), MAX_TOKEN_BYTES));
                     writeBounded(body, ascii(
                             success.terminalResultCommitment(), COMMITMENT_BYTES));
                 }
                 case SigningFailureAuditEvent failure -> {
                     writeBounded(body, ascii(
-                            failure.outcome().wireToken(), MAX_TOKEN_BYTES));
+                            OUTCOME_CODEC.encode(failure.outcome()), MAX_TOKEN_BYTES));
                     writeBounded(body, ascii(
                             failure.terminalResultCommitment(), COMMITMENT_BYTES));
                 }
                 case SigningUncertainAuditEvent uncertain -> {
                     writeBounded(body, ascii(
-                            uncertain.outcome().wireToken(), MAX_TOKEN_BYTES));
+                            OUTCOME_CODEC.encode(uncertain.outcome()), MAX_TOKEN_BYTES));
                     writeBounded(body, ascii(
                             uncertain.terminalResultCommitment(), COMMITMENT_BYTES));
                 }
@@ -172,7 +180,7 @@ final class SigningAuditRecordSerializer {
                             readAscii(input, MAX_TOKEN_BYTES, "signing scheme"))
                     .orElseThrow(() -> new IOException(
                             "Unsupported signing scheme"));
-            SigningRequestFingerprint fingerprint = new SigningRequestFingerprint(
+            SigningRequestFingerprint fingerprint = FINGERPRINT_CODEC.decode(
                     readBounded(input, FINGERPRINT_BYTES, "request fingerprint"));
             if (frameType == INTENT_FRAME) {
                 String reservationCommitment = readAscii(
@@ -196,7 +204,7 @@ final class SigningAuditRecordSerializer {
                     && frameType != UNCERTAIN_FRAME) {
                 throw new IOException("Unsupported signing audit frame type");
             }
-            SigningTerminalOutcome outcome = SigningTerminalOutcome.findByWireToken(
+            SigningTerminalOutcome outcome = OUTCOME_CODEC.decode(
                             readAscii(input, MAX_TOKEN_BYTES, "terminal outcome"))
                     .orElseThrow(() -> new IOException(
                             "Unsupported signing terminal outcome"));
@@ -492,8 +500,7 @@ final class SigningAuditRecordSerializer {
     }
 
     private static byte[] utf8(String value, int maximum) throws IOException {
-        byte[] encoded = Objects.requireNonNull(value, "value")
-                .getBytes(StandardCharsets.UTF_8);
+        byte[] encoded = encodeStrictText(value, StandardCharsets.UTF_8, "UTF-8");
         if (encoded.length == 0 || encoded.length > maximum) {
             throw new IOException(
                     "Signing audit UTF-8 field is outside bounds");
@@ -502,14 +509,36 @@ final class SigningAuditRecordSerializer {
     }
 
     private static byte[] ascii(String value, int maximum) throws IOException {
-        byte[] encoded = Objects.requireNonNull(value, "value")
-                .getBytes(StandardCharsets.US_ASCII);
-        if (encoded.length == 0 || encoded.length > maximum
-                || !value.equals(new String(encoded, StandardCharsets.US_ASCII))) {
+        byte[] encoded = encodeStrictText(value, StandardCharsets.US_ASCII, "ASCII");
+        if (encoded.length == 0 || encoded.length > maximum) {
             throw new IOException(
                     "Signing audit ASCII field is outside bounds");
         }
         return encoded;
+    }
+
+    private static byte[] asciiConstant(String value) {
+        try {
+            return ascii(value, value.length());
+        } catch (IOException failure) {
+            throw new ExceptionInInitializerError(failure);
+        }
+    }
+
+    private static byte[] encodeStrictText(
+            String value, java.nio.charset.Charset charset, String format)
+            throws IOException {
+        try {
+            ByteBuffer encoded = charset.newEncoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .encode(CharBuffer.wrap(Objects.requireNonNull(value, "value")));
+            byte[] bytes = new byte[encoded.remaining()];
+            encoded.get(bytes);
+            return bytes;
+        } catch (CharacterCodingException failure) {
+            throw new IOException("Signing audit " + format + " text is malformed", failure);
+        }
     }
 
     private static void writeBounded(DataOutputStream output, byte[] value)
@@ -542,12 +571,13 @@ final class SigningAuditRecordSerializer {
             DataInputStream input, int maximum, String role)
             throws IOException {
         byte[] value = readBounded(input, maximum, role);
-        String decoded = new String(value, StandardCharsets.US_ASCII);
-        if (!Arrays.equals(value, decoded.getBytes(StandardCharsets.US_ASCII))) {
-            throw new IOException(
-                    "Signing audit " + role + " is not ASCII");
+        for (byte octet : value) {
+            if ((octet & 0x80) != 0) {
+                throw new IOException(
+                        "Signing audit " + role + " is not ASCII");
+            }
         }
-        return decoded;
+        return new String(value, StandardCharsets.US_ASCII);
     }
 
     private static String readUtf8(

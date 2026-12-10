@@ -1,5 +1,6 @@
 package com.magrathea.trustengine.infrastructure.kms.encryption;
 
+import com.magrathea.trustengine.infrastructure.kms.nonce.NonceAuthorityTextEncoder;
 import com.magrathea.trustengine.kms.encryption.NonceAuthority;
 import com.magrathea.trustengine.kms.encryption.NonceFixedField;
 import com.magrathea.trustengine.kms.key.KeyHandle;
@@ -7,6 +8,7 @@ import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;
+import java.nio.charset.Charset;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -21,9 +23,8 @@ import java.util.Arrays;
 public final class NonceCodec {
     // @TODO: replace with proper FORMAT parser/encoder
 
-    private static final byte[] MAGIC = "NONCAUTH".getBytes(StandardCharsets.US_ASCII);
-    private static final byte[] CHECKSUM_DOMAIN =
-            "NONCE-AUTHORITY-V1".getBytes(StandardCharsets.US_ASCII);
+    private static final byte[] MAGIC = asciiBytes("NONCAUTH");
+    private static final byte[] CHECKSUM_DOMAIN = asciiBytes("NONCE-AUTHORITY-V1");
     private static final int FORMAT_VERSION = 1;
     private static final int AUTHORITY_FIXED_LENGTH = 59;
     private static final int PREFIX_FIXED_LENGTH = 27;
@@ -45,7 +46,7 @@ public final class NonceCodec {
 
     /** Encodes one exact canonical authority with a domain-separated SHA-256 checksum. */
     public static byte[] encode(NonceAuthority authority) {
-        byte[] keyHandleBytes = authority.keyHandle().token().getBytes(StandardCharsets.UTF_8);
+        byte[] keyHandleBytes = encodeKeyHandle(authority.keyHandle().token());
         int authorityLength = AUTHORITY_FIXED_LENGTH + keyHandleBytes.length;
         byte[] prefix = ByteBuffer.allocate(PREFIX_FIXED_LENGTH + keyHandleBytes.length)
                 .put(MAGIC)
@@ -54,12 +55,23 @@ public final class NonceCodec {
                 .putInt(0)
                 .put((byte) CHECKSUM_ALGORITHM_ID)
                 .putShort((short) keyHandleBytes.length)
-                .put(authority.fixedField().bytes())
+                .putLong(authority.fixedField().value())
                 .put(keyHandleBytes)
                 .array();
         return ByteBuffer.allocate(authorityLength)
                 .put(prefix)
                 .put(computeChecksum(prefix))
+                .array();
+    }
+
+    /** Encodes the domain nonce components as a 96-bit network-byte-order value. */
+    public static byte[] encodeNonce(NonceFixedField fixedField, long counter) {
+        if (fixedField == null || counter < 0 || counter >= (1L << 32)) {
+            throw new IllegalArgumentException("Invalid nonce value");
+        }
+        return ByteBuffer.allocate(12)
+                .putLong(fixedField.value())
+                .putInt((int) counter)
                 .array();
     }
 
@@ -87,7 +99,9 @@ public final class NonceCodec {
         int keyHandleLength = readUnsignedShort(data, KEY_HANDLE_LENGTH_OFFSET);
         try {
             String token = decodeCanonicalKeyHandle(data, keyHandleLength);
-            byte[] fixedField = Arrays.copyOfRange(data, FIXED_FIELD_OFFSET, PREFIX_FIXED_LENGTH);
+            long fixedField = ByteBuffer.wrap(
+                            data, FIXED_FIELD_OFFSET, Long.BYTES)
+                    .getLong();
             return new NonceAuthority(new KeyHandle(token), new NonceFixedField(fixedField));
         } catch (CharacterCodingException | IllegalArgumentException cause) {
             throw new IllegalArgumentException("Invalid nonce authority key handle", cause);
@@ -187,6 +201,26 @@ public final class NonceCodec {
             }
         }
         return false;
+    }
+
+    private static byte[] encodeKeyHandle(String token) {
+        byte[] encoded = strictTextBytes(token, StandardCharsets.UTF_8, "key handle");
+        if (encoded.length < MIN_KEY_HANDLE_LENGTH || encoded.length > MAX_KEY_HANDLE_LENGTH) {
+            throw new IllegalArgumentException("Nonce authority key handle length is outside bounds");
+        }
+        return encoded;
+    }
+
+    private static byte[] asciiBytes(String value) {
+        return strictTextBytes(value, StandardCharsets.US_ASCII, "format constant");
+    }
+
+    private static byte[] strictTextBytes(String value, Charset charset, String role) {
+        try {
+            return NonceAuthorityTextEncoder.encode(value, charset);
+        } catch (CharacterCodingException malformedText) {
+            throw new IllegalArgumentException("Invalid nonce authority " + role, malformedText);
+        }
     }
 
     private static String decodeCanonicalKeyHandle(byte[] data, int keyHandleLength)

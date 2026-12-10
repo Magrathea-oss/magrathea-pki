@@ -1,0 +1,7 @@
+subjectTemplate: CN=Magrathea Staging Issuing CA
+publicKeyAlgorithms: [EC_P256]
+validityDays: 90
+keyUsages: [keyCertSign, cRLSign]
+basicConstraints:
+  ca: true
+  pathLength: 0

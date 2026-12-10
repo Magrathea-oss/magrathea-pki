@@ -19,5 +19,6 @@ public record CaEntry(
         if (children == null) {
             throw new IllegalArgumentException("children must not be null");
         }
+        children = List.copyOf(children);
     }
 }

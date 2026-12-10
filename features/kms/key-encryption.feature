@@ -58,6 +58,19 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
       | UTF-8 bytes hello-world   | 11               |
       | maximum admitted input    | 1048576          |
 
+  @functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-001
+  Scenario: Preserve exact multi-byte KeyHandle bytes in MAGRAEAD version 1
+    Given a MAGRAEAD version 1 envelope uses Unicode KeyHandle "tést-key-🔑"
+    When infrastructure encodes the MAGRAEAD envelope
+    Then the envelope keyHandle field contains the exact original strict UTF-8 bytes
+    And parsing the envelope preserves its exact KeyHandle and cryptographic fields
+
+  @functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-001
+  Scenario: Reject malformed UTF-16 at MAGRAEAD KeyHandle text encoding
+    Given the MAGRAEAD KeyHandle text contains an unpaired high surrogate
+    When infrastructure encodes MAGRAEAD KeyHandle text directly
+    Then malformed UTF-16 is rejected before envelope bytes or AAD are produced
+
   @functional-requirement @non-functional-requirement @implemented-and-validated @adr-0013 @REQ-KMS-ENCRYPTION-002
   Scenario: Authenticate a complete valid envelope before releasing any plaintext
     Given caller "data-service" is authorized to use an ENABLED AES_256 key with intrinsic usage DECRYPT
@@ -211,6 +224,31 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
       | 36 uniform allocation failure | any non-exhaustion allocator-boundary failure category described by this matrix is injected after encryption admission | perform ENCRYPT | the sole caller-visible allocator result is exactly ENCRYPTION_NONCE_ALLOCATION_FAILURE without category or diagnostic | zero times unless a prior directory-fsynced reservation had already entered the provider | invalid or uncertain evidence remains fail closed and a prior durable successor remains burned | no allocator failure is exposed as exhaustion and no unauthorized output is released |
       | 37 explicit bounded nonclaims | a caller or operator asks whether UUIDs, checksums, one-file recovery, or successful restricted-local validation establish a deferred guarantee | inspect the supported contract | KMS reports only the bounded one-process owner-only host-local rename-authority guarantee | zero times | no unsupported history, migration, replica, rollback detector, replay record, or assurance evidence is created | no UUID nonce meaning, history, migration, multi-node, NFS, rollback, replay, HSM, FIPS, assurance, or compliance claim is made |
 
+  @functional-requirement @non-functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-005
+  Scenario: Preserve canonical multi-byte KeyHandle bytes in Nonce Authority v1
+    Given a canonical KeyHandle uses the exact Unicode token "nønauth-🔐" for Nonce Authority v1
+    When KMS performs Nonce Authority v1 serialization directly
+    Then the Nonce Authority v1 keyHandle field contains the original strict UTF-8 bytes
+    And parsing that authority preserves the exact KeyHandle
+
+  @functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-005
+  Scenario: Reject malformed UTF-16 at the Nonce Authority v1 text encoding boundary
+    Given the Nonce Authority v1 key-handle text contains an unpaired high surrogate
+    When KMS performs strict Nonce Authority v1 KeyHandle UTF-8 encoding directly
+    Then the Nonce Authority v1 text encoder rejects malformed UTF-16 before authority serialization
+
+  @functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-005
+  Scenario: Bind the per-key directory digest to exact multi-byte KeyHandle bytes
+    Given a canonical KeyHandle uses the exact Unicode token "nønauth-🔐" for its Nonce Authority directory namespace
+    When KMS performs Nonce Authority v1 directory-name serialization directly
+    Then the Nonce Authority v1 directory basename is derived from the exact UTF-8 token bytes
+
+  @functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-005
+  Scenario: Reject malformed UTF-16 at the Nonce Authority directory text boundary
+    Given the Nonce Authority v1 directory key-handle text contains an unpaired high surrogate
+    When KMS performs strict Nonce Authority v1 directory KeyHandle UTF-8 encoding directly
+    Then the Nonce Authority v1 directory text encoder rejects malformed UTF-16 before hashing
+
   @functional-requirement @non-functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-006
   Scenario: Make nonce exhaustion permanent for encryption without disabling decryption
     Given an ENABLED AES_256 key has completed exactly 2^32 hard nonce reservations
@@ -253,3 +291,26 @@ Feature: Bounded Provider-Neutral AES-256-GCM Encryption
       | ENCRYPT is retried after response loss                  | the retry is a new operation and may return a different valid envelope         | a new successful operation requires its own terminal KEY_USED_FOR_ENCRYPT commitment                     | the retry consumes a new durable nonce reservation and receives no exact-result replay or idempotency         |
       | DECRYPT is retried with the same valid envelope         | the retry is a fresh admission that may return the same authenticated plaintext | a new successful operation requires its own terminal KEY_USED_FOR_DECRYPT commitment                   | no exact-result replay or operation idempotency is implied                                                    |
       | the same valid envelope is submitted again after success | the request is freshly admitted and may decrypt successfully again             | every successful decryption independently requires terminal KEY_USED_FOR_DECRYPT before plaintext release | successful GCM authentication provides no KMS-level valid-envelope anti-replay                               |
+
+  @functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-007
+  Scenario: Preserve an exactly 512-byte caller identity in a terminal key-use audit frame
+    Given the terminal key-use audit caller identity is exactly 512 strict UTF-8 bytes
+    And the terminal key-use audit outbox is empty
+    When KMS serializes and commits the terminal key-use event
+    Then one committed terminal event preserves the caller identity byte-for-byte
+    And exactly one terminal event frame is forced
+
+  @functional-requirement @partial @adr-0013 @REQ-KMS-ENCRYPTION-007
+  Scenario Outline: Reject an unrepresentable caller identity before terminal audit mutation
+    Given the terminal key-use audit caller identity is described as <callerIdentity> without embedding it in feature text
+    And the terminal key-use audit outbox is empty
+    When KMS serializes and commits the terminal key-use event
+    Then the typed error "INVALID_AES_KEY_USE_AUDIT_EVENT" is returned after infrastructure admission
+    And no terminal event frame or force is added and the empty outbox remains unchanged after reopen
+
+    Examples:
+      | callerIdentity                                                    |
+      | one unpaired UTF-16 high surrogate                                |
+      | one unpaired UTF-16 low surrogate                                 |
+      | a low surrogate followed by a high surrogate in reverse order     |
+      | 513 strict UTF-8 bytes                                             |

@@ -3,8 +3,8 @@ package com.magrathea.trustengine.nonceallocation005;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename.State;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState.State;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -47,7 +47,7 @@ final class NonceAuthorityNamespaceValidationAdapter {
 
     static void assertStateNamespace(
             byte[] encodedAuthority,
-            NonceAuthorityStateBasename state,
+            NonceAuthorityState state,
             String basename,
             String domain) {
         byte[] authorityChecksum = Arrays.copyOfRange(

@@ -16,5 +16,6 @@ public record DeploymentPolicySnapshot(
             throw new IllegalArgumentException(
                 "DeploymentPolicySnapshot requires all fields to be non-null and at least one rule");
         }
+        rules = List.copyOf(rules);
     }
 }

@@ -1,7 +1,6 @@
 package com.magrathea.trustengine.application.x509.profile;
 
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
-import com.magrathea.trustengine.x509.profile.CertificateProfileIdentity;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -24,17 +23,19 @@ public record CertificateProfileAdmissionResult(
     public static CertificateProfileAdmissionResult admitted(
             CertificateProfile certificateProfile,
             CertificateProfileEncoderPort encoderPort,
+            CertificateProfileIdentityPort identityPort,
             String canonicalJson,
             CertificateProfileIdentity identity) {
         Objects.requireNonNull(certificateProfile, "certificateProfile must not be null");
         Objects.requireNonNull(encoderPort, "encoderPort must not be null");
+        Objects.requireNonNull(identityPort, "identityPort must not be null");
         Objects.requireNonNull(canonicalJson, "canonicalJson must not be null");
         Objects.requireNonNull(identity, "identity must not be null");
         if (!encoderPort.encodeCanonicalJson(certificateProfile).equals(canonicalJson)) {
             throw new IllegalArgumentException(
                     "canonicalJson must be the profile's canonical JSON");
         }
-        if (!CertificateProfileIdentity.derivedFrom(canonicalJson).equals(identity)
+        if (!identityPort.derive(canonicalJson).equals(identity)
                 || !identity.canonicalJson().equals(canonicalJson)) {
             throw new IllegalArgumentException(
                     "Certificate profile identity must be derived from its canonical JSON");

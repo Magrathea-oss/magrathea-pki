@@ -1,33 +1,42 @@
 package com.magrathea.trustengine.apiadapter.x509.ca.hierarchy;
 
-import com.magrathea.trustengine.application.x509.ca.hierarchy.CaHierarchyManagementPort;
+import com.magrathea.trustengine.apiadapter.x509.issuerprofile.IssuerSigningProfileFixtures;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CaEntryBySubjectQueryPort;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CaHierarchyEntryRepositoryPort;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CaSubjectPublicKeyPort;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CrossCertifyPort;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.RenewCaCertificatePort;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CaHierarchyProjectionQueryPort;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.CaHierarchyQueryPort;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CreateRootCaPort;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.CreateIntermediateCaPort;
+import com.magrathea.trustengine.application.x509.ca.hierarchy.ListHierarchyPort;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.CreateRootCaUseCase;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.CreateIntermediateCaUseCase;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.CrossCertifyUseCase;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.FindCaUseCase;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.ListHierarchyUseCase;
 import com.magrathea.trustengine.application.x509.ca.hierarchy.RenewCaCertificateUseCase;
+import com.magrathea.trustengine.application.x509.certificate.issuance.CertificateSigningCoordinator;
+import com.magrathea.trustengine.application.x509.certificate.issuance.IssuerContentSigningPort;
 import com.magrathea.trustengine.application.x509.certificate.issuance.TbsDerEncoderPort;
 import com.magrathea.trustengine.infrastructure.x509.ca.hierarchy.inmemory.InMemoryCaHierarchyRepository;
 import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.BouncyCastleTbsDerEncoder;
-import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.SynchronousTbsDerEncoderAdapter;
-import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
-import com.magrathea.trustengine.x509.certificate.issuance.SigningService;
-import com.magrathea.trustengine.x509.certificate.issuance.TbsDerEncoder;
 import com.magrathea.trustengine.kms.key.KeyHandle;
-import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import io.cucumber.spring.CucumberContextConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.ContextConfiguration;
+import reactor.core.publisher.Mono;
 
 /**
  * Spring test configuration for CA hierarchy Cucumber acceptance tests.
  *
- * <p>Provides the in-memory repository, signing service stub, and all
- * use-case ports for the 8 CA hierarchy scenarios.
+ * <p>Provides an in-memory repository, test-local P-256 keys and JCA signer, and the
+ * use-case ports. Production KMS key resolution and signing are not wired here.
  */
 @CucumberContextConfiguration
 @ContextConfiguration(classes = CaHierarchyCucumberConfiguration.TestConfiguration.class)
@@ -44,73 +53,46 @@ public class CaHierarchyCucumberConfiguration {
             return new InMemoryCaHierarchyRepository();
         }
 
-        /**
-         * CA hierarchy repository exposed via the domain interface.
-         * <p>
-         * Marked {@code @Primary} to resolve the single {@link CaHierarchyRepository} bean.
-         */
         @Bean
-        @Primary
-        CaHierarchyRepository caHierarchyRepository(InMemoryCaHierarchyRepository repo) {
-            return repo;
+        CaHierarchyTestSigningKeys caHierarchyTestSigningKeys() {
+            return new CaHierarchyTestSigningKeys();
         }
 
-        /**
-         * Signing service stub that returns fixed signatures for tests.
-         */
+        /** Inbound port: root creation uses the application signer and test-local key resolver. */
         @Bean
-        SigningService signingService() {
-            return (SigningKeyReference keyReference, byte[] tbsCertDer, String algorithm) ->
-                    new byte[]{0x30, 0x45, 0x02, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                            0x02, 0x21, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-                            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
+        CreateRootCaPort createRootCaUseCase(
+                CertificateSigningCoordinator signingCoordinator,
+                CaSubjectPublicKeyPort subjectPublicKeys,
+                CaHierarchyEntryRepositoryPort entries,
+                Clock caHierarchyClock) {
+            return new CreateRootCaUseCase(signingCoordinator, subjectPublicKeys, entries, caHierarchyClock);
         }
 
-        /**
-         * Inbound port: create root CA use case.
-         * <p>
-         * Wires the synchronous TBS DER encoder (ADR 0020 Stage 3) ahead of
-         * signing so TBS certificate DER is encoded before signature computation.
-         */
+        /** Inbound port: intermediate creation uses the application signer and test-local key resolver. */
         @Bean
-        CaHierarchyManagementPort createRootCaUseCase(
-                TbsDerEncoder tbsDerEncoder,
-                SigningService signingService,
-                CaHierarchyRepository repository) {
-            return new CreateRootCaUseCase(tbsDerEncoder, signingService, repository);
-        }
-
-        /**
-         * Inbound port: create intermediate CA use case.
-         * <p>
-         * Wires the synchronous TBS DER encoder (ADR 0020 Stage 3) ahead of
-         * signing so TBS certificate DER is encoded before signature computation.
-         */
-        @Bean
-        CaHierarchyManagementPort createIntermediateCaUseCase(
-                TbsDerEncoder tbsDerEncoder,
-                SigningService signingService,
-                CaHierarchyRepository repository) {
-            return new CreateIntermediateCaUseCase(tbsDerEncoder, signingService, repository);
+        CreateIntermediateCaPort createIntermediateCaUseCase(
+                CertificateSigningCoordinator signingCoordinator,
+                CaSubjectPublicKeyPort subjectPublicKeys,
+                CaHierarchyEntryRepositoryPort entries,
+                Clock caHierarchyClock) {
+            return new CreateIntermediateCaUseCase(
+                    signingCoordinator, subjectPublicKeys, entries, caHierarchyClock);
         }
 
         /**
          * Inbound port: list hierarchy use case.
          */
         @Bean
-        CaHierarchyQueryPort listHierarchyUseCase(CaHierarchyRepository repository) {
-            return new ListHierarchyUseCase(repository);
+        ListHierarchyPort listHierarchyUseCase(CaHierarchyProjectionQueryPort projectionQuery) {
+            return new ListHierarchyUseCase(projectionQuery);
         }
 
         /**
          * Inbound port: find CA use case.
          */
         @Bean
-        CaHierarchyQueryPort findCaUseCase(CaHierarchyRepository repository) {
-            return new FindCaUseCase(repository);
+        CaHierarchyQueryPort findCaUseCase(CaEntryBySubjectQueryPort entryQuery) {
+            return new FindCaUseCase(entryQuery);
         }
 
         /**
@@ -121,35 +103,50 @@ public class CaHierarchyCucumberConfiguration {
             return new BouncyCastleTbsDerEncoder();
         }
 
-        /**
-         * Synchronous TBS DER encoder adapter satisfying the pure domain
-         * {@link TbsDerEncoder} port over {@link TbsDerEncoderPort}.
-         */
         @Bean
-        TbsDerEncoder synchronousTbsDerEncoder(TbsDerEncoderPort tbsDerEncoderPort) {
-            return new SynchronousTbsDerEncoderAdapter(tbsDerEncoderPort);
+        CaSubjectPublicKeyPort caSubjectPublicKeyPort(CaHierarchyTestSigningKeys signingKeys) {
+            return keyReference -> Mono.fromCallable(
+                    () -> signingKeys.publicKey(keyReference).getEncoded());
         }
 
-        /**
-         * Inbound port: cross-certify use case.
-         */
         @Bean
-        CaHierarchyManagementPort crossCertifyUseCase(
-                TbsDerEncoder tbsDerEncoder,
-                SigningService signingService,
-                CaHierarchyRepository repository) {
-            return new CrossCertifyUseCase(tbsDerEncoder, signingService, repository);
+        Clock caHierarchyClock() {
+            return Clock.fixed(Instant.parse("2026-10-24T00:00:00Z"), ZoneOffset.UTC);
+        }
+
+        @Bean
+        IssuerContentSigningPort certificateSigningPort(CaHierarchyTestSigningKeys signingKeys) {
+            return (keyReference, tbsCertificateDer, algorithm) -> Mono.fromCallable(
+                    () -> signingKeys.sign(keyReference, tbsCertificateDer, algorithm.wireToken()));
+        }
+
+        @Bean
+        CertificateSigningCoordinator certificateSigningCoordinator(
+                TbsDerEncoderPort tbsDerEncoderPort, IssuerContentSigningPort certificateSigningPort) {
+            return new CertificateSigningCoordinator(tbsDerEncoderPort, certificateSigningPort,
+                    IssuerSigningProfileFixtures.profileSelection(), () -> Mono.just(java.math.BigInteger.ONE));
+        }
+
+        /** Inbound port: cross-certify use case using application-owned signing and DER ports. */
+        @Bean
+        CrossCertifyPort crossCertifyUseCase(
+                CertificateSigningCoordinator signingCoordinator,
+                CaSubjectPublicKeyPort subjectPublicKeys,
+                CaHierarchyEntryRepositoryPort entries,
+                Clock caHierarchyClock) {
+            return new CrossCertifyUseCase(
+                    signingCoordinator, subjectPublicKeys, entries, caHierarchyClock);
         }
 
         /**
          * Inbound port: renew CA certificate use case.
          */
         @Bean
-        CaHierarchyManagementPort renewCaCertificateUseCase(
-                TbsDerEncoder tbsDerEncoder,
-                SigningService signingService,
-                CaHierarchyRepository repository) {
-            return new RenewCaCertificateUseCase(tbsDerEncoder, signingService, repository);
+        RenewCaCertificatePort renewCaCertificateUseCase(
+                CertificateSigningCoordinator signingCoordinator,
+                CaSubjectPublicKeyPort subjectPublicKeys,
+                CaHierarchyEntryRepositoryPort entries) {
+            return new RenewCaCertificateUseCase(signingCoordinator, subjectPublicKeys, entries);
         }
     }
 }

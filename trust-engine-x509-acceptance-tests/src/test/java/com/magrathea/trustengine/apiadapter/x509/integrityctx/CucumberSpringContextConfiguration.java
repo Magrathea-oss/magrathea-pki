@@ -3,6 +3,8 @@ package com.magrathea.trustengine.apiadapter.x509.integrityctx;
 import com.magrathea.trustengine.application.x509.profile.AdmitCertificateProfileForIdentityFormationUseCase;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileContentLoaderPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileEncoderPort;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileIdentityPort;
+import com.magrathea.trustengine.application.x509.profile.CertificateProfileLifecycleStateTokenParserPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityActorProviderPort;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityFailureAuditEvent;
 import com.magrathea.trustengine.application.x509.profile.CertificateProfileIntegrityFailureAuditPort;
@@ -10,6 +12,8 @@ import com.magrathea.trustengine.application.x509.profile.CertificateProfileYaml
 import com.magrathea.trustengine.application.x509.profile.ValidateApprovedCertificateProfileManifestEntryUseCase;
 import com.magrathea.trustengine.application.x509.profile.VerifyApprovedCertificateProfileIntegrityUseCase;
 import com.magrathea.trustengine.infrastructure.x509.profile.JacksonCertificateProfileEncoder;
+import com.magrathea.trustengine.infrastructure.x509.profile.Sha256CertificateProfileIdentityAdapter;
+import com.magrathea.trustengine.infrastructure.x509.profile.StrictCertificateProfileLifecycleStateTokenParserAdapter;
 import com.magrathea.trustengine.infrastructure.x509.profile.SnakeYamlCertificateProfileAdmissionAdapter;
 import java.time.Clock;
 import java.time.Instant;
@@ -33,9 +37,20 @@ public class CucumberSpringContextConfiguration {
         }
 
         @Bean
+        CertificateProfileIdentityPort certificateProfileIdentityPort() {
+            return new Sha256CertificateProfileIdentityAdapter();
+        }
+
+        @Bean
+        CertificateProfileLifecycleStateTokenParserPort certificateProfileLifecycleStateTokenParserPort() {
+            return new StrictCertificateProfileLifecycleStateTokenParserAdapter();
+        }
+
+        @Bean
         CertificateProfileYamlAdmissionPort certificateProfileYamlAdmissionPort(
-                CertificateProfileEncoderPort encoderPort) {
-            return new SnakeYamlCertificateProfileAdmissionAdapter(encoderPort);
+                CertificateProfileEncoderPort encoderPort,
+                CertificateProfileIdentityPort identityPort) {
+            return new SnakeYamlCertificateProfileAdmissionAdapter(encoderPort, identityPort);
         }
 
         @Bean
@@ -77,9 +92,10 @@ public class CucumberSpringContextConfiguration {
         @Bean
         ValidateApprovedCertificateProfileManifestEntryUseCase validateApprovedCertificateProfileManifestEntryUseCase(
                 CertificateProfileContentLoaderPort contentLoader,
-                VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase) {
+                VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase,
+                CertificateProfileLifecycleStateTokenParserPort lifecycleStateTokenParser) {
             return new ValidateApprovedCertificateProfileManifestEntryUseCase(
-                    contentLoader, verificationUseCase);
+                    contentLoader, verificationUseCase, lifecycleStateTokenParser);
         }
     }
 

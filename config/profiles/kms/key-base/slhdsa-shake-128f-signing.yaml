@@ -1,0 +1,3 @@
+schemaVersion: kms-key-base-v1
+keyAlgorithm: SLH_DSA_SHAKE_128F
+usages: [SIGN, VERIFY_SIGNATURE]

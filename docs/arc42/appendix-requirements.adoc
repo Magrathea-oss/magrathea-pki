@@ -4,20 +4,20 @@ Status: implementation-informed current inventory. Declared Gherkin status is au
 
 == A.1 Authority, Roots, and Reconciliation Rules
 
-This appendix is generated from every `.feature` file under the authoritative repository feature root `features/**`. The current tree contains 19 feature files. Stable `@REQ-*` tags are matched case-insensitively and rendered here in uppercase. Feature- and Rule-level tags are inherited when calculating each scenario’s effective classification and implementation status.
+This appendix is generated from every `.feature` file under the authoritative repository feature root `features/**`. The current tree contains 21 feature files. Stable `@REQ-*` tags are matched case-insensitively and rendered here in uppercase. Feature- and Rule-level tags are inherited when calculating each scenario’s effective classification and implementation status.
 
 Validation of the current sources found:
 
-* 19 feature files;
-* 192 repository-unique requirement IDs;
-* 202 Gherkin scenario definitions;
-* 453 expanded Cucumber cases (pickles): 161 regular scenarios + 292 Examples data rows;
-* exactly one effective requirement ID per scenario definition;
+* 21 feature files;
+* 194 repository-unique requirement IDs;
+* 244 Gherkin scenario definitions;
+* 518 expanded Cucumber cases (pickles);
+* at least one effective requirement ID per scenario definition;
 * at least one effective `@functional-requirement` or `@non-functional-requirement` classification per scenario definition;
 * exactly one effective implementation-status tag per scenario definition; and
-* no cross-file requirement-ID collision or mixed status for a requirement ID.
+* no conflicting cross-file requirement-ID declarations or mixed status; `REQ-KMS-ENCRYPTION-001` intentionally maps to both the AES-encryption and dedicated KeyHandle-admission features, and `REQ-PLATFORM-WEB-INTERFACE-021` maps to both the web-interface and profile-catalog features, each with the same `@partial` status. Three signing-terminal scenarios intentionally map to both `REQ-KMS-KEY-AUDIT-002` and `REQ-KMS-KEY-AUDIT-010`.
 
-The current requirement-declaration totals are **101 `@implemented-and-validated`, 65 `@partial`, 8 `@not-implemented`, 14 `@placeholder`, and 4 `@absent`**. Expanded-case totals are **291, 136, 8, 14, and 4**, respectively. Scenario-definition status totals are 111, 65, 8, 14, and 4; the difference from requirement totals comes from Rule-level requirement IDs that own multiple scenario definitions.
+The unique requirement-ID totals are **99 `@implemented-and-validated`, 69 `@partial`, 8 `@not-implemented`, 14 `@placeholder`, and 4 `@absent`**. Scenario-definition totals are **114, 104, 8, 14, and 4**; expanded-case totals are **296, 196, 8, 14, and 4**, respectively. These are distinct measures: a requirement may cover multiple scenarios, while a shared ID across feature sources is counted once in the unique-requirement total.
 
 [cols="1,3",options="header"]
 |===
@@ -45,20 +45,32 @@ Under baseline `BL-P0-SEMANTIC-20260808-001`, the exact four-feature status patc
 * signing-result v1 path: `REQ-KMS-KEY-AUDIT-002`, `006` through `017`, and `REQ-KMS-KEY-POLICY-001`;
 * Nonce Authority v1/manual-serialization path: `REQ-KMS-KEY-LIFECYCLE-002`, `008`, and `REQ-KMS-ENCRYPTION-001`, `005`, `006`, `007`. The former branded token remains here only where it is part of the stable baseline or dated evidence wording.
 
-The correction records the specialized serialization-delegation gate honestly. Behavior-backed manual signing-result v1 and Nonce Authority v1 serialization remains noncompliant; semantic compatibility and green tests do not satisfy that gate. All eight `REQ-X509-CA-HIERARCHY-*` declarations were `@partial` at baseline `BL-P0-SEMANTIC-20260808-001`; the current feature declares all eight `@implemented-and-validated` (see A.6 REQ-X509-CA-HIERARCHY-* and the A.7 reconciliation table).
+The correction records the specialized serialization-delegation gate honestly. Behavior-backed manual signing-result v1 and Nonce Authority v1 serialization remains noncompliant; semantic compatibility and green tests do not satisfy that gate. All eight `REQ-X509-CA-HIERARCHY-*` declarations were `@partial` at baseline `BL-P0-SEMANTIC-20260808-001`; the current feature retains `-003` through `-006` as `@implemented-and-validated` and classifies `-001`, `-002`, `-007`, and `-008` as `@partial` after the fake-behavior audit (receipt `BL-PKI-M2-X509-CA-HIERARCHY-FAKE-BEHAVIOR-STOP-20261020-001`).
 
-Post-tag Java 21 root `mvn test` is GREEN across all 22 reactor modules. KMS acceptance reports 679 tests, 0 failures, 0 errors, and 418 skipped; X.509 acceptance reports 138 tests, 0 failures, 0 errors, and 46 skipped; web acceptance passes 3/3. Evidence: `/tmp/magrathea-pki-gherkin-status-postchange-jdk21-mvn-test.log`, SHA-256 `eeb20704dd3d8cc9854f18eaa8044baa232519ccb8ca14f2591655e08d033247`.
+Historical post-tag Java 21 root `mvn test` was GREEN across all 22 reactor modules. KMS acceptance reported 679 tests, 0 failures, 0 errors, and 418 skipped; X.509 acceptance reported 138 tests, 0 failures, 0 errors, and 46 skipped; web acceptance passed 3/3. Evidence: `/tmp/magrathea-pki-gherkin-status-postchange-jdk21-mvn-test.log`, SHA-256 `eeb20704dd3d8cc9854f18eaa8044baa232519ccb8ca14f2591655e08d033247`. The later 23-project full-root validation and fresh execution matrix are recorded in `BL-PKI-M2-KMS-MAGRAEAD-ENVELOPE-BOUNDARY-20261020-001`; the subsequent CA-hierarchy reclassification and CSR signature-validation boundary evidence are in `BL-PKI-M2-X509-CA-HIERARCHY-FAKE-BEHAVIOR-STOP-20261020-001` and `BL-PKI-M2-X509-CSR-SIGNATURE-VALIDATION-BOUNDARY-20261020-001`.
 
-Under `BL-MAGNONCE-RENAME-20260809-002`, the reconciled `features/kms/key-encryption.feature` (SHA-256 `57f2e05087569bac6d36128436430e67c7ed27e87b45f0e760c776c1f1d5f7a4`) uses the canonical active Nonce Authority v1 term and `NONCAUTH`, `NONCE-AUTHORITY-*`, and `nonce-authority-*` namespace. Its 7 requirement IDs, 7 scenario definitions, 69 expanded cases, classifications, and effective status tags are unchanged. The `REQ-KMS-ENCRYPTION-005` title is reconciled below; former branded representations remain only as explicitly rejected pre-release input. Focused Story-BDD validation passes `005` at 37/37 scenarios and 1369/1369 steps across three consecutive runs and `006` at 1/1 and 10/10. Full KMS is GREEN with 98 domain tests, 679 Surefire executions, and 261 Cucumber scenarios / 4861 steps; root Java 21 `test-compile` is GREEN. Status remains `@partial`: `NonceDirectoryBasename` and `NonceAuthorityStateBasename` plus their JavaSpecs still serialize the former namespace, and link:../dataset/incidents/incident-0009-nonce-directory-basename-serialization-delegation-violation.json[dataset incident 0009] (SHA-256 `5cf4077a5660dacd775e3f0b61e90a245fb142816eec6f06668d8a7fc3e941c0`) records the clean pre-edit `SERIALIZATION_DELEGATION_VIOLATION` stop.
+The current 2026-10-21 `mvn -B test -DskipITs=false` run passed all 23 reactor projects after the KMS strict UTF-8 boundaries and restricted-local terminal parser/encoder. Output: `/tmp/pki-full-maven-20261021-kms-restricted-local-terminal-encoder-utf8.log`, SHA-256 `df399bcdb1ed9cd206053458d95e9e541e51583ac1bba42a3da129a021d7a8eb`. `ArchitectureRulesTest` passed 37/37. Focused KMS audit validation passed 37 scenarios/603 steps; KeyHandle admission/persisted-payload validation passed 6/28; `KeyClientAccessUseCase` list and metadata-read Gherkin scenarios passed 1/11 and 1/10 steps. Detailed evidence is in `BL-PKI-M2-KMS-KEY-HANDLE-APPLICATION-ADMISSION-PORT-20261021-001`, `BL-PKI-M2-KMS-KEY-HANDLER-USECASE-DELEGATION-20261021-001`, `BL-PKI-M2-KMS-TERMINAL-PAYLOAD-STRICT-UTF8-20261021-001`, `BL-PKI-M2-KMS-SIGNING-CALLER-IDENTITY-STRICT-UTF8-20261021-001`, `BL-PKI-M2-KMS-TERMINAL-PAYLOAD-STRICT-UTF8-ENCODER-20261021-001`, `BL-PKI-M2-KMS-FRAME-BINDING-BOUNDED-UTF8-20261021-001`, `BL-PKI-M2-KMS-AUDIT-OPERATION-IDENTITY-STRICT-UTF8-20261021-001`, `BL-PKI-M2-KMS-DESTRUCTION-CALLER-STRICT-UTF8-20261021-001`, `BL-PKI-M2-KMS-AUDIT-SERIALIZER-STRICT-UTF8-20261021-001`, `BL-PKI-M2-KMS-RESTRICTED-LOCAL-TERMINAL-STRICT-UTF8-20261021-001`, and `BL-PKI-M2-KMS-RESTRICTED-LOCAL-TERMINAL-STRICT-UTF8-ENCODER-20261021-001`. The partial profile remains observational, not a green acceptance gate; see A.7. This aggregate GREEN does not promote requirements whose status is `@partial`.
+
+Under `BL-MAGNONCE-RENAME-20260809-002`, the reconciled `features/kms/key-encryption.feature` (SHA-256 `57f2e05087569bac6d36128436430e67c7ed27e87b45f0e760c776c1f1d5f7a4`) uses the canonical active Nonce Authority v1 term and `NONCAUTH`, `NONCE-AUTHORITY-*`, and `nonce-authority-*` namespace. At that rename baseline it had 7 requirement IDs, 7 scenario definitions, and 69 expanded cases. Subsequent terminal-audit UTF-8 boundary scenarios bring the current AES feature to 9 definitions/74 cases; the separate KeyHandle admission feature adds 3 definitions/6 cases under the same `REQ-KMS-ENCRYPTION-001` requirement. The signing-audit feature also adds caller-identity parser/encoder scenarios under `REQ-KMS-KEY-AUDIT-002`, strict destruction-operation identity encoding under `REQ-KMS-KEY-AUDIT-005`, and strict caller/KeyHandle terminal-payload decoding and encoding under `REQ-KMS-KEY-AUDIT-010`. The `REQ-KMS-ENCRYPTION-005` title is reconciled below; former branded representations remain only as explicitly rejected pre-release input. Focused Story-BDD validation passes `005` at 37/37 scenarios and 1369/1369 steps across three consecutive runs and `006` at 1/1 and 10/10. The latest full root run passed 63 KMS-domain tests and executed 300 KMS Cucumber scenario instances / 5,286 steps; current 23-project output is `/tmp/pki-full-maven-20261021-kms-restricted-local-terminal-encoder-utf8.log` (SHA-256 `df399bcdb1ed9cd206053458d95e9e541e51583ac1bba42a3da129a021d7a8eb`). Status remains `@partial`: active infrastructure serialization remains manually encoded and non-compliant. The former domain basename serializers have been removed (receipt `BL-PKI-M2-KMS-NONCE-STATE-DOMAIN-CLEANUP-20261020-001`); link:../dataset/incidents/incident-0009-nonce-directory-basename-serialization-delegation-violation.json[dataset incident 0009] (SHA-256 `5cf4077a5660dacd775e3f0b61e90a245fb142816eec6f06668d8a7fc3e941c0`) records the historical pre-edit stop.
 
 Focused X.509 acceptance run at HEAD cc201201 (clean worktree): CSR suite (X509CertificateCsrCucumberTest, @implemented-and-validated tag filter) 6 scenarios/38 steps passed incl. REQ-X509-CSR-HANDLING-004 typed UNSUPPORTED_ALGORITHM (RSA-SHA256 OID 1.2.840.113549.1.1.11); issuance suite (X509CertificateIssuanceCucumberTest) 9 scenarios/68 steps passed, but the production path is validated only for REQ-X509-CERT-ISSUANCE-001/002/003/011 (4 scenarios/39 steps); REQ-006..010 pass through glue-constructed IssuanceError/hand-written DER (glue-side fabrication) and remain @partial; REQ-004/005 remain @partial; hierarchy suite 8 scenarios/78 steps passed. Log /tmp/focused-x509-r7.log SHA-256 962093b6c087a0acb94f2031577d040701beb7fed27a8a7067ff63cf90b0ce8e. The tag filter excludes the 7 @partial issuance scenarios REQ-004/005 and 006..010 and the 2 @partial CSR scenarios REQ-001/REQ-007.
 
+After the profile-catalog and deployment-policy repository-boundary changes, `mvn -B test -DskipITs=false` passed all 23 reactor projects. The full run reports KMS domain 66/66, X.509 domain 305/305, X.509 acceptance 147 tests with 0 failures/errors and 45 skipped, web acceptance 3/3, and `ArchitectureRulesTest` 67/67. Output `/tmp/pi-bash-f201fdb317af8d79.log`, SHA-256 `945ab14a9b18f8eef20fc8951fac1b26627a16ff97b19248b2bbfee796735b1b`. The focused X.509 partial-profile run passed the profile-catalog scenario at 1/1 scenario and 4/4 steps; its full selected suites reported 47 tests with 0 failures/errors and 5 skipped. Output `/tmp/pi-bash-85ef78eba8f2cc2a.log`, SHA-256 `4e456f04913e25ad8182a2fc2549cc46d0c01683040a90bb3fb346a155e500ff`. The focused deployment-policy runner passed 49 scenarios, with 4 placeholder cases skipped (53 test-engine cases total); output `/tmp/pi-bash-91f7398ff4a87238.log`, SHA-256 `dd3bcedec6f522212de873e5bef15bdf576bb1ee649f30042a41f6bc61b546ba`. These are focused/aggregate observations only: partial declarations remain partial, and skipped or profile-filtered cases are not promoted.
+
+On 2026-10-24, the KMS signing-fingerprint representation slice (receipt `BL-PKI-M2-KMS-SIGNING-FINGERPRINT-256-BIT-DOMAIN-REPRESENTATION-20261024-001`) replaced the domain byte-array value with four immutable `long` words, while an application codec port and infrastructure adapter preserve the established 32-byte big-endian representation. Architecture RED reported 91 tests with the intended boundary failure; GREEN passed 91/91. The KMS domain module passed 65/65 tests, and the focused key-audit run passed 54 scenarios / 796 steps, including both 31- and 33-byte rejection cases. Its selected partial-profile runner observed 49 passed and 2 undefined scenarios; those undefined steps concern process locking and initial request time, and the profile is not an aggregate green gate. Fresh `mvn -B test -DskipITs=false` passed all 23 reactor projects. At that slice checkpoint, the matrix recorded 21 feature files, 194 unique IDs, 241 definitions, 506 expanded cases, 244 requirement-scenario mappings, and 512 requirement-case mappings; six existing implemented-and-validated declarations lacked executed evidence. `REQ-KMS-KEY-AUDIT-002` and `-010` remain `@partial`; no requirement status changed.
+
+The 2026-10-24 signing-success-result boundary slice (receipt `BL-PKI-M2-KMS-SIGNING-SUCCESS-RESULT-APPLICATION-OWNERSHIP-20261024-001`) moved exact provider signature bytes and invalid-provider-result handling from KMS domain into application. A domain `SigningSuccessPayload` marker preserves the sealed semantic outcome union without a byte array. A new `REQ-KMS-KEY-AUDIT-002` scenario verifies defensive copies, value equality/hash behavior, and null-result rejection. The architecture rule failed 1 of 92 tests before the move and passed 92/92 afterward; KMS domain passed 64/64 tests; focused key-audit acceptance passed 55 scenarios / 808 steps. Its partial-profile runner observed 50 passed and 2 undefined scenarios, so D-019 remains unresolved. Fresh `mvn -B test -DskipITs=false` passed all 23 reactor projects. At that slice checkpoint, the matrix recorded 242 definitions, 507 cases, 245 requirement-scenario mappings, and 513 requirement-case mappings. No requirement was promoted; `REQ-KMS-KEY-AUDIT-002` remains `@partial`.
+
+The 2026-10-24 signing-terminal-outcome token boundary moved canonical audit tokens out of KMS domain: `SigningTerminalOutcome` retains only the semantic variants, while infrastructure `SigningTerminalOutcomeTokenCodec` performs strict canonical encode/decode. Two `REQ-KMS-KEY-AUDIT-010` scenarios cover canonical tokens and invalid tokens. `SigningTerminalOutcomeSpec` passes; the focused key-audit runner passed 66 scenarios; the then-current architecture suite passed 93/93 (the latest full-root run, after two issuance-port rules were added, passed 95/95; see the full-root validation row below); and fresh `mvn -B test -DskipITs=false` passed all 23 reactor projects (full log `/tmp/pi-bash-d18749298987961d.log`, SHA-256 `a304c62938bf1482135b6644ad54400aabdb9eb450684771da209de96ab19ee4`). The current matrix records 244 definitions, 518 cases, 247 requirement-scenario mappings, and 524 requirement-case mappings. Partial-runner verification finds 23 current runners and no stale/missing runners. The broad partial-acceptance profile remains non-green (602 tests, 373 errors, 119 skipped), including undefined steps; it does not negate the focused key-audit pass or promote requirements. `REQ-KMS-KEY-AUDIT-002` and `-010` remain `@partial`; no requirement status changed.
+
 [IMPORTANT]
 ====
-This is aggregate semantic evidence, separate from declared support status. It does not promote the 20 corrected declarations, P0, serialization compliance, production readiness, deployment/e2e, WORM, security certification, regulatory conformity, or compliance. Skipped-test counts also prevent treating the root Maven result as proof that every one of the 453 pickles executed in that run.
+This is aggregate semantic evidence, separate from declared support status. It does not promote the 20 corrected declarations, P0, serialization compliance, production readiness, deployment/e2e, WORM, security certification, regulatory conformity, or compliance. Skipped-test counts also prevent treating the root Maven result as proof that every one of the 456 pickles defined at that historical run executed.
 ====
 
 == A.3 Feature Inventory
+
+The feature-level requirement counts can include IDs shared across features; the total requirement count is repository-unique and counts each ID once.
 
 [cols="4,1,1,1,3,3",options="header"]
 |===
@@ -73,17 +85,24 @@ This is aggregate semantic evidence, separate from declared support status. It d
 
 | link:../../features/kms/key-audit.feature[`features/kms/key-audit.feature`]
 | 17
-| 27
-| 102
+| 50
+| 141
 | 4 `@implemented-and-validated`, 13 `@partial`
-| 74 `@implemented-and-validated`, 28 `@partial`
+| 78 `@implemented-and-validated`, 63 `@partial`
 
 | link:../../features/kms/key-encryption.feature[`features/kms/key-encryption.feature`]
 | 7
-| 7
-| 69
+| 15
+| 80
 | 3 `@implemented-and-validated`, 4 `@partial`
-| 21 `@implemented-and-validated`, 48 `@partial`
+| 21 `@implemented-and-validated`, 59 `@partial`
+
+| link:../../features/kms/key-handle-admission.feature[`features/kms/key-handle-admission.feature`]
+| 1
+| 3
+| 6
+| 1 `@partial`
+| 6 `@partial`
 
 | link:../../features/kms/key-import.feature[`features/kms/key-import.feature`]
 | 6
@@ -115,10 +134,10 @@ This is aggregate semantic evidence, separate from declared support status. It d
 
 | link:../../features/kms/restricted-plaintext-custody.feature[`features/kms/restricted-plaintext-custody.feature`]
 | 17
-| 17
-| 45
+| 19
+| 47
 | 17 `@implemented-and-validated`
-| 45 `@implemented-and-validated`
+| 47 `@implemented-and-validated`
 
 | link:../../features/platform/product-delivery-variants.feature[`features/platform/product-delivery-variants.feature`]
 | 10
@@ -138,8 +157,8 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | 8
 | 8
 | 8
-| 8 `@implemented-and-validated`
-| 8 `@implemented-and-validated`
+| 4 `@implemented-and-validated`, 4 `@partial`
+| 4 `@implemented-and-validated`, 4 `@partial`
 
 | link:../../features/x509/certificate-distribution.feature[`features/x509/certificate-distribution.feature`]
 | 6
@@ -149,18 +168,25 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | 6 `@partial`
 
 | link:../../features/x509/certificate-issuance.feature[`features/x509/certificate-issuance.feature`]
-| 11
-| 11
-| 11
-| 4 `@implemented-and-validated`, 7 `@partial`
-| 4 `@implemented-and-validated`, 7 `@partial`
+| 12
+| 12
+| 12
+| 5 `@implemented-and-validated`, 7 `@partial`
+| 5 `@implemented-and-validated`, 7 `@partial`
+
+| link:../../features/x509/certificate-profile-catalog.feature[`features/x509/certificate-profile-catalog.feature`]
+| 1
+| 1
+| 1
+| 1 `@partial`
+| 1 `@partial`
 
 | link:../../features/x509/certificate-profile-integrity.feature[`features/x509/certificate-profile-integrity.feature`]
-| 15
-| 15
-| 26
-| 15 `@implemented-and-validated`
-| 26 `@implemented-and-validated`
+| 16
+| 16
+| 28
+| 16 `@implemented-and-validated`
+| 28 `@implemented-and-validated`
 
 | link:../../features/x509/certificate-profile-lifecycle.feature[`features/x509/certificate-profile-lifecycle.feature`]
 | 9
@@ -171,10 +197,10 @@ This is aggregate semantic evidence, separate from declared support status. It d
 
 | link:../../features/x509/certificate-revocation.feature[`features/x509/certificate-revocation.feature`]
 | 10
-| 10
-| 10
+| 13
+| 13
 | 10 `@partial`
-| 10 `@partial`
+| 13 `@partial`
 
 | link:../../features/x509/csr-handling.feature[`features/x509/csr-handling.feature`]
 | 8
@@ -198,11 +224,11 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | 9 `@implemented-and-validated`
 
 | **Total**
-| **192**
-| **202**
-| **453**
-| **101 implemented / 65 partial / 8 not implemented / 14 placeholder / 4 absent**
-| **291 implemented / 136 partial / 8 not implemented / 14 placeholder / 4 absent**
+| **194**
+| **244**
+| **518**
+| **99 implemented / 69 partial / 8 not implemented / 14 placeholder / 4 absent**
+| **296 implemented / 196 partial / 8 not implemented / 14 placeholder / 4 absent**
 |===
 
 === A.3.1 Area Totals
@@ -217,8 +243,8 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | 1 `@implemented-and-validated`, 2 `@placeholder`
 | Key Management
 | 68
-| 78
-| 265
+| 114
+| 323
 | 42 `@implemented-and-validated`, 20 `@partial`, 6 `@placeholder`
 | Platform
 | 33
@@ -226,10 +252,10 @@ This is aggregate semantic evidence, separate from declared support status. It d
 | 45
 | 8 `@implemented-and-validated`, 19 `@partial`, 2 `@placeholder`, 4 `@absent`
 | X.509
-| 88
-| 88
-| 140
-| 50 `@implemented-and-validated`, 26 `@partial`, 8 `@not-implemented`, 4 `@placeholder`
+| 90
+| 94
+| 147
+| 48 `@implemented-and-validated`, 30 `@partial`, 8 `@not-implemented`, 4 `@placeholder`
 |===
 
 == A.4 Use Case Overview
@@ -247,6 +273,7 @@ actor "KMS Administrator" as KMSAdmin
 actor "CA / RA Operator" as PKIOperator
 actor "Relying Party / PKI Client" as RelyingParty
 actor "PKI Maintainer / Deployment Operator" as Maintainer
+actor "PKI Administrator" as PKIAdmin
 
 rectangle "Magrathea PKI Trust Engine" {
   usecase "USER\nMANUAL-APPENDICES" as UC_USER_MANUAL_APPENDICES
@@ -258,10 +285,12 @@ rectangle "Magrathea PKI Trust Engine" {
   usecase "KMS\nSIGN" as UC_KMS_SIGN
   usecase "KMS\nCUSTODY-CONFIG" as UC_KMS_CUSTODY_CONFIG
   usecase "PLATFORM\nDELIVERY" as UC_PLATFORM_DELIVERY
+  usecase "PLATFORM\nWEB-INTERFACE" as UC_PLATFORM_WEB_INTERFACE
   usecase "X509\nCA-HIERARCHY" as UC_X509_CA_HIERARCHY
   usecase "X509\nCERT-DISTRIBUTION" as UC_X509_CERT_DISTRIBUTION
   usecase "X509\nCERT-ISSUANCE" as UC_X509_CERT_ISSUANCE
   usecase "X509\nPROFILE-INTEGRITY" as UC_X509_PROFILE_INTEGRITY
+  usecase "X509\nPROFILE-LIST" as UC_X509_PROFILE_LIST
   usecase "X509\nPROFILE-LIFECYCLE" as UC_X509_PROFILE_LIFECYCLE
   usecase "X509\nCERT-REVOCATION" as UC_X509_CERT_REVOCATION
   usecase "X509\nCSR-HANDLING" as UC_X509_CSR_HANDLING
@@ -278,10 +307,12 @@ KMSSecurity --> UC_KMS_KEY_POLICY
 KMSConsumer --> UC_KMS_SIGN
 KMSAdmin --> UC_KMS_CUSTODY_CONFIG
 Maintainer --> UC_PLATFORM_DELIVERY
+PKIAdmin --> UC_PLATFORM_WEB_INTERFACE
 PKIOperator --> UC_X509_CA_HIERARCHY
 RelyingParty --> UC_X509_CERT_DISTRIBUTION
 PKIOperator --> UC_X509_CERT_ISSUANCE
 PKIOperator --> UC_X509_PROFILE_INTEGRITY
+PKIAdmin --> UC_X509_PROFILE_LIST
 PKIOperator --> UC_X509_PROFILE_LIFECYCLE
 PKIOperator --> UC_X509_CERT_REVOCATION
 PKIOperator --> UC_X509_CSR_HANDLING
@@ -317,8 +348,8 @@ UC_KMS_KEY_IMPORT .> UC_KMS_CUSTODY_CONFIG : <<uses>>
 | 4 `@implemented-and-validated`, 13 `@partial`
 | [[UC-KMS-ENCRYPT]]`UC-KMS-ENCRYPT`
 | KMS Consumer
-| Encrypt and decrypt through provider-neutral AES contracts.
-| link:../../features/kms/key-encryption.feature[`features/kms/key-encryption.feature`]
+| Encrypt and decrypt through provider-neutral AES contracts and admit opaque KeyHandle tokens.
+| link:../../features/kms/key-encryption.feature[`features/kms/key-encryption.feature`] and link:../../features/kms/key-handle-admission.feature[`features/kms/key-handle-admission.feature`]
 | 3 `@implemented-and-validated`, 4 `@partial`
 | [[UC-KMS-KEY-IMPORT]]`UC-KMS-KEY-IMPORT`
 | KMS Consumer
@@ -350,11 +381,16 @@ UC_KMS_KEY_IMPORT .> UC_KMS_CUSTODY_CONFIG : <<uses>>
 | Assemble and deliver the approved product variants.
 | link:../../features/platform/product-delivery-variants.feature[`features/platform/product-delivery-variants.feature`]
 | 4 `@implemented-and-validated`, 4 `@partial`, 2 `@placeholder`
+| [[UC-PLATFORM-WEB-INTERFACE]]`UC-PLATFORM-WEB-INTERFACE`
+| PKI Administrator
+| Administer keys, profiles, and policy through one HAL-driven interface across delivery variants.
+| link:../../features/platform/web-interface.feature[`features/platform/web-interface.feature`]
+| 4 `@implemented-and-validated`, 15 `@partial`, 4 `@absent`
 | [[UC-X509-CA-HIERARCHY]]`UC-X509-CA-HIERARCHY`
 | Registration Authority Operator
 | Manage and list certification-authority hierarchy state.
 | link:../../features/x509/ca-hierarchy.feature[`features/x509/ca-hierarchy.feature`]
-| 8 `@implemented-and-validated`
+| 4 `@implemented-and-validated`, 4 `@partial`
 | [[UC-X509-CERT-DISTRIBUTION]]`UC-X509-CERT-DISTRIBUTION`
 | Relying Party or PKI Client
 | Download certificates and assemble certificate chains.
@@ -364,12 +400,17 @@ UC_KMS_KEY_IMPORT .> UC_KMS_CUSTODY_CONFIG : <<uses>>
 | Certificate Authority Operator
 | Issue certificates under profile and CA constraints.
 | link:../../features/x509/certificate-issuance.feature[`features/x509/certificate-issuance.feature`]
-| 4 `@implemented-and-validated`, 7 `@partial`
+| 5 `@implemented-and-validated`, 7 `@partial`
 | [[UC-X509-PROFILE-INTEGRITY]]`UC-X509-PROFILE-INTEGRITY`
 | Registration Authority Operator
 | Verify profile identity before issuance policy.
 | link:../../features/x509/certificate-profile-integrity.feature[`features/x509/certificate-profile-integrity.feature`]
-| 15 `@implemented-and-validated`
+| 16 `@implemented-and-validated`
+| [[UC-X509-PROFILE-LIST]]`UC-X509-PROFILE-LIST`
+| PKI Administrator
+| List admitted certificate profiles with stable content-addressed identities.
+| link:../../features/x509/certificate-profile-catalog.feature[`features/x509/certificate-profile-catalog.feature`]
+| 1 `@partial`
 | [[UC-X509-PROFILE-LIFECYCLE]]`UC-X509-PROFILE-LIFECYCLE`
 | Registration Authority Operator
 | Govern certificate-profile lifecycle.
@@ -399,7 +440,7 @@ UC_KMS_KEY_IMPORT .> UC_KMS_CUSTODY_CONFIG : <<uses>>
 
 == A.6 Requirement and Gherkin Scenario Catalogue
 
-Each row is one repository-unique requirement declaration. The scenario-title cell lists every scenario definition that inherits that requirement ID; the definition count and expanded-case count therefore reconcile 202 definitions to 192 requirements and 453 pickles. Validation mode is Story BDD/Cucumber; observed aggregate evidence remains in Section A.2 rather than being converted into a stronger per-requirement status.
+Each row maps one requirement to a feature source; a stable requirement ID may appear in multiple feature sources when intentionally covered by more than one validation slice. Scenarios with multiple effective requirement tags appear under each mapped ID, while source scenario and case totals count them once. This catalogue contains **196 feature-specific mappings**, representing **247 requirement-to-scenario mappings**, **524 requirement-to-case mappings**, **194 repository-unique requirement IDs**, **244 scenario definitions**, and **518 expanded Cucumber cases**. `REQ-KMS-ENCRYPTION-001` and `REQ-PLATFORM-WEB-INTERFACE-021` are intentionally shared across two feature sources with consistent declarations. Validation mode is Story BDD/Cucumber; observed aggregate evidence remains in Section A.2 rather than being converted into a stronger per-requirement status.
 
 [cols="3,3,2,1,1,2,5",options="header"]
 |===
@@ -440,26 +481,34 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | link:../../features/kms/key-audit.feature[`key-audit.feature`]
 | [[REQ-KMS-KEY-AUDIT-002]]`REQ-KMS-KEY-AUDIT-002`
 | functional
-| 1
-| 1
+| 13
+| 16
 | `@partial`
-| Successful audited content signing commits intent, exact result, and terminal evidence before release
+| Successful audited content signing commits intent, exact result, and terminal evidence before release; Reject malformed UTF-8 caller identity in a persisted signing result; Reject malformed UTF-16 before encoding a signing caller identity; Reject a non-ASCII intent commitment before encoding a signing terminal payload; Reject non-ASCII bytes in persisted signing terminal fields; Reject non-ASCII failure-code bytes in a persisted signing result; Preserve the exact 512-byte caller identity at fingerprint encoding; Reject an oversized caller identity before signing fingerprint creation; Reject malformed UTF-16 before signing fingerprint creation; Reject malformed UTF-16 before signing-audit UTF-8 serialization; Preserve exact multi-byte caller bytes in the signing-audit frame field; Reject signing request fingerprints that are not exactly 32 bytes; Preserve the exact signature in an immutable terminal success result
 
 | link:../../features/kms/key-audit.feature[`key-audit.feature`]
 | [[REQ-KMS-KEY-AUDIT-003]]`REQ-KMS-KEY-AUDIT-003`
 | functional
-| 1
-| 1
+| 2
+| 2
 | `@implemented-and-validated`
-| Completed logical key destruction generates one durable KEY_DESTROYED event
+| Completed logical key destruction generates one durable KEY_DESTROYED event; Reject malformed destruction caller identity before writing an audit frame
+
+| link:../../features/kms/key-audit.feature[`key-audit.feature`]
+| [[REQ-KMS-KEY-AUDIT-004]]`REQ-KMS-KEY-AUDIT-004`
+| functional + non-functional
+| 12
+| 73
+| `@implemented-and-validated`
+| Commit one canonical secret-minimized event in a fixed immutable identity extent; Replay the exact canonical event without another durable-store mutation; Reject every conflicting canonical binding before durable-store mutation; Re-force a complete frame unchanged after force acknowledgement fails; Preserve a physically torn primary frame and commit through its recovery slot; Never treat complete non-prefix event-frame corruption as a recoverable tear; Fail closed for each complete marker binding corruption; Fail closed for an illegal, exhausted, or corrupt identity extent; Refuse an extent that cannot fit before mutating the bounded outbox; Preserve caller identity at the exact strict UTF-8 size limit; Reject caller identity outside the strict canonical UTF-8 bound; Fail closed when the restricted local filesystem boundary is unsafe or unsupported
 
 | link:../../features/kms/key-audit.feature[`key-audit.feature`]
 | [[REQ-KMS-KEY-AUDIT-005]]`REQ-KMS-KEY-AUDIT-005`
 | functional
-| 1
-| 1
+| 2
+| 2
 | `@implemented-and-validated`
-| Conflicting reuse of a committed audit-event identity preserves the durable local outbox
+| Conflicting reuse of a committed audit-event identity preserves the durable local outbox; Reject malformed destruction operation identity before writing an audit frame
 
 | link:../../features/kms/key-audit.feature[`key-audit.feature`]
 | [[REQ-KMS-KEY-AUDIT-006]]`REQ-KMS-KEY-AUDIT-006`
@@ -496,10 +545,10 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | link:../../features/kms/key-audit.feature[`key-audit.feature`]
 | [[REQ-KMS-KEY-AUDIT-010]]`REQ-KMS-KEY-AUDIT-010`
 | functional
-| 1
-| 1
+| 12
+| 27
 | `@partial`
-| The restricted signing-result journal encrypts and authenticates bounded replay data
+| Infrastructure preserves stable signing terminal outcome tokens; Infrastructure rejects noncanonical signing terminal outcome tokens; Reject non-ASCII bytes in persisted signing terminal fields; Reject non-ASCII failure-code bytes in a persisted signing result; The restricted signing-result journal encrypts and authenticates bounded replay data; Reject malformed UTF-8 identity fields in a persisted signing terminal payload; Reject malformed UTF-16 before encoding restricted-local signing identities; Reject malformed UTF-8 key identifiers in persisted reservation metadata; Reject malformed UTF-16 before encoding a reservation key identifier; Reject invalid key identifiers before event-sourced reservation commitment; Reject malformed UTF-8 key identifiers in event-sourced AAD; Reject signing request fingerprints that are not exactly 32 bytes
 
 | link:../../features/kms/key-audit.feature[`key-audit.feature`]
 | [[REQ-KMS-KEY-AUDIT-011]]`REQ-KMS-KEY-AUDIT-011`
@@ -557,21 +606,13 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | `@partial`
 | One initial request time binds audited signing without changing retry identity
 
-| link:../../features/kms/key-audit.feature[`key-audit.feature`]
-| [[REQ-KMS-KEY-AUDIT-004]]`REQ-KMS-KEY-AUDIT-004`
-| functional + non-functional
-| 11
-| 71
-| `@implemented-and-validated`
-| Commit one canonical secret-minimized event in a fixed immutable identity extent; Replay the exact canonical event without another durable-store mutation; Reject every conflicting canonical binding before durable-store mutation; Re-force a complete frame unchanged after force acknowledgement fails; Preserve a physically torn primary frame and commit through its recovery slot; Never treat complete non-prefix event-frame corruption as a recoverable tear; Fail closed for each complete marker binding corruption; Fail closed for an illegal, exhausted, or corrupt identity extent; Refuse an extent that cannot fit before mutating the bounded outbox; Reject malformed UTF-16 at the strict canonical UTF-8 boundary; Fail closed when the restricted local filesystem boundary is unsafe or unsupported
-
 | link:../../features/kms/key-encryption.feature[`key-encryption.feature`]
 | [[REQ-KMS-ENCRYPTION-001]]`REQ-KMS-ENCRYPTION-001`
 | functional + non-functional
-| 1
 | 3
+| 5
 | `@partial`
-| Encrypt bounded plaintext into the exact MAGRAEAD version 1 envelope
+| Encrypt bounded plaintext into the exact MAGRAEAD version 1 envelope; Preserve exact multi-byte KeyHandle bytes in MAGRAEAD version 1; Reject malformed UTF-16 at MAGRAEAD KeyHandle text encoding
 
 | link:../../features/kms/key-encryption.feature[`key-encryption.feature`]
 | [[REQ-KMS-ENCRYPTION-002]]`REQ-KMS-ENCRYPTION-002`
@@ -600,10 +641,10 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | link:../../features/kms/key-encryption.feature[`key-encryption.feature`]
 | [[REQ-KMS-ENCRYPTION-005]]`REQ-KMS-ENCRYPTION-005`
 | functional + non-functional
-| 1
-| 37
+| 5
+| 41
 | `@partial`
-| Advance one bounded Nonce Authority v1 rename authority before provider entry and recover without reuse
+| Advance one bounded Nonce Authority v1 rename authority before provider entry and recover without reuse; Preserve canonical multi-byte KeyHandle bytes in Nonce Authority v1; Reject malformed UTF-16 at the Nonce Authority v1 text encoding boundary; Bind the per-key directory digest to exact multi-byte KeyHandle bytes; Reject malformed UTF-16 at the Nonce Authority directory text boundary
 
 | link:../../features/kms/key-encryption.feature[`key-encryption.feature`]
 | [[REQ-KMS-ENCRYPTION-006]]`REQ-KMS-ENCRYPTION-006`
@@ -616,10 +657,18 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | link:../../features/kms/key-encryption.feature[`key-encryption.feature`]
 | [[REQ-KMS-ENCRYPTION-007]]`REQ-KMS-ENCRYPTION-007`
 | functional + non-functional
-| 1
-| 7
+| 3
+| 12
 | `@partial`
-| Withhold AES operation output until terminal key-use audit is durable
+| Withhold AES operation output until terminal key-use audit is durable; Preserve an exactly 512-byte caller identity in a terminal key-use audit frame; Reject an unrepresentable caller identity before terminal audit mutation
+
+| link:../../features/kms/key-handle-admission.feature[`key-handle-admission.feature`]
+| <<REQ-KMS-ENCRYPTION-001>>
+| functional + non-functional
+| 3
+| 6
+| `@partial`
+| Admit a KeyHandle at the exact strict UTF-8 byte limit without changing its token; Reject a KeyHandle outside the strict UTF-8 admission boundary; Reject malformed UTF-8 in a persisted signing KeyHandle field
 
 | link:../../features/kms/key-import.feature[`key-import.feature`]
 | [[REQ-KMS-KEY-IMPORT-001]]`REQ-KMS-KEY-IMPORT-001`
@@ -904,10 +953,10 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | link:../../features/kms/restricted-plaintext-custody.feature[`restricted-plaintext-custody.feature`]
 | [[REQ-KMS-PLAINTEXT-CUSTODY-009]]`REQ-KMS-PLAINTEXT-CUSTODY-009`
 | functional + non-functional
-| 1
-| 1
+| 3
+| 3
 | `@implemented-and-validated`
-| Recover completely published key identity after restart
+| Recover completely published key identity after restart; Reject malformed UTF-16 before recovery-index field bytes are written; Preserve exact multi-byte metadata text in the custody recovery index
 
 | link:../../features/kms/restricted-plaintext-custody.feature[`restricted-plaintext-custody.feature`]
 | [[REQ-KMS-PLAINTEXT-CUSTODY-010]]`REQ-KMS-PLAINTEXT-CUSTODY-010`
@@ -1242,7 +1291,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@implemented-and-validated`
+| `@partial`
 | Create a root CA with self-signed certificate and key pair
 
 | link:../../features/x509/ca-hierarchy.feature[`ca-hierarchy.feature`]
@@ -1250,7 +1299,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@implemented-and-validated`
+| `@partial`
 | Create an intermediate CA under a root CA
 
 | link:../../features/x509/ca-hierarchy.feature[`ca-hierarchy.feature`]
@@ -1290,7 +1339,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@implemented-and-validated`
+| `@partial`
 | Cross-certificate between two root CAs (mesh trust)
 
 | link:../../features/x509/ca-hierarchy.feature[`ca-hierarchy.feature`]
@@ -1298,7 +1347,7 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | functional
 | 1
 | 1
-| `@implemented-and-validated`
+| `@partial`
 | CA certificate renewal (re-sign with same key before expiry)
 
 | link:../../features/x509/certificate-distribution.feature[`certificate-distribution.feature`]
@@ -1435,7 +1484,23 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | 1
 | 1
 | `@implemented-and-validated`
-| Issue a browser TLS client certificate with extendedKeyUsages clientAuth and keyUsages digitalSignature; domain issuance path sealed by javaspec (IssuanceServiceSpec, 313 green); TBS DER delegation wired via domain TbsDerEncoder + TbsDerEncoderPort + BouncyCastleTbsDerEncoder (ADR 0020)
+| An intermediate CA issues a TLS client certificate to a browser end-entity
+
+| link:../../features/x509/certificate-issuance.feature[`certificate-issuance.feature`]
+| [[REQ-X509-CERT-ISSUANCE-012]]`REQ-X509-CERT-ISSUANCE-012`
+| functional
+| 1
+| 1
+| `@implemented-and-validated`
+| A root CA issues a subordinate CA certificate whose path length is zero
+
+| link:../../features/x509/certificate-profile-catalog.feature[`certificate-profile-catalog.feature`]
+| <<REQ-PLATFORM-WEB-INTERFACE-021>>
+| functional
+| 1
+| 1
+| `@partial`
+| List a certificate profile with its approved content-addressed identity
 
 | link:../../features/x509/certificate-profile-integrity.feature[`certificate-profile-integrity.feature`]
 | [[REQ-X509-PROFILE-INTEGRITY-001]]`REQ-X509-PROFILE-INTEGRITY-001`
@@ -1557,6 +1622,14 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | `@implemented-and-validated`
 | Escape special characters in canonical JSON without changing identity
 
+| link:../../features/x509/certificate-profile-integrity.feature[`certificate-profile-integrity.feature`]
+| [[REQ-X509-PROFILE-INTEGRITY-016]]`REQ-X509-PROFILE-INTEGRITY-016`
+| functional + non-functional
+| 1
+| 2
+| `@implemented-and-validated`
+| Enforce the post-NFC subject-template UTF-8 size bound during YAML admission
+
 | link:../../features/x509/certificate-profile-lifecycle.feature[`certificate-profile-lifecycle.feature`]
 | [[REQ-X509-PROFILE-LIFECYCLE-001]]`REQ-X509-PROFILE-LIFECYCLE-001`
 | functional
@@ -1648,10 +1721,10 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | link:../../features/x509/certificate-revocation.feature[`certificate-revocation.feature`]
 | [[REQ-X509-CERT-REVOCATION-003]]`REQ-X509-CERT-REVOCATION-003`
 | functional
-| 1
-| 1
+| 3
+| 3
 | `@partial`
-| CRL contains serial numbers, revocation date, and reason code
+| CRL contains serial numbers, revocation date, and reason code; CRL DER uses the RFC 5280 CA compromise reason code; CRL application use case consumes supplied revocation records
 
 | link:../../features/x509/certificate-revocation.feature[`certificate-revocation.feature`]
 | [[REQ-X509-CERT-REVOCATION-004]]`REQ-X509-CERT-REVOCATION-004`
@@ -1688,10 +1761,10 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | link:../../features/x509/certificate-revocation.feature[`certificate-revocation.feature`]
 | [[REQ-X509-CERT-REVOCATION-008]]`REQ-X509-CERT-REVOCATION-008`
 | functional
-| 1
-| 1
+| 2
+| 2
 | `@partial`
-| OCSP response is signed with the CA's KMS key
+| OCSP response is signed by an authorized delegated responder; OCSP response is encoded as an RFC 6960 DER document
 
 | link:../../features/x509/certificate-revocation.feature[`certificate-revocation.feature`]
 | [[REQ-X509-CERT-REVOCATION-009]]`REQ-X509-CERT-REVOCATION-009`
@@ -1942,7 +2015,6 @@ Each row is one repository-unique requirement declaration. The scenario-title ce
 | Keep mutable deployment assertions out of the algorithm enum
 
 |===
-
 [NOTE]
 ====
 REQ-X509-CERT-ISSUANCE-004/005 and 006..010 remain `@partial` (004/005: profile field/extension selection and key-usage reflection follow-ups; 006..010: typed rejection paths and KMS-signing scenario exercise glue-constructed IssuanceError/hand-written DER, not the production path). The production typed-error/result-union contract (`IssuanceError`) remains a separate follow-up ADR and is not part of ADR 0020.
@@ -1953,14 +2025,18 @@ REQ-X509-CERT-ISSUANCE-004/005 and 006..010 remain `@partial` (004/005: profile 
 [cols="3,1,5",options="header"]
 |===
 | Check | Result | Evidence
-| Feature-root completeness | PASS | All 19 paths under `features/**` appear in Sections A.3, A.5, and A.6.
-| Stable requirement IDs | PASS | 192 case-insensitively normalized `@REQ-*` IDs; one effective ID per scenario definition; no cross-file collision.
+| Feature-root completeness | PASS | All 21 paths under `features/**` appear in Sections A.3, A.5, and A.6.
+| Stable requirement IDs | PASS | 194 case-insensitively normalized `@REQ-*` IDs; every scenario has at least one effective ID; three signing-terminal scenarios map to both `REQ-KMS-KEY-AUDIT-002` and `REQ-KMS-KEY-AUDIT-010`. `REQ-KMS-ENCRYPTION-001` and `REQ-PLATFORM-WEB-INTERFACE-021` are each intentionally shared by two feature sources with consistent status.
 | Classification | PASS | Every scenario definition inherits functional, non-functional, or both classifications.
 | Effective status | PASS | Every scenario definition inherits exactly one effective implementation-status tag from the supported set (`@implemented-and-validated`, `@partial`, `@not-implemented`, `@placeholder`, `@absent`).
-| Totals | PASS | 202 scenario definitions and 453 pickles reconcile to declaration totals 101/65/8/14/4 and expanded totals 291/136/8/14/4.
-| Issuance promotion | PASS | REQ-X509-CERT-ISSUANCE-001/002/003/011 are `@implemented-and-validated` (4 scenarios / 39 steps); REQ-004/005 and 006..010 remain `@partial` (7 scenarios), matching `features/x509/certificate-issuance.feature` (SHA-256 b36555d2d400111da59ba482ffc57e6d9beee5941e5e705885b8a73a503e2be9).
+| Totals | PASS | 244 source scenario definitions and 518 pickles reconcile to 194 unique requirement IDs; requirement totals are 99/69/8/14/4, scenario-definition totals 114/104/8/14/4, and expanded-case totals 296/196/8/14/4. Because three scenarios map to two IDs each, the A.6 feature-specific catalogue contains 247 requirement-to-scenario and 524 requirement-to-case mappings.
+| Requirement execution matrix | PASS | `scripts/requirement-execution-matrix.py`: 21 feature files, 194 unique requirement IDs, 244 scenario definitions, 518 expanded cases, 247 requirement-scenario mappings, and 524 requirement-case mappings; 6 `@implemented-and-validated` declarations lack executed evidence and no suite is dormant. Output `/tmp/pki-requirement-matrix-20261024-postfull-domain-purity-doc-reconciliation.txt`, SHA-256 `1b6617589be5260cdd1da04a10b68bb49792e781658443b8239992f134d08ed4`.
+| Partial-runner freshness | PASS | ADR 0022 runner generation reports 23 current runners with no stale or missing runners; the profile-catalog partial runner is included. Output `/tmp/pki-partial-runner-verify-20261024-x509-domain-inventory-reconciliation.log`, SHA-256 `1017c2cc84f3329f64c237ac77d56dba8ed30ab1396c416ed3e7a3c93043c2cd`.
+| Partial-acceptance observation | PARTIAL | D-019 remains unresolved. The latest broad profile run reported 602 tests, 373 errors, and 119 skipped, including undefined steps (log `/tmp/pi-bash-8572a1227f05b0c9.log`, SHA-256 `6e8116603f7fa44a1f7be304e9811255b7913b126df01fca61ec5c62b7cda3be`). The focused key-audit runner separately passed 66 scenarios; neither result promotes partial declarations or establishes aggregate acceptance. See Section A.2.
+| Full-root validation | PASS | Fresh `mvn -B test -DskipITs=false` after the issuance application-port slice passed all 23 reactor projects; X.509 domain passed 293/293, X.509 acceptance executed 147 tests with 0 failures/errors and 45 skipped, and `ArchitectureRulesTest` passed 95/95. Output `/tmp/pki-full-maven-20261024-issuance-app-ports.log`, SHA-256 `949bfd6da7cabfa3f968fec2319b1f7c0c9012362961c3495259f4134f43f625`. No requirement status changed.
+| Issuance promotion | PASS | REQ-X509-CERT-ISSUANCE-001/002/003/011/012 are `@implemented-and-validated` (5 scenarios / 48 steps); REQ-004/005 and 006..010 remain `@partial` (7 scenarios), matching `features/x509/certificate-issuance.feature` (SHA-256 `592f7f88084344a4dd78fc799b294ddeb35364321dbd6256c7bcdc37db2c531b`).
 | Serialization correction | PASS | Exactly the 20 named signing-result-v1/Nonce-Authority-v1 declarations remain `@partial`; the renamed story path's GREEN evidence is recorded separately and does not re-promote them.
-| CA hierarchy | PASS | All eight CA-hierarchy requirements are `@implemented-and-validated`.
+| CA hierarchy | PARTIAL | `REQ-X509-CA-HIERARCHY-001`, `-002`, `-007`, and `-008` are `@partial`: actual key/public-key binding, signature verification, and renewal persistence are absent behind placeholder code and test-double-only assertions. `-003` through `-006` retain their existing declared status. See `BL-PKI-M2-X509-CA-HIERARCHY-FAKE-BEHAVIOR-STOP-20261020-001`.
 | Observed evidence separation | PASS | The Java 21 root GREEN is recorded independently from declared Gherkin status.
 |===
 
@@ -1972,13 +2048,13 @@ REQ-X509-CERT-ISSUANCE-004/005 and 006..010 remain `@partial` (004/005: profile 
 
 | Manual signing-result v1 and Nonce Authority v1 serialization
 | actionable / promotion-blocking
-| Twenty behavior-backed requirements remain `@partial` despite semantic GREEN because proprietary structured formats are still manually encoded or parsed at noncompliant sites. For the naming slice, incident 0009 specifically blocks former-namespace serialization in `NonceDirectoryBasename` and `NonceAuthorityStateBasename` plus their JavaSpecs; explicit former-brand rejection is not compatibility support.
+| Twenty behavior-backed requirements remain `@partial` despite semantic GREEN because proprietary structured formats are still manually encoded or parsed at noncompliant sites. For the naming slice, the former domain basename serializers have been removed; manual infrastructure serialization remains the promotion blocker. Receipt `BL-PKI-M2-KMS-NONCE-STATE-DOMAIN-CLEANUP-20261020-001` records the state-boundary cleanup, and explicit former-brand rejection is not compatibility support.
 | Replace application/infrastructure serialization behind the existing ports first, then resume pure-domain cleanup through a fresh sealed slice. Preserve the active namespace, immutable historical evidence, and fail-closed matrices; add no fallback, compatibility, migration, or v2 behavior. Rerun the full gate and obtain independent review. Owner: `story-driven` then `spec-driven`, with planner/reviewer coordination.
 
 | X.509 completion
 | actionable / partial / not implemented
-| X.509 currently has 26 partial requirements, 8 not implemented requirements, and 4 placeholders. Issuance 004/005 and 006..010, revocation, distribution, CSR handling, lifecycle beyond its bounded envelope, and durable hierarchy behavior must not be inferred from aggregate GREEN.
-| Implement one approved scenario slice at a time through the owning workflow agents; retain declared status until semantic and architecture gates pass.
+| X.509 currently has 30 partial requirements, 8 not implemented requirements, and 4 placeholders. Issuance 004/005 and 006..010, revocation, distribution, CSR handling, lifecycle beyond its bounded envelope, and durable hierarchy behavior must not be inferred from aggregate GREEN. A fresh filesystem scan finds no suffix-named `*Repository.java`, `*Store.java`, or `*Port.java` types in KMS or X.509 domain production source; however, X.509 domain interfaces `TbsDerEncoder` and `SigningService` remain byte-oriented ports. CA hierarchy reads and persistence now use application-owned reactive ports implemented by infrastructure adapters. ADR 0015 classifies `CaHierarchy` as a projection, not an aggregate state store. The X.509 issuance domain still contains byte-oriented TBS/signing contracts, domain-owned issuance orchestration, and placeholder public-key bytes; see `BL-PKI-M2-X509-TBS-DOMAIN-OWNERSHIP-STOP-20261020-001` and the issuance/CA hierarchy receipts.
+| Keep CA hierarchy reads and persistence behind the existing application-owned reactive ports. Implement correct key/public-key binding, verified issuance signatures, durable persistence, and renewal replacement semantics before promoting partial requirements; do not fabricate CA behavior. Continue one requirement-traced slice at a time with RED evidence, architecture checks, and fresh builds. Owner: `spec-driven` for pure-domain behavior and `story-driven` for application and infrastructure.
 
 | Unresolved placeholders
 | blocked / needs human or ADR decision
@@ -1987,7 +2063,7 @@ REQ-X509-CERT-ISSUANCE-004/005 and 006..010 remain `@partial` (004/005: profile 
 
 | Production and assurance edges
 | blocked / needs-review
-| The inventory and root run establish no deployed authenticated API/e2e path, production custody, cross-host ownership, hostile-rollback defense, external immutable/WORM archive, certification, or compliance.
+| The authenticated single-node X.509 staging gate is verified. Production custody, cross-host ownership, hostile-rollback defense, external immutable/WORM archive, certification and compliance remain qualification work.
 | Define separately approved requirements, decisions, and evidence boundaries before making those claims.
 
 | CVC and SSH executable requirements
@@ -1995,3 +2071,372 @@ REQ-X509-CERT-ISSUANCE-004/005 and 006..010 remain `@partial` (004/005: profile 
 | No `features/cvc` or `features/ssh` source exists in this inventory.
 | Add requirements only when those roadmap phases are approved; do not infer support from architecture diagrams.
 |===
+
+== A.9 Delivery Roadmap for YAML Cryptographic Profiles and Post-Quantum PKI
+
+The roadmap was established on 2026-12-03. Milestone 1 is implemented and validated at the application and local acceptance boundaries. Milestone 2 is implemented and validated through the reproducible single-node private X.509 staging image. Milestone 3 is implemented and validated for the parallel ML-DSA-65 laboratory profile. Milestone 4 is implemented and validated for the single-node private CA with encrypted software custody. Deployment policy and later production algorithm profiles have separate acceptance gates.
+
+[cols="1,3,4",options="header"]
+|===
+| Order | Scope | Exit evidence
+
+| 1
+| Admit versioned declarative YAML profiles for managed algorithm selections. Key Management base profiles specify an exact algorithm and parameter set and permitted uses for custody-generated keys. Keep Key Management capabilities and custody separate from PKI's protocol roles.
+| The application uses the profile selection in the real operation. Missing, unsupported, incompatible and disallowed choices fail before provider use. Evidence identifies the exact profile used. See link:../../features/platform/cryptographic-operation-profiles.feature[`REQ-PLATFORM-CRYPTO-PROFILE-001`] and link:../../features/kms/key-base-profiles.feature[`REQ-KMS-KEY-BASE-PROFILE-001`].
+
+| 2
+| Deliver one authenticated private-PKI staging assembly with reproducible builds, a durable CA hierarchy and an X.509 issuance and revocation path.
+| Image built from a clean source snapshot. An authorized client submits a CSR, retrieves and validates the certificate chain and observes revocation after a service restart. An unauthorized client cannot perform restricted operations. See link:../../features/platform/private-pki-staging.feature[the staging acceptance scenarios].
+
+| 3
+| Run a parallel ML-DSA laboratory pilot after the YAML profile and Key Management contracts are established. Select the parameter set and provider against the intended clients.
+| Real managed signing, RFC 9881 certificate and CRL encoding, and independent verification of the full test chain and revocation. Test rejected inputs, incompatible keys and retired profiles. See link:../../features/x509/post-quantum-certification.feature[`REQ-X509-PQC-ISSUER-001`].
+
+| 4
+| Qualify the initial private CA with encrypted software custody where the deployment policy permits it. Integrate access control, durable audit and operational recovery with a software-supplied wrapping key.
+| An isolated recovery drill restores the CA, profiles, certificate status, key references and audit trail, then verifies an issued certificate and its revocation. Verify that startup requires the authorized wrapping key. Qualify cold backup, wrapping-key rotation and issuer rotation while retaining historical revocation service.
+
+| 5
+| Qualify ML-DSA for production alongside the existing approved profiles. Stage trust distribution and a controlled change of issuers.
+| Target clients accept the selected chain and revocation documents. The actual custody provider passes generation, signing, key rotation and recovery checks. If deployment policy requires FIPS 140-3, the CMVP validation must cover the exact module version, environment, approved mode and ML-DSA services used. See link:../../features/kms/post-quantum-custody-qualification.feature[`REQ-KMS-PQC-CUSTODY-001`]. A migration rehearsal verifies renewal, client compatibility, size and performance budgets, and continuity for existing chains.
+
+| Deferred hardware-custody track
+| Integrate HSM custody through the existing Key Management ports when the hardware is available. Evaluate TPM-backed release separately. Deployments whose policy requires an HSM must pass this qualification before release.
+| Verify provider onboarding, key generation, signing, backup or recovery, and controlled issuer transition while preserving certificate and revocation continuity.
+
+| Later, by use case
+| Assess Composite ML-DSA for hybrid X.509 signatures, ML-KEM certificate enrollment, and hybrid TLS at the transport boundary. ML-KEM encapsulation and decapsulation have separate Key Management application evidence.
+| Each capability has a defined interoperability matrix and custody or transport requirements. RFC 10073, RFC 9935 and RFC 10024 respectively define the relevant protocol conventions.
+|===
+
+=== Milestone 2 checkpoint: durable certificate serial reservation
+
+`REQ-PLATFORM-PRIVATE-STAGING-001` is implemented and validated at the issuance application boundary. PKI reserves one positive deployment-wide serial after profile authorization and before encoding or signing. The SQLite current-state repository stores the last reserved value. Its single-row transaction serializes competing writers and commits before returning a number to the issuer. A certificate serial remains consumed if signing later fails. Exhaustion stops issuance before entering Key Management. Custody continues to own the signing key.
+
+The RED produced two independently verifiable certificates with serial `1`. The focused GREEN exercises two independent issuer compositions against the same SQLite state, including reopening and concurrent allocation, and verifies that exhaustion produces no provider call. The focused run passes three scenarios and 14 steps. The 23-module reactor and all 117 architecture rules pass. The following checkpoints record the image, CA hierarchy, revocation and authenticated deployment restart evidence.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+  -Dtest=StagingCertificateSerialCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+=== Milestone 2 checkpoint: reproducible server API image
+
+`REQ-PLATFORM-PRIVATE-STAGING-002` has build and runtime evidence for the Java server image. The source snapshot contains the reactor POMs, declared main sources, build configuration and packaged profiles. The builder and runtime bases are pinned by digest. Maven runs offline using a read-only dependency cache, and the same source epoch is applied to the JAR and OCI image. The original Dockerfile input failed before compilation because its copy list omitted child-module POMs.
+
+The opt-in acceptance scenario passes with two fresh build directories and the layer cache disabled. It compares the source manifests, image IDs and OCI manifest digests, and starts the Java application with UID 10001 in an isolated container. The measured OCI digest is `sha256:284d806102b3437add636f37e547c32ae9178560a23eead127f25d546bca8223` for the tested source snapshot. This initial snapshot verified the application bootstrap. The authenticated snapshot and private-CA journey are recorded in the later checkpoint.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+  -Dtest=StagingImageAcceptance -Dsurefire.failIfNoSpecifiedTests=false test
+----
+
+=== Milestone 2 checkpoint: durable private CA hierarchy
+
+`REQ-PLATFORM-PRIVATE-STAGING-005` is implemented and validated at the application and SQLite boundaries. The PKI current-state repository stores the existing `CertificationAuthority` snapshot by `CaId`. Each registration commits the parent CA ID, opaque KMS signing reference, public key, immutable DER certificate, and selected signing and policy revisions in one row. A foreign key protects parent resolution. Unique CA IDs, signing references and serials prevent replacement. This store does not retain private keys.
+
+Provisioning resolves the admitted certificate profile, checks an active parent's validity and remaining path length, and binds signing to the issuer public key. An exact repeated command returns the committed certificate without signing again. The RED reproduced loss of the root on reopening the in-memory hierarchy. The focused run verifies independent validation of the recovered intermediate against the root and a typed conflict for a changed registration. The focused run passes two scenarios and 12 steps. The 23-module reactor and all 117 architecture rules pass.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+  -Dtest=StagingAuthorityCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+----
+
+=== Milestone 2 checkpoint: durable leaf certificates and revocation
+
+`REQ-PLATFORM-PRIVATE-STAGING-006` is implemented and validated at the application and SQLite boundaries. Enrollment verifies the PKCS#10 signature using the selected CSR proof profile and checks the actual subject key against the admitted certificate profile. It signs through the active intermediate's registered public key and commits the issued DER and profile evidence before returning. PKI resolves the ordered chain from the certificate's issuer ID and the registered parent ID. The current-state repository stores the first revocation fact under the same certificate ID. A retry with the same reason returns the original date. A competing reason yields a conflict.
+
+The CRL application reads an issuer-scoped bounded snapshot of committed revocations and signs it with the selected issuer profile. It fails if the complete snapshot exceeds the configured bound. The staging client certificate profile supplies the extensions. This checkpoint validates client authentication usage and accepts CSRs without requested extensions.
+
+The RED reproduced loss of the issued certificate when the process composition reopened its state. The focused run refuses modified proofs and a different elliptic curve before signing, verifies the restored chain with JDK PKIX, verifies the DER CRL with the recovered issuer and matches its serial, revocation reason and date. The focused run passes one scenario and eight steps. The 23-module reactor and all 117 architecture rules pass. The packaged authenticated journey is recorded in the next checkpoint.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+  -Dtest=StagingCertificateStateCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+----
+
+=== Milestone 2 acceptance: authenticated private X.509 staging
+
+`REQ-PLATFORM-PRIVATE-STAGING-002` through `004` are implemented and validated for the opt-in single-node server API assembly. Two isolated builds produced identical source manifests, image IDs and OCI digest `sha256:5e67440534113c5e29ca1504808b140c01a5ac15417b686771a1a34fd8ab39d9`. The staged runtime uses an unprivileged user, HTTPS with a deployment TLS identity, and distinct Spring Security operator and reader identities.
+
+The image RED reached the HTTPS listener and returned 404 to an operator enrollment. The two journey scenarios pass on the rebuilt image. The operator submits a PKCS#10 CSR, follows the HAL receipt and validates the three-certificate chain with JDK PKIX. The operator commits a key-compromise revocation and replaces the container using the same volume. The reader retrieves the byte-identical chain and an issuer-signed CRL that causes PKIX to reject the leaf as revoked. Anonymous and reader mutation requests produce 401 and 403 respectively. The certificate rows, revocation rows, serial reservation and authority rows are unchanged by those requests.
+
+The tested scope is one active Linux process and one retained local volume with restricted staging custody. The deployment accepts client authentication CSRs without requested extensions. CRL generation fails if the issuer's complete set exceeds 4,096 entries. A key created before a failed CA registration can remain unused in custody. Crash recovery and orphan reconciliation across the two contexts are production qualification work. The next roadmap gate is the managed ML-DSA laboratory pilot.
+
+[source,bash]
+----
+./scripts/build-private-pki-staging "$PWD" /path/to/clean-build "$HOME/.m2/repository" localhost/magrathea-pki:staging
+mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+  -Dtest=StagingJourneyAcceptance -Dsurefire.failIfNoSpecifiedTests=false \
+  -Dpki.staging.image=localhost/magrathea-pki:staging test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+=== Milestone 1 acceptance summary
+
+The validated managed Key Management paths are key generation, original-content signing and verification, prehashed signing, audited signing and recovery, and AES encryption and decryption. The validated private X.509 paths are CSR proof verification, certificate issuance, CRL signing and delegated OCSP response signing. An exact admitted YAML revision is included in each managed operation result. Key creation preserves the revision after reopening custody and evidence. The signing journal and audit bind an audited operation to its original revision across replay and recovery.
+
+The acceptance assembly uses actual cryptographic providers, the KMS custody boundary and independently verified outputs. Its refusal scenarios cover absent profiles, unsupported algorithms, disabled or incompatible keys, stale revision pins and denied selections. Those paths fail before provider use. The browser test uses the compiled SPA and local WebFlux endpoints to discover an authorized key base profile, generate a managed key and read its durable provenance. The two base profiles ship as opt-in YAML artifacts. The final Java 21 reactor passes all 23 modules and 117 architecture rules. The separately enabled browser and HTTP run passes five scenarios and 25 steps. Structurizr exports the current C4 model.
+
+Milestone 2 supplies authenticated release composition, governed activation of deployed policy and a durable private-CA issuance and revocation path exercised across a restart. The implementation and evidence below remain scoped to acceptance. Production and post-quantum qualification retain the later gates in the roadmap.
+
+=== Milestone 1 checkpoint: YAML issuer signing profile
+
+Status: `partial`. `REQ-PLATFORM-CRYPTO-PROFILE-001` now has in-process issuance evidence for `x509-issuer-signing-v1`. The immutable PKI catalog attaches a bounded YAML document to the opaque issuer key reference. The document selects an exact suite and is identified by the digest of its source bytes. The separately versioned `CertificateProfile` v1 still defines certificate fields and subject public-key requirements.
+
+The application resolves the issuer profile before encoding or signing. It gives the same suite to the TBS encoder and PKI-owned Key Management adapter. The DER certificate contains the exact signed TBS content and copies its algorithm identifier into the outer signature field. The issuance receipt carries the issuer key reference and the profile revision. A positive Cucumber case signs with a real, restricted-local KMS key and independently verifies the X.509 signature and exact public key. Missing profiles, missing suites, unknown suites, duplicate selections and nested selections yield typed refusals before any signing-provider call.
+
+The issuer profile selection now requires a policy decision for the exact key reference, operation, revision and evaluation instant. Missing or unreadable policy fails closed and an active policy for another revision refuses issuance. The receipt includes the policy snapshot ID and evaluation instant. The Key Management anti-corruption adapter translates an incompatible custody key into a typed PKI refusal before provider use. The immutable catalog and policy decision boundary are exercised through the local acceptance composition. Governed activation, runtime policy composition and durable issuance evidence are planned.
+
+With Java 21 and Maven 3.9.16, the focused RED produced a certificate without an issuer profile. The initial focused GREEN passed six scenarios. A second RED produced real certificates with missing, unreadable and denying policy. The focused run now passes ten scenarios, including signature verification and a managed-key compatibility refusal. The full 23-module reactor passed, including 117 architecture rules. The isolated copy retained the frontend bundle required by the existing web acceptance suite.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+  -Dtest=IssuerProfileCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+Local logs are under `/tmp/magrathea-pki-m1.DzUKixZw`. The current C4 model exports to PlantUML with KMS upstream of PKI and the protocol modules inside the PKI context.
+
+[cols="1,2",options="header"]
+|===
+| Log | SHA-256
+| `x509-semantic-red-run.log` | `508efeaf9edc7dc7807f30e4c53ef8243ae3b2da18100efaa88ee4816a0b9539`
+| `x509-profiled-issuance.log` | `e69aff536e96ec204f35333c3b66a7f24fe4fe60dafeca959ce7f7d0143797cf`
+| `issuer-profile-reactor.log` | `209f218805a128b4f9c2461fd6cee43a71e797923942af52817bd41a5d3bce56`
+|===
+
+=== Milestone 1 checkpoint: managed key base profiles
+
+Status: `implemented-and-validated` for `REQ-KMS-KEY-BASE-PROFILE-001` at the in-process Key Management application boundary. `kms-key-base-v1` declares one key algorithm and its parameter set as a stable token, plus its permitted usages. Key Management admits exact YAML bytes as an immutable configuration document. Its revision identifies those bytes and is included in the generation result and the metadata projection. Base profiles describe keys created by custody and contain no key material. The repository ships link:../../config/profiles/kms/key-base/ec-p256-signing.yaml[EC P-256 signing] and link:../../config/profiles/kms/key-base/aes-256-encryption.yaml[AES-256 encryption and decryption] base templates. Acceptance reads the shipped YAML bytes and verifies the keys and durable revisions. Deployment approval controls their availability.
+
+`GenerateKeyFromBaseProfileUseCase` resolves one revision and checks the caller's deployment authorization, generation-provider support and existing key capability invariants before asking custody to generate. The existing pending custody state and AES nonce initialization are used. A separate immutable evidence store commits the exact handle and profile revision before `KEY_CREATED` and before the transition to `ENABLED`. A failed evidence write withholds activation and leaves the custodied key pending with no creation event. Evidence does not determine key usability. `ReadKeyBaseProfileMetadataUseCase` first reads usable metadata from the authoritative custody store, then reads the immutable provenance for the same handle. An exact bind is idempotent and a conflicting revision is refused. The existing custody index, nonce formats and creation audit records keep their wire formats.
+
+The SQLite evidence adapter uses a local owner-only database with full synchronous commits. The release compositions need approved profile and authorization sources and coordinated backup of custody and evidence. The verified scenarios cover real EC P-256 and AES-256 generation, independent ECDSA verification, AES nonce readiness, reopening both stores and seven profile admission conditions plus the absent secret-custody case. The tests also inject a SQLite write refusal and attempt an incompatible provenance rebind. Current validation preserves internal generation compatibility callers. The following checkpoints record operation-profile selection and policy and key compatibility at the PKI boundary.
+
+The semantic RED generated a key through the previous application path and reopened its custody records. The metadata lacked exact YAML provenance. Java 21 and Maven 3.9.16 passed 12 scenarios and 64 steps after the change. The 23-module reactor passed with 117 architecture rules. The isolated copy retained the frontend bundle required by existing web acceptance.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-kms-acceptance-tests -am \
+  -Dtest=KeyBaseProfileCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+Local logs are under `/tmp/magrathea-pki-m1.DzUKixZw`.
+
+[cols="1,2",options="header"]
+|===
+| Log | SHA-256
+| `key-base-profile-red.log` | `217aa2f79b2218ca712fd710cc8a2f99ac8d556a4c4b46f08d2500f5774348ce`
+| `key-base-profile-focused.log` | `a43b5b7558d38e543baf3e1aeb2c2f15b9a20d014defcf5c2b16d7b586b78949`
+| `key-base-profile-reactor.log` | `9be6572c4feb0fb5987084bcfa5247167c107b035a45038153bb4592d7bf501e`
+|===
+
+=== Milestone 1 checkpoint: KMS base profiles over HTTP and web
+
+Status: `implemented-and-validated` for `REQ-KMS-KEY-BASE-PROFILE-HTTP-001` and `REQ-KMS-KEY-BASE-PROFILE-WEB-001` in the local acceptance assembly.
+
+The KMS application filters the immutable startup catalog by the authenticated operator's generation permission, the selected custody provider's capability and the key metadata invariants. HAL discovery at `GET /api/kms/key-base-profiles` returns the eligible revisions, algorithms and usages and advertises the generation link. The operator's discovery response directs caches to discard it. `POST /api/kms/keys` requires the revision and accepts an optional label. It reevaluates authorization and compatibility at execution, before custody generates the key. It uses the authenticated exchange principal and returns the exact revision in its HAL receipt. The HAL key detail joins the stored revision after restart, with absent provenance for a legacy key.
+
+Generate Key uses this catalog to display a selected recipe. The browser sends the requested revision and optional label and displays the generated key identity and provenance. The browser test serves the built application against the WebFlux adapter, an acceptance-only principal and real local custody and SQLite evidence. Wiring the release assembly to a deployment identity source, approved YAML files and a configured deployment policy remains planned.
+
+The RED sent an algorithm and uses without a profile and observed HTTP 201. The focused run passes five scenarios and 25 steps, including the Chromium journey, unauthenticated refusal without custody or audit changes, and legacy lookup. The generated key's HAL self link retains the exact YAML revision after custody and evidence are reopened. The 23-module reactor and all 117 architecture rules pass. The served static assets match the built browser bundle byte for byte.
+
+[source,bash]
+----
+(cd web-ui && npm run build && npm test)
+scripts/verify-spa-bundle-freshness
+mvn -o -B --no-transfer-progress -pl trust-engine-web-acceptance-tests -am \
+  -Dtest=KmsGenerationProfileHttpCucumberTest -Dsurefire.failIfNoSpecifiedTests=false \
+  '-Dcucumber.filter.tags=@key-base-profile-http or @key-base-profile-web' test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+=== Milestone 1 checkpoint: YAML profiles for KMS content operations
+
+Status: `partial` for `REQ-PLATFORM-CRYPTO-PROFILE-001`. The KMS sign and verify HTTP adapters now delegate to `ProfiledContentUseCase`. The `kms-content-signing-v1` document contains the exact algorithm token and permitted full-content operations. Trusted deployment configuration selects an admitted revision for each managed key. The caller can pin the expected revision with `profileRevision`. An absent selection or mismatched pin is refused. The catalog retains an immutable document identified by the digest of the exact YAML bytes.
+
+The WebFlux handler takes identity from its authenticated principal and runs the existing synchronous custody boundary on a dedicated bounded scheduler. The application evaluates deployment authorization for the caller, key, revision and operation and checks the profile's operation restriction before invoking the signer or verifier. Existing KMS lifecycle and key-use rules still govern admission. Signing and verification also reject an incompatible public-key family before invoking their provider. A successful response identifies the exact YAML revision. The response is operation evidence for the HTTP path. The audited and prehashed signing interfaces, their durable replay formats and their policy evidence retain their existing contracts.
+
+The semantic RED obtained a real HTTP 200 and ECDSA signature without an admitted profile. The focused run passed 14 scenarios and 72 steps. It independently verifies the signature against the KMS public key, checks valid and changed content through the real routes, and records the exact revision in both responses. Missing configuration, a different revision, denied operations, denied callers and missing principals exercise provider-free refusals. The production YAML reader also rejects missing or unknown algorithms, duplicate operations and prehashed signing as a full-content operation. The 23-module reactor passed, including the 12 managed key base profile scenarios and 117 architecture rules.
+
+The verified path uses in-process WebFlux composition with a test principal supplier and an injected deployment policy. Product assembly and real authentication remain the staging milestone. The first milestone still includes the profile-based key generation API, profile selection for the other managed operations, and applying the active policy to PKI issuer signing.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-web-acceptance-tests -am \
+  -Dtest=KmsContentProfileCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+Local logs are under `/tmp/magrathea-pki-m1.DzUKixZw`.
+
+[cols="1,2",options="header"]
+|===
+| Log | SHA-256
+| `kms-content-profile-red.log` | `1036918a1e756967d31c8064a42add74be5035d609c3f2003285a67d94047010`
+| `kms-content-profile-final-focused.log` | `e227df8dea9e839e01da7874f8a1e68bbbf4763996d34f0c90760a31a31858f4`
+| `kms-content-profile-reactor.log` | `e765644657e18bf0820d42988791d881cdc359c20e1c3ad5763a5b64ecafc4cc`
+|===
+
+=== Milestone 1 checkpoint: YAML profiles for managed AES operations
+
+Status: `partial` for `REQ-PLATFORM-CRYPTO-PROFILE-001`. The Key Management application boundary performs managed encryption and decryption through `ProfiledAesContentUseCase`. The admitted `kms-content-encryption-v1` document selects a provider-neutral scheme and lists the permitted operations. Trusted deployment configuration associates the document with a managed key. The caller can pin the expected YAML revision. Missing and mismatched selections and refused operations fail before entering the cryptographic path.
+
+The existing active key policy, lifecycle admission, intrinsic key usages, Nonce Authority and terminal audit remain authoritative. The result binds the released envelope or plaintext to the exact SHA-256 revision of the selected YAML bytes. The existing MAGRAEAD envelope and durable terminal audit frame retain their canonical formats. Deployment wiring and durable profile provenance in the audit frame remain outside this checkpoint.
+
+The RED used the existing unprofiled entry and reserved a real nonce. The focused run passes nine scenarios and 70 steps, including the authenticated ciphertext round trip, exact per-operation receipts, no provider or nonce effects for profile refusals, and durable active-policy denial. The 23-module reactor and all 117 architecture rules pass.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-kms-acceptance-tests -am \
+  -Dtest=KmsAesProfileCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+=== Milestone 1 checkpoint: YAML profiles for prehashed KMS signing
+
+Status: `partial` for `REQ-PLATFORM-CRYPTO-PROFILE-001`. The managed prehashed signing boundary uses a separate admitted `kms-prehashed-signing-v1` document. It selects the signature suite and external digest algorithm, binds the caller and managed key to the authorized revision, and returns a signature receipt carrying that exact revision. Key Management checks compatible key metadata and the digest length before the provider. The provider signs the externally supplied digest using the existing raw ECDSA operation.
+
+The RED reached the real prehashed provider with no profile. The focused run verifies the returned signature using an independent JCA check on the supplied digest, refuses a stale profile pin, a denied caller, invalid algorithms, an incompatible key and an invalid digest length, and observes no signing provider calls for those refusals. The focused run passes nine scenarios and 117 steps. The 23-module reactor and all 117 architecture rules pass. Deployment wiring and an audited prehashed signing protocol remain planned.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-kms-acceptance-tests -am \
+  -Dtest=KmsPrehashedProfileCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+=== Milestone 1 checkpoint: managed CRL signing
+
+Status: `partial` for `REQ-PLATFORM-CRYPTO-PROFILE-001`. The PKI application resolves an issuer by CA identity, selects the exact admitted `x509-issuer-signing-v1` revision and checks policy for the CRL-signing operation. It delegates the TBS encoding to Bouncy Castle, sends the exact bytes and selected suite to Key Management, then assembles the DER document with the returned signature. The encoder receives the CA public key for the authority key identifier. Key Management retains the private material.
+
+The app returns the signed CRL with a receipt binding the exact profile revision, the deployment policy ID and the evaluation instant. Missing and denied profile selections fail with a typed result and no provider call. An unavailable or disabled managed issuer key yields the existing CA key refusal. A CA public key that differs from the KMS public key for the resolved handle is refused before signing. The independent verification checks the selected algorithm identifier and parameters in both DER structures, the issuer name and the signature with the managed key's public key. The existing scenarios retain issuer scoping, revocation reason encoding and CRL distribution behavior in the local test assembly. The RED produced a signed CRL with no profile. The focused run passes 26 scenarios and 122 steps, and the 23-module reactor and all 117 architecture rules pass.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+  -Dtest=X509CertificateRevocationPartialScenario -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+=== Milestone 1 checkpoint: managed OCSP responder profiles
+
+Status: `partial` for `REQ-PLATFORM-CRYPTO-PROFILE-001`. The admitted `x509-ocsp-responder-v1` document selects the delegated responder's signature suite and the issuer identifier digest carried in CertID. The PKI application checks deployment policy for that exact responder key and profile before forming the response. The encoder validates the delegated certificate and the issuer relationship. Key Management signs the exact encoded response data and retains the private material.
+
+Key Management checks the signing key against the delegated certificate public key before entering the provider. The encoder independently verifies the signature against that certificate before releasing the signed DER. The response receipt identifies the YAML revision, deployment policy and evaluation instant. The local acceptance assembly verifies a SHA-256 CertID and an ECDSA response with a delegated certificate for a real Key Management key. Earlier OCSP status and response interoperability checks use the admitted SHA-1 CertID profile. The RED produced a signed response without a profile. The focused run passes 30 scenarios and 140 steps, and the 23-module reactor and all 117 architecture rules pass. Release assembly and production credential activation remain planned.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+  -Dtest=X509CertificateRevocationPartialScenario -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+=== Milestone 1 checkpoint: profiled audited signing and recovery
+
+Status: `partial` for `REQ-PLATFORM-CRYPTO-PROFILE-001`. Managed audited signing uses the same admitted content profile selection and authorization as ordinary content signing. It binds the profile revision into the existing keyed durable request fingerprint using a domain-separated profile binding key. The legacy fingerprint, journal frame and audit frame formats remain compatible. The managed signing and recovery receipts identify the authorized revision. The journal and audit records retain a keyed commitment to the revision through the request fingerprint.
+
+The RED signed and committed a real audited request with no selected profile. The focused run passes two scenarios and 31 steps. It refuses missing selection before reservation and verifies exact replay and recovery after reopening the encrypted journal and audit outbox. A different YAML document with the same suite produces a binding conflict before any duplicate provider invocation or durable change. The 23-module reactor and all 117 architecture rules pass.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-kms-acceptance-tests -am \
+  -Dtest=KmsAuditedProfileCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+=== Milestone 1 checkpoint: YAML profiles for PKCS#10 proof validation
+
+The PKI proof-validation command carries the complete CSR and an optional expected profile revision. The application resolves the admitted `x509-csr-proof-v1` profile before verification. The verifier checks the request's signature identifier, parameters and public-key family against the selected suite, then verifies the signature with the public key embedded in that same request. The successful result carries the exact selected YAML revision.
+
+The RED verified a real CSR without a selected profile. Acceptance verifies the committed SHA-256 ECDSA profile, rejects a missing selection or stale pin without entering verification, refuses a different signature suite and preserves the existing bad-signature refusal. Both CSR runners pass their six scenarios. The 23-module reactor and all 117 architecture rules pass. The existing certificate-profile v1 representation remains unchanged.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+  -Dtest=X509CertificateCsrPartialScenario,X509CertificateCsrCucumberTest -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+=== ML-DSA laboratory interoperability evidence (2026-12-03)
+
+Status: validated for this isolated protocol probe. OpenSSL 4.1.0 generated disposable ML-DSA-65 keys, produced a root and intermediate CA, issued a leaf from a PKCS #10 CSR and published CRLs before and after revocation. OpenSSL and an independent GraalVM JDK 25.0.3 PKIX validator accepted the chain with the initial CRL and rejected the leaf after revocation. The Java probe also verified both CRL signatures and the revoked serial. DER inspection with Bouncy Castle 1.78.1 confirmed the ML-DSA-65 OID and absent parameters in the certificate and CRL signature identifiers and in subject public-key identifiers. Bouncy Castle was used for ASN.1 inspection in this probe.
+
+The local run used `bash /tmp/magrathea-pki-mldsa.15yQR6hG/probe.sh`. The output is `interop.log` in that directory, SHA-256 `b27088fb2fe3859cab14a9bc15418173597f84c3237f474170762e5dff4a7ea3`. The probe deleted its disposable private keys.
+
+A separate provider probe generated an ML-DSA-65 key and signed data in memory on Java 21.0.11 with Bouncy Castle 1.85. OpenSSL 4.1.0 verified the signature and rejected modified input. This is Java 21 feasibility evidence for a candidate provider. The log is `/tmp/magrathea-pki-mldsa.15yQR6hG/java21-provider.log`, SHA-256 `80274f3bc4cf3edf338d01a0e372f942b2f3d20de46916a941b5309b5a3d2e51`.
+
+These feasibility probes used disposable keys outside the Magrathea application. The managed and authenticated evidence is recorded below.
+
+=== Milestone 3 acceptance of the managed ML-DSA-65 pilot
+
+`REQ-X509-PQC-ISSUER-001` is implemented and validated at the application and authenticated container boundaries for the laboratory profile. The target clients exercised in the pilot are OpenSSL 4.1.0 and Java PKIX on JDK 25.0.3. The server uses Java 21 and Bouncy Castle 1.85 for pure ML-DSA-65. The opt-in deployment profile set selects the independent key base, issuer signature, CSR proof and certificate YAML documents. A separate volume and CA IDs retain the parallel laboratory hierarchy.
+
+Key Management owns the algorithm token, generation, custody, recovery, original-content signature operation and creation evidence. The restricted source of custody identity remains the existing typed recovery index, and the base profile revision is committed to its existing evidence store. PKI retains opaque signing references in its current-state CA repository. Its CSR admission and DER adapters own the PKIX algorithm identifiers. The issuance and revocation applications reuse the parent CA, selected policy and issuer-signing boundary. The leaf record keeps the signing selection and stable issuer identity. Each CRL document carries the exact selected revision and managed issuer reference.
+
+The application RED reported an unknown YAML signature suite. The acceptance now passes eight scenarios and 45 steps. It generates and reopens managed keys, checks provenance, verifies all three certificates and both CRLs with independent tooling, and inspects the signature and public-key identifiers for absent parameters. Negative evidence covers a corrupted CSR, ML-DSA-44, explicit CSR signature parameters, an ECDSA issuer key paired with an ML-DSA suite, and policy refusal for a retired issuer profile. Each refusal is checked before invoking the managed signing provider. Retirement is exercised through the existing deployment policy decision port.
+
+The container acceptance uses the OCI image `sha256:c629a6c5354dd7e70ceb1625d0d9f0a4ad12db5b5743d26e8d168885dfbf09d6`. The two HTTPS scenarios verify enrollment, chain validation and revocation after replacing the service, and verify 401 and 403 with unchanged PKI state. The independent JDK 25 PKIX implementation rejects the issued leaf as revoked with the returned CRL. The classical composition passes the same two HTTPS scenarios on the image. Two isolated builds produce the same OCI image ID and digest. The Java 21 root reactor passes all 23 modules and 117 architecture rules.
+
+The pilot scope is restricted single-node laboratory custody. Production qualification owns approved provider custody, controlled recovery, operational audit and issuer migration. FIPS validation evidence, when required, covers the exact module and approved service in the link:https://csrc.nist.gov/Projects/Cryptographic-Module-Validation-Program/Validated-Modules[NIST CMVP register]. The signature profile uses link:https://www.rfc-editor.org/rfc/rfc9881.html[RFC 9881].
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+  -Dtest=MlDsaPilotAcceptance -Dsurefire.failIfNoSpecifiedTests=false test
+mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+  -Dtest=StagingJourneyAcceptance -Dsurefire.failIfNoSpecifiedTests=false \
+  -Djvm="$JAVA25/bin/java" -Dpki.staging.profileSet=mldsa-65-lab \
+  -Dpki.staging.image=localhost/magrathea-pki:mldsa-pilot test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+=== Standardized post-quantum extension
+
+`REQ-KMS-PQC-KEM-001`, `REQ-KMS-PQC-SIGNING-001` and `REQ-X509-PQC-ISSUER-002` cover packaged YAML for the standard parameter sets in FIPS 203, 204 and 205. The original ML-DSA-65 pilot remains part of the regression. Key Management owns ML-DSA and SLH-DSA original-content signing and verification and ML-KEM key encapsulation and decapsulation. The typed custody index retains opaque key identities and canonical algorithm metadata. Key base and operation profiles retain distinct exact document revisions. No new persistence mechanism is required. The ephemeral shared secret lives in a caller-owned closeable result.
+
+The KEM profile and policy are application boundaries. The selected revision and client authority are checked before the provider runs. Existing per-handle use admission, active lifecycle and key usage rules govern both operations. The exact suite determines the ciphertext size. As prescribed by FIPS 203, decapsulation of a modified same-size ciphertext returns a different shared secret. The acceptance demonstrates that behavior without a validity oracle. OpenSSL encapsulates independently to each managed public key and the reopened Key Management custody returns the corresponding shared secret.
+
+PKI owns certificate, CSR and CRL protocols. It transfers only signing intent and opaque issuer references across its Key Management anti-corruption layer. The pure ML-DSA and SLH-DSA OIDs and absence of parameters are verified in the certificate and CRL signatures and in certificate subject keys. Negative cases exercise corrupted CSR proofs, wrong parameter sets, explicit parameters, incompatible issuer keys and retired profiles. OpenSSL uses the returned CRL to reject revoked certificates. The authenticated container path exercises the SLH-DSA-SHAKE-256f suite, including restart and access control. The verified image is `sha256:538491367c180067a3040be56672741d211e8fad9cc9f9eb12cbf8148583f511`.
+
+The KMS run passes 18 scenarios and the X.509 run passes 22 scenarios, including the original ML-DSA-65 negative cases. The Java 21 reactor passes all 23 modules and 117 architecture rules. Two independent OCI builds produce the same image and source manifest.
+
+The rollout covers the restricted laboratory provider and pure signature schemes. Production module qualification, independently governed recovery, composite signatures, hybrid TLS and ML-KEM certificate enrollment retain separate scopes. See link:https://csrc.nist.gov/pubs/fips/203/final[FIPS 203], link:https://csrc.nist.gov/pubs/fips/204/final[FIPS 204], link:https://csrc.nist.gov/pubs/fips/205/final[FIPS 205], link:https://www.rfc-editor.org/rfc/rfc9881.html[RFC 9881] and link:https://www.rfc-editor.org/rfc/rfc9909.html[RFC 9909].
+
+=== Milestone 4 qualification of the private CA with software custody
+
+The software CA profile uses separate Key Management and PKI state on an owner-only local POSIX volume. Key Management stores the current lifecycle state and private-key document in an AES-256-GCM envelope. HKDF-SHA-256 derives an envelope key using a fresh salt for each write. The AEAD binding covers the exact custody profile and record identity. The wrapping-key file is separate from the backup and startup fails if the key cannot authenticate the store. PKI operation evidence stores the actor and time in the same SQLite transaction as the issued certificate or first revocation. Key Management retains its existing durable key creation outbox and the exact key base profile revision.
+
+The custody RED found an actual clear PKCS#8 private key on disk. The server RED returned 404 for enrollment using the software configuration. The issuer rotation RED returned 404 for an existing chain immediately after changing the issuing CA. The software runtime tests demonstrate successful enrollment and revocation after replacing the service on a restored volume. The audit rows preserve the authenticated actor. Unauthorized or unprivileged requests leave certificate state and successful operation evidence unchanged. An injected audit write failure rolls back issuance and revocation. A missing wrapping key prevents startup.
+
+The release supports cold backups while the server is stopped. The same volume lock excludes concurrent runtime, backup maintenance and wrapping-key rotation. The restoration checks the recorded file hashes before publishing the replacement state. The original authority identity, certificate chain, serial state, revocation facts, key provenance and audit evidence are checked through the restored application boundary. Wrapping-key rotation rewrites the encrypted storage atomically and preserves historical backups under their previous authorized key. A failed rewrap on an altered record leaves the original wrapping key usable. Issuer rotation activates a replacement intermediate under the same root. An explicitly retained old issuer continues signing its CRL, including before the first enrollment under the replacement issuer.
+
+The OCI release image is `sha256:1d9ec7320134156f693cc78b23a5f6b079abf2a63136d4233bff0075d0b89b20`. The exercise covers one approved and consistent state snapshot. Deployment procedures reconcile any externally visible operations that occurred after an older snapshot. Privileged rollback detection, off-host audit archives, HA and hardware module qualification have separate scopes. See link:../../features/platform/software-ca-production.feature[the qualification scenarios] and link:../../README.md[the operator commands].
+
+The focused verification passes four Key Management scenarios and four authenticated container scenarios. The Java 21 reactor passes all 23 modules and 117 architecture rules. Two independent builds yield the same OCI image ID, digest and source manifest.
+
+[source,bash]
+----
+mvn -o -B --no-transfer-progress \
+  -pl trust-engine-x509-acceptance-tests,trust-engine-kms-acceptance-tests -am \
+  -Dtest=SoftwareCaRuntimeAcceptance,SoftwareCustodyCucumberTest \
+  -Dsurefire.failIfNoSpecifiedTests=false \
+  -Dpki.staging.image=localhost/magrathea-pki:software-ca test
+mvn -o -B -fae --no-transfer-progress verify -DskipITs=false
+----
+
+=== Private CA web console
+
+`REQ-PLATFORM-PRIVATE-CA-WEB-001` covers operator sign-in, PKCS#10 submission, chain and signed CRL download, confirmed revocation and committed operation evidence.
+
+`REQ-PLATFORM-PRIVATE-CA-WEB-002` covers reader pagination and downloads, anonymous denial and operator-only mutations and audit access.
+
+The single Gherkin source is `features/platform/private-ca-web-console.feature`. `PrivateCaConsoleAcceptance` runs the journeys in Chromium against the packaged software CA over HTTPS. The runner independently verifies the chain and the downloaded CRL.

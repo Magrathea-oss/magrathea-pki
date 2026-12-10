@@ -31,9 +31,11 @@ public final class JcaContentVerificationAdapter implements ContentVerificationP
         Objects.requireNonNull(signature, "signature");
         try {
             var recoveredKey = keyStore.recoverCommitted(keyHandle);
-            var publicKey = KeyFactory.getInstance("EC")
-                    .generatePublic(new X509EncodedKeySpec(recoveredKey.subjectPublicKeyInfo()));
-            Signature verifier = Signature.getInstance(jcaName(algorithm));
+            var exactKey = algorithm.exactKeyAlgorithm();
+            var factory = exactKey.isEmpty() ? KeyFactory.getInstance("EC") : JcaPostQuantumKeyProvider.keyFactory(exactKey.orElseThrow());
+            var publicKey = factory.generatePublic(new X509EncodedKeySpec(recoveredKey.subjectPublicKeyInfo()));
+            Signature verifier = exactKey.isEmpty() ? Signature.getInstance("SHA256withECDSA")
+                    : JcaPostQuantumKeyProvider.signature(exactKey.orElseThrow());
             verifier.initVerify(publicKey);
             verifier.update(content);
             return verifier.verify(signature)
@@ -45,9 +47,4 @@ public final class JcaContentVerificationAdapter implements ContentVerificationP
         }
     }
 
-    private static String jcaName(ContentSigningAlgorithm algorithm) {
-        return switch (algorithm) {
-            case SHA_256_WITH_ECDSA -> "SHA256withECDSA";
-        };
-    }
 }

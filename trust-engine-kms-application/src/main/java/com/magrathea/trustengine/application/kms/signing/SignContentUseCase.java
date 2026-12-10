@@ -1,8 +1,10 @@
 package com.magrathea.trustengine.application.kms.signing;
 
+import com.magrathea.trustengine.application.kms.signing.profile.ContentProfileException;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
+import java.util.Arrays;
 import java.util.Objects;
 
 import com.magrathea.trustengine.application.kms.lifecycle.KeyNotUsableException;
@@ -31,11 +33,22 @@ public final class SignContentUseCase {
             KeyHandle keyHandle,
             ContentSigningAlgorithm algorithm,
             byte[] content) {
+        return sign(keyHandle, algorithm, content, null);
+    }
+
+    public byte[] signBoundContent(KeyHandle keyHandle, ContentSigningAlgorithm algorithm, byte[] content,
+            byte[] expectedPublicKeyInfo) {
+        return sign(keyHandle, algorithm, content, Objects.requireNonNull(expectedPublicKeyInfo, "expectedPublicKeyInfo"));
+    }
+
+    private byte[] sign(KeyHandle keyHandle, ContentSigningAlgorithm algorithm, byte[] content,
+            byte[] expectedPublicKeyInfo) {
         Objects.requireNonNull(keyHandle, "keyHandle");
         Objects.requireNonNull(algorithm, "algorithm");
         Objects.requireNonNull(content, "content");
 
-        KeyMetadata metadata = keyMetadataPort.recoverCommitted(keyHandle).metadata();
+        var recovered = keyMetadataPort.recoverCommitted(keyHandle);
+        KeyMetadata metadata = recovered.metadata();
         if (!metadata.state().permitsCryptographicUse()) {
             throw new KeyNotUsableException(keyHandle, metadata.state());
         }
@@ -43,6 +56,10 @@ public final class SignContentUseCase {
             throw new KeyUsageDeniedException(keyHandle, KmsKeyUsage.SIGN);
         }
 
+        algorithm.requireCompatibleKey(metadata.algorithm());
+        if (expectedPublicKeyInfo != null && !Arrays.equals(expectedPublicKeyInfo, recovered.subjectPublicKeyInfo())) {
+            throw new ContentProfileException(ContentProfileException.Reason.INCOMPATIBLE_KEY);
+        }
         return signingProviderPort.signContent(keyHandle, algorithm, content.clone());
     }
 }

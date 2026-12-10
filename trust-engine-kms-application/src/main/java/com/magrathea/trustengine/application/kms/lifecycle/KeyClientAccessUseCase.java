@@ -50,6 +50,13 @@ public final class KeyClientAccessUseCase {
         return recovered.metadata();
     }
 
+    /** Returns the public-key protocol document for an enabled asymmetric key. */
+    public byte[] readSubjectPublicKeyInfo(KeyHandle keyHandle) {
+        var recovered = custodyPort.recoverCommitted(keyHandle);
+        requireCryptographicUse(recovered);
+        return recovered.subjectPublicKeyInfo();
+    }
+
     public void authorizeDirectRead(KeyHandle keyHandle) {
         readMetadata(keyHandle);
     }

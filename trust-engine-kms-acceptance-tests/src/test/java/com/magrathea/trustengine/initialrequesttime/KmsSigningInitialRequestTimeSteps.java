@@ -15,6 +15,7 @@ import com.magrathea.trustengine.application.kms.custody.PlaintextPrivateKeyCust
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyUseCase;
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
+import com.magrathea.trustengine.apiadapter.kms.KmsAcceptanceUseCaseFactory;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.signing.SigningOperationIdConflictException;
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider;
@@ -292,7 +293,7 @@ public final class KmsSigningInitialRequestTimeSteps {
 
     private AuditedSignContentUseCase newUseCase() {
         JcaContentSigningAdapter provider = new JcaContentSigningAdapter(custody);
-        return new AuditedSignContentUseCase(
+        return KmsAcceptanceUseCaseFactory.auditedSigning(
                 (identity, handle) -> assertEquals(KEY_HANDLE, handle),
                 custody,
                 keyProvider,

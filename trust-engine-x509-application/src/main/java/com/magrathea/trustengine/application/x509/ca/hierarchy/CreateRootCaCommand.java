@@ -1,6 +1,6 @@
 package com.magrathea.trustengine.application.x509.ca.hierarchy;
 
-import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaIdentity;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -15,19 +15,19 @@ import java.util.Objects;
  *
  * @param identity the root CA identity (subject and type ROOT)
  * @param profile  the certificate profile defining validity, constraints, and extensions
- * @param caKeyHandle the KMS key handle for the root CA's signing key
+ * @param signingKeyReference the opaque PKI-owned reference for the root CA's signing key
  * @param profileId  the certificate profile ID for the root CA certificate
  */
 public record CreateRootCaCommand(
         CaIdentity identity,
         CertificateProfile profile,
-        KeyHandle caKeyHandle,
+        SigningKeyReference signingKeyReference,
         CertificateProfileId profileId) {
 
     public CreateRootCaCommand {
         Objects.requireNonNull(identity, "identity must not be null");
         Objects.requireNonNull(profile, "profile must not be null");
-        Objects.requireNonNull(caKeyHandle, "caKeyHandle must not be null");
+        Objects.requireNonNull(signingKeyReference, "signingKeyReference must not be null");
         Objects.requireNonNull(profileId, "profileId must not be null");
     }
 }

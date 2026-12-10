@@ -7,7 +7,6 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -49,9 +48,9 @@ final class RestrictedSigningResultSegments {
     private static final int TRAILER_BYTES = Integer.BYTES
             + Short.BYTES + Short.BYTES + Integer.BYTES + DIGEST_BYTES;
     private static final byte[] FILL_DOMAIN =
-            "MAG_MSRJ_RESERVED_SEGMENT_FILL_V1".getBytes(StandardCharsets.US_ASCII);
+            SigningReservationTextEncoder.ascii("MAG_MSRJ_RESERVED_SEGMENT_FILL_V1");
     private static final byte[] COMMITMENT_DOMAIN =
-            "MAG_MSRJ_RESERVED_SEGMENT_COMMITMENT_V1".getBytes(StandardCharsets.US_ASCII);
+            SigningReservationTextEncoder.ascii("MAG_MSRJ_RESERVED_SEGMENT_COMMITMENT_V1");
     private static final Set<PosixFilePermission> FILE_PERMISSIONS =
             PosixFilePermissions.fromString("rw-------");
 
@@ -324,6 +323,7 @@ final class RestrictedSigningResultSegments {
             Role role,
             int length,
             byte purpose) throws GeneralSecurityException, IOException {
+        byte[] commitmentBytes = reservationCommitmentBytes(reservationCommitment);
         ByteArrayOutputStream output = new ByteArrayOutputStream(length);
         for (int counter = 0; output.size() < length; counter++) {
             ByteArrayOutputStream inputBytes = new ByteArrayOutputStream();
@@ -332,8 +332,8 @@ final class RestrictedSigningResultSegments {
                 input.write(FILL_DOMAIN);
                 input.writeByte(purpose);
                 input.writeShort(role.identity());
-                input.writeInt(reservationCommitment.length());
-                input.write(reservationCommitment.getBytes(StandardCharsets.US_ASCII));
+                input.writeInt(commitmentBytes.length);
+                input.write(commitmentBytes);
                 input.writeInt(counter);
             }
             Mac mac = Mac.getInstance("HmacSHA256");
@@ -389,6 +389,13 @@ final class RestrictedSigningResultSegments {
         if (requireFullAllocation && attributes.size() != SLOT_BYTES) {
             throw new SigningJournalIntegrityException();
         }
+    }
+
+    private static byte[] reservationCommitmentBytes(String reservationCommitment) {
+        if (reservationCommitment == null || !reservationCommitment.matches("[0-9a-f]{64}")) {
+            throw new SigningJournalIntegrityException();
+        }
+        return SigningReservationTextEncoder.ascii(reservationCommitment);
     }
 
     private Path path(String reservationCommitment, Role role) {

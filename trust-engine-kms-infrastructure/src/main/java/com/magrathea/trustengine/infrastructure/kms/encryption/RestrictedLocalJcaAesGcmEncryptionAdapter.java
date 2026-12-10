@@ -1,10 +1,10 @@
 package com.magrathea.trustengine.infrastructure.kms.encryption;
 
 import com.magrathea.trustengine.application.kms.encryption.AesGcmEncryptionPort;
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort;
 import com.magrathea.trustengine.application.kms.encryption.AesGcmEncryptionResult;
 import com.magrathea.trustengine.application.kms.encryption.EncryptionProviderFailureException;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
-import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.security.GeneralSecurityException;
@@ -28,9 +28,11 @@ public final class RestrictedLocalJcaAesGcmEncryptionAdapter implements AesGcmEn
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
 
     private final PlainFileKeyStoreAdapter custody;
+    private final AesGcmEnvelopeCodecPort envelopeCodec;
 
     public RestrictedLocalJcaAesGcmEncryptionAdapter(PlainFileKeyStoreAdapter custody) {
         this.custody = Objects.requireNonNull(custody, "custody");
+        this.envelopeCodec = new AuditEnvelopeCodecAdapter();
     }
 
     @Override
@@ -51,7 +53,7 @@ public final class RestrictedLocalJcaAesGcmEncryptionAdapter implements AesGcmEn
                     || nonceCopy.length != NONCE_BYTES
                     || !Arrays.equals(
                             aadCopy,
-                            AuditEnvelope.canonicalAad(exactHandle, plaintextCopy.length))) {
+                            envelopeCodec.canonicalAad(exactHandle, plaintextCopy.length))) {
                 throw new EncryptionProviderFailureException();
             }
             rawKey = custody.loadCommittedRawAes256(exactHandle);

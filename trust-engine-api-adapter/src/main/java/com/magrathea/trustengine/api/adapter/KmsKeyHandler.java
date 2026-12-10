@@ -1,34 +1,44 @@
 package com.magrathea.trustengine.api.adapter;
 
-import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
+import com.magrathea.trustengine.application.kms.key.KeyHandleAdmissionPort;
 import com.magrathea.trustengine.application.kms.signing.ContentVerificationResult;
+import com.magrathea.trustengine.application.kms.signing.profile.ContentProfileException;
+import com.magrathea.trustengine.application.kms.signing.profile.ProfiledContentUseCase;
 import com.magrathea.trustengine.application.kms.destruction.DestroyKeyCommand;
 import com.magrathea.trustengine.application.kms.destruction.DestroyKeyUseCase;
-import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
-import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyResult;
-import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyUseCase;
+import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyFromBaseProfileUseCase;
+import com.magrathea.trustengine.application.kms.lifecycle.ReadKeyBaseProfileMetadataUseCase;
+import com.magrathea.trustengine.application.kms.profile.KeyBaseProfile;
+import com.magrathea.trustengine.application.kms.profile.KeyBaseProfileException;
+import com.magrathea.trustengine.application.kms.profile.KeyBaseProfileRevision;
+import com.magrathea.trustengine.application.kms.encryption.EncryptionNonceAllocationFailureException;
+import com.magrathea.trustengine.application.kms.lifecycle.KeyClientAccessUseCase;
+import com.magrathea.trustengine.application.kms.lifecycle.KeyListEntry;
 import com.magrathea.trustengine.application.kms.lifecycle.KeyNotUsableException;
 import com.magrathea.trustengine.application.kms.lifecycle.KeyUsageDeniedException;
-import com.magrathea.trustengine.application.kms.custody.RecoverableKeyCustodyPort;
-import com.magrathea.trustengine.application.kms.custody.RecoveredCustodiedKey;
-import com.magrathea.trustengine.application.kms.signing.SignContentUseCase;
-import com.magrathea.trustengine.application.kms.signing.VerifyContentUseCase;
 import com.magrathea.trustengine.kms.key.DestructionOperationId;
 import com.magrathea.trustengine.kms.key.KeyHandle;
-import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
+import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
+import java.security.Principal;
+import java.time.Instant;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.hateoas.Link;
+import org.springframework.hateoas.LinkRelation;
+import org.springframework.hateoas.MediaTypes;
+import org.springframework.hateoas.mediatype.hal.HalModelBuilder;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
 import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Scheduler;
 
 /**
  * Functional WebFlux handler for KMS key-management REST endpoints.
@@ -41,71 +51,74 @@ import reactor.core.publisher.Mono;
  */
 public final class KmsKeyHandler {
 
-    private final GenerateKeyUseCase generateKeyUseCase;
+    private final GenerateKeyFromBaseProfileUseCase generation;
+    private final ReadKeyBaseProfileMetadataUseCase keyMetadata;
     private final DestroyKeyUseCase destroyKeyUseCase;
-    private final SignContentUseCase signContentUseCase;
-    private final VerifyContentUseCase verifyContentUseCase;
-    private final RecoverableKeyCustodyPort keyCustodyPort;
+    private final ProfiledContentUseCase profiledContent;
+    private final Scheduler custodyWorker;
+    private final KeyClientAccessUseCase keyClientAccessUseCase;
+    private final KeyHandleAdmissionPort keyHandleAdmissionPort;
 
     public KmsKeyHandler(
-            GenerateKeyUseCase generateKeyUseCase,
+            GenerateKeyFromBaseProfileUseCase generation,
+            ReadKeyBaseProfileMetadataUseCase keyMetadata,
             DestroyKeyUseCase destroyKeyUseCase,
-            SignContentUseCase signContentUseCase,
-            VerifyContentUseCase verifyContentUseCase,
-            RecoverableKeyCustodyPort keyCustodyPort) {
-        this.generateKeyUseCase = generateKeyUseCase;
+            ProfiledContentUseCase profiledContent,
+            Scheduler custodyWorker,
+            KeyClientAccessUseCase keyClientAccessUseCase,
+            KeyHandleAdmissionPort keyHandleAdmissionPort) {
+        this.generation = Objects.requireNonNull(generation, "generation");
+        this.keyMetadata = Objects.requireNonNull(keyMetadata, "keyMetadata");
         this.destroyKeyUseCase = destroyKeyUseCase;
-        this.signContentUseCase = signContentUseCase;
-        this.verifyContentUseCase = verifyContentUseCase;
-        this.keyCustodyPort = keyCustodyPort;
+        this.profiledContent = Objects.requireNonNull(profiledContent, "profiledContent");
+        this.custodyWorker = Objects.requireNonNull(custodyWorker, "custodyWorker");
+        this.keyClientAccessUseCase = keyClientAccessUseCase;
+        this.keyHandleAdmissionPort = keyHandleAdmissionPort;
     }
 
-    /** POST /api/kms/keys — Generate a new key. */
+    /** GET /api/kms/key-base-profiles — List the operator's available key templates. */
+    public Mono<ServerResponse> listKeyBaseProfiles(ServerRequest request) {
+        return requirePrincipal(request)
+                .flatMap(caller -> Mono.fromCallable(() -> generation.availableTo(caller.getName()))
+                        .subscribeOn(custodyWorker))
+                .flatMap(profiles -> ServerResponse.ok().cacheControl(CacheControl.noStore()).contentType(MediaTypes.HAL_JSON)
+                        .bodyValue(HalModelBuilder.halModel()
+                                .links(List.of(KmsLinks.keyBaseProfiles(), KmsLinks.generate()))
+                                .embed(profiles.stream().map(KeyBaseProfileView::from).toList(),
+                                        LinkRelation.of("key-base-profiles"))
+                                .build()))
+                .onErrorResume(KeyBaseProfileException.class, KmsKeyHandler::keyBaseProfileRefusal);
+    }
+
+    /** POST /api/kms/keys — Generate a new key using an approved template. */
     public Mono<ServerResponse> generateKey(ServerRequest request) {
-        return request.bodyToMono(GenerateKeyRequest.class)
-                .flatMap(body -> {
-                    try {
-                        KmsKeyAlgorithm algorithm = KmsKeyAlgorithm.findByWireToken(body.algorithm())
-                                .orElseThrow(() -> new IllegalArgumentException(
-                                        "Unknown algorithm: " + body.algorithm()));
-                        Set<KmsKeyUsage> usages = body.usages() != null
-                                ? body.usages().stream()
-                                        .map(u -> KmsKeyUsage.findByWireToken(u)
-                                                .orElseThrow(() -> new IllegalArgumentException(
-                                                        "Unknown usage: " + u)))
-                                        .collect(java.util.stream.Collectors.toSet())
-                                : Collections.emptySet();
-                        GenerateKeyCommand command = new GenerateKeyCommand(
-                                body.authenticatedCallerIdentity(),
-                                algorithm,
-                                usages,
-                                body.label() != null ? body.label() : "");
-                        GenerateKeyResult result = generateKeyUseCase.generate(command);
-                        List<Link> links = KmsLinks.forGeneratedKey(result.keyHandle());
-                        KeyResponse response = KeyResponse.fromMetadata(
-                                result.keyHandle(), result.metadata(), links);
-                        return ServerResponse.status(HttpStatus.CREATED)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .bodyValue(response);
-                    } catch (Exception e) {
-                        return Mono.error(new ResponseStatusException(
-                                HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage(), e));
-                    }
+        return requirePrincipal(request).flatMap(caller -> requiredBody(request, GenerateKeyRequest.class)
+                .flatMap(body -> Mono.fromCallable(() -> generation.generate(caller.getName(),
+                        body.profileRevision() == null ? null : new KeyBaseProfileRevision(body.profileRevision()),
+                        Objects.requireNonNullElse(body.label(), "")))
+                        .subscribeOn(custodyWorker)))
+                .flatMap(result -> {
+                    var key = result.key();
+                    return ServerResponse.created(KmsLinks.self(key.keyHandle()).toUri())
+                            .contentType(MediaTypes.HAL_JSON)
+                            .bodyValue(keyRepresentation(key.keyHandle(), key.metadata(), result.profileRevision(),
+                                    KmsLinks.forGeneratedKey(key.keyHandle())));
                 })
-                .switchIfEmpty(Mono.error(new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Request body required")));
+                .onErrorResume(KeyBaseProfileException.class, KmsKeyHandler::keyBaseProfileRefusal)
+                .onErrorMap(EncryptionNonceAllocationFailureException.class,
+                        failure -> new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, null, failure));
     }
 
-    /** GET /api/kms/keys — List all keys. */
+    /** GET /api/kms/keys — List ordinary client-visible keys. */
     public Mono<ServerResponse> listKeys(ServerRequest request) {
         try {
-            List<RecoveredCustodiedKey> allKeys = keyCustodyPort.recoverAllCommitted();
+            List<KeyListEntry> visibleKeys = keyClientAccessUseCase.listKeys();
             List<Link> collectionLinks = KmsLinks.forKeyCollection();
-            List<KeyResponse> responses = allKeys.stream()
-                    .map(recovered -> KeyResponse.fromMetadata(
-                            recovered.keyHandle(),
-                            recovered.metadata(),
-                            List.of(KmsLinks.self(recovered.keyHandle()))))
+            List<KeyResponse> responses = visibleKeys.stream()
+                    .map(entry -> KeyResponse.fromMetadata(
+                            entry.keyHandle(),
+                            entry.metadata(),
+                            List.of(KmsLinks.self(entry.keyHandle()))))
                     .toList();
             KeyCollectionResponse collection = new KeyCollectionResponse(responses, collectionLinks);
             return ServerResponse.ok()
@@ -117,22 +130,18 @@ public final class KmsKeyHandler {
         }
     }
 
-    /** GET /api/kms/keys/{keyId} — Get key by ID. */
+    /** GET /api/kms/keys/{keyId} — Get key metadata and available generation provenance. */
     public Mono<ServerResponse> getKey(ServerRequest request) {
-        String keyId = request.pathVariable("keyId");
-        try {
-            KeyHandle keyHandle = new KeyHandle(keyId);
-            RecoveredCustodiedKey recovered = keyCustodyPort.recoverCommitted(keyHandle);
-            List<Link> links = KmsLinks.forSingleKey(keyHandle);
-            KeyResponse response = KeyResponse.fromMetadata(
-                    recovered.keyHandle(), recovered.metadata(), links);
-            return ServerResponse.ok()
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .bodyValue(response);
-        } catch (Exception e) {
-            return Mono.error(new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Key not found: " + keyId, e));
-        }
+        return Mono.fromCallable(() -> {
+            var handle = keyHandleAdmissionPort.admit(request.pathVariable("keyId"));
+            var key = keyMetadata.readVisibleKey(handle);
+            return keyRepresentation(handle, key.metadata(), key.profileRevision().orElse(null),
+                    KmsLinks.forSingleKey(handle));
+        }).subscribeOn(custodyWorker)
+                .onErrorMap(failure -> !(failure instanceof KeyBaseProfileException),
+                        failure -> new ResponseStatusException(HttpStatus.NOT_FOUND, null, failure))
+                .flatMap(key -> ServerResponse.ok().contentType(MediaTypes.HAL_JSON).bodyValue(key))
+                .onErrorResume(KeyBaseProfileException.class, KmsKeyHandler::keyBaseProfileRefusal);
     }
 
     /** DELETE /api/kms/keys/{keyId} — Destroy a key. */
@@ -146,7 +155,7 @@ public final class KmsKeyHandler {
             callerIdentity = "anonymous";
         }
         try {
-            KeyHandle keyHandle = new KeyHandle(keyId);
+            KeyHandle keyHandle = keyHandleAdmissionPort.admit(keyId);
             DestructionOperationId operationId = new DestructionOperationId(
                     UUID.randomUUID().toString());
             DestroyKeyCommand command = new DestroyKeyCommand(
@@ -165,100 +174,120 @@ public final class KmsKeyHandler {
         }
     }
 
-    /** POST /api/kms/keys/{keyId}/sign — Sign content. */
+    /** POST /api/kms/keys/{keyId}/sign — Sign content using the selected profile. */
     public Mono<ServerResponse> signContent(ServerRequest request) {
-        String keyId = request.pathVariable("keyId");
-        return request.bodyToMono(SignContentRequest.class)
-                .flatMap(body -> {
-                    try {
-                        KeyHandle keyHandle = new KeyHandle(keyId);
-                        byte[] content = Base64.getDecoder().decode(body.contentBase64());
-                        byte[] signature = signContentUseCase.signContent(
-                                keyHandle,
-                                ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
-                                content);
-                        List<Link> links = KmsLinks.forSignOperation(keyHandle);
-                        SignatureResponse response = new SignatureResponse(
-                                Base64.getEncoder().encodeToString(signature), links);
-                        return ServerResponse.ok()
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .bodyValue(response);
-                    } catch (KeyNotUsableException | KeyUsageDeniedException e) {
-                        return Mono.error(new ResponseStatusException(
-                                HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage(), e));
-                    } catch (IllegalArgumentException e) {
-                        return Mono.error(new ResponseStatusException(
-                                HttpStatus.BAD_REQUEST, e.getMessage(), e));
-                    } catch (Exception e) {
-                        return Mono.error(new ResponseStatusException(
-                                HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e));
-                    }
-                })
-                .switchIfEmpty(Mono.error(new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Request body required")));
+        return requirePrincipal(request).flatMap(caller -> requiredBody(request, SignContentRequest.class)
+                .flatMap(body -> Mono.fromCallable(() -> {
+                    var key = keyHandleAdmissionPort.admit(request.pathVariable("keyId"));
+                    var signed = profiledContent.sign(caller.getName(), key, body.profileRevision(),
+                            inputBytes(body.contentBase64()));
+                    return new SignatureResponse(Base64.getEncoder().encodeToString(signed.signature()),
+                            signed.profileRevision(), KmsLinks.forSignOperation(key));
+                }).subscribeOn(custodyWorker)))
+                .flatMap(response -> ServerResponse.ok().contentType(MediaType.APPLICATION_JSON).bodyValue(response))
+                .onErrorResume(ContentProfileException.class, KmsKeyHandler::contentProfileRefusal)
+                .onErrorMap(KmsKeyHandler::contentInputFailure);
     }
 
-    /** POST /api/kms/keys/{keyId}/verify — Verify content. */
+    /** POST /api/kms/keys/{keyId}/verify — Verify content using the selected profile. */
     public Mono<ServerResponse> verifyContent(ServerRequest request) {
-        String keyId = request.pathVariable("keyId");
-        return request.bodyToMono(VerifyContentRequest.class)
-                .flatMap(body -> {
-                    try {
-                        KeyHandle keyHandle = new KeyHandle(keyId);
-                        byte[] content = Base64.getDecoder().decode(body.contentBase64());
-                        byte[] signature = Base64.getDecoder().decode(body.signatureBase64());
-                        ContentVerificationResult verificationResult = verifyContentUseCase.verifyContent(
-                                keyHandle,
-                                ContentSigningAlgorithm.SHA_256_WITH_ECDSA,
-                                content,
-                                signature);
-                        List<Link> links = KmsLinks.forVerifyOperation(keyHandle);
-                        VerificationResponse response = new VerificationResponse(
-                                verificationResult == ContentVerificationResult.VALID,
-                                verificationResult.name(),
-                                links);
-                        return ServerResponse.ok()
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .bodyValue(response);
-                    } catch (KeyNotUsableException | KeyUsageDeniedException e) {
-                        return Mono.error(new ResponseStatusException(
-                                HttpStatus.UNPROCESSABLE_ENTITY, e.getMessage(), e));
-                    } catch (IllegalArgumentException e) {
-                        return Mono.error(new ResponseStatusException(
-                                HttpStatus.BAD_REQUEST, e.getMessage(), e));
-                    } catch (Exception e) {
-                        return Mono.error(new ResponseStatusException(
-                                HttpStatus.INTERNAL_SERVER_ERROR, e.getMessage(), e));
-                    }
-                })
-                .switchIfEmpty(Mono.error(new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Request body required")));
+        return requirePrincipal(request).flatMap(caller -> requiredBody(request, VerifyContentRequest.class)
+                .flatMap(body -> Mono.fromCallable(() -> {
+                    var key = keyHandleAdmissionPort.admit(request.pathVariable("keyId"));
+                    var verified = profiledContent.verify(caller.getName(), key, body.profileRevision(),
+                            inputBytes(body.contentBase64()), inputBytes(body.signatureBase64()));
+                    var result = verified.result();
+                    return new VerificationResponse(result == ContentVerificationResult.VALID, result.name(),
+                            verified.profileRevision(), KmsLinks.forVerifyOperation(key));
+                }).subscribeOn(custodyWorker)))
+                .flatMap(response -> ServerResponse.ok().contentType(MediaType.APPLICATION_JSON).bodyValue(response))
+                .onErrorResume(ContentProfileException.class, KmsKeyHandler::contentProfileRefusal)
+                .onErrorMap(KmsKeyHandler::contentInputFailure);
     }
 
-    // ---- Request/Response inner records ----
+    private static Mono<? extends Principal> requirePrincipal(ServerRequest request) {
+        return request.principal().switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.UNAUTHORIZED)));
+    }
 
-    /** Request body for generating a key. */
-    public record GenerateKeyRequest(
-            String authenticatedCallerIdentity,
-            String algorithm,
-            Set<String> usages,
-            String label) {
+    private static <T> Mono<T> requiredBody(ServerRequest request, Class<T> bodyType) {
+        return request.bodyToMono(bodyType).switchIfEmpty(Mono.error(new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Request body required")));
+    }
+
+    private static byte[] inputBytes(String input) {
+        if (input == null) throw new IllegalArgumentException("Expected base64 input");
+        return Base64.getDecoder().decode(input);
+    }
+
+    private static Mono<ServerResponse> contentProfileRefusal(ContentProfileException failure) {
+        var status = switch (failure.reason()) {
+            case PROFILE_DENIED, OPERATION_NOT_PERMITTED -> HttpStatus.FORBIDDEN;
+            case PROFILE_UNAVAILABLE, INCOMPATIBLE_KEY -> HttpStatus.UNPROCESSABLE_CONTENT;
+            case INVALID_DOCUMENT -> HttpStatus.SERVICE_UNAVAILABLE;
+        };
+        return ServerResponse.status(status).contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(Map.of("code", failure.reason().name()));
+    }
+
+    private static Throwable contentInputFailure(Throwable failure) {
+        if (failure instanceof KeyNotUsableException || failure instanceof KeyUsageDeniedException) {
+            return new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, failure.getMessage(), failure);
+        }
+        if (failure instanceof IllegalArgumentException) {
+            return new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid content operation input", failure);
+        }
+        return failure;
+    }
+
+    private static Mono<ServerResponse> keyBaseProfileRefusal(KeyBaseProfileException failure) {
+        var status = switch (failure.reason()) {
+            case PROFILE_DENIED -> HttpStatus.FORBIDDEN;
+            case INVALID_DOCUMENT, EVIDENCE_UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
+            case EVIDENCE_CONFLICT -> HttpStatus.CONFLICT;
+            case INVALID_REVISION, PROFILE_UNAVAILABLE, UNSUPPORTED_GENERATION, INCOMPATIBLE_USAGES ->
+                    HttpStatus.UNPROCESSABLE_CONTENT;
+        };
+        return ServerResponse.status(status).contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(Map.of("code", failure.reason().name()));
+    }
+
+    private static Object keyRepresentation(KeyHandle handle, KeyMetadata metadata,
+            KeyBaseProfileRevision revision, List<Link> links) {
+        var fields = new KeyView(handle.token(), metadata.algorithm().wireToken(),
+                metadata.usages().stream().map(KmsKeyUsage::wireToken).sorted().toList(),
+                metadata.label(), metadata.state().wireToken(), metadata.origin().wireToken(),
+                metadata.createdAt(), revision == null ? null : revision.value());
+        return HalModelBuilder.halModelOf(fields).links(links).build();
+    }
+
+    public record GenerateKeyRequest(String profileRevision, String label) {
+    }
+
+    public record KeyBaseProfileView(String profileRevision, String algorithm, List<String> usages) {
+        private static KeyBaseProfileView from(KeyBaseProfile profile) {
+            return new KeyBaseProfileView(profile.revision().value(), profile.algorithm().wireToken(),
+                    profile.usages().stream().map(KmsKeyUsage::wireToken).sorted().toList());
+        }
+    }
+
+    public record KeyView(String keyId, String algorithm, List<String> usages, String label,
+            String state, String origin, Instant createdAt, String profileRevision) {
     }
 
     /** Request body for signing content. */
-    public record SignContentRequest(String contentBase64) {
+    public record SignContentRequest(String contentBase64, String profileRevision) {
     }
 
     /** Request body for verifying content. */
-    public record VerifyContentRequest(String contentBase64, String signatureBase64) {
+    public record VerifyContentRequest(String contentBase64, String signatureBase64, String profileRevision) {
     }
 
     /** Response body for a sign operation. */
-    public record SignatureResponse(String signatureBase64, List<Link> links) {
+    public record SignatureResponse(String signatureBase64, String profileRevision, List<Link> links) {
     }
 
     /** Response body for a verify operation. */
-    public record VerificationResponse(boolean valid, String result, List<Link> links) {
+    public record VerificationResponse(boolean valid, String result, String profileRevision, List<Link> links) {
     }
 
     /** Collection wrapper for key listing. */

@@ -1,10 +1,7 @@
 package com.magrathea.trustengine.kms.policy;
 
-import java.util.Base64;
-
 public record PolicyRuleId(String token) {
     private static final int TOKEN_LENGTH = 22;
-    private static final int DECODED_LENGTH = 16;
 
     public PolicyRuleId {
         if (!isCanonical(token)) {
@@ -16,13 +13,21 @@ public record PolicyRuleId(String token) {
         if (token == null || token.length() != TOKEN_LENGTH) {
             return false;
         }
-
-        try {
-            byte[] decoded = Base64.getUrlDecoder().decode(token);
-            return decoded.length == DECODED_LENGTH
-                    && Base64.getUrlEncoder().withoutPadding().encodeToString(decoded).equals(token);
-        } catch (IllegalArgumentException invalidBase64Url) {
-            return false;
+        for (int index = 0; index < TOKEN_LENGTH - 1; index++) {
+            if (!isBase64UrlCharacter(token.charAt(index))) {
+                return false;
+            }
         }
+        return switch (token.charAt(TOKEN_LENGTH - 1)) {
+            case 'A', 'Q', 'g', 'w' -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean isBase64UrlCharacter(char value) {
+        return value >= 'A' && value <= 'Z'
+                || value >= 'a' && value <= 'z'
+                || value >= '0' && value <= '9'
+                || value == '-' || value == '_';
     }
 }

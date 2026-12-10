@@ -12,4 +12,10 @@ public record CertificateTemplate(
         List<String> extendedKeyUsage,
         List<String> subjectAlternativeNames,
         String profileId) {
+
+    public CertificateTemplate {
+        keyUsage = List.copyOf(keyUsage);
+        extendedKeyUsage = List.copyOf(extendedKeyUsage);
+        subjectAlternativeNames = List.copyOf(subjectAlternativeNames);
+    }
 }

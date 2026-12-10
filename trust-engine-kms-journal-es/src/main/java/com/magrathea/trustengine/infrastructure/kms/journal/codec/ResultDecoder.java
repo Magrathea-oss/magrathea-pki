@@ -1,20 +1,20 @@
 package com.magrathea.trustengine.infrastructure.kms.journal.codec;
 
+import com.magrathea.trustengine.application.kms.signing.SigningSuccessResult;
 import com.magrathea.trustengine.infrastructure.kms.journal.cipher.FrameConstants;
 import com.magrathea.trustengine.infrastructure.kms.journal.cipher.WireHelper;
 import com.magrathea.trustengine.kms.signing.SigningFailureCode;
 import com.magrathea.trustengine.kms.signing.SigningFailureResult;
-import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
 import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
 import com.magrathea.trustengine.kms.signing.SigningUncertainResult;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.core.io.buffer.DefaultDataBufferFactory;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 
 /**
  * Decodes a {@link SigningTerminalResult} from a bounded byte array using {@code DataBuffer}.
  */
+// @TODO: replace with proper journal-format parser/encoder
 public final class ResultDecoder {
     private ResultDecoder() {}
 
@@ -28,9 +28,8 @@ public final class ResultDecoder {
                     new SigningSuccessResult(
                             WireHelper.readBounded(input, 72));
                 case FrameConstants.FAILURE_RESULT -> {
-                    String token = new String(
-                            WireHelper.readBounded(input, 64),
-                            StandardCharsets.US_ASCII);
+                    String token = StrictAsciiFieldDecoder.decodeBounded(
+                            WireHelper.readBounded(input, 64), 64, "failure code");
                     yield new SigningFailureResult(
                             SigningFailureCode.findByWireToken(token)
                                     .orElseThrow(() -> new IOException("Unknown failure code")));

@@ -10,12 +10,15 @@ workspace "Magrathea PKI - Trust Product Families" "C4 architecture for standalo
     magrathea = softwareSystem "Magrathea Trust Products" "Trust platform offered in standalone KMS and PKI+KMS product families through server, web, client, and desktop delivery variants." {
       tags "Designed"
       properties {
-        "Architecture status" "Designed; implementation evidence is partial and deployment is planned"
+        "Architecture status" "Private X.509 staging, the opt-in ML-DSA and SLH-DSA suites and the Key Management ML-KEM boundary have laboratory evidence. The single-node software CA is qualified in its deployment scope."
         "Product families" "Standalone KMS; PKI+KMS"
       }
 
-      serverApi = container "server-api" "Headless server variant that exposes product APIs and delegates to selected local bounded contexts without owning domain rules." "Java 21 / Spring Boot 4" {
-        tags "DeliveryVariant", "Docker", "Planned"
+      serverApi = container "server-api" "Server variant that exposes product APIs and delegates to selected local bounded contexts. The private CA profile also serves the same-origin browser console." "Java 21 / Spring Boot 4" {
+        tags "DeliveryVariant", "Docker", "Partial"
+        properties {
+          "Validated deployment" "Opt-in private PKI staging and software custody over HTTPS on one host. The server delegates issuance, chain retrieval, revocation and console queries to X.509 application boundaries."
+        }
       }
 
       serverWeb = container "server-web" "Server variant that serves the shared web UI; the browser calls server-api while trust-domain behavior remains in bounded contexts." "Web server and shared web UI" {
@@ -35,6 +38,7 @@ workspace "Magrathea PKI - Trust Product Families" "C4 architecture for standalo
         properties {
           "Product families" "Standalone KMS; PKI+KMS"
           "Dependency rule" "Must not depend on certificate protocol types"
+          "YAML profiles" "Local acceptance exercises managed key generation, signing, verification, audited replay, prehashed signing and AES using admitted YAML profiles with exact provenance."
           "Implementation evidence" "Restricted EC P-256 generation and lifecycle, signing, configured audited SIGN_CONTENT policy, durable local audit, replay, recovery, locking, and terminal destruction have acceptance evidence. AES evidence includes bounded canonical restricted-local encryption and authenticated decryption, generation, ordered admission, typed custody, bounded Nonce Authority v1 behavior, and lifecycle boundaries for disabled use, durable destruction, terminal tombstones, and nonce exhaustion."
           "Typed custody evidence" "Schema 3 publishes and recovers exact RAW_AES_256 and ASYMMETRIC_PKCS8 material kinds, preserves nonce context and destruction material kind, and validates schema, shape, digest, checksum, and asymmetric private/public correspondence fail closed. Canonical AES operations bind descriptor-backed RAW_AES_256 recovery to the exact requested handle."
           "Typed custody boundary" "This is restricted-local plaintext publication, recovery, and logical destruction only. Nonce Authority v1 uses a separate restricted-local current-state repository. AES encryption, authenticated decryption, and lifecycle boundaries are limited to qualified local compositions; production custody, HSM support, migration, hostile rollback protection, distributed operation, deployment, authentication, compliance, backup, restore, escrow, physical erasure, and memory-forensic zeroization remain absent."
@@ -487,8 +491,8 @@ workspace "Magrathea PKI - Trust Product Families" "C4 architecture for standalo
             "Limitations" "Race-resistant directory-relative deletion, cross-process or distributed drain, migration, production or encrypted custody, backup, restore, escrow, HSM support, authentication, deployment, hostile rollback protection, physical erasure, managed-copy disposition, memory-forensic zeroization, FIPS assurance, and compliance remain unimplemented. Nonce Authority v1 transitions are owned by the separate restricted-local authority adapter."
           }
         }
-        encryptedSoftwareKeyStoreAdapter = component "EncryptedSoftwareKeyStoreAdapter" "Portable software custody adapter for encrypted key material, isolated from the plaintext development/bootstrap adapter." "Outbound adapter" {
-          tags "Adapter", "Planned"
+        encryptedSoftwareKeyStoreAdapter = component "EncryptedSoftwareKeyStoreAdapter" "Encrypted current-state custody adapter for the EC P-256 private software CA. An external wrapping key enables signing and maintenance." "Outbound adapter" {
+          tags "Adapter", "Restricted", "Implemented"
         }
         pkcs11Adapter = component "PKCS11Adapter" "KMS-internal adapter from provider-neutral contracts to a generic HSM interface. Nitrokey is an initial target, not a support claim." "Outbound adapter" {
           tags "Adapter", "Planned"
@@ -502,33 +506,30 @@ workspace "Magrathea PKI - Trust Product Families" "C4 architecture for standalo
         }
       }
 
-      x509Ca = container "X.509 CA" "Downstream bounded context for X.509 profiles, issuance, hierarchy, revocation, and lifecycle; maps protocol semantics through a KMS anti-corruption layer." "Java 21 / Spring Boot 4" {
-        tags "BoundedContext", "ProtocolContext", "Partial"
+      x509Ca = container "X.509 CA" "X.509 module of the downstream PKI bounded context. It owns X.509 profiles, issuance, hierarchy, revocation, and lifecycle; maps protocol semantics through a KMS anti-corruption layer." "Java 21 / Spring Boot 4" {
+        tags "PkiProtocol", "Partial"
         properties {
           "KMS integration" "Explicit X.509 anti-corruption layer"
-          "Evidence" "Partial X.509 domain/application behavior; issuance, deployment, and e2e capability absent"
+          "Evidence" "Private staging verifies CSR issuance, the stored chain and a signed CRL after replacement. The parallel ML-DSA and SLH-DSA laboratory profiles add RFC 9881 and RFC 9909 signature suites. Delegated OCSP has local application evidence."
         }
       }
 
-      sshCa = container "SSH CA" "Downstream bounded context for SSH certificate semantics and lifecycle; maps protocol intent through a provider-neutral KMS anti-corruption layer." "Java 21 / Spring Boot 4" {
-        tags "BoundedContext", "ProtocolContext", "Planned"
+      privatePkiState = container "Private PKI State" "PKI current-state repository for CA identity, certificate serials, signed documents and revocation facts." "Owner-only SQLite volume" {
+        tags "ContainerDb", "Restricted", "Implemented"
+      }
+
+      sshCa = container "SSH CA" "SSH module of the downstream PKI bounded context. It owns SSH certificate semantics and lifecycle; maps protocol intent through a provider-neutral KMS anti-corruption layer." "Java 21 / Spring Boot 4" {
+        tags "PkiProtocol", "Planned"
         properties {
           "KMS integration" "Explicit SSH anti-corruption layer"
         }
       }
 
-      cvcCa = container "CVC CA" "Downstream bounded context for CVC semantics, issuance, and lifecycle; maps protocol intent through a provider-neutral KMS anti-corruption layer." "Java 21 / Spring Boot 4" {
-        tags "BoundedContext", "ProtocolContext", "Planned"
+      cvcCa = container "CVC CA" "CVC module of the downstream PKI bounded context. It owns CVC semantics, issuance, and lifecycle; maps protocol intent through a provider-neutral KMS anti-corruption layer." "Java 21 / Spring Boot 4" {
+        tags "PkiProtocol", "Planned"
         properties {
           "KMS integration" "Explicit CVC anti-corruption layer"
         }
-      }
-
-      group "Standalone KMS" "Standalone KMS product family" {
-        kms
-      }
-      group "PKI+KMS" "PKI+KMS product family containing KMS plus protocol contexts" {
-        kms, x509Ca, sshCa, cvcCa
       }
 
       plainFileKeyStore = container "Plain File Key Store" "Restricted POSIX store for unencrypted PKCS#8 and raw AES-256 objects with checksummed schema-1, schema-2, and schema-3 recovery records." "Local POSIX filesystem / restricted lifecycle journal" {
@@ -561,8 +562,8 @@ workspace "Magrathea PKI - Trust Product Families" "C4 architecture for standalo
         }
       }
 
-      encryptedSoftwareKeyStore = container "Encrypted Software Key Store" "Portable encrypted-at-rest software key store accessible only through EncryptedSoftwareKeyStoreAdapter inside KMS." "Encrypted data store" {
-        tags "ContainerDb", "DataStore", "Planned"
+      encryptedSoftwareKeyStore = container "Encrypted Software Key Store" "Private software CA scope. Key Management encrypts issuer private keys and lifecycle records in SQLite using an independently supplied wrapping key." "Encrypted data store" {
+        tags "ContainerDb", "DataStore", "Restricted", "Implemented"
       }
 
       durableLocalAuditOutbox = container "Durable Local Audit Outbox" "Restricted local files hold key-lifecycle, signing, policy-denial, and AES key-use evidence." "Owner-only checksummed local files" {
@@ -587,11 +588,11 @@ workspace "Magrathea PKI - Trust Product Families" "C4 architecture for standalo
         }
       }
 
-      hsm = container "HSM" "Hardware device for non-exportable custody and cryptographic operations, accessed only through PKCS11Adapter; Nitrokey is one integration target." "Cryptographic device" {
+      hsm = container "HSM" "Deferred hardware-custody integration for deployments that require hardware-held key operations. Access is through the Key Management PKCS11Adapter." "Cryptographic device" {
         tags "ContainerDb", "Device", "Optional", "Planned"
       }
 
-      tpm = container "TPM" "Generic trusted platform device for device-bound keys, sealing, and supported cryptographic operations. Accessible only through TPMAdapter inside KMS." "Cryptographic device" {
+      tpm = container "TPM" "Optional TPM 2.0 device for policy-bound sealing of the software custody wrapping key. Access is inside Key Management. Recovery requires a separate authorized path." "Cryptographic device" {
         tags "ContainerDb", "Device", "Optional", "Planned"
       }
     }
@@ -619,6 +620,8 @@ workspace "Magrathea PKI - Trust Product Families" "C4 architecture for standalo
     desktopGui -> sshCa "can host and invoke the local SSH context" "Local in-process API"
     desktopGui -> cvcCa "hosts and invokes the local CVC context for administration" "Local in-process API"
 
+    caOperator -> serverApi "uses the private CA API or console for CSR submission, revocation and audit review" "HTTPS"
+    x509Ca -> privatePkiState "commits private CA state and reads certificate and audit projections" "SQLite"
     x509Ca -> kms "maps X.509 key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
     sshCa -> kms "maps SSH key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
     cvcCa -> kms "maps CVC key and signing semantics through an explicit anti-corruption layer" "Provider-neutral internal contract"
@@ -807,6 +810,36 @@ workspace "Magrathea PKI - Trust Product Families" "C4 architecture for standalo
       }
     }
 
+    deploymentEnvironment "Private PKI Staging" {
+      deploymentNode "Single Staging Host" "One active server instance with a persistent owner-only state directory." "Linux / Podman" {
+        deploymentNode "Private PKI Server Container" "Opt-in X.509 staging profile authenticates operators and readers over HTTPS under UID 10001." "Pinned Temurin OCI image" {
+          containerInstance serverApi
+          containerInstance x509Ca
+          containerInstance kms
+        }
+        deploymentNode "Private Staging State Volume" "The local volume survives server replacement and retains PKI state and restricted Key Management custody and evidence." "Owner-only POSIX filesystem" {
+          containerInstance privatePkiState
+          containerInstance plainFileKeyStore
+          containerInstance durableLocalAuditOutbox
+        }
+      }
+    }
+
+    deploymentEnvironment "Private PKI Software CA" {
+      deploymentNode "Private Software CA Host" "One active Linux service and an independently operated cold recovery workflow." "Linux / Podman" {
+        deploymentNode "Private Software CA API" "HTTPS API and packaged browser console authenticate operator and reader identities. PKI signs through the Key Management boundary." "Temurin OCI image" {
+          containerInstance serverApi
+          containerInstance x509Ca
+          containerInstance kms
+        }
+        deploymentNode "Software CA State Volume" "Owner-only PKI and encrypted custody databases plus retained audit evidence." "Local POSIX filesystem" {
+          containerInstance privatePkiState
+          containerInstance encryptedSoftwareKeyStore
+          containerInstance durableLocalAuditOutbox
+        }
+      }
+    }
+
     deploymentEnvironment "Split PKI+KMS" {
       deploymentNode "Server Platform" "Platform for split server runtimes; orchestration and network topology remain deployment-profile decisions." "Compute platform" {
         deploymentNode "server-api Alpine Docker deployment" "API edge deployment." "Docker container on Alpine Linux" {
@@ -856,7 +889,7 @@ workspace "Magrathea PKI - Trust Product Families" "C4 architecture for standalo
       autoLayout lr
     }
 
-    container magrathea "PkiKmsContainers" "C2 PKI+KMS product-family view. X.509, SSH, CVC, and KMS are separate bounded contexts regardless of initial co-location." {
+    container magrathea "PkiKmsContainers" "C2 PKI+KMS product-family view. KMS is upstream of the PKI bounded context, which contains X.509, SSH and CVC modules." {
       include *
       autoLayout lr
     }
@@ -1429,6 +1462,18 @@ workspace "Magrathea PKI - Trust Product Families" "C4 architecture for standalo
 
     deployment magrathea "Co-located Development/Bootstrap PKI+KMS" "InitialPkiKmsDeployment" {
       description "Co-located development/bootstrap PKI+KMS profile: bounded contexts share server-api without changing C2 boundaries; plaintext custody is excluded from regulated-CA use."
+      include *
+      autoLayout lr
+    }
+
+    deployment magrathea "Private PKI Staging" "PrivatePkiStagingDeployment" {
+      description "The tested single-node private X.509 assembly and its retained state."
+      include *
+      autoLayout lr
+    }
+
+    deployment magrathea "Private PKI Software CA" "PrivatePkiSoftwareCaDeployment" {
+      description "The single-node software CA and its cold-restorable state. The independently supplied wrapping key is mounted read-only outside the state volume."
       include *
       autoLayout lr
     }

@@ -122,6 +122,6 @@ public class SigningOperationStateSpec extends SigningOperationStateSpecSupport 
                 new KeyHandle("KH-001"),
                 SigningOperationKind.SIGN_CONTENT,
                 SigningScheme.SHA_256_WITH_ECDSA,
-                new SigningRequestFingerprint(new byte[32]));
+                new SigningRequestFingerprint(0L, 0L, 0L, 0L));
     }
 }

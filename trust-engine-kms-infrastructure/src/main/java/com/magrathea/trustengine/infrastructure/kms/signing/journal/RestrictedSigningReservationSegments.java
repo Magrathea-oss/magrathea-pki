@@ -11,7 +11,6 @@ import java.io.IOException;
 import java.nio.BufferUnderflowException;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -43,6 +42,7 @@ import javax.crypto.spec.SecretKeySpec;
 /** Fixed immutable-name primary/recovery persistence for one logical reservation. */
 final class RestrictedSigningReservationSegments {
     static final int SLOT_BYTES = RestrictedSigningResultSegments.SLOT_BYTES;
+    static final int MAX_KEY_IDENTIFIER_BYTES = 128;
     static final String PRIMARY_SUFFIX = "-reservation-primary.slot";
     static final String RECOVERY_SUFFIX = "-reservation-recovery.slot";
 
@@ -66,17 +66,17 @@ final class RestrictedSigningReservationSegments {
     private static final byte TIMED_INITIAL_REQUEST = 1;
     private static final byte LEGACY_UNTIMED_REQUEST = 0;
     private static final byte[] LOCATOR_DOMAIN =
-            "MAG_MSRJ_RESERVATION_LOCATOR_V1".getBytes(StandardCharsets.US_ASCII);
+            SigningReservationTextEncoder.ascii("MAG_MSRJ_RESERVATION_LOCATOR_V1");
     private static final byte[] METADATA_DOMAIN =
-            "MAG_MSRJ_RESERVATION_ALLOCATION_V2".getBytes(StandardCharsets.US_ASCII);
+            SigningReservationTextEncoder.ascii("MAG_MSRJ_RESERVATION_ALLOCATION_V2");
     private static final byte[] INITIAL_TIME_NONCE_DOMAIN =
-            "MAG_MSRJ_RESERVATION_INITIAL_TIME_NONCE_V1".getBytes(StandardCharsets.US_ASCII);
+            SigningReservationTextEncoder.ascii("MAG_MSRJ_RESERVATION_INITIAL_TIME_NONCE_V1");
     private static final byte[] INITIAL_TIME_AAD_DOMAIN =
-            "MAG_MSRJ_RESERVATION_INITIAL_TIME_AAD_V1".getBytes(StandardCharsets.US_ASCII);
+            SigningReservationTextEncoder.ascii("MAG_MSRJ_RESERVATION_INITIAL_TIME_AAD_V1");
     private static final byte[] FILL_DOMAIN =
-            "MAG_MSRJ_RESERVATION_FILL_V1".getBytes(StandardCharsets.US_ASCII);
+            SigningReservationTextEncoder.ascii("MAG_MSRJ_RESERVATION_FILL_V1");
     private static final byte[] COMMITMENT_DOMAIN =
-            "MAG_MSRJ_RESERVATION_SEGMENT_COMMITMENT_V1".getBytes(StandardCharsets.US_ASCII);
+            SigningReservationTextEncoder.ascii("MAG_MSRJ_RESERVATION_SEGMENT_COMMITMENT_V1");
     private static final Set<PosixFilePermission> FILE_PERMISSIONS =
             PosixFilePermissions.fromString("rw-------");
 
@@ -96,7 +96,7 @@ final class RestrictedSigningReservationSegments {
     String locator(SigningOperationId operationId) {
         MessageDigest digest = sha256Digest();
         digest.update(LOCATOR_DOMAIN);
-        byte[] token = operationId.token().getBytes(StandardCharsets.US_ASCII);
+        byte[] token = SigningReservationTextEncoder.ascii(operationId.token());
         digest.update(ByteBuffer.allocate(Integer.BYTES).putInt(token.length).array());
         digest.update(token);
         return HexFormat.of().formatHex(digest.digest());
@@ -366,12 +366,13 @@ final class RestrictedSigningReservationSegments {
             output.writeShort(ALLOCATION_VERSION);
             output.writeShort(role.identity());
             output.writeInt(allocation.terminalCapacityBytes());
-            writeBounded(output, keys.keyIdentifier().getBytes(StandardCharsets.UTF_8),
-                    SigningResultJournalKeys.MAX_KEY_IDENTIFIER_BYTES);
-            writeBounded(output, allocation.operationId().token().getBytes(StandardCharsets.US_ASCII),
+            writeBounded(output, SigningReservationTextEncoder.utf8(
+                    keys.keyIdentifier(), MAX_KEY_IDENTIFIER_BYTES, "key identifier"),
+                    MAX_KEY_IDENTIFIER_BYTES);
+            writeBounded(output, SigningReservationTextEncoder.ascii(allocation.operationId().token()),
                     MAX_OPERATION_ID_BYTES);
             writeBounded(output, allocation.requestBindingTag(), BINDING_TAG_BYTES);
-            writeBounded(output, allocation.reservationCommitment().getBytes(StandardCharsets.US_ASCII),
+            writeBounded(output, SigningReservationTextEncoder.ascii(allocation.reservationCommitment()),
                     COMMITMENT_BYTES);
             writeBounded(
                     output,
@@ -400,14 +401,13 @@ final class RestrictedSigningReservationSegments {
             }
             Role role = Role.fromIdentity(input.getShort());
             int capacity = input.getInt();
-            String keyIdentifier = new String(
-                    readBounded(input, SigningResultJournalKeys.MAX_KEY_IDENTIFIER_BYTES),
-                    StandardCharsets.UTF_8);
-            SigningOperationId operationId = new SigningOperationId(new String(
-                    readBounded(input, MAX_OPERATION_ID_BYTES), StandardCharsets.US_ASCII));
+            String keyIdentifier = SigningReservationTextDecoder.utf8(
+                    readBounded(input, MAX_KEY_IDENTIFIER_BYTES), MAX_KEY_IDENTIFIER_BYTES);
+            SigningOperationId operationId = new SigningOperationId(SigningReservationTextDecoder.ascii(
+                    readBounded(input, MAX_OPERATION_ID_BYTES)));
             byte[] bindingTag = readBounded(input, BINDING_TAG_BYTES);
-            String commitment = new String(
-                    readBounded(input, COMMITMENT_BYTES), StandardCharsets.US_ASCII);
+            String commitment = SigningReservationTextDecoder.ascii(
+                    readBounded(input, COMMITMENT_BYTES));
             byte[] encryptedInitialRequestTime =
                     readBounded(input, MAX_ENCRYPTED_INITIAL_TIME_BYTES);
             int prefixBytes = input.position();
@@ -467,14 +467,13 @@ final class RestrictedSigningReservationSegments {
             }
             Role role = Role.fromIdentity(input.getShort());
             int capacity = input.getInt();
-            String keyIdentifier = new String(
-                    readBounded(input, SigningResultJournalKeys.MAX_KEY_IDENTIFIER_BYTES),
-                    StandardCharsets.UTF_8);
-            SigningOperationId operationId = new SigningOperationId(new String(
-                    readBounded(input, MAX_OPERATION_ID_BYTES), StandardCharsets.US_ASCII));
+            String keyIdentifier = SigningReservationTextDecoder.utf8(
+                    readBounded(input, MAX_KEY_IDENTIFIER_BYTES), MAX_KEY_IDENTIFIER_BYTES);
+            SigningOperationId operationId = new SigningOperationId(SigningReservationTextDecoder.ascii(
+                    readBounded(input, MAX_OPERATION_ID_BYTES)));
             byte[] bindingTag = readBounded(input, BINDING_TAG_BYTES);
-            String commitment = new String(
-                    readBounded(input, COMMITMENT_BYTES), StandardCharsets.US_ASCII);
+            String commitment = SigningReservationTextDecoder.ascii(
+                    readBounded(input, COMMITMENT_BYTES));
             byte[] encryptedInitialRequestTime =
                     readBounded(input, MAX_ENCRYPTED_INITIAL_TIME_BYTES);
             int prefixBytes = input.position();
@@ -630,9 +629,9 @@ final class RestrictedSigningReservationSegments {
                 input.writeByte(purpose);
                 input.writeShort(role.identity());
                 input.writeInt(allocation.locator().length());
-                input.write(allocation.locator().getBytes(StandardCharsets.US_ASCII));
+                input.write(SigningReservationTextEncoder.ascii(allocation.locator()));
                 input.writeInt(allocation.reservationCommitment().length());
-                input.write(allocation.reservationCommitment().getBytes(StandardCharsets.US_ASCII));
+                input.write(SigningReservationTextEncoder.ascii(allocation.reservationCommitment()));
                 input.writeInt(counter);
             }
             byte[] block = hmac(key, new byte[0], inputBytes.toByteArray());
@@ -712,7 +711,7 @@ final class RestrictedSigningReservationSegments {
                 hmac(
                         keys.requestBindingKey(),
                         INITIAL_TIME_NONCE_DOMAIN,
-                        reservationCommitment.getBytes(StandardCharsets.US_ASCII)),
+                        SigningReservationTextEncoder.ascii(reservationCommitment)),
                 INITIAL_TIME_NONCE_BYTES);
     }
 
@@ -720,7 +719,7 @@ final class RestrictedSigningReservationSegments {
         ByteBuffer aad = ByteBuffer.allocate(
                 INITIAL_TIME_AAD_DOMAIN.length + COMMITMENT_BYTES);
         return aad.put(INITIAL_TIME_AAD_DOMAIN)
-                .put(reservationCommitment.getBytes(StandardCharsets.US_ASCII))
+                .put(SigningReservationTextEncoder.ascii(reservationCommitment))
                 .array();
     }
 

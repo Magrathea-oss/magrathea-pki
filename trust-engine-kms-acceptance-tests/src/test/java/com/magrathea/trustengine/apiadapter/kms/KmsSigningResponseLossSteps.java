@@ -42,7 +42,7 @@ import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
 import com.magrathea.trustengine.kms.key.KmsKeyUsage;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
-import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
+import com.magrathea.trustengine.application.kms.signing.SigningSuccessResult;
 import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
 import io.cucumber.java.After;
 import io.cucumber.java.en.Given;
@@ -430,7 +430,7 @@ public class KmsSigningResponseLossSteps {
     private AuditedSignContentUseCase useCase(
             ContentSigningProviderPort provider,
             boolean retry) {
-        return new AuditedSignContentUseCase(
+        return KmsAcceptanceUseCaseFactory.auditedSigning(
                 (caller, keyHandle) -> {
                     assertEquals(CALLER, caller);
                     assertEquals(KEY_HANDLE, keyHandle);

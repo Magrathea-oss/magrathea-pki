@@ -1,6 +1,6 @@
 package com.magrathea.trustengine.application.x509.ca.hierarchy;
 
-import com.magrathea.trustengine.kms.key.KeyHandle;
+import com.magrathea.trustengine.x509.signing.keyreference.SigningKeyReference;
 import com.magrathea.trustengine.x509.ca.hierarchy.CaIdentity;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -17,23 +17,23 @@ import java.util.Objects;
  * @param secondIdentity identity of the second root CA
  * @param profile        the certificate profile for cross-certificates
  * @param profileId      the certificate profile ID
- * @param firstKeyHandle  the KMS key handle for the first CA
- * @param secondKeyHandle the KMS key handle for the second CA
+ * @param firstSigningKeyReference  the opaque PKI-owned reference for the first CA
+ * @param secondSigningKeyReference the opaque PKI-owned reference for the second CA
  */
 public record CrossCertifyCommand(
         CaIdentity firstIdentity,
         CaIdentity secondIdentity,
         CertificateProfile profile,
         CertificateProfileId profileId,
-        KeyHandle firstKeyHandle,
-        KeyHandle secondKeyHandle) {
+        SigningKeyReference firstSigningKeyReference,
+        SigningKeyReference secondSigningKeyReference) {
 
     public CrossCertifyCommand {
         Objects.requireNonNull(firstIdentity, "firstIdentity must not be null");
         Objects.requireNonNull(secondIdentity, "secondIdentity must not be null");
         Objects.requireNonNull(profile, "profile must not be null");
         Objects.requireNonNull(profileId, "profileId must not be null");
-        Objects.requireNonNull(firstKeyHandle, "firstKeyHandle must not be null");
-        Objects.requireNonNull(secondKeyHandle, "secondKeyHandle must not be null");
+        Objects.requireNonNull(firstSigningKeyReference, "firstSigningKeyReference must not be null");
+        Objects.requireNonNull(secondSigningKeyReference, "secondSigningKeyReference must not be null");
     }
 }

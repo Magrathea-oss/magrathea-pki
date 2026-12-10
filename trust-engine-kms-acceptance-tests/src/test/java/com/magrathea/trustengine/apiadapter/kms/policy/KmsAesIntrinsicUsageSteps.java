@@ -53,7 +53,7 @@ public class KmsAesIntrinsicUsageSteps {
     private static final Instant FIXED_TIME = Instant.parse("2026-07-19T02:00:00Z");
     private static final RecoveredSecretCustodyContext CUSTODY_CONTEXT =
             new RecoveredSecretCustodyContext(
-                    new NonceFixedField(new byte[] {1, 2, 3, 4, 5, 6, 7, 8}), 0);
+                    new NonceFixedField(0x0102030405060708L), 0);
 
     private final List<String> admissionTrace = new ArrayList<>();
     private final List<PolicyDenialEvent> denialEvents = new ArrayList<>();

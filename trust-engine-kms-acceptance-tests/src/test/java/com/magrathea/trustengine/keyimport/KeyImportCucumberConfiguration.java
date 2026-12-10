@@ -3,12 +3,11 @@ package com.magrathea.trustengine.keyimport;
 import com.magrathea.trustengine.application.kms.audit.KeyAuditEvent;
 import com.magrathea.trustengine.application.kms.audit.KeyAuditPort;
 import com.magrathea.trustengine.application.kms.key.importing.ImportKeyUseCase;
+import com.magrathea.trustengine.application.kms.key.importing.KeyImportParserPort;
 import com.magrathea.trustengine.application.kms.key.importing.KeyImportPort;
-import com.magrathea.trustengine.infrastructure.kms.key.importing.inmemory.InMemoryKeyImportRepository;
+import com.magrathea.trustengine.application.kms.key.importing.KeyImportRepository;
 import com.magrathea.trustengine.infrastructure.kms.key.importing.JcaKeyImportAdapter;
-import com.magrathea.trustengine.kms.key.importing.KeyImportParserPort;
-import com.magrathea.trustengine.kms.key.importing.KeyImportRepository;
-import com.magrathea.trustengine.kms.key.importing.KeyImportService;
+import com.magrathea.trustengine.infrastructure.kms.key.importing.inmemory.InMemoryKeyImportRepository;
 import io.cucumber.spring.CucumberContextConfiguration;
 import java.time.Clock;
 import java.time.Instant;
@@ -38,17 +37,11 @@ public class KeyImportCucumberConfiguration {
         }
 
         @Bean
-        KeyImportService keyImportService(
-                KeyImportParserPort parser,
-                KeyImportRepository repository) {
-            return new KeyImportService(parser, repository);
-        }
-
-        @Bean
         ImportKeyUseCase importKeyUseCase(
-                KeyImportService keyImportService,
+                KeyImportParserPort parser,
+                KeyImportRepository repository,
                 RecordingKeyAuditPort auditPort) {
-            return new ImportKeyUseCase(keyImportService, auditPort);
+            return new ImportKeyUseCase(parser, repository, auditPort);
         }
 
         /**

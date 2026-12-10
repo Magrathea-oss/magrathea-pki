@@ -46,6 +46,7 @@ public final class VerifyContentUseCase {
             throw new KeyUsageDeniedException(keyHandle, KmsKeyUsage.SIGN);
         }
 
+        algorithm.requireCompatibleKey(metadata.algorithm());
         return verificationProviderPort.verifyContent(
                 keyHandle, algorithm, content.clone(), signature.clone());
     }

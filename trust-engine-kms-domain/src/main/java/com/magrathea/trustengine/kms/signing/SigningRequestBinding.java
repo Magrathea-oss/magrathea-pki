@@ -1,11 +1,7 @@
 package com.magrathea.trustengine.kms.signing;
 
 import com.magrathea.trustengine.kms.key.KeyHandle;
-
-import java.nio.CharBuffer;
-import java.nio.charset.CharacterCodingException;
-import java.nio.charset.CodingErrorAction;
-import java.nio.charset.StandardCharsets;
+import com.magrathea.trustengine.kms.text.UnicodeText;
 
 public record SigningRequestBinding(
         SigningOperationId operationId,
@@ -14,29 +10,27 @@ public record SigningRequestBinding(
         SigningOperationKind operationKind,
         SigningScheme signingScheme,
         SigningRequestFingerprint fingerprint) {
-    private static final int MAX_CALLER_IDENTITY_BYTES = 512;
-
     public SigningRequestBinding {
-        if (operationId == null
-                || callerIdentity == null
-                || callerIdentity.isBlank()
-                || utf8Length(callerIdentity) > MAX_CALLER_IDENTITY_BYTES
-                || keyHandle == null
-                || operationKind == null
-                || signingScheme == null
-                || fingerprint == null) {
+        validateIdentity(operationId, callerIdentity, keyHandle, operationKind, signingScheme);
+        if (fingerprint == null) {
             throw new InvalidSigningRequestBindingException();
         }
     }
 
-    private static int utf8Length(String value) {
-        try {
-            return StandardCharsets.UTF_8.newEncoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                    .encode(CharBuffer.wrap(value))
-                    .remaining();
-        } catch (CharacterCodingException malformedValue) {
+    /** Validates identity components before infrastructure computes a request fingerprint. */
+    public static void validateIdentity(
+            SigningOperationId operationId,
+            String callerIdentity,
+            KeyHandle keyHandle,
+            SigningOperationKind operationKind,
+            SigningScheme signingScheme) {
+        if (operationId == null
+                || callerIdentity == null
+                || callerIdentity.isBlank()
+                || !UnicodeText.isWellFormed(callerIdentity)
+                || keyHandle == null
+                || operationKind == null
+                || signingScheme == null) {
             throw new InvalidSigningRequestBindingException();
         }
     }

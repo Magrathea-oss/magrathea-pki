@@ -1,6 +1,7 @@
 package com.magrathea.trustengine.infrastructure.kms.journal;
 
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournal;
+import com.magrathea.trustengine.application.kms.signing.SigningRequestFingerprintCodecPort;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
 import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
@@ -37,30 +38,33 @@ public final class EventSourcingSigningResultJournalAdapter implements SigningRe
             com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider keyProvider,
             SecureRandom secureRandom,
             com.magrathea.trustengine.infrastructure.kms.journal.durability.FileChannelDurability durability,
-            long maxJournalBytes) {
+            long maxJournalBytes,
+            SigningRequestFingerprintCodecPort fingerprintCodec) {
         this.journalPath = journalPath;
         this.journal = new EventSourcingSigningResultJournal(
-                journalPath, keyProvider, secureRandom, durability, maxJournalBytes);
+                journalPath, keyProvider, secureRandom, durability, maxJournalBytes, fingerprintCodec);
         journal.initialize().blockLast(BLOCK_TIMEOUT);
     }
 
     public EventSourcingSigningResultJournalAdapter(
             Path journalPath,
             com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider keyProvider,
-            SecureRandom secureRandom) {
+            SecureRandom secureRandom,
+            SigningRequestFingerprintCodecPort fingerprintCodec) {
         this(journalPath, keyProvider, secureRandom,
                 new com.magrathea.trustengine.infrastructure.kms.journal.durability.FileChannelDurability(),
-                262144L); // Default max journal bytes = 256KB
+                262144L, fingerprintCodec); // Default max journal bytes = 256KB
     }
 
     public EventSourcingSigningResultJournalAdapter(
             Path journalPath,
             com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider keyProvider,
             SecureRandom secureRandom,
-            long maxJournalBytes) {
+            long maxJournalBytes,
+            SigningRequestFingerprintCodecPort fingerprintCodec) {
         this(journalPath, keyProvider, secureRandom,
                 new com.magrathea.trustengine.infrastructure.kms.journal.durability.FileChannelDurability(),
-                maxJournalBytes);
+                maxJournalBytes, fingerprintCodec);
     }
 
     // --- SigningResultJournal implementation ---

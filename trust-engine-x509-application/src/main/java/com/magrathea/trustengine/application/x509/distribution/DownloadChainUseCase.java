@@ -1,6 +1,5 @@
 package com.magrathea.trustengine.application.x509.distribution;
 
-import com.magrathea.trustengine.x509.distribution.DistributionError;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

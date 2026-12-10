@@ -8,6 +8,7 @@ import com.magrathea.trustengine.x509.deployment.policy.ValidatorCatalog;
 import com.magrathea.trustengine.x509.deployment.policy.ValidatorId;
 import com.magrathea.trustengine.x509.deployment.policy.PolicyRule;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class DeploymentPolicySnapshotSpec extends DeploymentPolicySnapshotSpecSupport {
@@ -50,6 +51,25 @@ public class DeploymentPolicySnapshotSpec extends DeploymentPolicySnapshotSpecSu
     public void it_rejects_null_validator_catalog() {
         rejects(() -> new DeploymentPolicySnapshot(
                 schemaVersion, policyId, catalogVersion, null, rules));
+    }
+
+    public void it_snapshots_rules_at_construction() {
+        List<PolicyRule> sourceRules = new ArrayList<>(rules);
+        DeploymentPolicySnapshot snapshot = new DeploymentPolicySnapshot(
+                schemaVersion, policyId, catalogVersion, validatorCatalog, sourceRules);
+
+        sourceRules.add(new PolicyRule("deny", new ValidatorId("validator-aa")));
+
+        shouldEqual(snapshot.rules().size(), 1);
+    }
+
+    public void it_exposes_rules_as_an_immutable_list() {
+        List<PolicyRule> sourceRules = new ArrayList<>(rules);
+        DeploymentPolicySnapshot snapshot = new DeploymentPolicySnapshot(
+                schemaVersion, policyId, catalogVersion, validatorCatalog, sourceRules);
+
+        shouldThrow(UnsupportedOperationException.class)
+                .during(() -> snapshot.rules().add(new PolicyRule("deny", new ValidatorId("validator-aa"))));
     }
 
     public void it_rejects_null_rules_list() {

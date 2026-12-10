@@ -1,7 +1,7 @@
 package com.magrathea.trustengine.nonceexhaustion006;
 
 import com.magrathea.trustengine.kms.encryption.NonceAuthority;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
@@ -22,7 +22,7 @@ final class NonceAuthorityStateValidationAdapter {
     private static final Method ENCODE_DIRECTORY = accessibleMethod(
             "serializeDirectoryBasename", KeyHandle.class);
     private static final Method ENCODE = accessibleMethod(
-            "serializeStateBasename", NonceAuthorityStateBasename.class);
+            "serializeStateBasename", NonceAuthorityState.class);
     private static final Method DECODE = accessibleMethod(
             "parseStateBasename", NonceAuthority.class, String.class);
 
@@ -33,13 +33,13 @@ final class NonceAuthorityStateValidationAdapter {
         return invoke(ENCODE_DIRECTORY, String.class, keyHandle);
     }
 
-    static String encode(NonceAuthorityStateBasename state) throws IOException {
+    static String encode(NonceAuthorityState state) throws IOException {
         return invoke(ENCODE, String.class, state);
     }
 
-    static NonceAuthorityStateBasename decode(
+    static NonceAuthorityState decode(
             NonceAuthority authority, String filename) throws IOException {
-        return invoke(DECODE, NonceAuthorityStateBasename.class, authority, filename);
+        return invoke(DECODE, NonceAuthorityState.class, authority, filename);
     }
 
     private static Class<?> loadType() {

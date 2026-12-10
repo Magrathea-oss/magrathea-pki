@@ -101,3 +101,27 @@ Feature: X.509 PKCS#10 CSR parsing and validation
     When the CA operator requests formation of a certificate template from the CSR and profile
     Then the operation fails with a typed reason "SUBJECT_DOES_NOT_MATCH_PROFILE_CONSTRAINTS"
     And no certificate template is produced
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @csr-proof-profile
+  Scenario: Refuse managed CSR proof validation without an admitted profile
+    Given a valid PKCS#10 CSR for subject "CN=profiled-client.magrathea-pki.test,O=Magrathea PKI"
+    When the operator validates the CSR proof without a selected profile
+    Then PKI refuses the CSR proof with PROFILE_UNAVAILABLE before verification
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @csr-proof-profile
+  Scenario: Verify a CSR against the deployed signing profile and identify the YAML revision
+    Given a valid PKCS#10 CSR for subject "CN=profiled-client.magrathea-pki.test,O=Magrathea PKI"
+    When the operator validates the CSR using the deployed verification profile
+    Then the CSR proof succeeds under the exact shipped YAML revision
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @csr-proof-profile
+  Scenario: Reject a CSR that declares a different proof suite from the selected profile
+    Given a valid PKCS#10 CSR for subject "CN=profiled-client.magrathea-pki.test,O=Magrathea PKI"
+    When the operator validates that CSR under an approved SHA-384 ECDSA proof profile
+    Then PKI refuses the CSR proof with UNSUPPORTED_ALGORITHM before verification
+
+  @functional-requirement @partial @req-platform-crypto-profile-001 @csr-proof-profile
+  Scenario: Reject a stale revision pin before requesting CSR verification
+    Given a valid PKCS#10 CSR for subject "CN=profiled-client.magrathea-pki.test,O=Magrathea PKI"
+    When the operator validates the CSR proof with a stale revision pin
+    Then PKI refuses the CSR proof with PROFILE_UNAVAILABLE before verification

@@ -5,6 +5,7 @@
   "version": "0.1.0",
   "description": "Shared web UI for Magrathea PKI Trust Engine — used by server-web, client-gui, and desktop-gui variants",
   "scripts": {
+    "build:pki": "tsc -b && vite build --config vite.pki.config.ts",
     "build": "tsc -b && vite build",
     "dev": "vite",
     "preview": "vite preview",

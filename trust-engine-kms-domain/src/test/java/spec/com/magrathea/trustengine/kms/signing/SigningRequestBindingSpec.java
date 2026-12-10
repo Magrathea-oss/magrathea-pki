@@ -94,12 +94,56 @@ public class SigningRequestBindingSpec extends SigningRequestBindingSpecSupport 
         assertInvalidBinding(operationId, null, keyHandle, operationKind, signingScheme, fingerprint);
         assertInvalidBinding(operationId, "", keyHandle, operationKind, signingScheme, fingerprint);
         assertInvalidBinding(operationId, " \t\n", keyHandle, operationKind, signingScheme, fingerprint);
-        assertInvalidBinding(operationId, "a".repeat(513), keyHandle, operationKind, signingScheme, fingerprint);
-        assertInvalidBinding(operationId, "é".repeat(257), keyHandle, operationKind, signingScheme, fingerprint);
         assertInvalidBinding(operationId, callerIdentity, null, operationKind, signingScheme, fingerprint);
         assertInvalidBinding(operationId, callerIdentity, keyHandle, null, signingScheme, fingerprint);
         assertInvalidBinding(operationId, callerIdentity, keyHandle, operationKind, null, fingerprint);
         assertInvalidBinding(operationId, callerIdentity, keyHandle, operationKind, signingScheme, null);
+    }
+
+    public void it_keeps_the_wire_byte_bound_out_of_domain_signing_identity() {
+        SigningOperationId operationId = new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ");
+        KeyHandle keyHandle = new KeyHandle("KH-001");
+        String oversizedCaller = "a".repeat(513);
+
+        try {
+            SigningRequestBinding.validateIdentity(
+                    operationId,
+                    oversizedCaller,
+                    keyHandle,
+                    SigningOperationKind.SIGN_CONTENT,
+                    SigningScheme.SHA_256_WITH_ECDSA);
+        } catch (InvalidSigningRequestBindingException rejectedByDomain) {
+            throw new AssertionError(
+                    "SigningRequestBinding must not enforce an infrastructure wire bound",
+                    rejectedByDomain);
+        }
+        SigningRequestBinding binding = new SigningRequestBinding(
+                operationId,
+                oversizedCaller,
+                keyHandle,
+                SigningOperationKind.SIGN_CONTENT,
+                SigningScheme.SHA_256_WITH_ECDSA,
+                fingerprintWithFirstByte(1));
+        shouldEqual(binding.callerIdentity(), oversizedCaller);
+    }
+
+    /**
+     * ADR 0011; REQ-KMS-KEY-AUDIT-002/010 — features/kms/key-audit.feature
+     */
+    public void it_validates_identity_components_before_fingerprint_calculation() {
+        SigningOperationId operationId = new SigningOperationId("c2lnbmluZy1vcC0wMDAwMQ");
+        KeyHandle keyHandle = new KeyHandle("KH-001");
+        SigningOperationKind operationKind = SigningOperationKind.SIGN_CONTENT;
+        SigningScheme signingScheme = SigningScheme.SHA_256_WITH_ECDSA;
+
+        SigningRequestBinding.validateIdentity(
+                operationId, "certificate-service", keyHandle, operationKind, signingScheme);
+        assertInvalidIdentity(
+                operationId,
+                "caller" + (char) 0xd800,
+                keyHandle,
+                operationKind,
+                signingScheme);
     }
 
     /**
@@ -170,6 +214,21 @@ public class SigningRequestBindingSpec extends SigningRequestBindingSpecSupport 
         }
     }
 
+    private void assertInvalidIdentity(
+            SigningOperationId operationId,
+            String callerIdentity,
+            KeyHandle keyHandle,
+            SigningOperationKind operationKind,
+            SigningScheme signingScheme) {
+        try {
+            SigningRequestBinding.validateIdentity(
+                    operationId, callerIdentity, keyHandle, operationKind, signingScheme);
+            throw new AssertionError("Expected an invalid signing identity to be rejected");
+        } catch (InvalidSigningRequestBindingException invalidBinding) {
+            shouldEqual(invalidBinding.code(), "INVALID_SIGNING_REQUEST_BINDING");
+        }
+    }
+
     private void assertSymmetricRelation(
             SigningRequestBinding left,
             SigningRequestBinding right,
@@ -195,9 +254,8 @@ public class SigningRequestBindingSpec extends SigningRequestBindingSpecSupport 
     }
 
     private SigningRequestFingerprint fingerprintWithFirstByte(int firstByte) {
-        byte[] bytes = new byte[32];
-        bytes[0] = (byte) firstByte;
-        return new SigningRequestFingerprint(bytes);
+        return new SigningRequestFingerprint(
+                ((long) firstByte & 0xffL) << 56, 0L, 0L, 0L);
     }
 
     private void assertInvalidBinding(

@@ -45,6 +45,22 @@ public class CertificateIdSpec extends CertificateIdSpecSupport {
         shouldThrow(IllegalArgumentException.class).duringInstantiation();
     }
 
+    /** D-M2-02: X.509 positive serials must fit within the RFC 5280 20-octet ceiling. */
+    public void it_limits_positive_serials_to_twenty_octets() {
+        CaId issuer = CaId.random();
+        BigInteger maximum = BigInteger.ONE.shiftLeft(159).subtract(BigInteger.ONE);
+        CertificateId atLimit = new CertificateId(issuer, maximum);
+        shouldEqual(atLimit.serial(), maximum);
+
+        boolean rejected = false;
+        try {
+            new CertificateId(issuer, BigInteger.ONE.shiftLeft(159));
+        } catch (IllegalArgumentException invalidSerial) {
+            rejected = true;
+        }
+        shouldEqual(rejected, true);
+    }
+
     public void it_matches_equality_for_same_issuer_and_serial() {
         CaId issuer = CaId.random();
         BigInteger serial = BigInteger.valueOf(42);

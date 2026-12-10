@@ -2,14 +2,14 @@ package com.magrathea.trustengine.infrastructure.kms.signing;
 
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.signing.PrehashedSigningProviderPort;
+import com.magrathea.trustengine.application.kms.signing.Sha256PrehashedDigest;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.kms.key.KeyHandle;
-import com.magrathea.trustengine.kms.signing.Sha256PrehashedDigest;
 import java.security.GeneralSecurityException;
 import java.security.Signature;
 import java.util.Objects;
 
-/** JCA-backed outbound adapter for raw ECDSA signing of a domain-validated SHA-256 digest. */
+/** JCA-backed outbound adapter for raw ECDSA signing of an application-validated SHA-256 digest. */
 public final class JcaPrehashedSigningAdapter implements PrehashedSigningProviderPort {
     private final PlainFileKeyStoreAdapter keyStore;
 
@@ -35,9 +35,10 @@ public final class JcaPrehashedSigningAdapter implements PrehashedSigningProvide
         }
     }
 
-    private static String rawJcaName(ContentSigningAlgorithm algorithm) {
+    private static String rawJcaName(ContentSigningAlgorithm algorithm) throws GeneralSecurityException {
         return switch (algorithm) {
             case SHA_256_WITH_ECDSA -> "NONEwithECDSA";
+            default -> throw new GeneralSecurityException("This signature suite requires original content");
         };
     }
 }

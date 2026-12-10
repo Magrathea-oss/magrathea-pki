@@ -34,7 +34,7 @@ import com.magrathea.trustengine.infrastructure.kms.nonce.NonceStorageQualificat
 import com.magrathea.trustengine.infrastructure.kms.nonce.NonceTransitionDurability;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodec;
+import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodecAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.NonceCodec;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmDecryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmEncryptionAdapter;
@@ -45,11 +45,11 @@ import com.magrathea.trustengine.kms.encryption.AesKeyUseAuditEventType;
 import com.magrathea.trustengine.kms.encryption.EncryptionNonceExhaustedException;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
 import com.magrathea.trustengine.kms.encryption.NonceAuthority;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename;
-import com.magrathea.trustengine.kms.encryption.NonceAuthorityStateBasename.State;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState;
+import com.magrathea.trustengine.kms.encryption.NonceAuthorityState.State;
 import com.magrathea.trustengine.kms.encryption.NonceFixedField;
 import com.magrathea.trustengine.kms.encryption.NonceHighWater;
-import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort.AuditEnvelope;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
@@ -189,7 +189,7 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
                 PosixFilePermissions.asFileAttribute(DIRECTORY_MODE));
         NonceAuthority immutableAuthority = new NonceAuthority(
                 HANDLE, committed.secretCustodyContext().orElseThrow().nonceFixedField());
-        NonceAuthorityStateBasename terminal = new NonceAuthorityStateBasename(
+        NonceAuthorityState terminal = new NonceAuthorityState(
                 immutableAuthority,
                 State.CLOSED,
                 TERMINAL_COUNTER,
@@ -266,7 +266,8 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
                 observedAuthority,
                 observedEncryption,
                 terminalAudit,
-                keyHandle -> encryptionReleaseCalls.incrementAndGet());
+                keyHandle -> encryptionReleaseCalls.incrementAndGet(),
+                new AuditEnvelopeCodecAdapter());
 
         AesGcmDecryptionPort realDecryption =
                 new RestrictedLocalJcaAesGcmDecryptionAdapter(custody);
@@ -285,7 +286,7 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
                     assertTrue(admission.active);
                     decryptionReleaseCalls.incrementAndGet();
                     order.add("decryption-release");
-                });
+                }, new AuditEnvelopeCodecAdapter());
 
         durability.resetAndObserve();
         authorityBefore = authoritySnapshot();
@@ -304,8 +305,9 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
         assertEquals(KeyLifecycleState.ENABLED, recovered.metadata().state());
         assertTrue(recovered.metadata().permitsEncryption());
         assertTrue(recovered.metadata().permitsDecryption());
-        assertArrayEquals(FIXED_FIELD,
-                recovered.secretCustodyContext().orElseThrow().nonceFixedField().bytes());
+        assertEquals(
+                0x5152535455565758L,
+                recovered.secretCustodyContext().orElseThrow().nonceFixedField().value());
     }
 
     void requestLaterEncrypt() {
@@ -356,8 +358,9 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
         assertEquals(KeyLifecycleState.ENABLED, recovered.metadata().state());
         assertEquals(Set.of(KmsKeyUsage.ENCRYPT, KmsKeyUsage.DECRYPT),
                 recovered.metadata().usages());
-        assertArrayEquals(FIXED_FIELD,
-                recovered.secretCustodyContext().orElseThrow().nonceFixedField().bytes());
+        assertEquals(
+                0x5152535455565758L,
+                recovered.secretCustodyContext().orElseThrow().nonceFixedField().value());
         assertEquals(List.of(HANDLE), custody.recoverAllCommitted().stream()
                 .map(RecoveredCustodiedKey::keyHandle)
                 .toList());
@@ -410,8 +413,8 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
     }
 
     private byte[] createHistoricalEnvelope(NonceFixedField fixedField) {
-        byte[] nonce = new NonceHighWater(0L).reserve(fixedField).nonce();
-        byte[] aad = AuditEnvelopeCodec.encodeCanonicalAad(
+        byte[] nonce = NonceCodec.encodeNonce(fixedField, 0L);
+        byte[] aad = new AuditEnvelopeCodecAdapter().canonicalAad(
                 HANDLE, HISTORICAL_PLAINTEXT.length);
         AesGcmEncryptionResult encrypted = new RestrictedLocalJcaAesGcmEncryptionAdapter(custody)
                 .encrypt(
@@ -420,7 +423,7 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
                         nonce,
                         aad,
                         HISTORICAL_PLAINTEXT);
-        byte[] encoded = AuditEnvelopeCodec.encode(new AuditEnvelope(
+        byte[] encoded = new AuditEnvelopeCodecAdapter().encode(new AuditEnvelope(
                 HANDLE, nonce, encrypted.ciphertext(), encrypted.tag()));
         Arrays.fill(nonce, (byte) 0);
         Arrays.fill(aad, (byte) 0);
@@ -523,7 +526,7 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
                     BasicFileAttributes.class,
                     LinkOption.NOFOLLOW_LINKS).fileKey();
             NonceAuthority parsedAuthority = NonceCodec.parse(ByteBuffer.wrap(bytes));
-            NonceAuthorityStateBasename state = NonceAuthorityStateValidationAdapter.decode(
+            NonceAuthorityState state = NonceAuthorityStateValidationAdapter.decode(
                     parsedAuthority, authorityPath.getFileName().toString());
             try (var entries = Files.list(authorityPath.getParent())) {
                 assertEquals(List.of(authorityPath), entries.toList());
@@ -703,7 +706,7 @@ final class NonceExhaustionScenarioDriver implements AutoCloseable {
             String filename,
             String immutableBytes,
             String fileIdentity,
-            NonceAuthorityStateBasename state) {
+            NonceAuthorityState state) {
     }
 
     private record CustodySnapshot(

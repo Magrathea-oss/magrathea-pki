@@ -15,7 +15,7 @@
     <packaging>jar</packaging>
 
     <name>Magrathea PKI — Bootstrap Application</name>
-    <description>Composition root and runtime assembly entry point. Provides the Spring Boot application class, shared configuration, and component wiring. Depends on all bounded contexts (PKI+KMS superset). @placeholder — no production behavior implemented.</description>
+    <description>Composition root and runtime assembly entry point. Provides the Spring Boot application class, shared configuration, and component wiring. Depends on all bounded contexts (PKI+KMS superset). Includes the opt-in private PKI staging composition.</description>
 
     <dependencies>
         <!-- KMS bounded context -->
@@ -44,6 +44,19 @@
         <dependency>
             <groupId>com.magrathea</groupId>
             <artifactId>trust-engine-x509-infrastructure</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.magrathea</groupId>
+            <artifactId>trust-engine-api-adapter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-config</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-web</artifactId>
         </dependency>
 
         <!-- Spring Boot starters -->

@@ -1,0 +1,3 @@
+schemaVersion: kms-content-signing-v1
+signatureAlgorithm: SLH_DSA_SHAKE_192S
+operations: [SIGN_CONTENT, VERIFY_CONTENT]

@@ -1,6 +1,5 @@
 package com.magrathea.trustengine.infrastructure.kms.journal.cipher;
 
-import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeys;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import java.io.IOException;
 
@@ -25,8 +24,8 @@ public final class FrameAadParser {
                     && frameType != FrameConstants.RECOVERY_RESERVATION_SEGMENT)
                     || input.getLong() != expectedSequence)
                 throw new IOException("AAD frame type or sequence mismatch");
-            String keyIdentifier = readBoundedUtf8FromByteBuffer(input,
-                    SigningResultJournalKeys.MAX_KEY_IDENTIFIER_BYTES);
+            String keyIdentifier = readBoundedUtf8FromByteBuffer(
+                    input, FrameConstants.MAX_KEY_IDENTIFIER_BYTES);
             SigningOperationId operationId = new SigningOperationId(
                     readBoundedUtf8FromByteBuffer(input, FrameConstants.MAX_OPERATION_ID_BYTES));
             byte[] requestBindingTag = readBoundedFromByteBuffer(input,
@@ -52,8 +51,8 @@ public final class FrameAadParser {
 
     private static String readBoundedUtf8FromByteBuffer(java.nio.ByteBuffer input, int max)
             throws IOException {
-        return new String(readBoundedFromByteBuffer(input, max),
-                java.nio.charset.StandardCharsets.UTF_8);
+        return StrictUtf8FieldDecoder.decodeBounded(
+                readBoundedFromByteBuffer(input, max), max);
     }
 
     private static byte[] readBoundedFromByteBuffer(java.nio.ByteBuffer input, int max)

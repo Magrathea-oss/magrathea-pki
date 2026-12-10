@@ -1,14 +1,11 @@
 package com.magrathea.trustengine.application.x509.ca.hierarchy;
 
-import com.magrathea.trustengine.x509.ca.hierarchy.CaEntry;
-import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyRepository;
-import com.magrathea.trustengine.x509.ca.hierarchy.CaHierarchyService;
 import java.util.Objects;
 import java.util.Optional;
+import reactor.core.publisher.Mono;
 
 /**
- * Use case that orchestrates finding a CA by its subject Distinguished Name
- * by delegating to the domain {@link CaHierarchyService}.
+ * Use case that finds a CA by its subject through the application query port.
  *
  * <p>Traceability: UC-X509-CA-HIERARCHY; feature
  * {@code features/x509/ca-hierarchy.feature}; ARC42 requirements appendix,
@@ -16,27 +13,18 @@ import java.util.Optional;
  */
 public final class FindCaUseCase implements CaHierarchyQueryPort {
 
-    private final CaHierarchyRepository repository;
+    private final CaEntryBySubjectQueryPort entryQuery;
 
-    public FindCaUseCase(CaHierarchyRepository repository) {
-        this.repository = Objects.requireNonNull(repository, "repository must not be null");
+    public FindCaUseCase(CaEntryBySubjectQueryPort entryQuery) {
+        this.entryQuery = Objects.requireNonNull(entryQuery, "entryQuery must not be null");
     }
 
     @Override
-    public ListHierarchyResult listHierarchy(ListHierarchyCommand command) {
-        throw new UnsupportedOperationException("Use ListHierarchyUseCase");
-    }
-
-    @Override
-    public FindCaResult findCa(FindCaCommand command) {
+    public Mono<FindCaResult> findCa(FindCaCommand command) {
         Objects.requireNonNull(command, "command must not be null");
-
-        try {
-            Optional<CaEntry> entry = CaHierarchyService.findCaBySubject(
-                    command.subject(), repository);
-            return new FindCaResult.Success(entry);
-        } catch (Exception e) {
-            return new FindCaResult.Failure(e.getMessage());
-        }
+        return Mono.defer(() -> entryQuery.findBySubject(command.subject()))
+                .<FindCaResult>map(entry -> new FindCaResult.Success(Optional.of(entry)))
+                .defaultIfEmpty(new FindCaResult.Success(Optional.empty()))
+                .onErrorResume(error -> Mono.just(new FindCaResult.Failure(error.getMessage())));
     }
 }

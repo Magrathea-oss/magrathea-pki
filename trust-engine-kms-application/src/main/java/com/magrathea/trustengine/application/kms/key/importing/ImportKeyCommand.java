@@ -11,7 +11,7 @@ import java.util.Set;
  * and the set of intended cryptographic usages.
  *
  * <p>Traceability: UC-KMS-KEY-IMPORT; feature {@code features/kms/key-import.feature};
- * ARC42 requirements appendix, REQ-KMS-KEY-IMPORT-001 through REQ-KMS-KEY-IMPORT-006.
+ * ARC42 requirements appendix A.6, REQ-KMS-KEY-IMPORT-001 through -006.
  */
 public record ImportKeyCommand(
         byte[] keyMaterial,

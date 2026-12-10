@@ -1,6 +1,6 @@
 = 6. Runtime View
 
-Status: implementation-informed runtime evidence with declared-status separation. The current 18-feature inventory has 78 implemented, 67 partial, 8 not-implemented, and 14 placeholder declarations. ADR 0011's 13 declarations, policy `001`, and six ADR 0013 declarations are partial despite green bounded runtime evidence because manual signing-result v1 or Nonce Authority v1 serialization violates the delegation gate. The active Nonce Authority v1 story path is GREEN (`005`: 37/37 scenarios and 1369/1369 steps across three runs; `006`: 1/1 and 10/10; full KMS: 98 domain tests, 679 Surefire executions, 261 Cucumber scenarios / 4861 steps), while domain namespace cleanup remains blocked by incident 0009. The Java 21 root gate remains GREEN; neither it nor C4 structure establishes deployment/e2e, WORM, distributed, production, or compliance assurance.
+Status: implementation-informed runtime evidence with declared-status separation. The current 19-feature inventory has 193 unique requirement IDs, 203 scenario definitions, and 454 cases; scenario-definition status counts are 108 implemented, 69 partial, 8 not implemented, 14 placeholder, and 4 absent. ADR 0011's 13 declarations, policy `001`, and six ADR 0013 declarations remain partial despite green bounded runtime evidence because manual signing-result v1 or Nonce Authority v1 serialization violates the delegation gate; CA-hierarchy `001`, `002`, `007`, and `008` are also partial after the fake-behavior audit. The active Nonce Authority v1 story path is GREEN (`005`: 37/37 scenarios and 1369/1369 steps across three runs; `006`: 1/1 and 10/10), while its manual infrastructure codecs remain noncompliant. Fresh Java 21 root tests passed all 23 projects with 63 KMS-domain and 305 X.509-domain JavaSpec tests, 19 architecture rules, and 261/100 executed KMS/X.509 acceptance pickles respectively. Neither root tests nor C4 structure establish deployment/e2e, WORM, distributed, production, or compliance assurance.
 
 == 6.1 Validated Certificate Profile Integrity Runtime
 
@@ -62,7 +62,7 @@ The use case creates the typed event ID and UTC occurrence time and preserves th
 
 == 6.4 Validated Subject Public-Key Taxonomy Runtime
 
-All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` are `@implemented-and-validated` (9 Cucumber scenarios and 47 steps). They validate the closed `EC_P256`/`RSA_3072` vocabulary, complete case-sensitive parsing without trimming, governed rejection when a KMS key/signing scheme is supplied where an X.509 subject public-key profile is required, Java-rename-compatible CertificateProfile v1 identity, and exclusion of mutable deployment assertions from the intrinsic enum. Provider-specific mechanisms remain infrastructure details outside the KMS domain vocabulary.
+All five requirements `REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001` through `005` are `@implemented-and-validated`. They validate the exact EC, RSA, ML-DSA and SLH-DSA vocabulary, complete case-sensitive parsing without trimming, governed rejection when a KMS key/signing scheme is supplied where an X.509 subject public-key profile is required, Java-rename-compatible CertificateProfile v1 identity, and exclusion of mutable deployment assertions from the intrinsic enum. Provider-specific mechanisms remain infrastructure details outside the KMS domain vocabulary.
 
 == 6.5 Validated Restricted KMS Key-Generation Runtime
 
@@ -196,6 +196,8 @@ Cucumber client/test boundary
 `REQ-KMS-KEY-LIFECYCLE-006` validates durable disable and denial of a subsequent sign-use attempt. Successful signing is validated separately by signing `001`/`002`; the lifecycle scenario itself does not execute a signature or add a disable audit event.
 
 == 6.8 Validated KMS Content-Signing Runtime
+
+The HTTP boundary for original-content signing and verification resolves the YAML profile selected for the managed key. `ProfiledContentUseCase` checks deployment authorization and profile operations before delegating to the existing KMS lifecycle and signer or verifier. Each result identifies the exact profile revision. The acceptance composition uses a test-supplied principal and real KMS signing and verification. See link:appendix-requirements.adoc#_milestone_1_checkpoint_yaml_profiles_for_kms_content_operations[the route evidence].
 
 Status: implementation-informed for `REQ-KMS-SIGNING-001` through `007`.
 
@@ -477,7 +479,7 @@ A successful exact-source rename followed by acknowledged containing-directory f
 
 Historical P0 validation note (implementation-informed; no status promotion): under baseline `BL-P0-SEMANTIC-20260808-001`, slice `AC-P0-KMS-ENCRYPTION-005-GLUE-001` makes the existing 37-case scenario outline executable through isolated, unexcluded, maintained Story-BDD glue. The focused runner passes 37 scenarios / 1369 reported Cucumber steps in exactly one context, with zero missing-context, undefined-step, or duplicate-step markers. The documented crash, concurrency, corruption, capacity, filesystem, security, and restart matrix remains exercised through the real `RestrictedLocalNonceAuthorityAdapter` and current nonce admission, lifecycle, generation, destruction, and reconciliation ports; the acceptance glue delegates authority and state-name serialization to the existing production codec boundary and adds no production behavior. Adjacent `REQ-KMS-ENCRYPTION-006` passes 1 scenario / 10 reported steps, and clean Java 21 root-reactor `test-compile` passes. Full KMS nevertheless remains RED at 669 tests, 21 failures, 16 errors, and 418 skipped: the exact 53-to-16 error reduction removes only the final 37 nonce-allocation missing-context errors, leaving 21 failures and 16 semantic errors, while suite-wide missing-context, undefined-step, and duplicate-step markers are zero. The pre-existing manual-MAGNONCE `SERIALIZATION_DELEGATION_VIOLATION` remains promotion-blocking. No production behavior or declared Gherkin status changes, and no P0/full-KMS green state, serialization compliance, production readiness, WORM assurance, or broader security assurance is promoted.
 
-Current rename revalidation (implementation-informed; no status promotion): under `BL-MAGNONCE-RENAME-20260809-002`, the renamed `REQ-KMS-ENCRYPTION-005` feature and live restricted-local story path validate the active namespace in three consecutive GREEN runs at 37/37 scenarios and 1369/1369 steps; adjacent `006` is GREEN at 1/1 and 10/10. Full KMS remains GREEN with 98 domain tests, 679 Surefire executions, and 261 Cucumber scenarios / 4861 steps, and root Java 21 `test-compile` is GREEN. Former branded directory, header, and state representations are rejection-only pre-release inputs. The domain still contains former-namespace serialization in `NonceDirectoryBasename` and `NonceAuthorityStateBasename` plus their JavaSpecs. A clean JavaSpec continuation therefore stopped before RED or edits with `SERIALIZATION_DELEGATION_VIOLATION`; link:../dataset/incidents/incident-0009-nonce-directory-basename-serialization-delegation-violation.json[dataset incident 0009] records that boundary. `@partial` remains authoritative, with no P0, serialization-compliance, production, deployment, WORM, security-assurance, or compliance promotion.
+Current rename revalidation (implementation-informed; no status promotion): under `BL-MAGNONCE-RENAME-20260809-002`, the renamed `REQ-KMS-ENCRYPTION-005` feature and live restricted-local story path validate the active namespace in three consecutive GREEN runs at 37/37 scenarios and 1369/1369 steps; adjacent `006` is GREEN at 1/1 and 10/10. The latest root run includes 63 KMS-domain JavaSpec tests and 261 executed KMS acceptance pickles; the full reactor evidence is recorded in the current baseline receipt. Former branded directory, header, and state representations are rejection-only pre-release inputs. The former domain basename serializers have been removed; active infrastructure serialization remains manual and TODO-marked. Receipt `BL-PKI-M2-KMS-NONCE-STATE-DOMAIN-CLEANUP-20261020-001` records the state boundary, while link:../dataset/incidents/incident-0009-nonce-directory-basename-serialization-delegation-violation.json[dataset incident 0009] records the historical pre-edit stop. `@partial` remains authoritative, with no P0, serialization-compliance, production, deployment, WORM, security-assurance, or compliance promotion.
 
 The behavior-backed `REQ-KMS-ENCRYPTION-001` interaction (currently declared `@partial`) is:
 
@@ -675,11 +677,13 @@ The run does not upgrade skipped scenarios or any Gherkin declaration. Manual si
 | PKI+Key Management `desktop-gui` embeds shared UI -> local API -> local PKI context -> ACL -> local Key Management. Certificate requests enter and certificates leave the offline environment; removable-media automation is deferred.
 |===
 
-== 6.17 PKI-to-Key-Management ACL Runtime (Planned)
+== 6.17 PKI-to-Key-Management ACL Runtime
 
-Status: confirmed design / planned per ADR 0015. Not yet implemented.
+Status: in-process certificate signing validated. Deployment and additional operations remain planned per ADR 0015.
 
-The planned runtime interaction for a PKI use case requesting a cryptographic operation is:
+`SelectIssuerSigningProfileUseCase` resolves the admitted issuer profile and obtains the deployment policy decision for that exact key reference, operation, profile and instant before `CertificateSigningCoordinator` encodes the certificate. `KmsIssuerContentSigningAdapter` maps the selected suite to a Key Management operation and calls the existing KMS content signer on a bounded custody worker. The application assembles the certificate around the exact signed TBS bytes and includes the exact profile revision, policy snapshot ID and evaluation instant in the issuance result. See link:appendix-requirements.adoc#_milestone_1_checkpoint_yaml_issuer_signing_profile[the focused issuance evidence].
+
+The runtime interaction for a PKI use case requesting a cryptographic operation is:
 
 [source,text]
 ----
@@ -725,5 +729,5 @@ PKI aggregates never receive a raw `KeyHandle`, provider handle, key material, o
 | ADR 0015 phase 3 and 4 (aggregate root introduction) require JavaSpec RED-to-GREEN evidence for `CertificationAuthority`, `Certificate`, `CertificateProfileLifecycle`, and `ManagedKey`. An initial aggregate-root-shaped `CertificateProfileLifecycle` with a registration-only fold now exists (`implementation-informed`); no event-sourced persistence, projections, or replay is yet implemented.
 
 | actionable
-| ADR 0015 phase 2 requires architecture tests showing Key Management imports no PKI type and PKI aggregate source imports no Key Management domain type. Current `trust-engine-x509-domain/pom.xml` and 11 files importing `KeyHandle` violate this.
+| ADR 0015 phase 2's source-dependency check is now green: `trust-engine-x509-domain/pom.xml` has no KMS dependency and X.509 production domain/application/infrastructure sources have no KMS type imports. `pki_domain_acl` and PKI-command ownership rules pass in `ArchitectureRulesTest` 95/95 (receipt `BL-PKI-M2-ADR0015-CONTEXT-DEPENDENCY-RECONCILIATION-20261024-001`). This does not establish an operational PKI-owned ACL or real signing-key resolution. The X.509 application POM still declares `trust-engine-kms-application` without production-source imports; resolve its intended scaffold/ACL role with its owner before changing the POM.
 |===

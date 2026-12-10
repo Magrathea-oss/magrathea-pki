@@ -14,13 +14,17 @@ import java.util.Objects;
 public final class ValidateApprovedCertificateProfileManifestEntryUseCase {
     private final CertificateProfileContentLoaderPort contentLoader;
     private final VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase;
+    private final CertificateProfileLifecycleStateTokenParserPort lifecycleStateTokenParser;
 
     public ValidateApprovedCertificateProfileManifestEntryUseCase(
             CertificateProfileContentLoaderPort contentLoader,
-            VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase) {
+            VerifyApprovedCertificateProfileIntegrityUseCase verificationUseCase,
+            CertificateProfileLifecycleStateTokenParserPort lifecycleStateTokenParser) {
         this.contentLoader = Objects.requireNonNull(contentLoader, "contentLoader must not be null");
         this.verificationUseCase = Objects.requireNonNull(
                 verificationUseCase, "verificationUseCase must not be null");
+        this.lifecycleStateTokenParser = Objects.requireNonNull(
+                lifecycleStateTokenParser, "lifecycleStateTokenParser must not be null");
     }
 
     public ApprovedCertificateProfileManifestEntryValidationResult validate(
@@ -37,10 +41,9 @@ public final class ValidateApprovedCertificateProfileManifestEntryUseCase {
             return ApprovedCertificateProfileManifestEntryValidationResult.malformedExpectedProfileId();
         }
 
-        CertificateProfileLifecycleState validatedLifecycleState =
-                CertificateProfileLifecycleState.findByWireToken(lifecycleState)
-                        .orElseThrow(() -> new IllegalArgumentException(
-                                "Unsupported certificate profile lifecycle state: " + lifecycleState));
+        CertificateProfileLifecycleState validatedLifecycleState = lifecycleStateTokenParser.parse(lifecycleState)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Unsupported certificate profile lifecycle state: " + lifecycleState));
         ApprovedCertificateProfileManifestEntry manifestEntry =
                 new ApprovedCertificateProfileManifestEntry(
                         profilePath, validatedProfileId, validatedLifecycleState);

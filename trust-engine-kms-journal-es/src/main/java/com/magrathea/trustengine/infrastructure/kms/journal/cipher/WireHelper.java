@@ -2,6 +2,10 @@ package com.magrathea.trustengine.infrastructure.kms.journal.cipher;
 
 import org.springframework.core.io.buffer.DataBuffer;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
@@ -15,14 +19,24 @@ public final class WireHelper {
     private WireHelper() {}
 
     public static byte[] boundedUtf8(String value, int maximum, String role) throws IOException {
-        byte[] encoded = Objects.requireNonNull(value, role).getBytes(StandardCharsets.UTF_8);
+        byte[] encoded;
+        try {
+            ByteBuffer buffer = StandardCharsets.UTF_8.newEncoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .encode(CharBuffer.wrap(Objects.requireNonNull(value, role)));
+            encoded = new byte[buffer.remaining()];
+            buffer.get(encoded);
+        } catch (CharacterCodingException malformedUtf8) {
+            throw new IOException("Signing-result " + role + " is not strict UTF-8", malformedUtf8);
+        }
         if (encoded.length == 0 || encoded.length > maximum)
             throw new IOException("Signing-result " + role + " exceeds bound");
         return encoded;
     }
 
     public static String readBoundedUtf8(DataBuffer input, int maximum) throws IOException {
-        return new String(readBounded(input, maximum), StandardCharsets.UTF_8);
+        return StrictUtf8FieldDecoder.decodeBounded(readBounded(input, maximum), maximum);
     }
 
     public static byte[] readBounded(DataBuffer input, int maximum) throws IOException {

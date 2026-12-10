@@ -1,5 +1,6 @@
 package com.magrathea.trustengine.application.kms.signing;
 
+import com.magrathea.trustengine.application.kms.signing.profile.ContentSigningProfile;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyMetadata;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
@@ -13,8 +14,8 @@ import com.magrathea.trustengine.kms.signing.SigningOperationState;
 import com.magrathea.trustengine.kms.signing.SigningRequestBinding;
 import com.magrathea.trustengine.kms.signing.SigningRequestBindingRelation;
 import com.magrathea.trustengine.kms.signing.SigningScheme;
-import com.magrathea.trustengine.kms.signing.SigningSuccessResult;
 import com.magrathea.trustengine.kms.signing.SigningTerminalOutcome;
+import com.magrathea.trustengine.kms.signing.SigningSuccessPayload;
 import com.magrathea.trustengine.kms.signing.SigningTerminalResult;
 import com.magrathea.trustengine.kms.signing.SigningUncertainResult;
 import com.magrathea.trustengine.kms.signing.journal.SigningJournalEvent;
@@ -62,7 +63,8 @@ public final class RecoverAuditedSigningUseCase {
             SigningResultJournal journal,
             SigningAuditPort audit,
             AuditedSigningProtocolLock protocolLock,
-            Clock clock) {
+            Clock clock,
+            SigningRequestFingerprintPort fingerprintPort) {
         this.authorization = Objects.requireNonNull(authorization, "authorization");
         this.custody = Objects.requireNonNull(custody, "custody");
         this.journal = Objects.requireNonNull(journal, "journal");
@@ -70,7 +72,7 @@ public final class RecoverAuditedSigningUseCase {
         this.protocolLock = Objects.requireNonNull(protocolLock, "protocolLock");
         this.clock = Objects.requireNonNull(clock, "clock");
         this.bindingFactory = new AuditedSigningRequestBindingFactory(
-                Objects.requireNonNull(journalKeyProvider, "journalKeyProvider"));
+                journalKeyProvider, fingerprintPort);
     }
 
     public Optional<SigningTerminalResult> recover(
@@ -79,6 +81,17 @@ public final class RecoverAuditedSigningUseCase {
             KeyHandle keyHandle,
             ContentSigningAlgorithm algorithm,
             byte[] content) {
+        return recoverBound(authenticatedCallerIdentity, operationId, keyHandle, algorithm, null, content);
+    }
+
+    public Optional<SigningTerminalResult> recoverProfiled(String caller, SigningOperationId operationId,
+            KeyHandle keyHandle, ContentSigningProfile profile, byte[] content) {
+        return recoverBound(caller, operationId, keyHandle, profile.algorithm(), profile.revision(), content);
+    }
+
+    private Optional<SigningTerminalResult> recoverBound(String authenticatedCallerIdentity,
+            SigningOperationId operationId, KeyHandle keyHandle, ContentSigningAlgorithm algorithm,
+            String profileRevision, byte[] content) {
         String caller = requireCaller(authenticatedCallerIdentity);
         Objects.requireNonNull(operationId, "operationId");
         Objects.requireNonNull(keyHandle, "keyHandle");
@@ -90,7 +103,7 @@ public final class RecoverAuditedSigningUseCase {
 
         AuditedSigningProtocolLock.Lease lease = protocolLock.acquire();
         try {
-            return recoverWhileLocked(caller, operationId, keyHandle, exactContent);
+            return recoverWhileLocked(caller, operationId, keyHandle, exactContent, profileRevision);
         } finally {
             lease.close();
         }
@@ -100,21 +113,25 @@ public final class RecoverAuditedSigningUseCase {
             String caller,
             SigningOperationId operationId,
             KeyHandle keyHandle,
-            byte[] exactContent) {
+            byte[] exactContent, String profileRevision) {
         authorization.authorize(caller, keyHandle);
         KeyMetadata metadata = custody.recoverCommitted(keyHandle).metadata();
         requireEligible(keyHandle, metadata);
         String retainedKeyIdentifier =
                 journal.retainedKeyIdentifier(operationId).orElse(null);
         SigningRequestBinding binding = retainedKeyIdentifier == null
-                ? bindingFactory.create(caller, operationId, keyHandle, exactContent)
+                ? bindingFactory.create(caller, operationId, keyHandle, exactContent, profileRevision)
                 : bindingFactory.createForRetainedResult(
                         caller,
                         operationId,
                         keyHandle,
                         exactContent,
+                        profileRevision,
                         retainedKeyIdentifier);
 
+        if (profileRevision != null) {
+            new SigningOperationAdmission(journal).rejectConflict(binding);
+        }
         SigningJournalEvent.SigningSlotReserved reservation =
                 journal.findCommittedReservation(binding).orElse(null);
         List<SigningAuditEvent> events = audit.readSigningCommitted();
@@ -231,7 +248,7 @@ public final class RecoverAuditedSigningUseCase {
             SigningJournalEvent.SigningCommitted terminal) {
         SigningAuditEventId eventId = terminalEventId(binding.operationId());
         String resultCommitment = terminal.terminalResultCommitment();
-        if (result instanceof SigningSuccessResult) {
+        if (result instanceof SigningSuccessPayload) {
             audit.recordSuccessOnce(new SigningSuccessAuditEvent(
                     eventId,
                     binding.callerIdentity(),
@@ -283,7 +300,7 @@ public final class RecoverAuditedSigningUseCase {
         SigningAuditEvent event = terminalEvents.getFirst();
         String resultCommitment = terminal.terminalResultCommitment();
         boolean exactTypeAndOutcome = switch (result) {
-            case SigningSuccessResult ignored -> event instanceof SigningSuccessAuditEvent success
+            case SigningSuccessPayload ignored -> event instanceof SigningSuccessAuditEvent success
                     && success.outcome() == SigningTerminalOutcome.SUCCESS
                     && success.terminalResultCommitment().equals(resultCommitment);
             case SigningFailureResult ignored -> event instanceof SigningFailureAuditEvent failure

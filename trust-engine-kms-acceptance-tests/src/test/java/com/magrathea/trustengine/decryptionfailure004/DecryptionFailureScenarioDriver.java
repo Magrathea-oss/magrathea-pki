@@ -22,11 +22,12 @@ import com.magrathea.trustengine.application.kms.encryption.LifecycleAdmittedAes
 import com.magrathea.trustengine.application.kms.encryption.PolicyEnforcedAesOperationAdmissionUseCase;
 import com.magrathea.trustengine.application.kms.lifecycle.KeyUseAdmissionPort;
 import com.magrathea.trustengine.infrastructure.kms.audit.RestrictedLocalPolicyDenialAuditOutboxAdapter;
+import com.magrathea.trustengine.infrastructure.kms.encryption.AuditEnvelopeCodecAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmDecryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.encryption.RestrictedLocalJcaAesGcmEncryptionAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.PlainFileKeyStoreAdapter;
 import com.magrathea.trustengine.infrastructure.kms.lifecycle.generation.PlainFileKeyStoreConfiguration;
-import com.magrathea.trustengine.kms.encryption.AuditEnvelope;
+import com.magrathea.trustengine.application.kms.encryption.envelope.AesGcmEnvelopeCodecPort.AuditEnvelope;
 import com.magrathea.trustengine.kms.encryption.KmsEncryptionScheme;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.key.KeyLifecycleState;
@@ -198,7 +199,8 @@ final class DecryptionFailureScenarioDriver implements AutoCloseable {
                     admission,
                     observedProvider,
                     (caller, handle, scheme) -> audits.incrementAndGet(),
-                    handle -> releases.incrementAndGet());
+                    handle -> releases.incrementAndGet(),
+                    new AuditEnvelopeCodecAdapter());
 
             int authorizationBefore = authorizationCalls.get();
             int custodyBefore = custodyCalls.get();

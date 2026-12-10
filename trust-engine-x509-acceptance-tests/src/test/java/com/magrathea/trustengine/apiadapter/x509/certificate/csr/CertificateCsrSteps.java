@@ -1,10 +1,14 @@
 package com.magrathea.trustengine.apiadapter.x509.certificate.csr;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.magrathea.trustengine.application.x509.certificate.csr.ValidateCsrUseCase;
+import com.magrathea.trustengine.infrastructure.x509.certificate.csr.JcaCsrValidatorAdapter;
+import com.magrathea.trustengine.infrastructure.x509.certificate.issuance.profile.SnakeYamlCsrProofProfiles;
 import com.magrathea.trustengine.application.x509.certificate.csr.CertificateTemplateFormationPort;
 import com.magrathea.trustengine.application.x509.certificate.csr.CsrParsingPort;
 import com.magrathea.trustengine.application.x509.certificate.csr.CsrParsingResult;
@@ -14,12 +18,12 @@ import com.magrathea.trustengine.application.x509.certificate.csr.FormTemplateCo
 import com.magrathea.trustengine.application.x509.certificate.csr.ParseCsrCommand;
 import com.magrathea.trustengine.application.x509.certificate.csr.TemplateFormationResult;
 import com.magrathea.trustengine.application.x509.certificate.csr.ValidateCsrCommand;
-import com.magrathea.trustengine.x509.certificate.csr.CertificateSigningRequest;
+import com.magrathea.trustengine.application.x509.certificate.csr.CertificateSigningRequest;
 import com.magrathea.trustengine.x509.certificate.csr.CertificateTemplate;
-import com.magrathea.trustengine.x509.certificate.csr.CsrAttribute;
-import com.magrathea.trustengine.x509.certificate.csr.CsrError;
-import com.magrathea.trustengine.x509.certificate.csr.CsrExtension;
-import com.magrathea.trustengine.x509.certificate.csr.SubjectPublicKeyInfo;
+import com.magrathea.trustengine.application.x509.certificate.csr.CsrAttribute;
+import com.magrathea.trustengine.application.x509.certificate.csr.CsrError;
+import com.magrathea.trustengine.application.x509.certificate.csr.CsrExtension;
+import com.magrathea.trustengine.application.x509.certificate.csr.SubjectPublicKeyInfo;
 import com.magrathea.trustengine.x509.profile.BasicConstraints;
 import com.magrathea.trustengine.x509.profile.CertificateProfile;
 import com.magrathea.trustengine.x509.profile.CertificateProfileId;
@@ -32,8 +36,13 @@ import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import java.nio.file.Path;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.security.KeyPair;
+import java.security.MessageDigest;
 import java.security.PublicKey;
 import java.security.Signature;
 import java.security.cert.X509Certificate;
@@ -41,6 +50,8 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
+import java.util.HexFormat;
 import java.util.Map;
 import org.bouncycastle.asn1.ASN1Boolean;
 import org.bouncycastle.asn1.ASN1EncodableVector;
@@ -54,6 +65,7 @@ import org.bouncycastle.asn1.DERSet;
 import org.bouncycastle.asn1.pkcs.Attribute;
 import org.bouncycastle.asn1.pkcs.PKCSObjectIdentifiers;
 import org.bouncycastle.asn1.x500.X500Name;
+import org.bouncycastle.asn1.x9.X9ObjectIdentifiers;
 import org.bouncycastle.asn1.x500.style.BCStyle;
 import org.bouncycastle.asn1.x509.AlgorithmIdentifier;
 import org.bouncycastle.asn1.x509.Extension;
@@ -86,7 +98,6 @@ public class CertificateCsrSteps {
     private CsrValidationResult validationResult;
     private TemplateFormationResult templateFormationResult;
     private CertificateTemplate formedTemplate;
-    private String currentExpectedAlgorithm;
     private String currentProfilePath;
     private CertificateProfileId currentProfileId;
     private CertificateProfile currentProfile;
@@ -298,8 +309,9 @@ public class CertificateCsrSteps {
     }
 
     @Given("the CSR signature algorithm is SHA-256-with-ECDSA")
-    public void csrSignatureAlgorithmIsSha256WithEcdsa() {
-        currentExpectedAlgorithm = "SHA-256-with-ECDSA";
+    public void csrSignatureAlgorithmIsSha256WithEcdsa() throws IOException {
+        var csr = new PKCS10CertificationRequest(extractDerBytes(currentCsrBytes));
+        assertEquals(X9ObjectIdentifiers.ecdsa_with_SHA256, csr.getSignatureAlgorithm().getAlgorithm());
     }
 
     @Given("the CSR is self-signed with the corresponding private key")
@@ -317,14 +329,57 @@ public class CertificateCsrSteps {
     }
 
     @When("the CA operator requests validation of the CSR signature")
+    @When("the operator validates the CSR using the deployed verification profile")
     public void caOperatorRequestsValidationOfCsrSignature() {
-        // Parse first to obtain the CSR domain object
-        parsingResult = parsingPort.parse(new ParseCsrCommand(currentCsrBytes));
-        CertificateSigningRequest csr = ((CsrParsingResult.Success) parsingResult).certificateSigningRequest();
-        // Pass raw bytes for cryptographic signature verification
-        byte[] rawDerBytes = extractDerBytes(currentCsrBytes);
-        validationResult = validationPort.validate(
-                new ValidateCsrCommand(csr, currentExpectedAlgorithm, rawDerBytes));
+        validationResult = validationPort.validate(new ValidateCsrCommand(currentCsrBytes, null));
+    }
+
+    @When("the operator validates the CSR proof without a selected profile")
+    public void verifyWithoutCsrProofProfile() {
+        var useCase = new ValidateCsrUseCase(Optional::empty, (request, suite) -> {
+            throw new AssertionError("CSR verification was entered without an admitted profile");
+        });
+        validationResult = useCase.validate(new ValidateCsrCommand(currentCsrBytes, null));
+    }
+
+    @When("the operator validates that CSR under an approved SHA-384 ECDSA proof profile")
+    public void verifyWithDifferentProofSuite() {
+        byte[] yaml = """
+                schemaVersion: x509-csr-proof-v1
+                signatureSuite: SHA-384-with-ECDSA
+                """.getBytes(StandardCharsets.UTF_8);
+        var useCase = new ValidateCsrUseCase(new SnakeYamlCsrProofProfiles(Optional.of(yaml)), new JcaCsrValidatorAdapter());
+        validationResult = useCase.validate(new ValidateCsrCommand(currentCsrBytes, null));
+    }
+
+    @When("the operator validates the CSR proof with a stale revision pin")
+    public void verifyWithStalePin() throws IOException {
+        var catalog = new SnakeYamlCsrProofProfiles(Optional.of(shippedCsrProfile()));
+        var useCase = new ValidateCsrUseCase(catalog, (request, suite) -> {
+            throw new AssertionError("CSR verification was entered with a stale profile pin");
+        });
+        validationResult = useCase.validate(new ValidateCsrCommand(currentCsrBytes, "sha256:" + "0".repeat(64)));
+    }
+
+    @Then("PKI refuses the CSR proof with {word} before verification")
+    public void refusesProofBeforeVerification(String reason) {
+        var error = assertInstanceOf(CsrValidationResult.Failure.class, validationResult).error();
+        switch (reason) {
+            case "PROFILE_UNAVAILABLE" -> assertInstanceOf(CsrError.ProfileUnavailable.class, error);
+            case "UNSUPPORTED_ALGORITHM" -> assertInstanceOf(CsrError.UnsupportedAlgorithm.class, error);
+            default -> throw new AssertionError(reason);
+        }
+    }
+
+    @Then("the CSR proof succeeds under the exact shipped YAML revision")
+    public void assertShippedProofRevision() throws Exception {
+        String revision = "sha256:" + HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                .digest(shippedCsrProfile()));
+        assertEquals(revision, assertInstanceOf(CsrValidationResult.Success.class, validationResult).profileRevision());
+    }
+
+    private static byte[] shippedCsrProfile() throws IOException {
+        return Files.readAllBytes(Path.of("../config/profiles/x509/csr-proof/ecdsa-sha256.yaml"));
     }
 
     @Then("the CSR signature is VALID")
@@ -395,10 +450,6 @@ public class CertificateCsrSteps {
         assertTrue(java.util.Arrays.equals(corruptedSig, tamperedSig),
                 "Tampered signature should match corrupted bytes");
 
-        // Set default expected algorithm for validation (CSR was built with ECDSA)
-        if (currentExpectedAlgorithm == null) {
-            currentExpectedAlgorithm = "SHA-256-with-ECDSA";
-        }
     }
 
     @Then("the CSR signature validation fails with INVALID")
@@ -418,7 +469,6 @@ public class CertificateCsrSteps {
 
     @Given("the CSR signature algorithm is RSA_SHA256 which is not in the allowed algorithm list")
     public void csrSignatureAlgorithmIsRsaSha256NotInAllowedList() throws Exception {
-        currentExpectedAlgorithm = "RSA_SHA256";
         // Replace the signature algorithm OID in the DER to make parsing fail.
         // The CSR was built with ECDSA; replace the algorithm identifier
         // with the real RSA-SHA256 OID 1.2.840.113549.1.1.11; the parser maps

@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 
 public class KeyHandleSpec extends KeyHandleSpecSupport {
     private static final String INVALID_KEY_HANDLE_MESSAGE =
-            "KeyHandle token must be non-empty and not exceed 255 UTF-8 bytes";
+            "KeyHandle token must be non-empty and contain well-formed Unicode";
 
     public void it_preserves_a_non_null_opaque_token() {
         String opaqueToken = "custody-internal:key/7f31";
@@ -32,36 +32,28 @@ public class KeyHandleSpec extends KeyHandleSpecSupport {
     }
 
     /**
-     * Accepted ADR 0012; REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature
+     * Infrastructure admission, not the domain value, owns the bounded UTF-8 wire contract.
      */
-    public void it_accepts_only_opaque_tokens_of_at_most_255_utf8_bytes() {
-        String boundaryToken = "€".repeat(85);
-        shouldEqual(boundaryToken.getBytes(StandardCharsets.UTF_8).length, 255);
+    public void it_preserves_an_opaque_token_larger_than_the_infrastructure_wire_bound() {
+        String token = "€".repeat(86);
+        shouldEqual(token.getBytes(StandardCharsets.UTF_8).length, 258);
 
-        KeyHandle boundaryHandle = new KeyHandle(boundaryToken);
-        shouldEqual(boundaryHandle.token(), boundaryToken);
-        shouldEqual(boundaryHandle, new KeyHandle(boundaryToken));
-        shouldEqual(boundaryHandle.hashCode(), new KeyHandle(boundaryToken).hashCode());
-
-        String oversizedToken = boundaryToken + "a";
-        shouldEqual(oversizedToken.length(), 86);
-        shouldEqual(oversizedToken.getBytes(StandardCharsets.UTF_8).length, 256);
-
+        KeyHandle keyHandle;
         try {
-            new KeyHandle(oversizedToken);
-            throw new AssertionError("Expected an oversized KeyHandle token to be rejected");
-        } catch (InvalidKeyHandleException invalidHandle) {
-            shouldEqual(
-                    invalidHandle.getMessage(),
-                    INVALID_KEY_HANDLE_MESSAGE);
-            shouldEqual(invalidHandle.getMessage().contains(oversizedToken), false);
+            keyHandle = new KeyHandle(token);
+        } catch (InvalidKeyHandleException rejectedByDomain) {
+            throw new AssertionError(
+                    "KeyHandle domain must not apply the infrastructure wire bound",
+                    rejectedByDomain);
         }
+        shouldEqual(keyHandle.token(), token);
+        shouldEqual(keyHandle, new KeyHandle(token));
     }
 
     /**
-     * REQ-KMS-KEY-AUDIT-004 — features/kms/key-audit.feature
+     * REQ-KMS-ENCRYPTION-001 — features/kms/key-handle-admission.feature
      */
-    public void it_rejects_malformed_utf16_tokens_before_utf8_byte_counting() {
+    public void it_rejects_unpaired_surrogates_as_malformed_opaque_text() {
         String decomposedToken = "key-e\u0301-\uD83D\uDD11";
         String composedToken = "key-\u00E9-\uD83D\uDD11";
 

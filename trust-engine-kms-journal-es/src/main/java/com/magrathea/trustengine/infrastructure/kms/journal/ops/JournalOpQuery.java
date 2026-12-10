@@ -2,6 +2,7 @@ package com.magrathea.trustengine.infrastructure.kms.journal.ops;
 
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeyProvider;
 import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeys;
+import com.magrathea.trustengine.application.kms.signing.SigningRequestFingerprintCodecPort;
 import com.magrathea.trustengine.infrastructure.kms.journal.cipher.*;
 import com.magrathea.trustengine.infrastructure.kms.journal.codec.*;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
@@ -30,12 +31,15 @@ import java.util.concurrent.ExecutionException;
 public final class JournalOpQuery {
     private final Path journalPath;
     private final SigningResultJournalKeyProvider keyProvider;
+    private final SigningRequestFingerprintCodecPort fingerprintCodec;
 
     public JournalOpQuery(
             Path journalPath,
-            SigningResultJournalKeyProvider keyProvider) {
+            SigningResultJournalKeyProvider keyProvider,
+            SigningRequestFingerprintCodecPort fingerprintCodec) {
         this.journalPath = journalPath;
         this.keyProvider = keyProvider;
+        this.fingerprintCodec = fingerprintCodec;
     }
 
     public Flux<SigningJournalEvent> findCommittedReservation(SigningRequestBinding binding) {
@@ -57,7 +61,7 @@ public final class JournalOpQuery {
 
                 SigningResultJournalKeys keys = keyProvider.currentKeys();
                 byte[] expectedTag = FrameBinding.requestBindingTag(
-                        binding, keys.requestBindingKey());
+                        binding, keys.requestBindingKey(), fingerprintCodec);
 
                 while (buf.hasRemaining()) {
                     try {
@@ -75,7 +79,7 @@ public final class JournalOpQuery {
                             Instant irt = ReservationPayloadCodec.decode(
                                     decrypted.plaintext());
                             String commitment = FrameCommitment.frameCommitment(
-                                    FrameConstants.RESERVATION_COMMITMENT_DOMAIN,
+                                    FrameConstants.reservationCommitmentDomain(),
                                     prependLength(frameLen, frame));
                             emitter.next(new SigningJournalEvent.SigningSlotReserved(
                                     binding,
@@ -132,16 +136,16 @@ public final class JournalOpQuery {
                             Instant irt = ReservationPayloadCodec.decode(
                                     decrypted.plaintext());
                             String commitment = FrameCommitment.frameCommitment(
-                                    FrameConstants.RESERVATION_COMMITMENT_DOMAIN,
+                                    FrameConstants.reservationCommitmentDomain(),
                                     prependLength(frameLen, frame));
                             reserved = new SigningJournalEvent.SigningSlotReserved(
                                     null, irt != null ? irt : Instant.now(), commitment);
                         } else if (decrypted.frameType()
                                 == FrameConstants.TERMINAL_RESULT_FRAME) {
                             JournalDecodedTerminal decoded = TerminalPayloadDecoder.decode(
-                                    operationId, decrypted.plaintext());
+                                    operationId, decrypted.plaintext(), fingerprintCodec);
                             String terminalCommitment = FrameCommitment.frameCommitment(
-                                    FrameConstants.TERMINAL_COMMITMENT_DOMAIN,
+                                    FrameConstants.terminalCommitmentDomain(),
                                     prependLength(frameLen, frame));
                             String reservationCommitment = reserved != null
                                     ? reserved.reservationCommitment()
@@ -192,7 +196,7 @@ public final class JournalOpQuery {
 
                 SigningResultJournalKeys keys = keyProvider.currentKeys();
                 byte[] expectedTag = FrameBinding.requestBindingTag(
-                        binding, keys.requestBindingKey());
+                        binding, keys.requestBindingKey(), fingerprintCodec);
 
                 while (buf.hasRemaining()) {
                     try {
@@ -209,9 +213,9 @@ public final class JournalOpQuery {
                                 && decrypted.frameType()
                                         == FrameConstants.TERMINAL_RESULT_FRAME) {
                             JournalDecodedTerminal decoded = TerminalPayloadDecoder.decode(
-                                    binding.operationId(), decrypted.plaintext());
+                                    binding.operationId(), decrypted.plaintext(), fingerprintCodec);
                             String commitment = FrameCommitment.frameCommitment(
-                                    FrameConstants.TERMINAL_COMMITMENT_DOMAIN,
+                                    FrameConstants.terminalCommitmentDomain(),
                                     prependLength(frameLen, frame));
                             emitter.next(new SigningJournalEvent.SigningCommitted(
                                     decoded.binding(),
@@ -272,16 +276,16 @@ public final class JournalOpQuery {
                             Instant irt = ReservationPayloadCodec.decode(
                                     decrypted.plaintext());
                             String commitment = FrameCommitment.frameCommitment(
-                                    FrameConstants.RESERVATION_COMMITMENT_DOMAIN,
+                                    FrameConstants.reservationCommitmentDomain(),
                                     prependLength(frameLen, frame));
                             emitter.next(new SigningJournalEvent.SigningSlotReserved(
                                     null, irt != null ? irt : Instant.now(), commitment));
                         } else if (decrypted.frameType()
                                 == FrameConstants.TERMINAL_RESULT_FRAME) {
                             JournalDecodedTerminal decoded = TerminalPayloadDecoder.decode(
-                                    decrypted.operationId(), decrypted.plaintext());
+                                    decrypted.operationId(), decrypted.plaintext(), fingerprintCodec);
                             String commitment = FrameCommitment.frameCommitment(
-                                    FrameConstants.TERMINAL_COMMITMENT_DOMAIN,
+                                    FrameConstants.terminalCommitmentDomain(),
                                     prependLength(frameLen, frame));
                             emitter.next(new SigningJournalEvent.SigningCommitted(
                                     decoded.binding(),

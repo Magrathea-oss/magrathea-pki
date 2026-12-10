@@ -11,6 +11,7 @@ Feature: Content-addressed YAML certificate profile integrity
   - An admitted v1 profile has required fields "subjectTemplate", "publicKeyAlgorithms", "validityDays", and "keyUsages", plus optional "extendedKeyUsages" and "basicConstraints"
   - After default expansion, the canonical CertificateProfile model has exactly those six fields
   - Schema admission rejects explicit nulls, wrong native types, unknown fields, unknown or miscased enum tokens, duplicate mapping keys, duplicate set members, aliases, anchors, merge keys, custom tags, and multiple YAML documents
+  - "subjectTemplate" is non-empty, well-formed Unicode and, after NFC, contains 1–1024 UTF-8 bytes; NUL, C0/C1 controls, and malformed UTF-16 are rejected
   - Identity normalization applies NFC only to "subjectTemplate" and sorts the three duplicate-free unordered enum sets by unsigned UTF-8 byte order
   - Deterministic canonical JSON uses RFC 8785 JCS, and SHA-256 hashes exactly its UTF-8 bytes without a byte-order mark or trailing newline
   - A v1 profile ID matches "^x509-profile-v1-sha256-[0-9a-f]{64}$" as a whole string without trimming
@@ -41,6 +42,33 @@ Feature: Content-addressed YAML certificate profile integrity
     And the computed profile ID is "x509-profile-v1-sha256-34f1f77f7fc824151763720fe93962cf0ced7adcd8536ce13faa345b56a2b3b1"
     And the profile passes the integrity gate for subsequent issuance-policy validation
     And no PROFILE_INTEGRITY_FAILED audit event is recorded for "profiles/x509/tls-server-baseline.yaml"
+
+  @functional-requirement @implemented-and-validated @req-x509-profile-integrity-001
+  Scenario Outline: Parse certificate-profile manifest lifecycle tokens exactly
+    Given the profile manifest lifecycle token is "<token>"
+    When the token is parsed as a certificate-profile lifecycle state
+    Then lifecycle-state parsing returns "<expected>"
+
+    Examples:
+      | token       | expected   |
+      | draft       | draft      |
+      | active      | active     |
+      | deprecated  | deprecated |
+      | revoked     | revoked    |
+      | archived    | archived   |
+      | Draft       | rejected   |
+      | unknown     | rejected   |
+
+  @functional-requirement @implemented-and-validated @req-x509-profile-integrity-001
+  Scenario Outline: Reject lifecycle tokens with boundary whitespace
+    Given the profile manifest lifecycle token has a <boundary> space around "draft"
+    When the token is parsed as a certificate-profile lifecycle state
+    Then lifecycle-state parsing returns "rejected"
+
+    Examples:
+      | boundary |
+      | leading  |
+      | trailing |
 
   @functional-requirement @implemented-and-validated @req-x509-profile-integrity-002
   Scenario: Reject a semantically changed TLS server baseline profile
@@ -195,3 +223,14 @@ Feature: Content-addressed YAML certificate profile integrity
       """
     And the SHA-256 digest of the canonical JSON's UTF-8 bytes remains derivable
     And the computed content-addressed profile ID remains derivable from the escaped canonical JSON
+
+  @functional-requirement @non-functional-requirement @implemented-and-validated @req-x509-profile-integrity-016
+  Scenario Outline: Enforce the post-NFC subject-template UTF-8 size bound during YAML admission
+    Given an otherwise valid YAML profile has a subjectTemplate with <repetitions> decomposed e-acute repetitions
+    When Magrathea admits the YAML profile for identity formation
+    Then profile admission is <outcome> at the NFC-normalized subjectTemplate UTF-8 byte boundary
+
+    Examples:
+      | repetitions | outcome  |
+      | 512         | accepted |
+      | 513         | rejected |

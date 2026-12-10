@@ -22,8 +22,8 @@ import java.util.stream.Collectors;
 
 public class AesKeyUseAuditEventSpec extends AesKeyUseAuditEventSpecSupport {
     private static final String INVALID_EVENT_MESSAGE =
-            "AesKeyUseAuditEvent requires non-null fields, a nonblank caller identity of at "
-                    + "most 512 strict UTF-8 bytes, ENCRYPT or DECRYPT, and AES_256_GCM";
+            "AesKeyUseAuditEvent requires non-null fields, a nonblank caller identity, "
+                    + "ENCRYPT or DECRYPT, and AES_256_GCM";
 
     /**
      * Accepted ADR 0013; REQ-KMS-ENCRYPTION-007 — features/kms/key-encryption.feature
@@ -127,15 +127,6 @@ public class AesKeyUseAuditEventSpec extends AesKeyUseAuditEventSpecSupport {
         assertInvalid(keyHandle, null, policyOperation, encryptionScheme, timestamp, null);
         assertInvalid(keyHandle, "", policyOperation, encryptionScheme, timestamp, null);
         assertInvalid(keyHandle, " \t\n", policyOperation, encryptionScheme, timestamp, " \t\n");
-        assertInvalid(
-                keyHandle,
-                maximumCallerIdentity + "a",
-                policyOperation,
-                encryptionScheme,
-                timestamp,
-                maximumCallerIdentity + "a");
-        assertInvalid(keyHandle, "\uD800", policyOperation, encryptionScheme, timestamp, "\uD800");
-        assertInvalid(keyHandle, "\uDC00", policyOperation, encryptionScheme, timestamp, "\uDC00");
         assertInvalid(keyHandle, callerIdentity, null, encryptionScheme, timestamp, null);
         assertInvalid(
                 keyHandle,
@@ -153,6 +144,33 @@ public class AesKeyUseAuditEventSpec extends AesKeyUseAuditEventSpecSupport {
                 null);
         assertInvalid(keyHandle, callerIdentity, policyOperation, null, timestamp, null);
         assertInvalid(keyHandle, callerIdentity, policyOperation, encryptionScheme, null, null);
+    }
+
+    /**
+     * REQ-KMS-ENCRYPTION-007 — features/kms/key-encryption.feature
+     */
+    public void it_preserves_caller_identity_without_calculating_wire_byte_length() {
+        KeyHandle keyHandle = new KeyHandle("aes-key");
+        Instant timestamp = Instant.parse("2026-07-17T10:15:30.123456789Z");
+        List<String> callerIdentities = List.of(
+                "é".repeat(256),
+                "é".repeat(256) + "a",
+                "\uD800",
+                "\uDC00",
+                "\uDC00\uD800");
+
+        for (String callerIdentity : callerIdentities) {
+            AesKeyUseAuditEvent event;
+            try {
+                event = validEvent(
+                        keyHandle, callerIdentity, PolicyOperation.ENCRYPT, timestamp);
+            } catch (InvalidAesKeyUseAuditEventException rejectedEncodingConcern) {
+                throw new AssertionError(
+                        "AesKeyUseAuditEvent must not encode caller identity",
+                        rejectedEncodingConcern);
+            }
+            shouldEqual(event.callerIdentity(), callerIdentity);
+        }
     }
 
     private AesKeyUseAuditEvent validEvent(

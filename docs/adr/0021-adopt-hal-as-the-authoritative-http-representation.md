@@ -7,10 +7,7 @@ Accepted.
 Decision lifecycle status: `Accepted` — adopted by the user on 2026-09-30 (decision item "2. hal
 link") as the resolution of the representation half of baseline defect D-007.
 
-Implementation status: planned — the adapter currently emits a non-HAL envelope and the SPA already
-expects HAL. Neither side is migrated yet; the migration entry criteria are stated under
-Consequences. No runtime endpoint exists to validate against (D-001 deferred by decision item "1c"),
-so no `@implemented-and-validated` claim is made here.
+Implementation status: validated for the private X.509 staging receipts and links. The authenticated container acceptance navigates HAL relations to retrieve the certificate chain, revoke a certificate and read the issuer CRL. The decision still governs the wider API and SPA migration. See [the staging requirements](../../features/platform/private-pki-staging.feature).
 
 ## Context
 

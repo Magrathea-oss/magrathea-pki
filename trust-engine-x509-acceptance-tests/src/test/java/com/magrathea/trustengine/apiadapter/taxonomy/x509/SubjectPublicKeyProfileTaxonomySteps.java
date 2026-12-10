@@ -106,14 +106,6 @@ public class SubjectPublicKeyProfileTaxonomySteps {
         }
     }
 
-    @Given("the closed X.509 subject public-key profile wire-token vocabulary contains {string} and {string}")
-    public void closedWireTokenVocabularyContains(String firstWireToken, String secondWireToken) {
-        Set<String> actualWireTokens = Arrays.stream(SubjectPublicKeyProfile.values())
-                .map(SubjectPublicKeyProfile::wireToken)
-                .collect(Collectors.toSet());
-        assertEquals(Set.of(firstWireToken, secondWireToken), actualWireTokens);
-    }
-
     @When("a CertificateProfile v1 reader parses the YAML string scalar {string}")
     public void readerParsesYamlStringScalar(String yamlScalar) {
         parsedToken = yamlScalar.replace("\\t", "\t");

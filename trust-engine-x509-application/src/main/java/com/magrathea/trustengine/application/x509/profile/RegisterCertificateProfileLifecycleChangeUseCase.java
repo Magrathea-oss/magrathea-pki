@@ -1,7 +1,5 @@
 package com.magrathea.trustengine.application.x509.profile;
 
-import com.magrathea.trustengine.x509.profile.CertificateProfileLifecycleEventEnvelope;
-import com.magrathea.trustengine.x509.profile.CertificateProfileRegisteredPayload;
 import java.time.Clock;
 import java.util.Objects;
 

@@ -12,9 +12,9 @@ public class NonceAuthoritySpec extends NonceAuthoritySpecSupport {
      * features/kms/key-encryption.feature.
      */
     public void it_creates_the_immutable_canonical_nonce_version_1_authority() {
-        byte[] suppliedFixedField = {0, 1, 2, 3, 4, 5, 6, (byte) 255};
+        long fixedFieldBits = 0x00010203040506FFL;
         KeyHandle exactHandle = new KeyHandle("key-e\u0301");
-        NonceFixedField fixedField = new NonceFixedField(suppliedFixedField);
+        NonceFixedField fixedField = new NonceFixedField(fixedFieldBits);
 
         shouldBeARecord();
         beConstructedWith(exactHandle, fixedField);
@@ -22,15 +22,11 @@ public class NonceAuthoritySpec extends NonceAuthoritySpecSupport {
         NonceAuthority authority = new NonceAuthority(exactHandle, fixedField);
         shouldEqual(authority.keyHandle(), exactHandle);
         shouldEqual(authority.fixedField(), fixedField);
-
-        suppliedFixedField[0] = 99;
-        byte[] exposedFixedField = authority.fixedField().bytes();
-        exposedFixedField[0] = 99;
-        shouldEqual(authority.fixedField(), fixedField);
+        shouldEqual(authority.fixedField().value(), fixedFieldBits);
 
         NonceAuthority equalAuthority = new NonceAuthority(
                 new KeyHandle("key-e\u0301"),
-                new NonceFixedField(new byte[] {0, 1, 2, 3, 4, 5, 6, (byte) 255}));
+                new NonceFixedField(fixedFieldBits));
         shouldEqual(authority, equalAuthority);
         shouldEqual(authority.hashCode(), equalAuthority.hashCode());
 

@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.magrathea.trustengine.application.kms.encryption.ActivePolicySnapshotPort;
 import com.magrathea.trustengine.application.kms.signing.AuditedSignContentUseCase;
+import com.magrathea.trustengine.apiadapter.kms.KmsAcceptanceUseCaseFactory;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningAlgorithm;
 import com.magrathea.trustengine.application.kms.signing.ContentSigningProviderPort;
 import com.magrathea.trustengine.application.kms.lifecycle.GenerateKeyCommand;
@@ -233,7 +234,7 @@ public class KmsKeyPolicySteps {
             protocolOrder.add("provider-invoked");
             return jcaProvider.signContent(keyHandle, algorithm, exactContent);
         };
-        AuditedSignContentUseCase auditedSigning = new AuditedSignContentUseCase(
+        AuditedSignContentUseCase auditedSigning = KmsAcceptanceUseCaseFactory.auditedSigning(
                 (caller, keyHandle) -> {
                     assertTrue(authorizationAllowed);
                     assertEquals(callerIdentity, caller);

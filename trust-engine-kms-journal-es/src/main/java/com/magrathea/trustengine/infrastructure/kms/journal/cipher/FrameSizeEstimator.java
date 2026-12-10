@@ -1,6 +1,5 @@
 package com.magrathea.trustengine.infrastructure.kms.journal.cipher;
 
-import com.magrathea.trustengine.application.kms.signing.SigningResultJournalKeys;
 import com.magrathea.trustengine.kms.signing.SigningOperationId;
 import java.io.IOException;
 
@@ -15,7 +14,7 @@ public final class FrameSizeEstimator {
             SigningOperationId operationId,
             int plaintextBytes) throws IOException {
         byte[] encodedKeyIdentifier = WireHelper.boundedUtf8(
-                keyIdentifier, SigningResultJournalKeys.MAX_KEY_IDENTIFIER_BYTES,
+                keyIdentifier, FrameConstants.MAX_KEY_IDENTIFIER_BYTES,
                 "key identifier");
         byte[] operationToken = WireHelper.boundedUtf8(
                 operationId.token(), FrameConstants.MAX_OPERATION_ID_BYTES,

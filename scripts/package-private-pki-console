@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd -- "$(dirname -- "$0")/.." && pwd)
+build="$root/web-ui/dist-pki"
+destination="$root/bootstrap-application/src/main/resources/static/pki"
+
+npm --prefix "$root/web-ui" run build:pki
+test -f "$build/index.html"
+test -d "$build/assets"
+mkdir -p "$destination"
+rsync -a --delete "$build/" "$destination/"

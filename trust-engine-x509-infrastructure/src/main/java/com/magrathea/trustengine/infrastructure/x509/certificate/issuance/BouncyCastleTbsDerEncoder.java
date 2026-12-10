@@ -1,7 +1,7 @@
 package com.magrathea.trustengine.infrastructure.x509.certificate.issuance;
 
+import com.magrathea.trustengine.infrastructure.x509.certificate.IssuerAlgorithmIdentifiers;
 import com.magrathea.trustengine.application.x509.certificate.issuance.TbsDerEncoderPort;
-import com.magrathea.trustengine.x509.certificate.issuance.ExtensionSpec;
 import com.magrathea.trustengine.x509.certificate.issuance.ExtensionValue;
 import com.magrathea.trustengine.x509.certificate.issuance.TbsCertificateStruct;
 import com.magrathea.trustengine.x509.profile.ExtendedKeyUsage;
@@ -19,6 +19,7 @@ import org.bouncycastle.asn1.DEROctetString;
 import org.bouncycastle.asn1.DERSequence;
 import org.bouncycastle.asn1.DLTaggedObject;
 import org.bouncycastle.asn1.x500.X500Name;
+import com.magrathea.trustengine.application.x509.certificate.issuance.profile.IssuerSignatureSuite;
 import org.bouncycastle.asn1.x509.Extension;
 import org.bouncycastle.asn1.x509.Extensions;
 import org.bouncycastle.asn1.x509.X509Extension;
@@ -40,26 +41,23 @@ import java.util.Objects;
  * ({@link DERSequence}, {@link X500Name}, {@link Extension}) rather than
  * manual DER tag writing, per ADR 0016 §5.
  *
- * <p>Encodes the semantic {@link ExtensionValue} carried by each
- * {@link ExtensionSpec} into DER extension values; the domain carries
- * semantic extension data and never hand-codes wire-format bytes (ADR 0020).
+ * <p>Maps semantic {@link ExtensionValue} values to X.509 identifiers,
+ * criticality flags, and DER extension values (ADR 0020).
  *
  * <p>Traceability: ADR 0016 §5 — serialization delegation to infrastructure.
  */
 public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
 
     @Override
-    public Mono<byte[]> encodeTbsDer(TbsCertificateStruct struct) {
+    public Mono<byte[]> encodeTbsDer(TbsCertificateStruct struct, IssuerSignatureSuite suite) {
         Objects.requireNonNull(struct, "struct must not be null");
-        return Mono.fromCallable(() -> buildTbsDer(struct));
+        return Mono.fromCallable(() -> buildTbsDer(struct, suite));
     }
 
     /**
-     * Deterministic TBSCertificate DER assembly shared with the certificate
-     * DER encoder so a single canonical encoding shape backs both the signing
-     * input and the final X.509 Certificate SEQUENCE.
+     * Creates the DER document passed to the signer and retained with the issuance result.
      */
-    public static byte[] buildTbsDer(TbsCertificateStruct struct) {
+    private static byte[] buildTbsDer(TbsCertificateStruct struct, IssuerSignatureSuite suite) {
         try {
             // Build TBSCertificate using BouncyCastle ASN.1 primitives.
             // The TBSCertificate SEQUENCE contains:
@@ -81,11 +79,7 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
             BigInteger serial = struct.serial();
             tbsFields.add(new org.bouncycastle.asn1.ASN1Integer(serial));
 
-            // Signature algorithm — SHA-256-with-ECDSA (OID 1.2.840.10045.4.3.2)
-            ASN1EncodableVector algId = new ASN1EncodableVector();
-            algId.add(new ASN1ObjectIdentifier("1.2.840.10045.4.3.2"));
-            algId.add(org.bouncycastle.asn1.DERNull.INSTANCE);
-            tbsFields.add(new DERSequence(algId));
+            tbsFields.add(IssuerAlgorithmIdentifiers.forSuite(suite));
 
             // Issuer Name
             X500Name issuerName = new X500Name(struct.issuer());
@@ -108,12 +102,12 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
             }
 
             // Extensions [3] EXPLICIT (optional)
-            List<ExtensionSpec> extSpecs = struct.extensions();
-            if (!extSpecs.isEmpty()) {
-                Extension[] bcExts = new Extension[extSpecs.size()];
-                for (int i = 0; i < extSpecs.size(); i++) {
-                    ExtensionSpec spec = extSpecs.get(i);
-                    byte[] derValue = switch (spec.value()) {
+            List<ExtensionValue> extensionValues = struct.extensions();
+            if (!extensionValues.isEmpty()) {
+                Extension[] bcExts = new Extension[extensionValues.size()];
+                for (int i = 0; i < extensionValues.size(); i++) {
+                    ExtensionValue value = extensionValues.get(i);
+                    byte[] derValue = switch (value) {
                         case ExtensionValue.BasicConstraintsValue bc ->
                                 buildBasicConstraintsDer(bc.ca(), bc.pathLength());
                         case ExtensionValue.KeyUsageValue ku ->
@@ -121,10 +115,17 @@ public final class BouncyCastleTbsDerEncoder implements TbsDerEncoderPort {
                         case ExtensionValue.ExtendedKeyUsageValue eku ->
                                 buildExtendedKeyUsageDer(eku.extendedKeyUsages());
                     };
-                    bcExts[i] = new Extension(
-                            new ASN1ObjectIdentifier(spec.oid()),
-                            spec.critical(),
-                            new DEROctetString(derValue));
+                    ASN1ObjectIdentifier oid = switch (value) {
+                        case ExtensionValue.BasicConstraintsValue ignored -> Extension.basicConstraints;
+                        case ExtensionValue.KeyUsageValue ignored -> Extension.keyUsage;
+                        case ExtensionValue.ExtendedKeyUsageValue ignored -> Extension.extendedKeyUsage;
+                    };
+                    boolean critical = switch (value) {
+                        case ExtensionValue.BasicConstraintsValue ignored -> true;
+                        case ExtensionValue.KeyUsageValue ignored -> true;
+                        case ExtensionValue.ExtendedKeyUsageValue ignored -> false;
+                    };
+                    bcExts[i] = new Extension(oid, critical, new DEROctetString(derValue));
                 }
                 Extensions bcExtensions = new Extensions(bcExts);
 

@@ -1,21 +1,20 @@
 package com.magrathea.trustengine.x509.certificate.revocation;
 
+import com.magrathea.trustengine.x509.ca.identity.CaId;
 import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 
-/**
- * A Certificate Revocation List (CRL).
- *
- * @param issuer    the CA issuer name
- * @param thisUpdate the date/time when this CRL was generated
- * @param nextUpdate the date/time for the next CRL update
- * @param entries   the list of revoked certificate entries
- * @param signature the signed CRL bytes
- */
-public record Crl(
-        String issuer,
-        Instant thisUpdate,
-        Instant nextUpdate,
-        List<CrlEntry> entries,
-        byte[] signature) {
+/** Semantic CRL facts without protocol encoding or signing material. */
+public record Crl(CaId issuerCaId, Instant thisUpdate, Instant nextUpdate, List<CrlEntry> entries) {
+
+    public Crl {
+        Objects.requireNonNull(issuerCaId, "issuerCaId must not be null");
+        Objects.requireNonNull(thisUpdate, "thisUpdate must not be null");
+        Objects.requireNonNull(nextUpdate, "nextUpdate must not be null");
+        if (!nextUpdate.isAfter(thisUpdate)) {
+            throw new IllegalArgumentException("nextUpdate must be after thisUpdate");
+        }
+        entries = List.copyOf(Objects.requireNonNull(entries, "entries must not be null"));
+    }
 }

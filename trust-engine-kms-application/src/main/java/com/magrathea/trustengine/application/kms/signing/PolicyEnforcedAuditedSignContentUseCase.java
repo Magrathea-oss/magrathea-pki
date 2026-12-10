@@ -1,5 +1,6 @@
 package com.magrathea.trustengine.application.kms.signing;
 
+import com.magrathea.trustengine.application.kms.signing.profile.ContentSigningProfile;
 import com.magrathea.trustengine.kms.key.KeyHandle;
 import com.magrathea.trustengine.kms.policy.InvalidPolicySnapshotException;
 import com.magrathea.trustengine.kms.policy.PolicyDecision;
@@ -84,6 +85,19 @@ public final class PolicyEnforcedAuditedSignContentUseCase {
             KeyHandle keyHandle,
             ContentSigningAlgorithm algorithm,
             byte[] content) {
+        return signBound(authenticatedCallerIdentity, policyEvaluationId, signingOperationId, keyHandle,
+                algorithm, null, content);
+    }
+
+    public byte[] signProfiled(String caller, PolicyEvaluationId policyEvaluationId,
+            SigningOperationId signingOperationId, KeyHandle keyHandle, ContentSigningProfile profile, byte[] content) {
+        return signBound(caller, policyEvaluationId, signingOperationId, keyHandle, profile.algorithm(),
+                profile.revision(), content);
+    }
+
+    private byte[] signBound(String authenticatedCallerIdentity, PolicyEvaluationId policyEvaluationId,
+            SigningOperationId signingOperationId, KeyHandle keyHandle, ContentSigningAlgorithm algorithm,
+            String profileRevision, byte[] content) {
         PolicyEvaluationId exactPolicyEvaluationId =
                 Objects.requireNonNull(policyEvaluationId, "policyEvaluationId");
         String caller = requireCaller(authenticatedCallerIdentity);
@@ -93,6 +107,7 @@ public final class PolicyEnforcedAuditedSignContentUseCase {
                 signingOperationId,
                 exactKeyHandle,
                 algorithm,
+                profileRevision,
                 content,
                 () -> reconcileOrEvaluate(
                         caller,

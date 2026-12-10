@@ -1,5 +1,7 @@
 package com.magrathea.trustengine.application.x509.certificate.revocation;
 
+import com.magrathea.trustengine.x509.certificate.identity.CertificateId;
+
 import java.util.Objects;
 
 /**
@@ -9,12 +11,12 @@ import java.util.Objects;
  * {@code features/x509/certificate-revocation.feature}; ARC42 requirements appendix,
  * REQ-X509-REVOCATION-OCSP-001.
  *
- * @param serialNumber the serial number of the certificate to check
+ * @param certificateId the issuer-scoped identity of the certificate to check
  */
 public record CheckStatusCommand(
-        String serialNumber) {
+        CertificateId certificateId) {
 
     public CheckStatusCommand {
-        Objects.requireNonNull(serialNumber, "serialNumber must not be null");
+        Objects.requireNonNull(certificateId, "certificateId must not be null");
     }
 }

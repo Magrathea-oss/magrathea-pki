@@ -1,9 +1,9 @@
 package com.magrathea.trustengine.infrastructure.kms.key.importing;
 
+import com.magrathea.trustengine.application.kms.key.importing.KeyImportError;
+import com.magrathea.trustengine.application.kms.key.importing.KeyImportParseResult;
+import com.magrathea.trustengine.application.kms.key.importing.KeyImportParserPort;
 import com.magrathea.trustengine.kms.key.KmsKeyAlgorithm;
-import com.magrathea.trustengine.kms.key.importing.KeyImportError;
-import com.magrathea.trustengine.kms.key.importing.KeyImportParseResult;
-import com.magrathea.trustengine.kms.key.importing.KeyImportParserPort;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;

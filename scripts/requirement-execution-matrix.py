@@ -190,7 +190,7 @@ def main():
         declared_cases = sum(b["cases"] for b in blocks)
         applicable = [r for r in runners if os.path.normpath(r["feature"]) == rel]
         for b in blocks:
-            reqs = sorted(t for t in b["tags"] if t.startswith("req-"))
+            reqs = sorted(t for t in b["tags"] if t.startswith("req-")) or [""]
             status = next((t for t in b["tags"] if t in STATUS), "NO-STATUS-TAG")
             matched = [r for r in applicable if match(r["tags"], b["tags"])]
             for r in matched:
@@ -207,16 +207,17 @@ def main():
             summary[(status, case)] += 1
             if status == "implemented-and-validated" and case != "EXECUTED":
                 defects.append((rel, b["name"], reqs[0] if reqs else "?", case))
-            rows.append(
-                (
-                    rel,
-                    reqs[0] if reqs else "",
-                    status,
-                    case,
-                    b["cases"],
-                    ",".join(r["cls"] for r in matched)[:60],
+            for req in reqs:
+                rows.append(
+                    (
+                        rel,
+                        req,
+                        status,
+                        case,
+                        b["cases"],
+                        ",".join(r["cls"] for r in matched)[:60],
+                    )
                 )
-            )
         per_feature.append((rel, len(blocks), declared_cases, len(applicable)))
 
     print("== per-feature inventory ==")
@@ -224,6 +225,15 @@ def main():
     for rel, n, c, rn in per_feature:
         print(f"{rel:<52} {n:>10} {c:>7} {rn:>8}")
     print(f"{'TOTAL':<52} {sum(x[1] for x in per_feature):>10} {sum(x[2] for x in per_feature):>7}")
+
+    unique_requirement_ids = {row[1] for row in rows if row[1]}
+    requirement_case_mappings = sum(row[4] for row in rows if row[1])
+    print("\n== requirement-source totals ==")
+    print(f"feature files={len(features)} unique requirement IDs={len(unique_requirement_ids)} "
+          f"scenario definitions={sum(item[1] for item in per_feature)} "
+          f"expanded cases={sum(item[2] for item in per_feature)} "
+          f"requirement-scenario mappings={sum(1 for row in rows if row[1])} "
+          f"requirement-case mappings={requirement_case_mappings}")
 
     print("\n== summary: declared status vs execution ==")
     print(f"{'STATUS':<28} {'EXECUTION':<14} count")
@@ -258,7 +268,7 @@ def main():
     for c in profile_only_runners:
         print(f"  {c}")
 
-    print("\n== scenario rows ==")
+    print("\n== scenario requirement mappings (multi-tagged scenarios appear once per ID) ==")
     for r in rows:
         print(f"{r[0]:<46} {r[1][:32]:<33} {r[2]:<27} {r[3]:<13} cases={r[4]:<3} {r[5]}")
 

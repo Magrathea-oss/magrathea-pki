@@ -1,6 +1,6 @@
 = 7. Deployment View
 
-Status: confirmed design / planned implementation. C4 deployment views exist in `../c4/workspace.dsl`; no target product assembly is implemented or deployed.
+Status: private X.509 staging implemented and validated. Production and remaining product variants are planned.
 
 == 7.1 Deployment Principles
 
@@ -13,10 +13,10 @@ Deployment maps C4 containers to runtime nodes and does not redefine C2 boundari
 * ADR 0011 defines one separate encrypted signing-result journal on owner-only local storage and one local OS process lock for cooperating Key Management processes. The bounded behavior is exercised in-process, but all 13 linked declarations are currently `@partial` because manual signing-result v1 serialization violates the delegation gate. It provides no cross-host or distributed ownership guarantee and is not deployed as a product.
 * Signing-result journal encryption and request-binding HMAC keys cross an implementation-informed external key-provider port exercised by test key supply. No production/external provider, HSM custody, injection, rotation, recovery, revocation, or historical-key deployment is selected.
 * `REQ-KMS-ENCRYPTION-001` and `REQ-KMS-ENCRYPTION-005` retain bounded restricted-local AES-GCM and nonce-reservation evidence but are currently `@partial` because affected manual serialization remains noncompliant. Their observed boundary remains one process on one host and an owner-only qualified Linux/local POSIX filesystem; no product is deployed, and no API-authentication, shared-storage, multi-process/node, replicated, failover, backup/restore, hostile-root/rollback, HSM/FIPS/compliance, serialization-compliance, or exact-replay guarantee follows.
-* The initial development/bootstrap profile may use restricted plaintext custody. Encrypted software custody remains the planned portable software production target; applicable regulated/public-trust/qualified profiles require validated hardware/module custody and operational controls.
+* The initial development/bootstrap profile may use restricted plaintext custody. The qualified single-node software CA uses encrypted software custody where its deployment policy permits it. Profiles that require hardware or module validation follow their applicable assurance gate.
 * `server-api` and `server-web` require Alpine-based Docker images.
 
-See C4 views `InitialPkiKmsDeployment` and `FutureSplitPkiKmsDeployment`.
+See C4 views `PrivatePkiStagingDeployment`, `InitialPkiKmsDeployment`, and `FutureSplitPkiKmsDeployment`.
 
 == 7.2 Delivery Variants
 
@@ -25,8 +25,8 @@ See C4 views `InitialPkiKmsDeployment` and `FutureSplitPkiKmsDeployment`.
 | Variant | Status | Deployment responsibility
 
 | `server-api`
-| confirmed design / planned
-| Headless remote API assembly for either standalone KMS or PKI+KMS. In the initial PKI+KMS topology it co-locates Key Management and PKI. Requires an Alpine-based Docker image.
+| private PKI staging validated / product target planned
+| Co-located PKI and Key Management expose the staging X.509 operations over HTTPS. The staging image uses pinned Temurin bases. Alpine packaging and other server API capabilities remain delivery targets.
 
 | `server-web`
 | confirmed design / planned
@@ -50,12 +50,16 @@ The offline baseline transfers certificate requests into and certificates out of
 | Node or store | Status | Placement rule
 
 | Plain File Key Store
-| implemented restricted bootstrap / not deployed product
-| Plain filesystem storage accessed only through `PlainFileKeyStoreAdapter`. Restricted generation/recovery and terminal logical namespace removal are implemented in-process, but no product assembly deploys them. Unlink plus directory fsync does not sanitize media or managed copies. The adapter is non-compliant and not production-approved for regulated, public-trust, or qualified-CA private keys.
+| implemented restricted bootstrap and staging
+| The staged CA keys are generated and recovered through `PlainFileKeyStoreAdapter` using an owner-only volume. Terminal logical namespace removal has separate in-process evidence. The staging adapter is scoped to restricted plaintext custody.
+
+| Managed key base profile evidence
+| implemented and validated in-process / restricted single-host
+| The owner-only SQLite database binds each profiled key's opaque handle to the exact admitted YAML revision before the creation outbox and activation. Custody remains the authority for lifecycle. Deployment needs approved profile and caller-authorization sources and coordinated release backup procedures.
 
 | Encrypted Software Key Store
-| planned portable production target
-| Durable encrypted storage associated with KMS and accessed only through `EncryptedSoftwareKeyStoreAdapter`. It is distinct from and need not precede initial restricted key generation.
+| private software CA scope
+| Key Management owns the encrypted software store and its key lifecycle. The deployment policy governs admission and the wrapping-key source. The release gate includes restore to a fresh instance, issuance with the restored authority and independent proof of revocation.
 
 | Encrypted Signing Result Journal
 | confirmed design / implemented restricted-local / not deployed product
@@ -67,24 +71,58 @@ The offline baseline transfers certificate requests into and certificates out of
 
 | Nonce Authority v1
 | active namespace story-validated / declarations `@partial` / domain cleanup blocked / not deployed
-| One bounded immutable per-key authority file in an owner-only directory, bound to exact custody handle/fixed-field state. Baseline `BL-MAGNONCE-RENAME-20260809-002` changes only its active name and namespace; placement, backend, process/host assumptions, lifecycle, durability behavior, topology, and absence of migration or compatibility remain unchanged. The live restricted-local path now uses and validates `NONCAUTH`, `NONCE-AUTHORITY-*`, and `nonce-authority-*`: `REQ-KMS-ENCRYPTION-005` passes 37/37 scenarios and 1369/1369 steps across three runs and `006` passes 1/1 and 10/10. This is in-process storage behavior, not a deployed product. Domain serializers in `NonceDirectoryBasename` and `NonceAuthorityStateBasename` plus their JavaSpecs still carry the former namespace; incident 0009 blocks completion and status promotion. The implementation uses libc `renameat2(RENAME_NOREPLACE)` through JNA 5.19.1, exact native-provider and mount-identity binding to externally governed attestation, constant-work recovery, positive stale retry, and lifecycle closure/drain. Encryption `001` composes this authority with the real restricted-local AES-GCM path; the authority alone defines no cryptographic result. The boundary permits one active KMS process on one host using a qualified Linux/local POSIX filesystem and defines no shared-storage safety, multi-process/node transfer/failover, replication, backup/restore, hostile-root/rollback defense, authentication, HSM/FIPS/compliance deployment, production readiness, or product topology.
+| One bounded immutable per-key authority file in an owner-only directory, bound to exact custody handle/fixed-field state. Baseline `BL-MAGNONCE-RENAME-20260809-002` changes only its active name and namespace; placement, backend, process/host assumptions, lifecycle, durability behavior, topology, and absence of migration or compatibility remain unchanged. The live restricted-local path now uses and validates `NONCAUTH`, `NONCE-AUTHORITY-*`, and `nonce-authority-*`: `REQ-KMS-ENCRYPTION-005` passes 37/37 scenarios and 1369/1369 steps across three runs and `006` passes 1/1 and 10/10. This is in-process storage behavior, not a deployed product. The former domain basename serializers have been removed; active filename serialization remains in infrastructure `NonceAuthoritySerializer`, which is manual and TODO-marked. Incident 0009 records the historical pre-edit stop, while the remaining infrastructure serialization debt still blocks promotion. The implementation uses libc `renameat2(RENAME_NOREPLACE)` through JNA 5.19.1, exact native-provider and mount-identity binding to externally governed attestation, constant-work recovery, positive stale retry, and lifecycle closure/drain. Encryption `001` composes this authority with the real restricted-local AES-GCM path; the authority alone defines no cryptographic result. The boundary permits one active KMS process on one host using a qualified Linux/local POSIX filesystem and defines no shared-storage safety, multi-process/node transfer/failover, replication, backup/restore, hostile-root/rollback defense, authentication, HSM/FIPS/compliance deployment, production readiness, or product topology.
 
 | Signing Result Journal Key Provider
 | implemented port with test-only supply / production deployment needs-review
 | Supplies distinct encryption and request-binding HMAC keys by retained key identifier. No production external provider is deployed; HSM-backed custody, separation of duties, rotation, backup/recovery, revocation, and historical-key availability are unresolved.
 
 | Generic HSM
-| planned; required where the applicable assurance profile demands it
+| deferred integration. Required by deployment profiles that mandate HSM custody
 | External device accessed only through generic KMS `PKCS11Adapter`. Nitrokey is the initial integration target. PKCS#11 interoperability alone makes no certification or compliance claim; regulated/public-trust/qualified deployment profiles require an applicable validated HSM/QSCD/module, evaluated configuration, operational controls, and evidence.
 
 | Generic TPM
 | planned optional
-| Device-bound cryptographic device accessed only through KMS `TPMAdapter`. Provisioning and node binding remain undecided.
+| Optional TPM 2.0 integration inside Key Management for sealing and unsealing the software custody wrapping key. Device provisioning and approved boot measurements are deployment-policy inputs.
 |===
 
-== 7.4 Docker Image Deployment Constraints
+== 7.4 Private PKI Staging
 
-Status: implementation-informed (Dockerfile scaffolding).
+The pinned Temurin server image runs as UID 10001. The opt-in `private-pki-staging` profile loads the deployment TLS identity, two authenticated roles, the selected YAML profiles and two stable CA IDs. The operator can initialize the hierarchy through enrollment, issue a client certificate and revoke it. The reader can retrieve the ordered PEM certificate chain and DER CRL. The application rejects unauthenticated writes and writes from the reader before entering the PKI application boundary.
+
+The single active process mounts an owner-only local state directory. PKI SQLite owns certificate serial reservation, CA identity and hierarchy, leaf certificate documents, profile evidence and revocation facts. Key Management owns CA private-key custody, key profile evidence and the local creation audit outbox. The domain separation survives co-location. The acceptance replaces the container with the same state and authority IDs, compares the returned chain byte for byte and validates revocation independently with JDK PKIX.
+
+The staged operation has one root and one active intermediate. A crash between Key Management key creation and PKI authority registration can leave an unused custody key. Reconciliation of those keys, external audit, coordinated recovery and production custody are later qualification work. Keep the two deployed CA IDs and their configuration together with the volume.
+
+=== ML-DSA laboratory deployment
+
+A separate instance of the same Java 21 staging image selects `mldsa-65-lab` with dedicated CA IDs and a separate local volume. It loads the packaged KMS key base, CSR proof, issuer suite and certificate YAML profiles. The HTTPS and role boundary is shared with the classical staging composition. Key Management uses the selected pure ML-DSA-65 provider to generate, recover and sign, while PKI retains its CA IDs and signs certificate and CRL documents through the existing anti-corruption layer. The pilot uses restricted local custody. Its typed custody records require a release that understands the ML-DSA-65 algorithm token.
+
+The same composition admits the other pure ML-DSA and SLH-DSA profile sets shipped under `config/profiles`. Each lab instance uses a dedicated authority hierarchy and owner-only volume. The client must support the selected signature and subject-key identifiers. ML-KEM operations are exposed at the Key Management application boundary.
+
+=== Private CA with encrypted software custody
+
+The opt-in `private-pki-software` deployment is scoped to one active Linux process and a deployment that permits software custody. It loads a separate owner-read-only wrapping key, uses the EC P-256 issuer profile and protects private keys and lifecycle metadata in the Key Management SQLite store. It carries forward the existing PKI HTTPS roles and adds authenticated certificate operation evidence in the owning PKI database transaction. A shared maintenance lock excludes live backups and wrapping-key replacement while the service is running.
+
+Recovery restores an approved cold snapshot and supplies its wrapping key separately. Backup and restore preserve issuer identities, certificate and revocation state, audit evidence and key-profile revisions. Wrapping-key rotation is an offline operation. Issuer rotation configures a new intermediate identity while retaining approved previous issuers for CRL signing.
+
+=== Private CA web console
+
+The private CA image serves the Magrathea PKI console at `/pki/` in the same HTTPS origin as the CA API. The sign-in shell is public. Spring Security authenticates each data request with the configured HTTPS Basic identity. Both roles can read the certificate list, chain and signed CRL. The operator alone can issue, revoke and query certificate operation audit evidence.
+
+The console reads two X.509 projections through its application boundary. Certificate summaries join committed certificate and revocation state and parse the stored signed certificate for the subject and validity dates. The audit projection reads evidence written in the owning transaction. Each keyset page contains at most 25 entries. Its position is for navigation within the deployed store. Certificate identity remains the issuer ID and serial number.
+
+The packaged EC P-256 software CA scenarios exercise both roles in Chromium. They validate browser downloads against the CA chain and verify the signature of the downloaded CRL.
+
+=== Optional TPM-backed wrapping-key release
+
+Status: planned. Key Management encrypts persisted CA private keys using its software custody backend. The TPM can seal the wrapping key and release it to the authorized Key Management process when the selected policy is satisfied. A PCR policy may bind release to approved measurements of the boot environment. The software provider loads the recovered CA key in memory and performs certificate and CRL signing.
+
+Prepare an independently protected recovery copy of the wrapping key and a controlled restore procedure before binding a store to a TPM. Rehearse restoring the same CA identity, certificate state and audit trail after losing or replacing the device. Exercise authorized boot and firmware updates before accepting the PCR policy for use. See link:https://tpm2-tools.readthedocs.io/en/latest/man/tpm2_unseal.1/[TPM unseal] and link:https://tpm2-tools.readthedocs.io/en/latest/man/tpm2_policypcr.1/[PCR policy].
+
+== 7.5 Docker Image Deployment Constraints
+
+Status: Temurin staging image validated. Alpine delivery variant packaging is planned.
 
 `server-api` and `server-web` delivery variants require Alpine-based Docker images for both product families. The following Dockerfiles have been created:
 
@@ -109,25 +147,25 @@ Status: implementation-informed (Dockerfile scaffolding).
 | server-web
 |===
 
-All four Dockerfiles are Alpine-based. `client-gui` and `desktop-gui` variants do not require Docker images; they are packaged as desktop shells embedding the shared web UI.
+The PKI+KMS server API Dockerfile packages the Temurin staging image. Other Dockerfiles describe the Alpine target. `client-gui` and `desktop-gui` variants do not require Docker images; they are packaged as desktop shells embedding the shared web UI.
 
-== 7.5 Current Deployment Evidence and Gap
+== 7.6 Current Deployment Evidence and Gap
 
 [cols="1,1,3",options="header"]
 |===
 | Evidence | Status | Notes
 
 | Current Maven scaffold
-| implementation-informed / context layers only
-| The reactor contains X.509 and KMS domain/application/infrastructure/acceptance modules; generic bootstrap/empty old modules were removed. These are not deployable product assemblies. No standalone KMS or PKI+KMS assembly, SSH/CVC module family, or two-family/four-variant product deployment exists.
+| private PKI staging validated
+| The opt-in server API composition deploys the X.509 and Key Management application and infrastructure modules in one process.
 
 | Current repository Dockerfile
-| implementation-informed / target evidence exists
-| 4 Alpine Dockerfiles created (standalone-kms-server-api, standalone-kms-server-web, pki-kms-server-api, pki-kms-server-web). These are scaffolded Dockerfiles, not validated production images.
+| private PKI staging reproducibility validated
+| Two independent source snapshots produced the same staged image manifest and image ID. Production packaging requires separate qualification.
 
 | Spring Boot platform
-| implementation-informed
-| The current scaffold builds on Java 21 and Spring Boot 4.1.0. No target deployment or e2e validation is claimed.
+| private PKI staging validated
+| The local Podman acceptance exercises the Java 21 and Spring Boot 4.1.0 assembly over HTTPS.
 |===
 
-The current implementation adds no deployment topology: there is still no standalone KMS or PKI+KMS assembly, deployed API, external key provider, or archive/WORM node. Open deployment decisions include authentication boundaries; network protocols for a future split; signing-journal placement and cross-host ownership; production journal-key HSM custody, injection, rotation and historical-key recovery; provider idempotency/result lookup; coordinated rollback detection; privileged-mutation/key-theft resistance; external anchoring and immutable/WORM archive delivery/acknowledgement and retention/compliance; encrypted-store lifecycle and backup/recovery; assurance-profile-specific device selection and ceremonies; and desktop hardening.
+Open production deployment decisions include authentication and identity management for other APIs, network protocols for a future split, signing-journal placement and cross-host ownership; production journal-key HSM custody, injection, rotation and historical-key recovery; provider idempotency/result lookup; coordinated rollback detection; privileged-mutation/key-theft resistance; external anchoring and immutable/WORM archive delivery/acknowledgement and retention/compliance; encrypted-store lifecycle and backup/recovery; assurance-profile-specific device selection and ceremonies; and desktop hardening.

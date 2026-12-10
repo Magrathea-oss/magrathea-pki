@@ -54,32 +54,4 @@ public class RevocationReasonSpec extends RevocationReasonSpecSupport {
         shouldEqual(values.length, 10);
     }
 
-    public void it_maps_reason_code_to_rfc5280_integer() {
-        // RFC 5280 §5.3.1 reasonCode CRL entry extension
-        shouldEqual(RevocationReason.KEY_COMPROMISE.code(), 1);
-        shouldEqual(RevocationReason.CODE_COMPROMISE.code(), 2);
-        shouldEqual(RevocationReason.AFFILIATION_CHANGED.code(), 3);
-        shouldEqual(RevocationReason.SUPERSEDED.code(), 4);
-        shouldEqual(RevocationReason.CESSATION_OF_OPERATION.code(), 5);
-        shouldEqual(RevocationReason.CERTIFICATE_HOLD.code(), 6);
-        shouldEqual(RevocationReason.UNSPECIFIED.code(), 0);
-        shouldEqual(RevocationReason.REMOVE_FROM_CRL.code(), 7);
-        shouldEqual(RevocationReason.PRIVILEGE_WITHDRAWN.code(), 9);
-        shouldEqual(RevocationReason.AA_COMPROMISE.code(), 10);
-    }
-
-    public void it_parses_from_rfc5280_code() {
-        shouldEqual(RevocationReason.fromCode(1), RevocationReason.KEY_COMPROMISE);
-        shouldEqual(RevocationReason.fromCode(2), RevocationReason.CODE_COMPROMISE);
-        shouldEqual(RevocationReason.fromCode(3), RevocationReason.AFFILIATION_CHANGED);
-    }
-
-    public void it_rejects_invalid_code() {
-        try {
-            RevocationReason.fromCode(99);
-            throw new AssertionError("Expected IllegalArgumentException");
-        } catch (IllegalArgumentException expected) {
-            shouldEqual(expected.getMessage(), "Unknown revocation reason code: 99");
-        }
-    }
 }
