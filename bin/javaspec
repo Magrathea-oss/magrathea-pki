@@ -5,9 +5,9 @@
 # container while mounting the current working directory as /work.
 #
 # Usage (from the module you want to operate on):
-#   cd trust-engine-domain
-#   ../bin/javaspec describe com.magrathea.trustengine.domain.kms.Key
-#   ../bin/javaspec run --generate --compile
+#   cd trust-engine-kms-domain
+#   ../bin/javaspec describe com.magrathea.trustengine.kms.key.KeyHandle
+#   ../bin/javaspec run --spec-dir target/launcher-spec --generate --compile --profile java21 --release 21
 set -euo pipefail
 
 readonly image="localhost/magrathea-build:fedora42"
