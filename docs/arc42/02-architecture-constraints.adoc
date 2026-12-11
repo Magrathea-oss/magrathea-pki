@@ -8,6 +8,8 @@ gate. Earlier evidence below retains the Boot version from the original run.
 The root build preserves resource filtering, compiler parameter metadata,
 executable JAR packaging and the existing web integration-test execution.
 Validate them with the private CA staging image before release.
+The platform parent manages Reactor Core and Reactor Netty from the same
+release train. The earlier Reactor Core 3.7.3 override is retired in G01.
 
 Status: implementation-informed, with confirmed product constraints and the Spring Boot 4 scaffold baseline.
 
