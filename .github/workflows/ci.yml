@@ -20,4 +20,12 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.0'
+          cache: npm
+          cache-dependency-path: web-ui/package-lock.json
+      - run: npm --prefix web-ui ci
+      - run: npm --prefix web-ui run build
+      - run: npm --prefix web-ui test
       - run: mvn -B --no-transfer-progress -fae verify -DskipITs=false
