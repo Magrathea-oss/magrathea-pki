@@ -19,6 +19,10 @@ Magrathea PKI is a BDD-first Java trust-engine project. The October 2026 `featur
 
 The Key Management application admits versioned `kms-key-base-v1` YAML templates for EC P-256 and AES-256 generation. A template declares the algorithm with its parameter set and the permitted usages. The repository ships an [EC P-256 signing template](config/profiles/kms/key-base/ec-p256-signing.yaml) and an [AES-256 encryption and decryption template](config/profiles/kms/key-base/aes-256-encryption.yaml). Each deployment explicitly approves the templates it makes available. The HAL API and Generate Key page select an authorized revision and display its provenance after reopening. Managed KMS and private X.509 profile paths pass the local Milestone 1 acceptance checks. The private X.509 staging assembly also passes its authenticated container acceptance. [Executable requirement](features/kms/key-base-profiles.feature) · [Verification](docs/arc42/appendix-requirements.adoc#_milestone_1_checkpoint_managed_key_base_profiles).
 
+## General server image
+
+The root `Dockerfile` packages the bootstrap application with Java 21 and pinned build and runtime images. Build from the repository root with `docker build --build-arg SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) -t magrathea-pki:local .`. It packages with tests skipped; run the reactor verification separately. The default profile exposes the health endpoint at `/actuator/health`. For an offline build, pre-populate a Maven repository and use a build engine that can mount it at `/root/.m2/repository` with `MAVEN_OFFLINE=true`. The separately documented private PKI staging image has its own qualified build and deployment procedure.
+
 ## Private PKI staging
 
 The server image exposes an opt-in `private-pki-staging` profile for a single active instance. Build the image with pinned base images and the populated Maven cache:

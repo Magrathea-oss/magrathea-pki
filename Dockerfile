@@ -1,44 +1,21 @@
-# Stage 1: Build from source through Maven
-FROM maven:3.9-eclipse-temurin-21-alpine AS builder
+# The root reactor must be present even when packaging only the bootstrap module.
+FROM docker.io/library/maven:3.9.11-eclipse-temurin-21@sha256:6fdc855a6ed81d288ca7ca37ac6ff5e9308b612485c0801d70b25a858c83d237 AS builder
 
 WORKDIR /build
+COPY . .
+ARG SOURCE_DATE_EPOCH=1796256000
+ARG MAVEN_OFFLINE=false
+RUN if [ "$MAVEN_OFFLINE" = true ]; then offline=-o; else offline=; fi; \
+    mvn $offline -B --no-transfer-progress \
+      -Dproject.build.outputTimestamp="$SOURCE_DATE_EPOCH" \
+      -pl bootstrap-application -am -DskipTests package
 
-# Copy pom.xml files
-COPY pom.xml .
-COPY .mvn/magrathea-platform.xml .mvn/magrathea-platform.xml
-COPY bootstrap-application/pom.xml ./bootstrap-application/
-COPY trust-engine-kms-domain/pom.xml ./trust-engine-kms-domain/
-COPY trust-engine-kms-application/pom.xml ./trust-engine-kms-application/
-COPY trust-engine-kms-infrastructure/pom.xml ./trust-engine-kms-infrastructure/
-COPY trust-engine-x509-domain/pom.xml ./trust-engine-x509-domain/
-COPY trust-engine-x509-application/pom.xml ./trust-engine-x509-application/
-COPY trust-engine-x509-infrastructure/pom.xml ./trust-engine-x509-infrastructure/
-
-# Copy source directories
-COPY bootstrap-application/src ./bootstrap-application/src/
-COPY trust-engine-kms-domain/src ./trust-engine-kms-domain/src/
-COPY trust-engine-kms-application/src ./trust-engine-kms-application/src/
-COPY trust-engine-kms-infrastructure/src ./trust-engine-kms-infrastructure/src/
-COPY trust-engine-x509-domain/src ./trust-engine-x509-domain/src/
-COPY trust-engine-x509-application/src ./trust-engine-x509-application/src/
-COPY trust-engine-x509-infrastructure/src ./trust-engine-x509-infrastructure/src/
-
-# Build and package (skip tests for image build)
-RUN mvn package -DskipTests --no-transfer-progress
-
-# Stage 2: Minimal JRE runtime
-FROM eclipse-temurin:21-jre-alpine AS runtime
+FROM docker.io/library/eclipse-temurin:21-jre@sha256:ca73b4d3961703d6d7830a4361f49ef0478f8f28b39defc07bb72f4cc7f834f6 AS runtime
 
 WORKDIR /app
-
-# Copy only the bootstrapped application JAR
-COPY --from=builder /build/bootstrap-application/target/*.jar app.jar
-
-# Expose port
+COPY --from=builder /build/bootstrap-application/target/bootstrap-application-1.0.0-SNAPSHOT.jar app.jar
+COPY config/profiles /app/profiles
 EXPOSE 8080
-
-# Healthcheck — uses /actuator/health endpoint via wget
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
     CMD wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1
-
 ENTRYPOINT ["java", "-jar", "app.jar"]
