@@ -23,9 +23,9 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 | confirmed
 | Production code and build configuration must remain compatible with Java 21.
 
-| Fingerprinted JavaSpec RC4 artifacts for semantic gates
+| Fingerprinted published JavaSpec artifacts for semantic gates
 | confirmed / implementation-informed test-toolchain constraint
-| A version coordinate alone is insufficient. Clean semantic gates must use the verified mounted `io.github.jvmspec` RC4 JARs at `/root/.m2`: Maven plugin SHA-256 `347dbb2ae78c05a44c2e9b0b3650f1e11894ec7fca4d96baf7ffbddec401ac71` and JavaSpec core/launcher SHA-256 `75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f`. Artifacts available from Maven Central under the same RC4 coordinates have different hashes and fail clean support generation, so provenance checks must fail closed before the build.
+| A version coordinate alone is insufficient. The G01 candidate selects Central-published `1.0.0-RC5` and requires `scripts/verify-javaspec-artifacts` before the semantic reactor. It resolves and checks the SHA-256 of core/launcher `d56102c56f825275c8d033e266c03b1ce0ee025ba2c2a08010712c55c84d7b37`, Maven plugin `a70d4f32beb5bbcac13f73b679d5510f418d193f2929722720117ae1c064c7f5`, and JUnit engine `fff5e8706bcac4db1d72a4a83c48286658e55684c517cf77f89721bab541ddc1`; the launcher also checks the core hash. Previously fingerprinted local RC4 artifacts remain historical evidence: the different Central RC4 bytes fail support generation. ADR 0023 records the qualified candidate selection and its limits.
 
 | Linux ACL utility for ACL-sensitive semantic tests
 | implementation-informed test-environment constraint

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+version=1.0.0-RC5
+repo="${MAVEN_REPO_LOCAL:-${HOME}/.m2/repository}"
+if ! grep -Fq '<javaspec.version>1.0.0-RC5</javaspec.version>' pom.xml; then
+  printf 'JavaSpec version does not match the fingerprint policy\n' >&2
+  exit 1
+fi
+for artifact in javaspec javaspec-maven-plugin javaspec-junit-platform-engine; do
+  ./mvnw -q -B --no-transfer-progress -Dmaven.repo.local="$repo" \
+    org.apache.maven.plugins:maven-dependency-plugin:3.8.1:get \
+    -Dartifact="io.github.jvmspec:${artifact}:${version}" -Dtransitive=false
+done
+printf '%s  %s\n' \
+  d56102c56f825275c8d033e266c03b1ce0ee025ba2c2a08010712c55c84d7b37 "$repo/io/github/jvmspec/javaspec/$version/javaspec-$version.jar" \
+  a70d4f32beb5bbcac13f73b679d5510f418d193f2929722720117ae1c064c7f5 "$repo/io/github/jvmspec/javaspec-maven-plugin/$version/javaspec-maven-plugin-$version.jar" \
+  fff5e8706bcac4db1d72a4a83c48286658e55684c517cf77f89721bab541ddc1 "$repo/io/github/jvmspec/javaspec-junit-platform-engine/$version/javaspec-junit-platform-engine-$version.jar" \
+  | sha256sum --check

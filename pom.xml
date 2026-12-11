@@ -37,7 +37,7 @@
 
         <!-- Testing -->
         <cucumber.version>7.34.4</cucumber.version>
-        <javaspec.version>1.0.0-RC4</javaspec.version>
+        <javaspec.version>1.0.0-RC5</javaspec.version>
         <archunit.version>1.5.0</archunit.version>
         <jacoco.version>0.8.13</jacoco.version>
 

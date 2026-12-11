@@ -28,4 +28,5 @@ jobs:
       - run: npm --prefix web-ui ci
       - run: npm --prefix web-ui run build
       - run: npm --prefix web-ui test
+      - run: ./scripts/verify-javaspec-artifacts
       - run: ./mvnw -B --no-transfer-progress -fae verify -DskipITs=false
