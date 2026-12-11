@@ -160,7 +160,11 @@ source cross-reference] ties its definitions to the programme.
 
 === Current work / Resume here
 
-P00 reviewed 61d847ad2afb8eb70784a8a8a747baff290a938d. Capture the G01 before
-baseline with Java 21 and mvn -B -fae --no-transfer-progress verify -DskipITs=false.
-Then qualify the reproducible private-CA image and authenticated issuance,
-revocation and restart with the same trust profile on the new runtime.
+The G01 candidate uses Spring Boot 4.2.0 on Java 21. Build the locked
+`web-ui` workspace before running
+`mvn -B -fae --no-transfer-progress verify -DskipITs=false`.
+The reactor passed on the P00 baseline and the G01 model. Use
+`scripts/build-private-pki-staging` and the existing staging and software-CA
+runtime acceptance profiles to replay authenticated issuance, revocation
+and durable state on the packaged image. The suite coordination dossier
+records the exact revisions, profiles and evidence.
