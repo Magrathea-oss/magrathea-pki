@@ -1,0 +1,584 @@
+= Suite Goal Traceability
+:toc:
+
+This cross-reference assigns suite work to the product sources below. The feature
+definitions and domain specifications own the behavior. Status words in this appendix
+are declarations in source. P00 performed static inspection. Runtime evidence and
+validation boundaries are described in Chapter 4 and the existing evidence records.
+Line numbers locate definitions in the recorded P00 baseline.
+
+== user-manual-appendices.feature
+
+link:../../features/documentation/user-manual-appendices.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-USER-MANUAL-APPENDICES-001 |G28 |implemented-and-validated |15
+|REQ-USER-MANUAL-APPENDICES-002 |G28 |placeholder |23
+|REQ-USER-MANUAL-APPENDICES-003 |G28 |placeholder |33
+|===
+
+== key-audit.feature
+
+link:../../features/kms/key-audit.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-KMS-KEY-AUDIT-001 |G19 |implemented-and-validated |36
+|REQ-KMS-KEY-AUDIT-002 |G19 |partial |52, 101, 108, 114, 120, 131, 137, 149, 155, 161, 167, 285, 291
+|REQ-KMS-KEY-AUDIT-010 |G19 |partial |72, 84, 120, 137, 149, 274, 297, 308, 319, 325, 331, 342
+|REQ-KMS-KEY-AUDIT-003 |G19 |implemented-and-validated |173, 186
+|REQ-KMS-KEY-AUDIT-005 |G19 |implemented-and-validated |193, 203
+|REQ-KMS-KEY-AUDIT-006 |G19 |partial |210
+|REQ-KMS-KEY-AUDIT-007 |G19 |partial |222
+|REQ-KMS-KEY-AUDIT-008 |G19 |partial |244
+|REQ-KMS-KEY-AUDIT-009 |G19 |partial |256
+|REQ-KMS-KEY-AUDIT-011 |G19 |partial |348
+|REQ-KMS-KEY-AUDIT-012 |G19 |partial |358
+|REQ-KMS-KEY-AUDIT-013 |G19 |partial |381
+|REQ-KMS-KEY-AUDIT-014 |G19 |partial |393
+|REQ-KMS-KEY-AUDIT-015 |G19 |partial |417
+|REQ-KMS-KEY-AUDIT-016 |G19 |partial |435
+|REQ-KMS-KEY-AUDIT-017 |G19 |partial |458
+|REQ-KMS-KEY-AUDIT-004 |G19 |implemented-and-validated |496, 528, 535, 553, 576, 597, 634, 657, 687, 695, 702, 717
+|===
+
+== key-base-profiles.feature
+
+link:../../features/kms/key-base-profiles.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-KMS-KEY-BASE-PROFILE-001 |G19 |implemented-and-validated |9, 18, 27, 45, 52
+|REQ-KMS-KEY-BASE-PROFILE-HTTP-001 |G19 |implemented-and-validated |64, 70, 80, 86
+|REQ-KMS-KEY-BASE-PROFILE-WEB-001 |G19 |implemented-and-validated |93
+|===
+
+== key-encryption.feature
+
+link:../../features/kms/key-encryption.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-KMS-ENCRYPTION-001 |G19 |partial |27, 62, 69
+|REQ-KMS-ENCRYPTION-002 |G19 |implemented-and-validated |75
+|REQ-KMS-ENCRYPTION-003 |G19 |implemented-and-validated |87
+|REQ-KMS-ENCRYPTION-004 |G19 |implemented-and-validated |104
+|REQ-KMS-ENCRYPTION-005 |G19 |partial |137, 228, 235, 241, 247
+|REQ-KMS-ENCRYPTION-006 |G19 |partial |253
+|REQ-KMS-ENCRYPTION-007 |G19 |partial |265, 296, 304
+|===
+
+== key-handle-admission.feature
+
+link:../../features/kms/key-handle-admission.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-KMS-ENCRYPTION-001 |G19 |partial |9, 15, 29
+|===
+
+== key-import.feature
+
+link:../../features/kms/key-import.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-KMS-KEY-IMPORT-001 |G19 |placeholder |22
+|REQ-KMS-KEY-IMPORT-002 |G19 |placeholder |37
+|REQ-KMS-KEY-IMPORT-003 |G19 |implemented-and-validated |52
+|REQ-KMS-KEY-IMPORT-004 |G19 |implemented-and-validated |67
+|REQ-KMS-KEY-IMPORT-005 |G19 |implemented-and-validated |75
+|REQ-KMS-KEY-IMPORT-006 |G19 |placeholder |87
+|===
+
+== key-lifecycle.feature
+
+link:../../features/kms/key-lifecycle.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-KMS-KEY-LIFECYCLE-001 |G19 |implemented-and-validated |28
+|REQ-KMS-KEY-LIFECYCLE-002 |G19 |partial |49
+|REQ-KMS-KEY-LIFECYCLE-003 |G19 |placeholder |80
+|REQ-KMS-KEY-LIFECYCLE-004 |G19 |implemented-and-validated |87
+|REQ-KMS-KEY-LIFECYCLE-005 |G19 |implemented-and-validated |94
+|REQ-KMS-KEY-LIFECYCLE-006 |G19 |implemented-and-validated |104
+|REQ-KMS-KEY-LIFECYCLE-007 |G19 |implemented-and-validated |111
+|REQ-KMS-KEY-LIFECYCLE-008 |G19 |partial |125
+|===
+
+== key-policy.feature
+
+link:../../features/kms/key-policy.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-KMS-KEY-POLICY-001 |G19 |partial |27
+|REQ-KMS-KEY-POLICY-002 |G19 |implemented-and-validated |47
+|REQ-KMS-KEY-POLICY-003 |G19 |placeholder |74
+|REQ-KMS-KEY-POLICY-004 |G19 |placeholder |82
+|REQ-KMS-KEY-POLICY-005 |G19 |implemented-and-validated |90
+|REQ-KMS-KEY-POLICY-006 |G19 |implemented-and-validated |117
+|===
+
+== key-signing.feature
+
+link:../../features/kms/key-signing.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-KMS-SIGNING-001 |G19 |implemented-and-validated |24
+|REQ-KMS-SIGNING-002 |G19 |implemented-and-validated |32
+|REQ-KMS-SIGNING-003 |G19 |implemented-and-validated |40
+|REQ-KMS-SIGNING-004 |G19 |implemented-and-validated |49
+|REQ-KMS-SIGNING-005 |G19 |implemented-and-validated |57
+|REQ-KMS-SIGNING-006 |G19 |implemented-and-validated |71
+|REQ-KMS-SIGNING-007 |G19 |implemented-and-validated |82
+|===
+
+== post-quantum-algorithms.feature
+
+link:../../features/kms/post-quantum-algorithms.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-KMS-PQC-KEM-001 |G20 |implemented-and-validated |8
+|REQ-KMS-PQC-SIGNING-001 |G20 |implemented-and-validated |24
+|===
+
+== post-quantum-custody-qualification.feature
+
+link:../../features/kms/post-quantum-custody-qualification.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-KMS-PQC-CUSTODY-001 |G20 |not-implemented |9, 18
+|===
+
+== restricted-plaintext-custody.feature
+
+link:../../features/kms/restricted-plaintext-custody.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-KMS-PLAINTEXT-CUSTODY-001 |G19 |implemented-and-validated |33
+|REQ-KMS-PLAINTEXT-CUSTODY-002 |G19 |implemented-and-validated |41
+|REQ-KMS-PLAINTEXT-CUSTODY-003 |G19 |implemented-and-validated |50
+|REQ-KMS-PLAINTEXT-CUSTODY-004 |G19 |implemented-and-validated |61
+|REQ-KMS-PLAINTEXT-CUSTODY-005 |G19 |implemented-and-validated |72
+|REQ-KMS-PLAINTEXT-CUSTODY-006 |G19 |implemented-and-validated |82
+|REQ-KMS-PLAINTEXT-CUSTODY-007 |G19 |implemented-and-validated |93
+|REQ-KMS-PLAINTEXT-CUSTODY-008 |G19 |implemented-and-validated |109
+|REQ-KMS-PLAINTEXT-CUSTODY-009 |G19 |implemented-and-validated |118, 128, 134
+|REQ-KMS-PLAINTEXT-CUSTODY-010 |G19 |implemented-and-validated |141
+|REQ-KMS-PLAINTEXT-CUSTODY-011 |G19 |implemented-and-validated |151
+|REQ-KMS-PLAINTEXT-CUSTODY-012 |G19 |implemented-and-validated |170
+|REQ-KMS-PLAINTEXT-CUSTODY-013 |G19 |implemented-and-validated |187
+|REQ-KMS-PLAINTEXT-CUSTODY-014 |G19 |implemented-and-validated |202
+|REQ-KMS-PLAINTEXT-CUSTODY-015 |G19 |implemented-and-validated |223
+|REQ-KMS-PLAINTEXT-CUSTODY-016 |G19 |implemented-and-validated |244
+|REQ-KMS-PLAINTEXT-CUSTODY-017 |G19 |implemented-and-validated |256
+|===
+
+== cryptographic-operation-profiles.feature
+
+link:../../features/platform/cryptographic-operation-profiles.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-PLATFORM-CRYPTO-PROFILE-001 |G20 |partial |15, 28, 35, 55, 69, 76, 94, 108, 114, 127, 144, 157, 163, 176, 193, 211, 223, 232
+|===
+
+== private-ca-web-console.feature
+
+link:../../features/platform/private-ca-web-console.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-PLATFORM-PRIVATE-CA-WEB-001 |G28 |implemented-and-validated |5
+|REQ-PLATFORM-PRIVATE-CA-WEB-002 |G28 |implemented-and-validated |12
+|===
+
+== private-pki-staging.feature
+
+link:../../features/platform/private-pki-staging.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-PLATFORM-PRIVATE-STAGING-001 |G18 |implemented-and-validated |10, 21, 31
+|REQ-PLATFORM-PRIVATE-STAGING-002 |G18 |implemented-and-validated |42
+|REQ-PLATFORM-PRIVATE-STAGING-003 |G18 |implemented-and-validated |49
+|REQ-PLATFORM-PRIVATE-STAGING-004 |G18 |implemented-and-validated |58
+|REQ-PLATFORM-PRIVATE-STAGING-005 |G18 |implemented-and-validated |66, 78
+|REQ-PLATFORM-PRIVATE-STAGING-006 |G18 |implemented-and-validated |90
+|===
+
+== product-delivery-variants.feature
+
+link:../../features/platform/product-delivery-variants.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-PLATFORM-PRODUCT-DELIVERY-001 |G28 |partial |20
+|REQ-PLATFORM-PRODUCT-DELIVERY-002 |G28 |implemented-and-validated |28
+|REQ-PLATFORM-PRODUCT-DELIVERY-003 |G28 |partial |41
+|REQ-PLATFORM-PRODUCT-DELIVERY-004 |G28 |partial |48
+|REQ-PLATFORM-PRODUCT-DELIVERY-005 |G28 |partial |66
+|REQ-PLATFORM-PRODUCT-DELIVERY-006 |G28 |implemented-and-validated |79
+|REQ-PLATFORM-PRODUCT-DELIVERY-007 |G28 |implemented-and-validated |86
+|REQ-PLATFORM-PRODUCT-DELIVERY-008 |G28 |implemented-and-validated |94
+|REQ-PLATFORM-PRODUCT-DELIVERY-009 |G28 |placeholder |102
+|REQ-PLATFORM-PRODUCT-DELIVERY-010 |G28 |placeholder |110
+|===
+
+== software-ca-production.feature
+
+link:../../features/platform/software-ca-production.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-PLATFORM-SOFTWARE-CA-001 |G18 |implemented-and-validated |9, 17
+|REQ-PLATFORM-SOFTWARE-CA-002 |G18 |implemented-and-validated |24
+|REQ-PLATFORM-SOFTWARE-CA-003 |G18 |implemented-and-validated |35, 58
+|REQ-PLATFORM-SOFTWARE-CA-004 |G18 |implemented-and-validated |43, 65
+|REQ-PLATFORM-SOFTWARE-CA-005 |G18 |implemented-and-validated |49
+|===
+
+== web-interface.feature
+
+link:../../features/platform/web-interface.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-PLATFORM-WEB-INTERFACE-001 |G28 |implemented-and-validated |22
+|REQ-PLATFORM-WEB-INTERFACE-002 |G28 |implemented-and-validated |34
+|REQ-PLATFORM-WEB-INTERFACE-003 |G28 |implemented-and-validated |43
+|REQ-PLATFORM-WEB-INTERFACE-004 |G28 |implemented-and-validated |51
+|REQ-PLATFORM-WEB-INTERFACE-005 |G28 |partial |59
+|REQ-PLATFORM-WEB-INTERFACE-006 |G28 |partial |69
+|REQ-PLATFORM-WEB-INTERFACE-007 |G28 |partial |79
+|REQ-PLATFORM-WEB-INTERFACE-008 |G28 |partial |88
+|REQ-PLATFORM-WEB-INTERFACE-009 |G28 |partial |97
+|REQ-PLATFORM-WEB-INTERFACE-010 |G28 |absent |106
+|REQ-PLATFORM-WEB-INTERFACE-011 |G28 |absent |115
+|REQ-PLATFORM-WEB-INTERFACE-012 |G28 |absent |124
+|REQ-PLATFORM-WEB-INTERFACE-013 |G28 |partial |130
+|REQ-PLATFORM-WEB-INTERFACE-014 |G28 |partial |139
+|REQ-PLATFORM-WEB-INTERFACE-015 |G28 |absent |149
+|REQ-PLATFORM-WEB-INTERFACE-016 |G28 |partial |158
+|REQ-PLATFORM-WEB-INTERFACE-017 |G28 |partial |174
+|REQ-PLATFORM-WEB-INTERFACE-018 |G28 |partial |184
+|REQ-PLATFORM-WEB-INTERFACE-019 |G28 |partial |194
+|REQ-PLATFORM-WEB-INTERFACE-020 |G28 |partial |203
+|REQ-PLATFORM-WEB-INTERFACE-021 |G28 |partial |213
+|REQ-PLATFORM-WEB-INTERFACE-022 |G28 |partial |222
+|REQ-PLATFORM-WEB-INTERFACE-023 |G28 |partial |231
+|===
+
+== ca-hierarchy.feature
+
+link:../../features/x509/ca-hierarchy.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-X509-CA-HIERARCHY-001 |G18 |partial |22
+|REQ-X509-CA-HIERARCHY-002 |G18 |partial |35
+|REQ-X509-CA-HIERARCHY-003 |G18 |implemented-and-validated |50
+|REQ-X509-CA-HIERARCHY-004 |G18 |implemented-and-validated |62
+|REQ-X509-CA-HIERARCHY-005 |G18 |implemented-and-validated |75
+|REQ-X509-CA-HIERARCHY-006 |G18 |implemented-and-validated |84
+|REQ-X509-CA-HIERARCHY-007 |G18 |partial |94
+|REQ-X509-CA-HIERARCHY-008 |G18 |partial |108
+|===
+
+== certificate-distribution.feature
+
+link:../../features/x509/certificate-distribution.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-X509-CERT-DISTRIBUTION-001 |G18 |partial |20
+|REQ-X509-CERT-DISTRIBUTION-002 |G18 |partial |29
+|REQ-X509-CERT-DISTRIBUTION-003 |G18 |partial |39
+|REQ-X509-CERT-DISTRIBUTION-004 |G18 |partial |51
+|REQ-X509-CERT-DISTRIBUTION-005 |G18 |partial |60
+|REQ-X509-CERT-DISTRIBUTION-006 |G18 |partial |67
+|===
+
+== certificate-issuance.feature
+
+link:../../features/x509/certificate-issuance.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-X509-CERT-ISSUANCE-001 |G18 |implemented-and-validated |25
+|REQ-X509-CERT-ISSUANCE-002 |G18 |implemented-and-validated |38
+|REQ-X509-CERT-ISSUANCE-003 |G18 |implemented-and-validated |51
+|REQ-X509-CERT-ISSUANCE-004 |G18 |partial |66
+|REQ-X509-CERT-ISSUANCE-005 |G18 |partial |83
+|REQ-X509-CERT-ISSUANCE-006 |G18 |partial |92
+|REQ-X509-CERT-ISSUANCE-007 |G18 |partial |102
+|REQ-X509-CERT-ISSUANCE-008 |G18 |partial |110
+|REQ-X509-CERT-ISSUANCE-009 |G18 |partial |118
+|REQ-X509-CERT-ISSUANCE-010 |G18 |partial |127
+|REQ-X509-CERT-ISSUANCE-011 |G18 |implemented-and-validated |136
+|REQ-X509-CERT-ISSUANCE-012 |G18 |implemented-and-validated |147
+|===
+
+== certificate-profile-catalog.feature
+
+link:../../features/x509/certificate-profile-catalog.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-PLATFORM-WEB-INTERFACE-021 |G20 |partial |15
+|===
+
+== certificate-profile-integrity.feature
+
+link:../../features/x509/certificate-profile-integrity.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-X509-PROFILE-INTEGRITY-001 |G20 |implemented-and-validated |23, 47, 63
+|REQ-X509-PROFILE-INTEGRITY-002 |G20 |implemented-and-validated |74
+|REQ-X509-PROFILE-INTEGRITY-003 |G20 |implemented-and-validated |83
+|REQ-X509-PROFILE-INTEGRITY-004 |G20 |implemented-and-validated |93
+|REQ-X509-PROFILE-INTEGRITY-005 |G20 |implemented-and-validated |101
+|REQ-X509-PROFILE-INTEGRITY-006 |G20 |implemented-and-validated |109
+|REQ-X509-PROFILE-INTEGRITY-007 |G20 |implemented-and-validated |117
+|REQ-X509-PROFILE-INTEGRITY-008 |G20 |implemented-and-validated |130
+|REQ-X509-PROFILE-INTEGRITY-009 |G20 |implemented-and-validated |143
+|REQ-X509-PROFILE-INTEGRITY-010 |G20 |implemented-and-validated |150
+|REQ-X509-PROFILE-INTEGRITY-011 |G20 |implemented-and-validated |164
+|REQ-X509-PROFILE-INTEGRITY-012 |G20 |implemented-and-validated |178
+|REQ-X509-PROFILE-INTEGRITY-013 |G20 |implemented-and-validated |186
+|REQ-X509-PROFILE-INTEGRITY-014 |G20 |implemented-and-validated |200
+|REQ-X509-PROFILE-INTEGRITY-015 |G20 |implemented-and-validated |214
+|REQ-X509-PROFILE-INTEGRITY-016 |G20 |implemented-and-validated |229
+|===
+
+== certificate-profile-lifecycle.feature
+
+link:../../features/x509/certificate-profile-lifecycle.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-X509-PROFILE-LIFECYCLE-001 |G20 |partial |29, 62, 99, 120
+|REQ-X509-PROFILE-LIFECYCLE-002 |G20 |not-implemented |125
+|REQ-X509-PROFILE-LIFECYCLE-003 |G20 |not-implemented |135
+|REQ-X509-PROFILE-LIFECYCLE-004 |G20 |not-implemented |143
+|REQ-X509-PROFILE-LIFECYCLE-005 |G20 |not-implemented |151
+|REQ-X509-PROFILE-LIFECYCLE-006 |G20 |not-implemented |159
+|REQ-X509-PROFILE-LIFECYCLE-007 |G20 |not-implemented |167
+|REQ-X509-PROFILE-LIFECYCLE-008 |G20 |not-implemented |176
+|REQ-X509-PROFILE-LIFECYCLE-009 |G20 |not-implemented |185
+|===
+
+== certificate-revocation.feature
+
+link:../../features/x509/certificate-revocation.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-X509-CERT-REVOCATION-001 |G18 |partial |23
+|REQ-X509-CERT-REVOCATION-002 |G18 |partial |36
+|REQ-X509-CERT-REVOCATION-003 |G18 |partial |50, 61, 80
+|REQ-X509-CERT-REVOCATION-004 |G18 |partial |86
+|REQ-X509-CERT-REVOCATION-005 |G18 |partial |95
+|REQ-X509-CERT-REVOCATION-006 |G18 |partial |104
+|REQ-X509-CERT-REVOCATION-007 |G18 |partial |114
+|REQ-X509-CERT-REVOCATION-008 |G18 |partial |126, 135
+|REQ-X509-CERT-REVOCATION-009 |G18 |partial |141
+|REQ-X509-CERT-REVOCATION-010 |G18 |partial |148
+|REQ-PLATFORM-CRYPTO-PROFILE-001 |G18 |partial |155, 161, 172, 183, 194, 200, 212, 224, 235, 246
+|===
+
+== csr-handling.feature
+
+link:../../features/x509/csr-handling.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-X509-CSR-HANDLING-001 |G18 |partial |21
+|REQ-X509-CSR-HANDLING-002 |G18 |implemented-and-validated |32
+|REQ-X509-CSR-HANDLING-003 |G18 |implemented-and-validated |41
+|REQ-X509-CSR-HANDLING-004 |G18 |implemented-and-validated |49
+|REQ-X509-CSR-HANDLING-005 |G18 |implemented-and-validated |57
+|REQ-X509-CSR-HANDLING-006 |G18 |implemented-and-validated |71
+|REQ-X509-CSR-HANDLING-007 |G18 |partial |84
+|REQ-X509-CSR-HANDLING-008 |G18 |implemented-and-validated |98
+|REQ-PLATFORM-CRYPTO-PROFILE-001 |G18 |partial |106, 112, 118, 124
+|===
+
+== deployment-policy-snapshots.feature
+
+link:../../features/x509/deployment-policy-snapshots.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-X509-DEPLOYMENT-POLICY-001 |G20 |implemented-and-validated |21
+|REQ-X509-DEPLOYMENT-POLICY-002 |G20 |implemented-and-validated |33
+|REQ-X509-DEPLOYMENT-POLICY-003 |G20 |implemented-and-validated |47
+|REQ-X509-DEPLOYMENT-POLICY-004 |G20 |implemented-and-validated |63
+|REQ-X509-DEPLOYMENT-POLICY-005 |G20 |implemented-and-validated |81
+|REQ-X509-DEPLOYMENT-POLICY-006 |G20 |implemented-and-validated |91
+|REQ-X509-DEPLOYMENT-POLICY-007 |G20 |implemented-and-validated |112
+|REQ-X509-DEPLOYMENT-POLICY-008 |G20 |implemented-and-validated |123
+|REQ-X509-DEPLOYMENT-POLICY-009 |G20 |implemented-and-validated |133
+|REQ-X509-DEPLOYMENT-POLICY-010 |G20 |implemented-and-validated |141
+|REQ-X509-DEPLOYMENT-POLICY-011 |G20 |implemented-and-validated |162
+|REQ-X509-DEPLOYMENT-POLICY-012 |G20 |implemented-and-validated |171
+|REQ-X509-DEPLOYMENT-POLICY-013 |G20 |placeholder |192
+|REQ-X509-DEPLOYMENT-POLICY-014 |G20 |placeholder |198
+|REQ-X509-DEPLOYMENT-POLICY-015 |G20 |placeholder |204
+|REQ-X509-DEPLOYMENT-POLICY-016 |G20 |placeholder |210
+|===
+
+== post-quantum-certification.feature
+
+link:../../features/x509/post-quantum-certification.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-X509-PQC-ISSUER-001 |G20 |implemented-and-validated |14, 26
+|REQ-X509-PQC-ISSUER-002 |G20 |implemented-and-validated |43
+|===
+
+== subject-public-key-profile-taxonomy.feature
+
+link:../../features/x509/subject-public-key-profile-taxonomy.feature[Source]
+
+[cols="2,1,2,4",options="header"]
+|===
+|Requirement ID |Goal |Declared status |Definition lines
+|REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-001 |G20 |implemented-and-validated |17
+|REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-002 |G20 |implemented-and-validated |43
+|REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-003 |G20 |implemented-and-validated |60
+|REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-004 |G20 |implemented-and-validated |75
+|REQ-X509-SUBJECT-PUBLIC-KEY-PROFILE-005 |G20 |implemented-and-validated |87
+|===
+
+== Focused specifications
+
+These files retain their domain or mechanism scope. The assigned goal must preserve
+their behavior and reconcile relevant examples with product acceptance at its own gate.
+
+[cols="4,1",options="header"]
+|===
+|Specification |Goal
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventSpec.java[AesKeyUseAuditEventSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditEventTypeSpec.java[AesKeyUseAuditEventTypeSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesKeyUseAuditOutcomeSpec.java[AesKeyUseAuditOutcomeSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/AesOperationFailureCodeSpec.java[AesOperationFailureCodeSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/KmsEncryptionSchemeSpec.java[KmsEncryptionSchemeSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceAuthoritySpec.java[NonceAuthoritySpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceAuthorityStateSpec.java[NonceAuthorityStateSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceFixedFieldSpec.java[NonceFixedFieldSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/encryption/NonceHighWaterSpec.java[NonceHighWaterSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/DestructionOperationIdSpec.java[DestructionOperationIdSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyHandleSpec.java[KeyHandleSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyLifecycleStateSpec.java[KeyLifecycleStateSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpec.java[KeyMetadataSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KeyOriginSpec.java[KeyOriginSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyAlgorithmSpec.java[KmsKeyAlgorithmSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/key/KmsKeyUsageSpec.java[KmsKeyUsageSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDecisionEffectSpec.java[PolicyDecisionEffectSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDecisionSpec.java[PolicyDecisionSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyDenialEventSpec.java[PolicyDenialEventSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyEffectSpec.java[PolicyEffectSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyEvaluationIdSpec.java[PolicyEvaluationIdSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyEvaluatorSpec.java[PolicyEvaluatorSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyIdSpec.java[PolicyIdSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyOperationSpec.java[PolicyOperationSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleIdSpec.java[PolicyRuleIdSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyRuleSpec.java[PolicyRuleSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicySnapshotSpec.java[PolicySnapshotSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/policy/PolicyVersionSpec.java[PolicyVersionSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventIdSpec.java[SigningAuditEventIdSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningAuditEventTypeSpec.java[SigningAuditEventTypeSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningFailureResultSpec.java[SigningFailureResultSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationIdSpec.java[SigningOperationIdSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationKindSpec.java[SigningOperationKindSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningOperationStateSpec.java[SigningOperationStateSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestBindingSpec.java[SigningRequestBindingSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningRequestFingerprintSpec.java[SigningRequestFingerprintSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningSchemeSpec.java[SigningSchemeSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalOutcomeSpec.java[SigningTerminalOutcomeSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningTerminalResultSpec.java[SigningTerminalResultSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/com/magrathea/trustengine/kms/signing/SigningUncertainResultSpec.java[SigningUncertainResultSpec] |G19
+|link:../../trust-engine-kms-domain/src/test/java/spec/spec/com/magrathea/trustengine/kms/key/KeyMetadataSpecSpec.java[KeyMetadataSpecSpec] |G19
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/ca/authority/CertificationAuthoritySpec.java[CertificationAuthoritySpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/ca/hierarchy/CaEntrySpec.java[CaEntrySpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/ca/hierarchy/CaHierarchyErrorSpec.java[CaHierarchyErrorSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/ca/hierarchy/CaHierarchyServiceSpec.java[CaHierarchyServiceSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/ca/hierarchy/CaHierarchySpec.java[CaHierarchySpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/ca/hierarchy/CaIdentitySpec.java[CaIdentitySpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/ca/hierarchy/CaIssuerCertificateFactsSpec.java[CaIssuerCertificateFactsSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/ca/identity/CaIdSpec.java[CaIdSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/authority/CertificateLifecycleVersionSpec.java[CertificateLifecycleVersionSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/authority/CertificateSpec.java[CertificateSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/authority/CertificateStatusSpec.java[CertificateStatusSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/csr/CertificateTemplateServiceSpec.java[CertificateTemplateServiceSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/csr/CertificateTemplateSpec.java[CertificateTemplateSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/identity/CertificateIdSpec.java[CertificateIdSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/issuance/IssuanceServiceSpec.java[IssuanceServiceSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/revocation/CertificateStatusSpec.java[CertificateStatusSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/revocation/CrlEntrySpec.java[CrlEntrySpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/revocation/CrlServiceSpec.java[CrlServiceSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/revocation/CrlSpec.java[CrlSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/revocation/OcspServiceSpec.java[OcspServiceSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/revocation/RevocationReasonSpec.java[RevocationReasonSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/certificate/revocation/RevocationRecordSpec.java[RevocationRecordSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/deployment/policy/DeploymentPolicyIdSpec.java[DeploymentPolicyIdSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/deployment/policy/DeploymentPolicySchemaVersionSpec.java[DeploymentPolicySchemaVersionSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/deployment/policy/DeploymentPolicySnapshotSpec.java[DeploymentPolicySnapshotSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/deployment/policy/EvaluationResultSpec.java[EvaluationResultSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/deployment/policy/PolicyEvaluatorSpec.java[PolicyEvaluatorSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/deployment/policy/PolicyRuleSpec.java[PolicyRuleSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/deployment/policy/ValidatorCatalogSpec.java[ValidatorCatalogSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/deployment/policy/ValidatorCatalogVersionSpec.java[ValidatorCatalogVersionSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/deployment/policy/ValidatorIdSpec.java[ValidatorIdSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/BasicConstraintsSpec.java[BasicConstraintsSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIdSpec.java[CertificateProfileIdSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileIntegrityResultSpec.java[CertificateProfileIntegrityResultSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileLifecycleStateSpec.java[CertificateProfileLifecycleStateSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/CertificateProfileSpec.java[CertificateProfileSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ExtendedKeyUsageSpec.java[ExtendedKeyUsageSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/KeyUsageSpec.java[KeyUsageSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectPublicKeyProfileSpec.java[SubjectPublicKeyProfileSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/SubjectTemplateSpec.java[SubjectTemplateSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/ValidityDaysSpec.java[ValidityDaysSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/lifecycle/CertificateProfileLifecycleSpec.java[CertificateProfileLifecycleSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/profile/lifecycle/ProfileLifecycleIdSpec.java[ProfileLifecycleIdSpec] |G18
+|link:../../trust-engine-x509-domain/src/test/java/spec/com/magrathea/trustengine/x509/signing/keyreference/SigningKeyReferenceSpec.java[SigningKeyReferenceSpec] |G18
+|===

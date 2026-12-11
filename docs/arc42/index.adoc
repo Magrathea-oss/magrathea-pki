@@ -33,6 +33,7 @@ The authenticated private X.509 staging assembly passes its container replacemen
 * xref:11-risks-and-technical-debt.adoc[11. Risks and Technical Debt]
 * xref:12-glossary.adoc[12. Glossary]
 * xref:appendix-requirements.adoc[Appendix: Requirements]
+* xref:appendix-suite-goal-traceability.adoc[Appendix: Suite Goal Traceability]
 
 == Related Architecture Models
 
@@ -45,8 +46,8 @@ The authenticated private X.509 staging assembly passes its container replacemen
 | Gap | Status | Next Action
 
 | Chapter 1 context wording
-| needs-review / blocked on explicit user confirmation
-| Chapter 1 retains its previously confirmed “three separate downstream bounded contexts” wording, while accepted ADR 0015 and later chapters define exactly two bounded contexts: upstream Key Management and downstream PKI with X.509, CVC, and SSH protocol modules. Confirm the Chapter 1 wording before `arc42` changes it.
+| reconciled in P00
+| Chapter 1 and accepted ADR 0015 identify upstream Key Management and downstream PKI, with X.509, CVC, and SSH protocol modules inside PKI.
 
 | ADR follow-ups
 | actionable
