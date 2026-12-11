@@ -1,5 +1,7 @@
 # Magrathea PKI
 
+Use the checked-in Maven Wrapper to select Maven 3.9.11 and verify its distribution checksum. Java 21 is required.
+
 Magrathea PKI is a BDD-first Java trust-engine project. The October 2026 `features/**` baseline inventory recorded 193 repository-unique requirement IDs across 203 scenario definitions (41 `Scenario Outline`s), expanding to 454 cases. The scenario-definition status counts are 108 `@implemented-and-validated`, 69 `@partial`, 14 `@placeholder`, 8 `@not-implemented`, and 4 `@absent`. By directory: `features/kms` has 7 files / 78 scenario definitions / 265 cases (52 implemented, 20 partial, 6 placeholder), `features/x509` 9 / 89 / 141 (47 implemented, 30 partial, 8 not implemented, 4 placeholder), `features/platform` 2 / 33 / 45 (8 implemented, 19 partial, 2 placeholder, 4 absent), and `features/documentation` 1 / 3 / 3 (1 implemented, 2 placeholder). The serialization-affected signing, policy, lifecycle, and encryption declarations remain `@partial` despite green bounded behavior evidence; placeholders and partial declarations are not complete support. Audited `SIGN_PREHASHED` remains absent.
 
 `python3 scripts/requirement-execution-matrix.py` reconciles the 203 scenario definitions against fresh Surefire execution: 123 scenario definitions have executed evidence in the default reactor, 54 are tag-excluded, and 26 have no runner. Six `@implemented-and-validated` requirement IDs still lack executed evidence (web-interface `001`–`004`, user-manual appendices `001`, product-delivery variants `002` — open defect D-002). Reproducible-baseline and corrective-slice evidence lives in `docs/baselines/`: `BL-PKI-M0-REPRODUCIBLE-BASELINE-20260930-001` (Java 21 and Maven 3.9.16 baseline at `76009204`, defects D-001 through D-012), `BL-PKI-X509-PATHLEN-ZERO-20260930-001` (CA `pathLenConstraint` encoding, D-005 closed), and `BL-PKI-KMS-ACCEPTANCE-RUNNER-EXECUTION-20260930-001` (D-003 and D-004 closed). Key-import responsibility relocation is recorded in `BL-PKI-M2-KMS-KEY-IMPORT-APPLICATION-BOUNDARY-20261020-001`. At the October 2026 baseline the full reactor was green: 63 KMS-domain and 305 X.509-domain JavaSpec tests, 19 architecture rules, 261 executed KMS acceptance pickles, 100 executed X.509 acceptance pickles, 3 web acceptance tests, and 44 declared `@Suite` runners with 0 dormant (21 generated `@partial` validation-mode runners execute only under `-P partial-acceptance`). Latest full-root Maven evidence is recorded in `BL-PKI-M2-X509-CSR-PROTOCOL-DOCUMENT-AND-SAN-BOUNDARY-20261020-001`; earlier evidence is recorded in `BL-PKI-M2-KMS-MAGRAEAD-ENVELOPE-BOUNDARY-20261020-001`; related slice receipts include `BL-PKI-M2-X509-CERTIFICATE-PROFILE-IDENTITY-DIGEST-BOUNDARY-20261020-001`, `BL-PKI-M2-X509-CSR-INPUT-COMMAND-CLEANUP-20261020-001`, `BL-PKI-M2-X509-CSR-SIGNATURE-VALIDATION-BOUNDARY-20261020-001`, the CSR protocol-document/SAN boundary `BL-PKI-M2-X509-CSR-PROTOCOL-DOCUMENT-AND-SAN-BOUNDARY-20261020-001`, and the CA hierarchy fake-behavior stop `BL-PKI-M2-X509-CA-HIERARCHY-FAKE-BEHAVIOR-STOP-20261020-001`.
@@ -49,7 +51,7 @@ The operator posts the PKCS#10 document to `/api/staging/v1/certificates` with `
 Run the authenticated client acceptance against a locally built image:
 
 ```bash
-mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+./mvnw -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
   -Dtest=StagingJourneyAcceptance -Dsurefire.failIfNoSpecifiedTests=false \
   -Dpki.staging.image=localhost/magrathea-pki:staging test
 ```
@@ -65,9 +67,9 @@ The profile set selects the [managed key base](config/profiles/kms/key-base/mlds
 The application test uses an independent OpenSSL installation with ML-DSA support. The HTTPS acceptance uses a JDK 25 PKIX client. Build the local image with the staging build command and the tag `localhost/magrathea-pki:mldsa-pilot`. With Java 21 and a populated Maven cache, run:
 
 ```bash
-mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+./mvnw -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
   -Dtest=MlDsaPilotAcceptance -Dsurefire.failIfNoSpecifiedTests=false test
-mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+./mvnw -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
   -Dtest=StagingJourneyAcceptance -Dsurefire.failIfNoSpecifiedTests=false \
   -Djvm="$JAVA25/bin/java" -Dpki.staging.profileSet=mldsa-65-lab \
   -Dpki.staging.image=localhost/magrathea-pki:mldsa-pilot test
@@ -84,7 +86,7 @@ Key Management also supports ML-KEM-512, ML-KEM-768 and ML-KEM-1024 through `Pro
 Use Java 21 and an OpenSSL version supporting ML-KEM and SLH-DSA. Run the application and interoperability acceptance:
 
 ```bash
-mvn -o -B --no-transfer-progress \
+./mvnw -o -B --no-transfer-progress \
   -pl trust-engine-kms-acceptance-tests,trust-engine-x509-acceptance-tests -am \
   -Dtest=PostQuantumKmsAcceptance,MlDsaPilotAcceptance \
   -Dsurefire.failIfNoSpecifiedTests=false test
@@ -93,7 +95,7 @@ mvn -o -B --no-transfer-progress \
 With the local image built using the staging build command, the authenticated SLH-DSA journey runs with:
 
 ```bash
-mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
+./mvnw -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
   -Dtest=StagingJourneyAcceptance -Dsurefire.failIfNoSpecifiedTests=false \
   -Dpki.staging.profileSet=slhdsa-shake-256f-lab \
   -Dpki.staging.image=localhost/magrathea-pki:pqc-lab test
@@ -130,7 +132,7 @@ podman run --rm --network=none --userns=keep-id:uid=10001,gid=10001 \
 To rotate the issuing CA, keep the root ID and set a new `magrathea.staging.intermediate-id`. Approve the old intermediate ID in `magrathea.software.retained-issuer-ids`. The service retains the old chain and issuer-scoped revocations. It initializes the new intermediate when the next authorized enrollment arrives. The validated profile supports up to 16 explicitly retained issuers.
 
 ```bash
-mvn -o -B --no-transfer-progress \
+./mvnw -o -B --no-transfer-progress \
   -pl trust-engine-x509-acceptance-tests,trust-engine-kms-acceptance-tests -am \
   -Dtest=SoftwareCaRuntimeAcceptance,SoftwareCustodyCucumberTest \
   -Dsurefire.failIfNoSpecifiedTests=false \
@@ -161,7 +163,7 @@ npm --prefix web-ui ci
 The [browser scenarios](features/platform/private-ca-web-console.feature) validate the packaged HTTPS console with Chromium and the software CA's EC P-256 profiles. Install Chromium with `npm --prefix web-ui run test:e2e:install` before running them.
 
 ```bash
-mvn -o -B --no-transfer-progress \
+./mvnw -o -B --no-transfer-progress \
   -pl trust-engine-x509-acceptance-tests -am \
   -Dtest=PrivateCaConsoleAcceptance -Dsurefire.failIfNoSpecifiedTests=false \
   -Dpki.staging.image=localhost/magrathea-pki:software-ca-web test

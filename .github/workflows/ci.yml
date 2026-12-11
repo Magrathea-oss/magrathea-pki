@@ -28,4 +28,4 @@ jobs:
       - run: npm --prefix web-ui ci
       - run: npm --prefix web-ui run build
       - run: npm --prefix web-ui test
-      - run: mvn -B --no-transfer-progress -fae verify -DskipITs=false
+      - run: ./mvnw -B --no-transfer-progress -fae verify -DskipITs=false
