@@ -26,6 +26,7 @@ namespace = {"mvn": "http://maven.apache.org/POM/4.0.0"}
 root_pom = ET.parse(source / "pom.xml")
 files = {
     Path("pom.xml"),
+    Path(".mvn/magrathea-platform.xml"),
     Path("spotbugs-include.xml"),
     Path("assembly/pki-kms-server-api/Dockerfile"),
 }

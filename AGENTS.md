@@ -106,7 +106,7 @@ Missing documentation is reported with statuses:
 ## Technical Baseline
 
 - Java 21 is the default language level.
-- Spring Boot 4.1.x is the runtime/application baseline.
+- Spring Boot 4.2.x is the runtime/application target. The synchronized Maven platform parent pins the candidate patch.
 - Immutable domain value objects should normally use Java records unless a specific domain or tooling constraint requires a class.
 - Aggregate roots normally use final classes with identity semantics, private construction, invariant-preserving behavior, and deterministic evolution. Records are normally IDs, values, commands, events, snapshots, and projections.
 - Production Java files contain at most 50 non-Javadoc source lines and packages contain at most 10 top-level types, but semantic boundaries take priority: do not manufacture helper types or namespaces merely to satisfy counts.

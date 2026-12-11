@@ -5,6 +5,7 @@ WORKDIR /build
 
 # Copy pom.xml files
 COPY pom.xml .
+COPY .mvn/magrathea-platform.xml .mvn/magrathea-platform.xml
 COPY bootstrap-application/pom.xml ./bootstrap-application/
 COPY trust-engine-kms-domain/pom.xml ./trust-engine-kms-domain/
 COPY trust-engine-kms-application/pom.xml ./trust-engine-kms-application/

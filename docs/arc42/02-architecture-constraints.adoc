@@ -1,5 +1,14 @@
 = 2. Architecture Constraints
 
+The G01 candidate inherits the Magrathea platform parent and targets Spring
+Boot 4.2.0 on Java 21. The product carries the synchronized parent POM under
+.mvn so a standalone source or image build can resolve the Maven model from
+the checkout. The product's normal verification profiles remain the migration
+gate. Earlier evidence below retains the Boot version from the original run.
+The root build preserves resource filtering, compiler parameter metadata,
+executable JAR packaging and the existing web integration-test execution.
+Validate them with the private CA staging image before release.
+
 Status: implementation-informed, with confirmed product constraints and the Spring Boot 4 scaffold baseline.
 
 == 2.1 Technical Constraints
