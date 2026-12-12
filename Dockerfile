@@ -9,12 +9,14 @@ RUN if [ "$MAVEN_OFFLINE" = true ]; then offline=-o; else offline=; fi; \
     mvn $offline -B --no-transfer-progress \
       -Dproject.build.outputTimestamp="$SOURCE_DATE_EPOCH" \
       -pl bootstrap-application -am -DskipTests package
+# Normalize profile entries before copying them into the final image layer.
+RUN find /build/config/profiles -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 
 FROM docker.io/library/eclipse-temurin:21-jre@sha256:ca73b4d3961703d6d7830a4361f49ef0478f8f28b39defc07bb72f4cc7f834f6 AS runtime
 
 WORKDIR /app
 COPY --from=builder /build/bootstrap-application/target/bootstrap-application-1.0.0-SNAPSHOT.jar app.jar
-COPY config/profiles /app/profiles
+COPY --from=builder /build/config/profiles /app/profiles
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
     CMD wget --no-verbose --tries=1 --spider http://localhost:8080/actuator/health || exit 1
