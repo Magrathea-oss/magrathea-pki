@@ -57,7 +57,7 @@ Current executable requirements span all 19 files under `features/**`: 193 repos
 
 | Application platform
 | confirmed/implementation-informed
-| Spring Boot 4.1.0 with Spring Reactive/WebFlux on Java 21. The scaffold has been converted from Spring Boot 3.4.4; Reactor and R2DBC dependency versions are managed by Spring Boot.
+| Spring Boot 4.2.0 with Spring Reactive/WebFlux on Java 21. The scaffold has been converted from Spring Boot 3.4.4; Reactor and R2DBC dependency versions are managed by Spring Boot.
 
 | Reactive design
 | planned

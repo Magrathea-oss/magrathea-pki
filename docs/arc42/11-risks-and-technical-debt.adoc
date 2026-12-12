@@ -388,9 +388,9 @@ Status: implementation-informed and needs-review.
 | resolved as design / implementation-informed restricted capability
 | ADR 0010 and lifecycle `007` plus custody `013` through `016` validate ordered completion, five crash-window recovery paths, exact caller/handle/operation-bound result replay with conflict/fresh-authorization behavior, durable non-secret replay data, and bounded assurance reporting. Cross-process draining, other providers, API/server/authentication semantics, external immutable audit, actual sanitization, and managed-copy lifecycle remain actionable. No standards conformity, forensic irrecoverability, or physical sanitization is claimed.
 
-| Spring Boot 3.4.4 scaffold vs Spring Boot 4 LTS target
+| Spring Boot 3.4.4 scaffold vs Spring Boot 4 platform
 | resolved/implementation-informed
-| Parent POM uses Spring Boot 4.1.0 with Java 21, with platform dependency versions managed by Spring Boot.
+| The Magrathea platform parent imports Spring Boot 4.2.0 with Java 21, with platform dependency versions managed by Spring Boot.
 
 | CertificateProfile v1 identity ambiguity
 | resolved / implementation-informed

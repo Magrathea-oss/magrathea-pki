@@ -31,9 +31,9 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 | implementation-informed test-environment constraint
 | Fedora 42 semantic-gate images must install the `acl` package and expose `/usr/bin/setfacl` before ACL-sensitive acceptance execution. A preceding run with the correct RC4 artifacts but without `setfacl` produced a flaky first-attempt ACL failure. This is an actionable build/test-environment dependency, not a product-behavior failure.
 
-| Spring Boot 4 LTS target with Spring Reactive/WebFlux
+| Spring Boot 4 platform with Spring Reactive/WebFlux
 | confirmed/implementation-informed
-| Adapter and bootstrap work use the Spring Boot 4.1.0 reactive stack on Java 21. Spring Boot manages Reactor and related platform dependency versions.
+| Adapter and bootstrap work use the Spring Boot 4.2.0 reactive stack on Java 21. Spring Boot manages Reactor and related platform dependency versions.
 
 | DDD bounded contexts and dependency direction
 | confirmed
@@ -166,7 +166,7 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 
 | Spring Boot platform baseline
 | confirmed/implementation-informed
-| Root `pom.xml` uses Spring Boot 4.1.0 with Java 21. The explicit Reactor BOM override was removed so Boot manages Reactor; explicit `r2dbc-h2` version management was removed and runtime scope is set where needed. Cucumber is 7.34.4 and Picocli is 4.7.7.
+| The root `pom.xml` inherits the local Magrathea platform parent, which imports Spring Boot 4.2.0 on Java 21. The explicit Reactor BOM override was removed so Boot manages Reactor; explicit `r2dbc-h2` version management was removed and runtime scope is set where needed. The explicit Cucumber version is 7.34.4.
 
 | Feature coverage
 | implementation-informed current inventory
