@@ -5,4 +5,8 @@ See detailed deployment notes in link:../07-deployment-view.adoc[legacy Chapter 
 Packaged Java 21 trust engine with local custody/audit persistence and
 profile-gated acceptance runners.
 
-NOTE: TODO (PDF export): embed C4 deployment diagram here.
+.Co-located Development/Bootstrap PKI+KMS Deployment (`InitialPkiKmsDeployment`)
+image::../../c4/images/InitialPkiKmsDeployment.png[Initial PKI and KMS Deployment,width=640]
+
+.Split PKI+KMS Deployment (`FutureSplitPkiKmsDeployment`)
+image::../../c4/images/FutureSplitPkiKmsDeployment.png[Future Split PKI and KMS Deployment,width=640]
