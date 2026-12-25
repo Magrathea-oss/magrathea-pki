@@ -1,0 +1,6 @@
+[[section-concepts]]
+== Cross-cutting Concepts
+See detailed concepts in link:../08-crosscutting-concepts.adoc[legacy Chapter 8].
+
+Covers algorithm wire identities, policy enforcement, nonce allocation,
+event-sourced certificate profile lifecycle, and BDD/JavaSpec testing.

@@ -1,0 +1,26 @@
+= Magrathea PKI — User Manual
+:doctype: article
+:toc: left
+:icons: font
+:sectlinks:
+:imagesdir: images
+
+End-user guide for configuring certificate/key profiles, running KMS operations,
+and validating X.509 CSRs with **Magrathea PKI**. For architecture, see
+link:../arc42/arc42-template.adoc[arc42 Architecture Documentation].
+
+== Getting Started
+
+[source,sh]
+----
+./mvnw test
+python3 scripts/requirement-execution-matrix.py
+----
+
+== Core Workflows
+
+* **KMS key base profiles** — author versioned `kms-key-base-v1` YAML templates (EC P-256, AES-256) with explicit permitted usages.
+* **X.509 profiles & CSRs** — validate CSR signatures, SAN boundaries, and CA hierarchy constraints.
+* **Content signing & encryption** — audited signing with replay checks and AES-256-GCM envelopes.
+
+NOTE: TODO (Screenshot): capture real UI/CLI outputs (`images/01-kms-profiles.png`, `images/02-csr-validation.png`) from a running build.

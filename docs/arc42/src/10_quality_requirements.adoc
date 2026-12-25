@@ -1,0 +1,17 @@
+[[section-quality-scenarios]]
+== Quality Requirements
+
+=== Quality Tree
+Structured along https://iso25000.com/index.php/en/iso-25000-standards/iso-25010[ISO/IEC 25010]
+(Security, Reliability, Maintainability, Functional suitability).
+
+=== Quality Scenarios
+[cols="2,3,3,2",options="header"]
+|===
+|Category |Stimulus & Environment |Expected Response |Measure
+|Security |Malformed or oversized YAML certificate profile submitted. |Rejected by bounded two-pass admission before state change. |0 unbounded parses or partial writes.
+|Reliability |Key generation succeeds while audit write fails. |Operation does not report success until audit outbox commits. |100% audit-gated key creation.
+|Maintainability |Architecture check runs in reactor. |ArchUnit verifies domain purity and boundaries. |0 rule violations.
+|===
+
+Detailed scenarios retained in link:../10-quality-requirements.adoc[legacy Chapter 10].

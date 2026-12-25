@@ -1,0 +1,12 @@
+[[section-context-and-scope]]
+== Context and Scope
+See detailed context in link:../03-system-scope-and-context.adoc[legacy Chapter 3].
+
+[cols="2,3,3,2",options="header"]
+|===
+|Partner |Input |Output |Interface
+|Operators & suite services |Key/profile YAML templates, CSRs, signing requests |Certificates, signatures, audit events |Java API / web endpoints
+|Local audit & custody store |Encrypted envelopes, event records |Durable recovery state |Local filesystem
+|===
+
+NOTE: TODO (PDF export): export C4 System Context diagram from `docs/c4/` to `docs/c4/images/` and embed here.

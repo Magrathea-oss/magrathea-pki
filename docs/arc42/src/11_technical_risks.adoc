@@ -1,0 +1,4 @@
+[[section-technical-risks]]
+== Risks and Technical Debt
+See the complete risk register in link:../11-risks-and-technical-debt.adoc[legacy Chapter 11].
+Open areas include `SIGN_PREHASHED` (`@absent`), remaining `@partial` serialization/policy scenarios, and defect D-002 (6 `@implemented-and-validated` IDs lacking executed evidence).

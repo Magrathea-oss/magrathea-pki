@@ -1,0 +1,13 @@
+[[section-glossary]]
+== Glossary
+
+[cols="2,5",options="header"]
+|===
+|Term |Definition
+|CA |Certification Authority issuing and managing X.509 certificates.
+|CSR |Certificate Signing Request validated prior to certificate issuance.
+|KMS |Key Management Service handling key generation, custody, signing, encryption, and destruction.
+|Audit outbox |Durable local record committing security-relevant events before confirming operations.
+|===
+
+Full legacy glossary retained in link:../12-glossary.adoc[legacy Chapter 12].
