@@ -5,4 +5,11 @@ See detailed runtime flows in link:../06-runtime-view.adoc[legacy Chapter 6].
 Critical flows: profile admission, key generation gated by durable audit outbox,
 content signing with exact-result replay, and CSR validation/issuance.
 
-NOTE: TODO (PDF export): embed C4 dynamic diagrams here.
+.KMS Canonical Encryption Runtime (`KmsCanonicalEncryptionRuntime`)
+image::../../c4/images/KmsCanonicalEncryptionRuntime.png[KMS Canonical Encryption Runtime Flow,width=600]
+
+.KMS Content Signing Runtime (`KmsContentSigningRuntime`)
+image::../../c4/images/KmsContentSigningRuntime.png[KMS Content Signing Runtime Flow,width=640]
+
+.KMS Durable Audit Success Boundary (`KmsDurableAuditSuccessBoundary`)
+image::../../c4/images/KmsDurableAuditSuccessBoundary.png[KMS Durable Audit Success Boundary Runtime Flow,width=640]
