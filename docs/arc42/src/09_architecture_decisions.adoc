@@ -1,0 +1,96 @@
+[[section-design-decisions]]
+== Architecture Decisions
+
+[cols="1,5,3",options="header"]
+|===
+|ADR |Title |Status
+
+|link:../../adr/0001-use-content-addressed-yaml-for-certificate-profiles.md[0001]
+|Use content-addressed YAML for certificate profiles
+|Accepted
+
+|link:../../adr/0002-use-git-backed-governed-event-store-for-certificate-profile-lifecycle.md[0002]
+|Use a Git-backed governed event store for certificate profile registry lifecycle
+|Accepted
+
+|link:../../adr/0003-use-enriched-enums-for-stable-algorithm-wire-identities.md[0003]
+|Use enriched enums for stable algorithm wire identities
+|Accepted
+
+|link:../../adr/0004-use-governed-content-addressed-yaml-deployment-policy-snapshots.md[0004]
+|Use governed content-addressed YAML deployment-policy snapshots
+|Accepted
+
+|link:../../adr/0005-use-bounded-two-pass-snakeyaml-admission-for-certificate-profiles.md[0005]
+|Use bounded two-pass SnakeYAML admission for CertificateProfile v1
+|Accepted
+
+|link:../../adr/0006-separate-kms-and-certificate-contexts-from-product-deployment.md[0006]
+|Separate KMS and certificate bounded contexts from product deployment
+|Accepted
+
+|link:../../adr/0007-sequence-kms-custody-adapters-by-assurance-profile.md[0007]
+|Sequence KMS custody adapters by assurance profile
+|Accepted
+
+|link:../../adr/0008-persist-restricted-plaintext-custody-recovery-index.md[0008]
+|Persist a restricted plaintext custody recovery index
+|Accepted
+
+|link:../../adr/0009-gate-key-generation-success-on-durable-local-audit-outbox.md[0009]
+|Gate key-generation success on a durable local audit outbox
+|Accepted
+
+|link:../../adr/0010-establish-terminal-provider-neutral-kms-key-destruction.md[0010]
+|Establish terminal provider-neutral KMS key destruction
+|Accepted
+
+|link:../../adr/0011-establish-durable-audited-kms-content-signing-and-exact-result-replay.md[0011]
+|Establish durable audited KMS content signing and exact result replay
+|Accepted
+
+|link:../../adr/0012-enforce-provider-neutral-configured-key-policy-with-durable-denial-audit.md[0012]
+|Enforce provider-neutral configured key policy with durable denial audit
+|Accepted
+
+|link:../../adr/0013-establish-bounded-provider-neutral-aes-256-gcm-encryption-with-durable-nonce-allocation.md[0013]
+|Establish bounded provider-neutral AES-256-GCM encryption with durable nonce allocation
+|Accepted
+
+|link:../../adr/0014-domain-purity-and-infrastructure-restructuring.md[0014]
+|Enforce domain purity and restructure infrastructure
+|Accepted
+
+|link:../../adr/0015-adopt-explicit-aggregate-boundaries-and-selective-event-sourcing.md[0015]
+|Adopt explicit aggregate boundaries and selective event sourcing
+|Accepted
+
+|link:../../adr/0016-refine-certification-authority-lifecycle-and-identity.md[0016]
+|Refine Certification Authority lifecycle and identity semantics
+|Accepted
+
+|link:../../adr/0017-certificate-profile-lifecycle-aggregate.md[0017]
+|Certificate profile lifecycle aggregate refinements
+|Accepted
+
+|link:../../adr/0018-consolidate-csr-parsing-behind-wired-port.md[0018]
+|Consolidate CSR parsing behind the wired port
+|Accepted
+
+|link:../../adr/0019-adopt-react-spa-web-interface-stack.md[0019]
+|Adopt the React SPA web interface stack
+|Accepted
+
+|link:../../adr/0020-issuance-serialization-delegation.md[0020]
+|Delegate issuance DER serialization to infrastructure adapters
+|Accepted
+
+|link:../../adr/0021-adopt-hal-as-the-authoritative-http-representation.md[0021]
+|Adopt HAL as the authoritative HTTP representation
+|Accepted
+
+|link:../../adr/0022-observe-partial-scenarios-through-a-dedicated-acceptance-profile.md[0022]
+|Observe `@partial` scenarios through a dedicated acceptance profile
+|Accepted
+
+|===

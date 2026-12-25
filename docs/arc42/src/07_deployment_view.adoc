@@ -1,0 +1,8 @@
+[[section-deployment-view]]
+== Deployment View
+See detailed deployment notes in link:../07-deployment-view.adoc[legacy Chapter 7].
+
+Packaged Java 21 trust engine with local custody/audit persistence and
+profile-gated acceptance runners.
+
+NOTE: TODO (PDF export): embed C4 deployment diagram here.

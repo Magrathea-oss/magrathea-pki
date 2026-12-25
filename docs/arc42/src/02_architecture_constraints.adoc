@@ -1,0 +1,6 @@
+[[section-architecture-constraints]]
+== Architecture Constraints
+See detailed constraints in link:../02-architecture-constraints.adoc[legacy Chapter 2].
+
+* Java 21 / Maven multi-module reactor with strict ArchUnit domain-purity rules.
+* Architecture documentation follows modular AsciiDoc arc42 (`docs/arc42/arc42-template.adoc`).

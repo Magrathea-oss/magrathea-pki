@@ -1,0 +1,8 @@
+[[section-runtime-view]]
+== Runtime View
+See detailed runtime flows in link:../06-runtime-view.adoc[legacy Chapter 6].
+
+Critical flows: profile admission, key generation gated by durable audit outbox,
+content signing with exact-result replay, and CSR validation/issuance.
+
+NOTE: TODO (PDF export): embed C4 dynamic diagrams here.

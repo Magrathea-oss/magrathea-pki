@@ -1,0 +1,8 @@
+[[section-building-block-view]]
+== Building Block View
+See detailed decomposition in link:../05-building-block-view.adoc[legacy Chapter 5].
+
+Separated KMS and X.509 bounded contexts with pure domain modules, application
+use-case boundaries, and infrastructure adapters enforced by ArchUnit.
+
+NOTE: TODO (PDF export): export C4 Container/Component diagrams from `docs/c4/` to `docs/c4/images/` and embed here.
