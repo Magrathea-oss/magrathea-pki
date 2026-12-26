@@ -32,11 +32,12 @@
         <!-- YAML -->
         <snakeyaml-engine.version>3.0.1</snakeyaml-engine.version>
 
-        <!-- Bouncy Castle -->
+        <!-- Bouncy Castle & SQLite -->
         <bouncycastle.version>1.85</bouncycastle.version>
+        <sqlite-jdbc.version>3.55.0.0</sqlite-jdbc.version>
 
         <!-- Testing -->
-        <cucumber.version>7.34.4</cucumber.version>
+        <cucumber.version>7.34.9</cucumber.version>
         <javaspec.version>1.0.0-RC5</javaspec.version>
         <archunit.version>1.5.0</archunit.version>
         <jacoco.version>0.8.13</jacoco.version>
@@ -389,6 +390,9 @@
                             <outputDirectory>${maven.multiModuleProjectDirectory}/target/security-audit</outputDirectory>
                             <skipTestScope>false</skipTestScope>
                             <nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+                            <suppressionFiles>
+                                <suppressionFile>${maven.multiModuleProjectDirectory}/config/dependency-check-suppressions.xml</suppressionFile>
+                            </suppressionFiles>
                         </configuration>
                         <executions>
                             <execution>

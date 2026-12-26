@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+  <suppress until="2027-06-26Z">
+    <notes><![CDATA[
+      Rationale: Test-scope-only offline Cucumber HTML report asset (vis-timeline-graph2d.min.js
+      inside cucumber-core-7.34.9.jar bundles moment.js 2.29.4). Never packaged into any runtime
+      JAR or container image, and receives no untrusted locale path input.
+      Owner: Magrathea PKI maintainers
+      Expires: 2027-06-26
+    ]]></notes>
+    <filePath regex="true">.*cucumber-core-7\.34\.9\.jar/io/cucumber/core/plugin/timeline/vis-timeline-graph2d\.min\.js</filePath>
+    <cve>CVE-2026-17495</cve>
+  </suppress>
+</suppressions>
