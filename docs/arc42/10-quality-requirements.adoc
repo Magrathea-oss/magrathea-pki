@@ -279,9 +279,9 @@ Intermediate RED aggregates below are historical slice boundaries. Current aggre
 | Repository policy.
 
 | Testability
-| Full Maven reactor verification succeeds on the Java 21 / Spring Boot 4.1.0 baseline.
-| implementation-informed aggregate GREEN / declared partial statuses and P0 blocker retained
-| After the exact 20-tag correction, Java 21 root `mvn test` succeeds for all 22 reactor modules: KMS 679 tests with 0 failures/errors and 418 skipped; X.509 138 with 0 failures/errors and 46 skipped; web 3/3. Evidence: `/tmp/magrathea-pki-gherkin-status-postchange-jdk21-mvn-test.log`, SHA-256 `eeb20704dd3d8cc9854f18eaa8044baa232519ccb8ca14f2591655e08d033247`; feature patch SHA-256 `f1c038d08913686a522017ebf8233fe9e23626a451ac0fb35dcbbbd6152ab313`. Aggregate GREEN does not upgrade skipped scenarios, corrected declarations, P0, serialization/compliance, production, e2e, WORM, or assurance.
+| Full Maven reactor verification succeeds on the current Java 21 / Spring Boot 4.2.0 baseline; historical results retain their original revision and version.
+| historical aggregate GREEN / current verification tracked separately / declared partial statuses and P0 blocker retained
+| After the exact 20-tag correction, the earlier Java 21 root `mvn test` succeeded for all 22 reactor modules: KMS 679 tests with 0 failures/errors and 418 skipped; X.509 138 with 0 failures/errors and 46 skipped; web 3/3. Evidence: `/tmp/magrathea-pki-gherkin-status-postchange-jdk21-mvn-test.log`, SHA-256 `eeb20704dd3d8cc9854f18eaa8044baa232519ccb8ca14f2591655e08d033247`; feature patch SHA-256 `f1c038d08913686a522017ebf8233fe9e23626a451ac0fb35dcbbbd6152ab313`. Aggregate GREEN does not upgrade skipped scenarios, corrected declarations, P0, serialization/compliance, production, e2e, WORM, or assurance.
 
 | Operability
 | Platform dependency versions are managed by Spring Boot rather than explicit Reactor/R2DBC overrides.

@@ -98,9 +98,9 @@ ADR 0015 reclassifies the encrypted signing result journal as an encrypted WAL, 
 |===
 | Decision Area | Status | Reason
 
-| Spring Boot 4 LTS platform baseline and dependency management
+| Spring Boot 4 platform baseline and dependency management
 | actionable
-| The scaffold now uses Spring Boot 4.1.0 on Java 21; an ADR should record the platform baseline and Boot-managed Reactor/R2DBC dependency policy.
+| The G01 scaffold uses Spring Boot 4.2.0 on Java 21 via the Magrathea platform parent. The platform baseline and Boot-managed Reactor/R2DBC dependency policy require a product ADR.
 
 | Detailed key custody and cryptographic controls
 | partially addressed / accepted AES-GCM design implementation-informed restricted-locally / blocked production remainder

@@ -11,4 +11,5 @@ directly from link:../../../README.md[README.md].
 |Appendix A |link:../appendix-requirements.adoc[Executable Requirements] |Feature and requirement execution inventory.
 |Appendix B |link:../index.adoc[Legacy Baseline Index] |Original `01`–`12` chapter files retained pending further condensation.
 |Appendix C |link:../../user-manual/appendices/a-what-is-a-pki.md[User Manual Appendices] |Historical manual appendix sources (if present) and baseline records under `docs/baselines/`.
+|Appendix D |link:../appendix-suite-goal-traceability.adoc[Suite Goal Traceability] |Magrathea Suite P00/G01–G30 requirement-to-goal traceability.
 |===

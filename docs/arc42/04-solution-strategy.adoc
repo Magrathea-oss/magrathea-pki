@@ -22,7 +22,7 @@ Magrathea uses DDD and explicit dependency direction to keep protocol and custod
 * Key Management is the foundational upstream bounded context and can be delivered standalone.
 * PKI is the single downstream bounded context; X.509, CVC, and SSH are protocol subdomains/modules inside it.
 * PKI translates through an explicit PKI-owned anti-corruption layer to provider-neutral Key Management contracts; Key Management never imports PKI types.
-* Custody remains provider-neutral: an explicitly restricted plaintext filesystem adapter enables initial development/bootstrap key generation; portable encrypted software custody remains planned; generic HSM and TPM devices are reached only through KMS-internal adapters and are not bounded contexts.
+* Custody remains provider-neutral: an explicitly restricted plaintext filesystem adapter enables initial development/bootstrap key generation; encrypted software custody has bounded private-CA acceptance evidence; generic HSM and TPM devices are reached only through KMS-internal adapters and are not bounded contexts.
 * Key destruction follows ADR 0010's provider-neutral terminal logical-destruction protocol. Its restricted-adapter core is implemented; each provider still declares and evidences only its own destruction scope, and KMS never upgrades logical unavailability into a physical-media sanitization claim.
 * Audited content signing follows ADR 0011's accepted restricted-local protocol: a separate encrypted result journal and signing audit store are coordinated in the strict reservation -> intent -> provider at most once -> terminal result -> terminal audit -> release order. The 13 declarations / 28 cases retain bounded behavior evidence but are currently `@partial` because signing-result v1 serialization violates the delegation gate.
 * Accepted ADR 0012 adds configured policy only as a restriction beyond intrinsic usage. Policy `002`/`005` and audit `004` remain implemented across 86 cases; policy `001` is `@partial` because its admitted audited-signing path uses the same noncompliant v1 format. Backend-policy `003`, approval-policy `004`, policy administration, and audited `SIGN_PREHASHED` remain absent or placeholder.
@@ -57,7 +57,7 @@ Current executable requirements span all 19 files under `features/**`: 193 repos
 
 | Application platform
 | confirmed/implementation-informed
-| Spring Boot 4.1.0 with Spring Reactive/WebFlux on Java 21. The scaffold has been converted from Spring Boot 3.4.4; Reactor and R2DBC dependency versions are managed by Spring Boot.
+| Spring Boot 4.2.0 with Spring Reactive/WebFlux on Java 21. The scaffold has been converted from Spring Boot 3.4.4; Reactor and R2DBC dependency versions are managed by Spring Boot.
 
 | Reactive design
 | planned
@@ -116,3 +116,56 @@ Status: implementation-informed.
 Existing strategy decisions are indexed in chapter 9. ADRs 0011–0013 remain Accepted and their normative decisions are unchanged. Current declaration status is separate: ADR 0011 has 13 partial declarations / 28 cases; ADR 0012 has policy `001` partial and 86 implemented cases across policy `002`/`005` and audit `004`; ADR 0013 has 6 partial declarations / 50 cases and 5 implemented / 47. ADRs 0001 through 0010 and 0015 through 0017 retain their documented authority boundaries.
 
 Follow-up work is still required for the separate RSA-import placeholder; the Spring Boot platform policy; compliant signing-result/Nonce Authority v1 parsers and encoders; production journal-key custody/rotation; external authentication and authorization; cross-host signing ownership; provider idempotency/result lookup; audited `signPrehashed`; policy administration and backend/approval rules; external immutable/WORM archive governance; offline exchange; cross-process destruction; media/managed-copy disposition; backup/restore/escrow; other custody providers; and ADR 0004 publication-trust/recovery/evidence details. Green behavior evidence and accepted decisions do not implement these controls.
+
+[[suite-roadmap]]
+== 4.8 Suite roadmap and delivery evidence
+
+Spring Boot 4.2.x on Java 21 is the G01 target. The inspected P00 build uses
+4.1.0. Accepted ADR 0015 assigns opaque key references to the PKI-owned ACL.
+Key Management owns key lifecycle, use, custody and operation evidence.
+PKI owns certificate profiles, issuance, revocation and trust documents,
+with X.509, CVC and SSH as internal protocol modules.
+
+* G04/G18 qualify independent bootstrap, encrypted software custody, operator
+  and workload identity, SAN/EKU serverAuth and clientAuth, rotation, revocation
+  and verified backup/restore. Local bootstrap precedes the suite IdP.
+  G18 requires a real certificate consumer and G27 requires end-to-end
+  recovery and PKI trust across the cluster and suite.
+* G19 owns authenticated caller identity, provider authorization and key
+  lifecycle, cryptographic operations and repository/adapter boundaries.
+  Complete the declared semantic and serialization gates, audit delivery
+  including WORM where admitted, journal custody and recovery, rollback
+  detection, provider idempotency and typed uncertain outcomes.
+* G20 owns Git profile governance with signed publication, CAS, persistence,
+  clean replay and offline approved snapshots. Also retain deployment-policy
+  profiles, X.509 then CVC and SSH protocol order, PQC laboratory and
+  production qualification, and distinct PKCS #11/HSM and TPM gates.
+  Keep algorithm, protocol and assurance levels explicit. The existing
+  hardware, interoperability and target-policy prerequisites remain visible.
+* G20/G28 own both delivery families and all four variants per family.
+  Retain offline root/CVC operation, request/certificate exchange, web
+  operator and manual requirements, packaging/upgrade and backup rehearsals.
+  Scope-specific compliance evidence belongs to the exact selected assurance
+  profile. G19/G20/G28 retain unresolved assurance work through G30.
+
+The private EC P-256 CA staging/software-CA journey has tracked SQLite,
+revocation, TLS-role, key custody and recovery evidence at its stated profile.
+The local X.509 serverAuth scenario is distinct from packaged TLS server and
+workload certificate consumption. The ML-DSA-65 laboratory path and local KMS
+audit/replay evidence have separate scopes. Preserve source-declared partial
+or placeholder statuses under unresolved serialization and assurance gates.
+The xref:appendix-requirements.adoc[executable-requirements appendix] records
+the original proofs and the xref:appendix-suite-goal-traceability.adoc[P00
+source cross-reference] ties its definitions to the programme.
+
+=== Current work / Resume here
+
+The G01 candidate uses Spring Boot 4.2.0 on Java 21 and Central-published,
+fingerprinted JavaSpec RC5. Build the locked `web-ui` workspace and run
+`scripts/verify-javaspec-artifacts` before
+`./mvnw -B -fae --no-transfer-progress verify -DskipITs=false`.
+The earlier RC4 reactor is historical; qualify this exact RC5 revision. Use
+`scripts/build-private-pki-staging` and the existing staging and software-CA
+runtime acceptance profiles to replay authenticated issuance, revocation
+and durable state on the packaged image. The suite coordination dossier
+records the exact revisions, profiles and evidence.

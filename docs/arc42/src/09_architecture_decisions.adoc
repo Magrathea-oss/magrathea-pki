@@ -93,4 +93,8 @@
 |Observe `@partial` scenarios through a dedicated acceptance profile
 |Accepted
 
+|link:../../adr/0023-published-fingerprinted-javaspec.md[0023]
+|Use published fingerprinted JavaSpec `1.0.0-RC5` artifacts
+|Accepted
+
 |===

@@ -1,6 +1,17 @@
 # AGENTS.md — Repository Policy
 
-This repository follows **BDD-first Java development** using the `bdd-java` workflow.
+## Suite roadmap precedence
+
+The current Magrathea suite roadmap supersedes legacy named agent workflows in
+this file. References to `bdd-java`, `story-driven`, `spec-driven` and their
+planner or scaffolder are historical process labels, not requirements to invoke
+particular agents or skills. Continue story-driven Cucumber/Gherkin and
+specification-driven JavaSpec practice; preserve requirement IDs, architecture
+boundaries and evidence. Dataset-specific provenance rules apply when dataset
+work is explicitly in scope. Never infer a passed gate from an unavailable tool
+or an unexecuted test.
+
+This repository follows **BDD-first Java development** with Cucumber/Gherkin and JavaSpec.
 
 ## Requirement-First Development
 
@@ -106,7 +117,7 @@ Missing documentation is reported with statuses:
 ## Technical Baseline
 
 - Java 21 is the default language level.
-- Spring Boot 4.1.x is the runtime/application baseline.
+- Spring Boot 4.2.x is the runtime/application target. The synchronized Maven platform parent pins the candidate patch.
 - Immutable domain value objects should normally use Java records unless a specific domain or tooling constraint requires a class.
 - Aggregate roots normally use final classes with identity semantics, private construction, invariant-preserving behavior, and deterministic evolution. Records are normally IDs, values, commands, events, snapshots, and projections.
 - Production Java files contain at most 50 non-Javadoc source lines and packages contain at most 10 top-level types, but semantic boundaries take priority: do not manufacture helper types or namespaces merely to satisfy counts.

@@ -165,7 +165,7 @@ The PKI+KMS server API Dockerfile packages the Temurin staging image. Other Dock
 
 | Spring Boot platform
 | private PKI staging validated
-| The local Podman acceptance exercises the Java 21 and Spring Boot 4.1.0 assembly over HTTPS.
+| The earlier local Podman acceptance exercised the Java 21 and Spring Boot 4.1.0 assembly over HTTPS. G01 subsequently exercised selected staging and software-CA scenarios against the Java 21 and Spring Boot 4.2.0 candidate image; the checks do not qualify production deployment.
 |===
 
 Open production deployment decisions include authentication and identity management for other APIs, network protocols for a future split, signing-journal placement and cross-host ownership; production journal-key HSM custody, injection, rotation and historical-key recovery; provider idempotency/result lookup; coordinated rollback detection; privileged-mutation/key-theft resistance; external anchoring and immutable/WORM archive delivery/acknowledgement and retention/compliance; encrypted-store lifecycle and backup/recovery; assurance-profile-specific device selection and ceremonies; and desktop hardening.

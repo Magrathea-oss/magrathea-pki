@@ -1,5 +1,16 @@
 = 2. Architecture Constraints
 
+The G01 candidate inherits the Magrathea platform parent and targets Spring
+Boot 4.2.0 on Java 21. The product carries the synchronized parent POM under
+.mvn so a standalone source or image build can resolve the Maven model from
+the checkout. The product's normal verification profiles remain the migration
+gate. Earlier evidence below retains the Boot version from the original run.
+The root build preserves resource filtering, compiler parameter metadata,
+executable JAR packaging and the existing web integration-test execution.
+Validate them with the private CA staging image before release.
+The platform parent manages Reactor Core and Reactor Netty from the same
+release train. The earlier Reactor Core 3.7.3 override is retired in G01.
+
 Status: implementation-informed, with confirmed product constraints and the Spring Boot 4 scaffold baseline.
 
 == 2.1 Technical Constraints
@@ -12,17 +23,17 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 | confirmed
 | Production code and build configuration must remain compatible with Java 21.
 
-| Fingerprinted JavaSpec RC4 artifacts for semantic gates
+| Fingerprinted published JavaSpec artifacts for semantic gates
 | confirmed / implementation-informed test-toolchain constraint
-| A version coordinate alone is insufficient. Clean semantic gates must use the verified mounted `io.github.jvmspec` RC4 JARs at `/root/.m2`: Maven plugin SHA-256 `347dbb2ae78c05a44c2e9b0b3650f1e11894ec7fca4d96baf7ffbddec401ac71` and JavaSpec core/launcher SHA-256 `75e5b015db69b5749515cfbea0cd97adae58784711eaa934159cc9bd6057ab3f`. Artifacts available from Maven Central under the same RC4 coordinates have different hashes and fail clean support generation, so provenance checks must fail closed before the build.
+| A version coordinate alone is insufficient. The G01 candidate selects Central-published `1.0.0-RC5` and requires `scripts/verify-javaspec-artifacts` before the semantic reactor. It resolves and checks the SHA-256 of core/launcher `d56102c56f825275c8d033e266c03b1ce0ee025ba2c2a08010712c55c84d7b37`, Maven plugin `a70d4f32beb5bbcac13f73b679d5510f418d193f2929722720117ae1c064c7f5`, and JUnit engine `fff5e8706bcac4db1d72a4a83c48286658e55684c517cf77f89721bab541ddc1`; the launcher also checks the core hash. Previously fingerprinted local RC4 artifacts remain historical evidence: the different Central RC4 bytes fail support generation. ADR 0023 records the qualified candidate selection and its limits.
 
 | Linux ACL utility for ACL-sensitive semantic tests
 | implementation-informed test-environment constraint
 | Fedora 42 semantic-gate images must install the `acl` package and expose `/usr/bin/setfacl` before ACL-sensitive acceptance execution. A preceding run with the correct RC4 artifacts but without `setfacl` produced a flaky first-attempt ACL failure. This is an actionable build/test-environment dependency, not a product-behavior failure.
 
-| Spring Boot 4 LTS target with Spring Reactive/WebFlux
+| Spring Boot 4 platform with Spring Reactive/WebFlux
 | confirmed/implementation-informed
-| Adapter and bootstrap work use the Spring Boot 4.1.0 reactive stack on Java 21. Spring Boot manages Reactor and related platform dependency versions.
+| Adapter and bootstrap work use the Spring Boot 4.2.0 reactive stack on Java 21. Spring Boot manages Reactor and related platform dependency versions.
 
 | DDD bounded contexts and dependency direction
 | confirmed
@@ -155,7 +166,7 @@ Status: implementation-informed, with confirmed product constraints and the Spri
 
 | Spring Boot platform baseline
 | confirmed/implementation-informed
-| Root `pom.xml` uses Spring Boot 4.1.0 with Java 21. The explicit Reactor BOM override was removed so Boot manages Reactor; explicit `r2dbc-h2` version management was removed and runtime scope is set where needed. Cucumber is 7.34.4 and Picocli is 4.7.7.
+| The root `pom.xml` inherits the local Magrathea platform parent, which imports Spring Boot 4.2.0 on Java 21. The explicit Reactor BOM override was removed so Boot manages Reactor; explicit `r2dbc-h2` version management was removed and runtime scope is set where needed. The explicit Cucumber version is 7.34.4.
 
 | Feature coverage
 | implementation-informed current inventory

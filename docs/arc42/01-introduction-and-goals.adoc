@@ -4,13 +4,13 @@
 
 Magrathea provides two initial trust-product families: a standalone KMS and PKI+KMS. Each family is planned in `server-api`, `server-web`, `client-gui`, and `desktop-gui` delivery variants.
 
-KMS is the foundational upstream bounded context and owns provider-neutral key-lifecycle and signing contracts. The PKI+KMS family adds three separate downstream bounded contexts without collapsing their protocol models:
+Key Management is the upstream bounded context and owns provider-neutral key lifecycle and cryptographic-operation contracts. The PKI+KMS family adds one downstream PKI bounded context. It contains distinct protocol modules:
 
 * X.509 certificate authority and lifecycle capabilities;
 * CVC certificate capabilities;
 * SSH certificate capabilities.
 
-The protocol delivery roadmap starts with X.509, then adds CVC, then SSH. Each certificate context maps its protocol semantics to KMS through an explicit anti-corruption layer; KMS does not depend on certificate types.
+The protocol delivery roadmap starts with X.509, then adds CVC, then SSH. PKI maps each protocol through its own anti-corruption layer to Key Management, following ADR 0015. The dependency runs from PKI to Key Management.
 
 Encrypted software key custody is the default. Generic HSM and TPM devices are optional custody integrations reached only through KMS. They are not bounded contexts.
 
