@@ -23,4 +23,4 @@ python3 scripts/requirement-execution-matrix.py
 * **X.509 profiles & CSRs** — validate CSR signatures, SAN boundaries, and CA hierarchy constraints.
 * **Content signing & encryption** — audited signing with replay checks and AES-256-GCM envelopes.
 
-NOTE: TODO (Screenshot): capture real UI/CLI outputs (`images/01-kms-profiles.png`, `images/02-csr-validation.png`) from a running build.
+NOTE: TODO: capture screenshot of live UI/CLI workflows (`images/01-kms-profiles.png`, `images/02-csr-validation.png`) from a running build.

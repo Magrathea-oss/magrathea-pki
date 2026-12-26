@@ -13,3 +13,8 @@ directly from link:../../../README.md[README.md].
 |Appendix C |link:../../user-manual/appendices/a-what-is-a-pki.md[User Manual Appendices] |Historical manual appendix sources (if present) and baseline records under `docs/baselines/`.
 |Appendix D |link:../appendix-suite-goal-traceability.adoc[Suite Goal Traceability] |Magrathea Suite P00/G01–G30 requirement-to-goal traceability.
 |===
+
+=== Baseline & Dataset Evidence Directories
+
+* link:../../baselines/[`docs/baselines/`] — BDD (Cucumber & JavaSpec) baseline receipts and qualification records.
+* link:../../dataset/[`docs/dataset/`] — Spec/Story dataset curation governance and trajectory notes.

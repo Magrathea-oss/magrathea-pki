@@ -8,7 +8,7 @@ Magrathea PKI is a BDD-first Java trust-engine project. The October 2026 `featur
 
 ## KMS key base profiles
 
-The Key Management application admits versioned `kms-key-base-v1` YAML templates for EC P-256 and AES-256 generation. A template declares the algorithm with its parameter set and the permitted usages. The repository ships an [EC P-256 signing template](config/profiles/kms/key-base/ec-p256-signing.yaml) and an [AES-256 encryption and decryption template](config/profiles/kms/key-base/aes-256-encryption.yaml). Each deployment explicitly approves the templates it makes available. The HAL API and Generate Key page select an authorized revision and display its provenance after reopening. Managed KMS and private X.509 profile paths pass the local Milestone 1 acceptance checks. The private X.509 staging assembly also passes its authenticated container acceptance. [Executable requirement](features/kms/key-base-profiles.feature) · [Verification](docs/arc42/appendix-requirements.adoc#_milestone_1_checkpoint_managed_key_base_profiles).
+The Key Management application admits versioned `kms-key-base-v1` YAML templates for EC P-256 and AES-256 generation. A template declares the algorithm with its parameter set and the permitted usages. The repository ships an [EC P-256 signing template](../../config/profiles/kms/key-base/ec-p256-signing.yaml) and an [AES-256 encryption and decryption template](../../config/profiles/kms/key-base/aes-256-encryption.yaml). Each deployment explicitly approves the templates it makes available. The HAL API and Generate Key page select an authorized revision and display its provenance after reopening. Managed KMS and private X.509 profile paths pass the local Milestone 1 acceptance checks. The private X.509 staging assembly also passes its authenticated container acceptance. [Executable requirement](../../features/kms/key-base-profiles.feature) · [Verification](./appendix-requirements.adoc#_milestone_1_checkpoint_managed_key_base_profiles).
 
 ## Private PKI staging
 
@@ -56,13 +56,13 @@ mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
   -Dpki.staging.image=localhost/magrathea-pki:staging test
 ```
 
-The [staging requirements](features/platform/private-pki-staging.feature) and [roadmap evidence](docs/arc42/appendix-requirements.adoc#_a_9_delivery_roadmap_for_yaml_cryptographic_profiles_and_post_quantum_pki) describe the acceptance scope.
+The [staging requirements](../../features/platform/private-pki-staging.feature) and [roadmap evidence](./appendix-requirements.adoc#_a_9_delivery_roadmap_for_yaml_cryptographic_profiles_and_post_quantum_pki) describe the acceptance scope.
 
 ## ML-DSA laboratory pilot
 
 The staging image supports a separate private X.509 hierarchy with pure ML-DSA-65 signatures. Select `magrathea.staging.profile-set=mldsa-65-lab` in the mounted configuration, assign new root and intermediate UUIDs, and use a separate owner-only volume for the pilot. Use the same HTTPS instructions and operator and reader roles as the other staging profile. The client submits an ML-DSA-65-signed PKCS#10 request with an ML-DSA-65 public key. The resulting chain and CRL use the algorithm identifiers from [RFC 9881](https://www.rfc-editor.org/rfc/rfc9881.html).
 
-The profile set selects the [managed key base](config/profiles/kms/key-base/mldsa-65-signing.yaml), [CSR proof](config/profiles/x509/csr-proof/mldsa-65.yaml), [issuer signature suite](config/profiles/x509/issuer-signing/mldsa-65.yaml) and [certificate profiles](config/profiles/x509/staging/mldsa-65). Key Management uses Bouncy Castle 1.85 on Java 21 and retains the private material in the restricted staging custody adapter. The staged custody journal records the new algorithm token in schema 3. Keep the pilot volume with an ML-DSA-capable runtime.
+The profile set selects the [managed key base](../../config/profiles/kms/key-base/mldsa-65-signing.yaml), [CSR proof](../../config/profiles/x509/csr-proof/mldsa-65.yaml), [issuer signature suite](../../config/profiles/x509/issuer-signing/mldsa-65.yaml) and [certificate profiles](../../config/profiles/x509/staging/mldsa-65). Key Management uses Bouncy Castle 1.85 on Java 21 and retains the private material in the restricted staging custody adapter. The staged custody journal records the new algorithm token in schema 3. Keep the pilot volume with an ML-DSA-capable runtime.
 
 The application test uses an independent OpenSSL installation with ML-DSA support. The HTTPS acceptance uses a JDK 25 PKIX client. Build the local image with the staging build command and the tag `localhost/magrathea-pki:mldsa-pilot`. With Java 21 and a populated Maven cache, run:
 
@@ -75,13 +75,13 @@ mvn -o -B --no-transfer-progress -pl trust-engine-x509-acceptance-tests -am \
   -Dpki.staging.image=localhost/magrathea-pki:mldsa-pilot test
 ```
 
-The [executable pilot requirement](features/x509/post-quantum-certification.feature) defines the verified scope. Production custody, provider assurance and client rollout have separate qualification gates.
+The [executable pilot requirement](../../features/x509/post-quantum-certification.feature) defines the verified scope. Production custody, provider assurance and client rollout have separate qualification gates.
 
 ## Standardized post-quantum suites
 
 The laboratory profiles cover the three pure ML-DSA suites and all twelve pure SLH-DSA suites. For authenticated X.509 staging, select a packaged profile set such as `mldsa-44-lab`, `mldsa-87-lab` or `slhdsa-shake-256f-lab`. The selector is the exact issuer YAML filename stem followed by `-lab`. Each instance uses its own CA IDs and owner-only state volume. The selected files govern the managed key base, CSR proof and certificate and CRL signatures. X.509 carries the identifiers from [RFC 9881](https://www.rfc-editor.org/rfc/rfc9881.html) and [RFC 9909](https://www.rfc-editor.org/rfc/rfc9909.html).
 
-Key Management also supports ML-KEM-512, ML-KEM-768 and ML-KEM-1024 through `ProfiledKemUseCase`. Its composition attaches an admitted [key encapsulation profile](config/profiles/kms/key-encapsulation) to a managed key created from the matching [key base profile](config/profiles/kms/key-base). The caller supplies the approved revision. The boundary checks authorization, key state, intrinsic usage and ciphertext size. The caller closes the ephemeral shared-secret result and clears any exported copy. ML-KEM is a KMS application capability for establishing a shared secret.
+Key Management also supports ML-KEM-512, ML-KEM-768 and ML-KEM-1024 through `ProfiledKemUseCase`. Its composition attaches an admitted [key encapsulation profile](../../config/profiles/kms/key-encapsulation) to a managed key created from the matching [key base profile](../../config/profiles/kms/key-base). The caller supplies the approved revision. The boundary checks authorization, key state, intrinsic usage and ciphertext size. The caller closes the ephemeral shared-secret result and clears any exported copy. ML-KEM is a KMS application capability for establishing a shared secret.
 
 Use Java 21 and an OpenSSL version supporting ML-KEM and SLH-DSA. Run the application and interoperability acceptance:
 
@@ -139,7 +139,7 @@ mvn -o -B --no-transfer-progress \
   -Dpki.staging.image=localhost/magrathea-pki:software-ca test
 ```
 
-The [software CA requirements](features/platform/software-ca-production.feature) trace the qualification. The scope is a single active instance on an owner-only local POSIX volume. Deployments with additional hardware assurance requirements follow their own qualification.
+The [software CA requirements](../../features/platform/software-ca-production.feature) trace the qualification. The scope is a single active instance on an owner-only local POSIX volume. Deployments with additional hardware assurance requirements follow their own qualification.
 
 ## Private CA web console
 
@@ -160,7 +160,7 @@ npm --prefix web-ui ci
   "$HOME/.m2/repository" localhost/magrathea-pki:software-ca-web
 ```
 
-The [browser scenarios](features/platform/private-ca-web-console.feature) validate the packaged HTTPS console with Chromium and the software CA's EC P-256 profiles. Install Chromium with `npm --prefix web-ui run test:e2e:install` before running them.
+The [browser scenarios](../../features/platform/private-ca-web-console.feature) validate the packaged HTTPS console with Chromium and the software CA's EC P-256 profiles. Install Chromium with `npm --prefix web-ui run test:e2e:install` before running them.
 
 ```bash
 mvn -o -B --no-transfer-progress \
@@ -186,15 +186,15 @@ Magrathea targets two product families: standalone KMS and PKI+KMS. ADR 0015 def
 
 The co-located PKI+KMS `server-api` has a single-node X.509 staging assembly on a pinned Temurin base. The broader delivery design covers `server-api`, `server-web`, `client-gui`, and `desktop-gui` variants for each family. Product qualification and the target Alpine server packaging are planned.
 
-- [ARC42 architecture documentation](docs/arc42/index.adoc)
-- [C4 System Context, container, component, and deployment model](docs/c4/workspace.dsl)
-- [ADR 0006: KMS-root contexts, products, and deployment](docs/adr/0006-separate-kms-and-certificate-contexts-from-product-deployment.md)
-- [ADR 0007: KMS custody sequencing by assurance profile](docs/adr/0007-sequence-kms-custody-adapters-by-assurance-profile.md)
-- [ADR 0010: terminal provider-neutral KMS key destruction](docs/adr/0010-establish-terminal-provider-neutral-kms-key-destruction.md)
-- [ADR 0011: durable audited KMS content signing and exact result replay](docs/adr/0011-establish-durable-audited-kms-content-signing-and-exact-result-replay.md)
-- [ADR 0012: provider-neutral configured key policy with durable denial audit](docs/adr/0012-enforce-provider-neutral-configured-key-policy-with-durable-denial-audit.md)
-- [ADR 0013: bounded AES-256-GCM with durable nonce allocation](docs/adr/0013-establish-bounded-provider-neutral-aes-256-gcm-encryption-with-durable-nonce-allocation.md)
-- [Executable requirements catalogue](docs/arc42/appendix-requirements.adoc)
+- [ARC42 architecture documentation](./index.adoc)
+- [C4 System Context, container, component, and deployment model](../c4/workspace.dsl)
+- [ADR 0006: KMS-root contexts, products, and deployment](../adr/0006-separate-kms-and-certificate-contexts-from-product-deployment.md)
+- [ADR 0007: KMS custody sequencing by assurance profile](../adr/0007-sequence-kms-custody-adapters-by-assurance-profile.md)
+- [ADR 0010: terminal provider-neutral KMS key destruction](../adr/0010-establish-terminal-provider-neutral-kms-key-destruction.md)
+- [ADR 0011: durable audited KMS content signing and exact result replay](../adr/0011-establish-durable-audited-kms-content-signing-and-exact-result-replay.md)
+- [ADR 0012: provider-neutral configured key policy with durable denial audit](../adr/0012-enforce-provider-neutral-configured-key-policy-with-durable-denial-audit.md)
+- [ADR 0013: bounded AES-256-GCM with durable nonce allocation](../adr/0013-establish-bounded-provider-neutral-aes-256-gcm-encryption-with-durable-nonce-allocation.md)
+- [Executable requirements catalogue](./appendix-requirements.adoc)
 
 Accepted ADR 0013 spans 11 declarations / 97 cases. Its current split is 6 declarations / 50 cases `@partial` and 5 / 47 `@implemented-and-validated`. Under `BL-MAGNONCE-RENAME-20260809-002`, **Nonce Authority v1** is the active term and uses `NONCAUTH`, `NONCE-AUTHORITY-*`, and `nonce-authority-*`. The renamed `REQ-KMS-ENCRYPTION-005` path is green at 37/37 scenarios and 1369/1369 steps across three consecutive runs; `REQ-KMS-ENCRYPTION-006` is green at 1/1 and 10/10; the latest full root run includes 63 KMS-domain JavaSpec tests and 261 executed KMS acceptance pickles; and root Java 21 reactor tests are green. Status tags remain unchanged because manual infrastructure serialization still violates the delegation gate. The former domain basename serializers have been removed (see `BL-PKI-M2-KMS-NONCE-STATE-DOMAIN-CLEANUP-20261020-001`); `NonceCodec` and `NonceAuthoritySerializer` remain manual TODO-marked codecs. The MAGRAEAD protocol document and codec have likewise moved behind application `AesGcmEnvelopeCodecPort` and infrastructure `AuditEnvelopeCodecAdapter`; that adapter remains manual and TODO-marked, so D-008 and incident 0009's `SERIALIZATION_DELEGATION_VIOLATION` remain open (see `BL-PKI-M2-KMS-MAGRAEAD-ENVELOPE-BOUNDARY-20261020-001`). Historical RED `1fb4310`, GREEN `c10c404`, and status `b98b824` remain dated lifecycle evidence, not active naming. This restricted-local evidence does not establish production deployment, backup, restore, escrow, physical erasure, memory-forensic zeroization, HSM/FIPS/compliance, hostile-root/rollback resistance, shared/distributed/multi-host operation, exact replay/idempotency, envelope consumption, or valid-envelope anti-replay.
 
